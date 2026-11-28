@@ -86,7 +86,9 @@ class RangeAddRangeSum {
     }
     if (i == j) {
       Storage x1_m = Adapter::add_val(x1_l, x1_r);
-      for (; i <= n_; i += i & -i) Adapter::add_assign(data_[i].d1, x1_m);
+      for (; i <= n_; i += i & -i) {
+        Adapter::add_assign(data_[i].d1, x1_m);
+      }
     }
   }
 
@@ -172,8 +174,9 @@ class RangeAddRangeSum {
 
   Storage get_storage(int p) const {
     Storage s0{};
-    for (int i = p + 1; i > 0; i -= i & -i)
+    for (int i = p + 1; i > 0; i -= i & -i) {
       Adapter::add_assign(s0, data_[i].d0);
+    }
     return s0;
   }
 

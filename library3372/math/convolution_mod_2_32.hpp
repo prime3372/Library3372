@@ -9,7 +9,7 @@
 
 #include <algorithm>
 #include <cassert>
-#include <type_traits>
+#include <concepts>
 #include <utility>
 #include <vector>
 
@@ -21,7 +21,7 @@ namespace library3372 {
 // Convolution modulo 2^32 via 3-prime NTT and Garner's CRT reconstruction
 // https://en.wikipedia.org/wiki/Chinese_remainder_theorem
 template <typename T>
-  requires(std::is_same_v<T, int> || std::is_same_v<T, unsigned int>)
+  requires(std::same_as<T, int> || std::same_as<T, unsigned int>)
 std::vector<T> convolution_mod_2_32(const std::vector<T>& a,
                                     const std::vector<T>& b) {
   if (a.empty() || b.empty()) return {};

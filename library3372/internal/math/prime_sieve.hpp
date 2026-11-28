@@ -16,7 +16,7 @@
 
 #include "library3372/math/isqrt.hpp"
 
-namespace library3372 {
+namespace library3372::internal {
 namespace internal_prime_sieve {
 
 inline constexpr unsigned int wheel[8] = {1, 7, 11, 13, 17, 19, 23, 29};
@@ -28,7 +28,9 @@ inline constexpr unsigned int small_prime_threshold = 16016U;
 constexpr std::array<int, 30> make_wheel_idx() {
   std::array<int, 30> res{};
   res.fill(-1);
-  for (int i = 0; i < 8; ++i) res[wheel[i]] = i;
+  for (int i = 0; i < 8; ++i) {
+    res[wheel[i]] = i;
+  }
   return res;
 }
 
@@ -145,8 +147,6 @@ struct PushU32 {
 
 }  // namespace internal_prime_sieve
 
-namespace internal {
-
 constexpr unsigned int estimate_prime_count(unsigned long long len,
                                             unsigned long long upper) {
   if (len <= 100ULL) return (unsigned int)len;
@@ -164,9 +164,8 @@ template <typename Emit>
 constexpr void sieve_primes_wheel30(unsigned long long ul,
                                     unsigned long long ur,
                                     unsigned int sieve_limit, Emit&& emit) {
-  using namespace internal_prime_sieve;
-  std::vector<SmallSievePrime> small_primes;
-  std::vector<LargeSievePrime> large_primes;
+  std::vector<internal_prime_sieve::SmallSievePrime> small_primes;
+  std::vector<internal_prime_sieve::LargeSievePrime> large_primes;
   const unsigned long long start_byte = ul / 30ULL;
   const unsigned long long end_byte = (ur - 1ULL) / 30ULL + 1ULL;
   const unsigned long long start_val = start_byte * 30ULL;
@@ -176,65 +175,73 @@ constexpr void sieve_primes_wheel30(unsigned long long ul,
     base_primes.reserve(estimate_prime_count(sieve_limit, sieve_limit));
     sieve_primes_wheel30(17ULL, (unsigned long long)sieve_limit + 1ULL,
                          (unsigned int)isqrt(sieve_limit),
-                         PushU32{base_primes});
+                         internal_prime_sieve::PushU32{base_primes});
     for (unsigned int p : base_primes) {
-      const unsigned int rp = (unsigned int)wheel_idx[p % 30U];
+      const unsigned int rp =
+          (unsigned int)internal_prime_sieve::wheel_idx[p % 30U];
       unsigned long long m_min = (start_val + p - 1ULL) / p;
       if (m_min < p) m_min = p;
       const unsigned long long q_min = m_min / 30ULL;
-      const unsigned int rm_start = next_wheel[m_min % 30U];
+      const unsigned int rm_start =
+          internal_prime_sieve::next_wheel[m_min % 30U];
 
-      if (p < small_prime_threshold) {
-        SmallSievePrime sp{};
+      if (p < internal_prime_sieve::small_prime_threshold) {
+        internal_prime_sieve::SmallSievePrime sp{};
         sp.p = p;
         for (unsigned int rm = 0; rm < 8U; ++rm) {
           unsigned long long q = q_min + (rm < rm_start ? 1ULL : 0ULL);
-          unsigned long long m = 30ULL * q + wheel[rm];
+          unsigned long long m = 30ULL * q + internal_prime_sieve::wheel[rm];
           unsigned long long prod = (unsigned long long)p * m;
           sp.pos[rm] = (unsigned int)(prod / 30ULL - start_byte);
-          sp.mask[rm] = out_mask[rp][rm];
+          sp.mask[rm] = internal_prime_sieve::out_mask[rp][rm];
         }
         small_primes.push_back(sp);
       } else {
-        unsigned long long m = 30ULL * q_min + wheel[rm_start];
+        unsigned long long m =
+            30ULL * q_min + internal_prime_sieve::wheel[rm_start];
         unsigned long long prod = (unsigned long long)p * m;
-        large_primes.push_back(LargeSievePrime{p / 30U, (unsigned char)rp,
-                                               (unsigned char)rm_start,
-                                               prod / 30ULL - start_byte});
+        large_primes.push_back(internal_prime_sieve::LargeSievePrime{
+            p / 30U, (unsigned char)rp, (unsigned char)rm_start,
+            prod / 30ULL - start_byte});
       }
     }
   }
 
   const unsigned int buf_bytes = (unsigned int)std::min<unsigned long long>(
-      end_byte - start_byte, max_seg_bytes);
+      end_byte - start_byte, internal_prime_sieve::max_seg_bytes);
   const unsigned int buf_padded = (buf_bytes + 7U) & ~7U;
   std::vector<unsigned char> seg(buf_padded);
 
   for (unsigned long long cur_byte = start_byte; cur_byte < end_byte;) {
     const unsigned int seg_bytes = (unsigned int)std::min<unsigned long long>(
-        end_byte - cur_byte, max_seg_bytes);
+        end_byte - cur_byte, internal_prime_sieve::max_seg_bytes);
     const unsigned int seg_padded = (seg_bytes + 7U) & ~7U;
 
-    unsigned int pat_off = (unsigned int)(cur_byte % pattern_len);
+    unsigned int pat_off =
+        (unsigned int)(cur_byte % internal_prime_sieve::pattern_len);
     unsigned int dst = 0;
     while (dst < seg_bytes) {
-      unsigned int chunk = std::min(seg_bytes - dst, pattern_len - pat_off);
-      std::copy_n(pattern.data() + pat_off, chunk, seg.data() + dst);
+      unsigned int chunk = std::min(
+          seg_bytes - dst, internal_prime_sieve::pattern_len - pat_off);
+      std::copy_n(internal_prime_sieve::pattern.data() + pat_off, chunk,
+                  seg.data() + dst);
       dst += chunk;
       pat_off = 0;
     }
     if (cur_byte == 0ULL) seg[0] = 0xFE;
 
-    for (SmallSievePrime& sp : small_primes) {
+    for (internal_prime_sieve::SmallSievePrime& sp : small_primes) {
       for (int rm = 0; rm < 8; ++rm) {
         unsigned int idx = sp.pos[rm];
         const unsigned char m = sp.mask[rm];
-        for (; idx < seg_bytes; idx += sp.p) seg[idx] &= m;
+        for (; idx < seg_bytes; idx += sp.p) {
+          seg[idx] &= m;
+        }
         sp.pos[rm] = idx - seg_bytes;
       }
     }
 
-    for (LargeSievePrime& lp : large_primes) {
+    for (internal_prime_sieve::LargeSievePrime& lp : large_primes) {
       if (lp.pos >= seg_bytes) {
         lp.pos -= seg_bytes;
         continue;
@@ -244,19 +251,25 @@ constexpr void sieve_primes_wheel30(unsigned long long ul,
       const unsigned int qp = lp.qp;
       const unsigned int rp = lp.rp;
       while (idx < seg_bytes) {
-        seg[idx] &= out_mask[rp][rm];
-        idx += qp * wheel_diff[rm] + carry[rp][rm];
+        seg[idx] &= internal_prime_sieve::out_mask[rp][rm];
+        idx += qp * internal_prime_sieve::wheel_diff[rm] +
+               internal_prime_sieve::carry[rp][rm];
         rm = (rm + 1U) & 7U;
       }
       lp.pos = (unsigned long long)(idx - seg_bytes);
       lp.rm = (unsigned char)rm;
     }
 
-    if (cur_byte == start_byte) seg[0] &= first_byte_mask[ul % 30ULL];
-    if (cur_byte + seg_bytes == end_byte) {
-      seg[seg_bytes - 1] &= last_byte_mask[(ur - 1ULL) % 30ULL];
+    if (cur_byte == start_byte) {
+      seg[0] &= internal_prime_sieve::first_byte_mask[ul % 30ULL];
     }
-    for (unsigned int i = seg_bytes; i < seg_padded; ++i) seg[i] = 0;
+    if (cur_byte + seg_bytes == end_byte) {
+      seg[seg_bytes - 1] &=
+          internal_prime_sieve::last_byte_mask[(ur - 1ULL) % 30ULL];
+    }
+    for (unsigned int i = seg_bytes; i < seg_padded; ++i) {
+      seg[i] = 0;
+    }
 
     const unsigned long long base_val = cur_byte * 30ULL;
     if (std::is_constant_evaluated()) {
@@ -265,7 +278,7 @@ constexpr void sieve_primes_wheel30(unsigned long long ul,
         while (b != 0U) {
           int bit = std::countr_zero(b);
           b &= b - 1U;
-          emit(base_val + 30ULL * i + wheel[bit]);
+          emit(base_val + 30ULL * i + internal_prime_sieve::wheel[bit]);
         }
       }
     } else {
@@ -276,7 +289,7 @@ constexpr void sieve_primes_wheel30(unsigned long long ul,
         while (w != 0ULL) {
           int bit = std::countr_zero(w);
           w &= w - 1ULL;
-          emit(word_base + word_offset[bit]);
+          emit(word_base + internal_prime_sieve::word_offset[bit]);
         }
       }
     }
@@ -285,7 +298,6 @@ constexpr void sieve_primes_wheel30(unsigned long long ul,
   }
 }
 
-}  // namespace internal
-}  // namespace library3372
+}  // namespace library3372::internal
 
 #endif  // LIBRARY3372_LIBRARY3372_INTERNAL_MATH_PRIME_SIEVE_HPP_

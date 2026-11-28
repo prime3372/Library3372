@@ -10,6 +10,7 @@
 #include <bit>
 #include <cassert>
 #include <cmath>
+#include <concepts>
 #include <type_traits>
 
 #include "library3372/internal/type_traits/is_integer.hpp"
@@ -23,7 +24,8 @@ template <typename U> constexpr int bit_width_u(U u) {
     return std::bit_width(u);
   } else {
     const unsigned long long hi = (unsigned long long)(u >> 64);
-    return hi ? 64 + std::bit_width(hi) : std::bit_width((unsigned long long)u);
+    return hi != 0ULL ? 64 + std::bit_width(hi)
+                      : std::bit_width((unsigned long long)u);
   }
 }
 
@@ -46,7 +48,7 @@ template <typename U> constexpr bool mul_le(U a, U b, U u, U& out) {
 template <typename U> constexpr bool pow_le(U x, unsigned int k, U u) {
   U res = 1;
   while (true) {
-    if ((k & 1U) && !mul_le(res, x, u, res)) return false;
+    if ((k & 1U) != 0U && !mul_le(res, x, u, res)) return false;
     k >>= 1;
     if (k == 0) return true;
     if (!mul_le(x, x, u, x)) return false;
@@ -105,7 +107,9 @@ constexpr unsigned long long kth_root_u(U u, K k) {
         --s;
       } while (!cube_le(s, u));
     } else {
-      while (cube_le(s + 1, u)) ++s;
+      while (cube_le(s + 1, u)) {
+        ++s;
+      }
     }
     return s;
   }
@@ -117,7 +121,9 @@ constexpr unsigned long long kth_root_u(U u, K k) {
       --s;
     } while (!pow_le((U)s, uk, u));
   } else {
-    while (pow_le((U)(s + 1), uk, u)) ++s;
+    while (pow_le((U)(s + 1), uk, u)) {
+      ++s;
+    }
   }
   return s;
 }
@@ -130,12 +136,12 @@ template <typename T, typename K>
   requires(internal::is_integer_v<T> && internal::is_integer_v<K>)
 constexpr T kth_root(T n, K k) {
   if constexpr (internal::is_signed_integer_v<T>) assert(n >= 0);
-  if constexpr (std::is_same_v<std::remove_cv_t<K>, bool>) {
+  if constexpr (std::same_as<std::remove_cv_t<K>, bool>) {
     assert(k);
     return n;
   } else {
     assert(k >= (K)1);
-    if constexpr (std::is_same_v<std::remove_cv_t<T>, bool>) {
+    if constexpr (std::same_as<std::remove_cv_t<T>, bool>) {
       return n;
     } else {
       if (n <= 1 || k == (K)1) return n;

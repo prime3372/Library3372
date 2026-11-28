@@ -30,10 +30,10 @@ concept Monoid =
 template <typename S, auto op, auto e>
   requires Monoid<S, op, e>
 struct MonoidAdapter {
-  using Storage = std::conditional_t<std::is_same_v<S, bool>, unsigned char, S>;
+  using Storage = std::conditional_t<std::same_as<S, bool>, unsigned char, S>;
 
   static decltype(auto) to_s(const Storage& x) {
-    if constexpr (std::is_same_v<S, bool>) {
+    if constexpr (std::same_as<S, bool>) {
       return (bool)x;
     } else {
       return x;
@@ -41,7 +41,7 @@ struct MonoidAdapter {
   }
 
   template <typename U> static decltype(auto) to_storage(U&& x) {
-    if constexpr (std::is_same_v<std::remove_cvref_t<U>, Storage>) {
+    if constexpr (std::same_as<std::remove_cvref_t<U>, Storage>) {
       return std::forward<U>(x);
     } else {
       return (Storage)std::forward<U>(x);
@@ -49,7 +49,7 @@ struct MonoidAdapter {
   }
 
   static S call_e() {
-    if constexpr (std::is_same_v<std::remove_cvref_t<decltype(e())>, S>) {
+    if constexpr (std::same_as<std::remove_cvref_t<decltype(e())>, S>) {
       return e();
     } else {
       return (S)e();
@@ -59,7 +59,7 @@ struct MonoidAdapter {
   static Storage e_storage() { return to_storage(e()); }
 
   static S call_op(const Storage& a, const Storage& b) {
-    if constexpr (std::is_same_v<
+    if constexpr (std::same_as<
                       std::remove_cvref_t<decltype(op(to_s(a), to_s(b)))>, S>) {
       return op(to_s(a), to_s(b));
     } else {

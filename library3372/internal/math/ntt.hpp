@@ -12,6 +12,7 @@
 #endif
 
 #include <bit>
+#include <concepts>
 #include <cstring>
 #include <new>
 #include <type_traits>
@@ -45,7 +46,9 @@ constexpr int ntt_primitive_root(int m) {
   for (u32 i = 2; i * i <= x; ++i) {
     if (x % i != 0) continue;
     divs[cnt++] = i;
-    while (x % i == 0) x /= i;
+    while (x % i == 0) {
+      x /= i;
+    }
   }
   if (x > 1) divs[cnt++] = x;
   Montgomery32 mont((u32)m);
@@ -134,23 +137,18 @@ template <int m> struct NttInfo {
 template <int m> inline constexpr NttInfo<m> ntt_info{};
 
 template <typename T> struct NttAlignedBufferBase {
-  T* data = nullptr;
-
   NttAlignedBufferBase() = default;
   explicit NttAlignedBufferBase(int n)
       : data(n > 0 ? new (std::align_val_t(32)) T[n] : nullptr) {}
 
-  ~NttAlignedBufferBase() {
-    if (data != nullptr) ::operator delete[](data, std::align_val_t(32));
-  }
-
   NttAlignedBufferBase(const NttAlignedBufferBase&) = delete;
-  NttAlignedBufferBase& operator=(const NttAlignedBufferBase&) = delete;
 
   NttAlignedBufferBase(NttAlignedBufferBase&& other) noexcept
       : data(other.data) {
     other.data = nullptr;
   }
+
+  NttAlignedBufferBase& operator=(const NttAlignedBufferBase&) = delete;
 
   NttAlignedBufferBase& operator=(NttAlignedBufferBase&& other) noexcept {
     if (this != &other) {
@@ -160,6 +158,12 @@ template <typename T> struct NttAlignedBufferBase {
     }
     return *this;
   }
+
+  ~NttAlignedBufferBase() {
+    if (data != nullptr) ::operator delete[](data, std::align_val_t(32));
+  }
+
+  T* data = nullptr;
 };
 
 using NttAlignedBuffer = NttAlignedBufferBase<unsigned int>;
@@ -482,7 +486,7 @@ template <int m, bool HalfZero = false> void butterfly(u32* a, int n) {
 
   const Vec vimag = vbcast(info.imag);
   int h = log_n;
-  if ((h - 3) & 1) {
+  if (((h - 3) & 1) != 0) {
     int p = n >> 1;
     if constexpr (HalfZero) {
       std::memcpy(a + p, a, sizeof(u32) * (u32)p);
@@ -512,13 +516,17 @@ template <int m, bool HalfZero = false> void butterfly(u32* a, int n) {
       w1 = vload(info.w1_init);
 
   if (h <= 13) {
-    for (; h > 5; h -= 2) r4_fwd<m>(a, n, h, info.mont.one(), c, vimag);
+    for (; h > 5; h -= 2) {
+      r4_fwd<m>(a, n, h, info.mont.one(), c, vimag);
+    }
     if (h == 5) r4_fwd<m, 8>(a, n, 5, info.mont.one(), c, vimag);
     last3_fwd<m>(a, n >> 4, w4, w2, w1, c);
     return;
   }
 
-  for (; h > 13; h -= 2) r4_fwd<m>(a, n, h, info.mont.one(), c, vimag);
+  for (; h > 13; h -= 2) {
+    r4_fwd<m>(a, n, h, info.mont.one(), c, vimag);
+  }
 
   u32 one = info.mont.one();
   u32 w_init[5] = {one, one, one, one, one};
@@ -553,8 +561,9 @@ void butterfly_inv(u32* a, const u32* b, int n) {
   int log_n = std::countr_zero((u32)n);
 
   if (n < 16) {
-    for (int i = 0; i < n; ++i)
+    for (int i = 0; i < n; ++i) {
       a[i] = info.mont.mul(a[i], SameInput ? a[i] : b[i]);
+    }
     for (int len = 1; len < n; len <<= 1) {
       int blocks = n / (len << 1);
       u32 irot = info.mont.one();
@@ -584,7 +593,9 @@ void butterfly_inv(u32* a, const u32* b, int n) {
       r4_inv<m, 8>(a, n, 5, info.mont.one(), c, viimag);
       h = 7;
     }
-    for (; h <= log_n; h += 2) r4_inv<m>(a, n, h, info.mont.one(), c, viimag);
+    for (; h <= log_n; h += 2) {
+      r4_inv<m>(a, n, h, info.mont.one(), c, viimag);
+    }
     if (h - 1 == log_n) {
       int p = n >> 1;
       for (int i = 0; i < p; i += 8) {
@@ -622,7 +633,9 @@ void butterfly_inv(u32* a, const u32* b, int n) {
   }
 
   int h = 15;
-  for (; h <= log_n; h += 2) r4_inv<m>(a, n, h, info.mont.one(), c, viimag);
+  for (; h <= log_n; h += 2) {
+    r4_inv<m>(a, n, h, info.mont.one(), c, viimag);
+  }
   if (h - 1 == log_n) {
     int p = n >> 1;
     for (int i = 0; i < p; i += 8) {
@@ -642,15 +655,19 @@ void scale_out_impl(const u32* src, OutPtr dst, int n, u32 factor,
   int i = 0;
   for (; i + 8 <= n; i += 8) {
     Vec vr = mmul_b<false>(vload(src + i), vf, c);
-    if constexpr (std::is_same_v<OutPtr, u32*>) {
+    if constexpr (std::same_as<OutPtr, u32*>) {
       _mm256_storeu_si256((Vec*)(dst + i), vr);
     } else {
       alignas(32) u32 tmp[8];
       vstore(tmp, vr);
-      for (int j = 0; j < 8; ++j) dst[i + j] = transform(tmp[j]);
+      for (int j = 0; j < 8; ++j) {
+        dst[i + j] = transform(tmp[j]);
+      }
     }
   }
-  for (; i < n; ++i) dst[i] = transform(ntt_info<m>.mont.mul(src[i], factor));
+  for (; i < n; ++i) {
+    dst[i] = transform(ntt_info<m>.mont.mul(src[i], factor));
+  }
 }
 
 #else
@@ -788,7 +805,7 @@ template <int m, bool HalfZero = false> void butterfly(u32* a, int n) {
   constexpr u32 lim = lazy ? mod * 2U : mod;
   int h = std::countr_zero((u32)n);
 
-  if (h & 1) {
+  if ((h & 1) != 0) {
     int p = n >> 1;
     if constexpr (HalfZero) {
       std::memcpy(a + p, a, sizeof(u32) * (u32)p);
@@ -817,13 +834,17 @@ template <int m, bool HalfZero = false> void butterfly(u32* a, int n) {
   }
 
   if (h <= 12) {
-    for (; h >= 6; h -= 2) r4_fwd<m>(a, n, h, info.mont.one());
+    for (; h >= 6; h -= 2) {
+      r4_fwd<m>(a, n, h, info.mont.one());
+    }
     if (h >= 4) r4_fwd<m, 4>(a, n, 4, info.mont.one());
     if (h >= 2) r4_fwd<m, 1>(a, n, 2, info.mont.one());
     return;
   }
 
-  for (; h > 12; h -= 2) r4_fwd<m>(a, n, h, info.mont.one());
+  for (; h > 12; h -= 2) {
+    r4_fwd<m>(a, n, h, info.mont.one());
+  }
 
   u32 one = info.mont.one();
   u32 w_init[6] = {one, one, one, one, one, one};
@@ -866,8 +887,10 @@ void butterfly_inv(u32* a, const u32* b, int n) {
     pw_mul<m, SameInput>(a, b, n);
     if (2 <= log_n) r4_inv<m, 1>(a, n, 2, info.mont.one());
     if (4 <= log_n) r4_inv<m, 4>(a, n, 4, info.mont.one());
-    for (h = 6; h <= log_n; h += 2) r4_inv<m>(a, n, h, info.mont.one());
-    if (log_n & 1) {
+    for (h = 6; h <= log_n; h += 2) {
+      r4_inv<m>(a, n, h, info.mont.one());
+    }
+    if ((log_n & 1) != 0) {
       int p = n >> 1;
       for (int i = 0; i < p; ++i) {
         u32 x = a[i], y = a[i + p];
@@ -900,8 +923,10 @@ void butterfly_inv(u32* a, const u32* b, int n) {
     }
   }
 
-  for (h = 14; h <= log_n; h += 2) r4_inv<m>(a, n, h, info.mont.one());
-  if (log_n & 1) {
+  for (h = 14; h <= log_n; h += 2) {
+    r4_inv<m>(a, n, h, info.mont.one());
+  }
+  if ((log_n & 1) != 0) {
     int p = n >> 1;
     for (int i = 0; i < p; ++i) {
       u32 x = a[i], y = a[i + p];

@@ -44,7 +44,9 @@ inline constexpr int lms_bit = 0x40000000;
 template <typename Seq, typename Compare = std::less<>>
 inline void sa_naive(const Seq& s, int n, int* sa,
                      Compare compare = Compare{}) {
-  for (int i = 0; i < n; ++i) sa[i] = i;
+  for (int i = 0; i < n; ++i) {
+    sa[i] = i;
+  }
   auto cmp = [&](int l, int r) {
     int limit = n - (l > r ? l : r);
     for (int k = 0; k < limit; ++k) {
@@ -169,7 +171,7 @@ inline void scan_lms_blocks_avx2(const CharT* s, int n, FBlock&& fn_block,
         fn_block(base + 32, lms_mask);
       }
     }
-  } else if constexpr (std::is_same_v<CharT, int>) {
+  } else if constexpr (std::same_as<CharT, int>) {
     if (i >= 7) {
       const V256 rev8 = _mm256_setr_epi32(7, 6, 5, 4, 3, 2, 1, 0);
       for (; i >= 7; i -= 8) {
@@ -210,26 +212,30 @@ inline void count_symbols_and_lms(const CharT* s, int n, int upper, int* cnt,
       ++cnt4[2][s[i + 2]];
       ++cnt4[3][s[i + 3]];
     }
-    for (; i < n; ++i) ++cnt[s[i]];
+    for (; i < n; ++i) {
+      ++cnt[s[i]];
+    }
     for (int c = 0; c <= upper; ++c) {
       cnt[c] += cnt4[0][c] + cnt4[1][c] + cnt4[2][c] + cnt4[3][c];
     }
   } else {
-    for (int i = 0; i < n; ++i) ++cnt[s[i]];
+    for (int i = 0; i < n; ++i) {
+      ++cnt[s[i]];
+    }
   }
   m = 0;
   last_lms = -1;
   scan_lms_blocks_avx2(
       s, n,
       [&](int end_pos, u32 lms_mask) {
-        if (lms_mask) {
+        if (lms_mask != 0U) {
           m += std::popcount(lms_mask);
           last_lms = end_pos - (31 - std::countl_zero(lms_mask));
         }
       },
       [&](int pos, int is_lms) {
         m += is_lms;
-        last_lms = is_lms ? pos : last_lms;
+        last_lms = is_lms != 0 ? pos : last_lms;
       });
 }
 
@@ -238,13 +244,13 @@ inline void for_each_lms_pos(const CharT* s, int n, F&& fn) {
   scan_lms_blocks_avx2(
       s, n,
       [&](int end_pos, u32 lms_mask) {
-        while (lms_mask) {
+        while (lms_mask != 0U) {
           fn(end_pos - std::countr_zero(lms_mask));
           lms_mask &= lms_mask - 1;
         }
       },
       [&](int pos, int is_lms) {
-        if (is_lms) fn(pos);
+        if (is_lms != 0) fn(pos);
       });
 }
 
@@ -343,14 +349,14 @@ inline void count_symbols_and_lms(const CharT* s, int n, int, int* cnt, int& m,
   for_each_lms_reverse(s, n, [&](int pos, int is_lms) {
     ++cnt[(int)s[pos - 1]];
     m += is_lms;
-    last_lms = is_lms ? pos : last_lms;
+    last_lms = is_lms != 0 ? pos : last_lms;
   });
 }
 
 template <typename CharT, typename F>
 inline void for_each_lms_pos(const CharT* s, int n, F&& fn) {
   for_each_lms_reverse(s, n, [&](int pos, int is_lms) {
-    if (is_lms) fn(pos);
+    if (is_lms != 0) fn(pos);
   });
 }
 
@@ -529,7 +535,9 @@ void sa_is_core(const CharT* s, int n, int upper, int* sa, Vi& cnt_pool,
                     bkt_vec);
     int j = m;
     for_each_lms_pos(s, n, [&](int p) { sa[m + (--j)] = p; });
-    for (int i = 0; i < m; ++i) sa[i] = sa[m + sa[i]];
+    for (int i = 0; i < m; ++i) {
+      sa[i] = sa[m + sa[i]];
+    }
     cnt = cnt_pool.data() + cnt_offset;
     bkt = bkt_vec.data();
   }
@@ -616,14 +624,20 @@ Vi suffix_array_radix(const Vec<T>& s, T min_v, U range) {
 
   Vi sa(n);
   int dup_count = 0;
-  for (int i = 1; i < n; ++i) dup_count += (src[i].key == src[i - 1].key);
+  for (int i = 1; i < n; ++i) {
+    dup_count += (src[i].key == src[i - 1].key);
+  }
   if (dup_count <= 256) {
-    for (int i = 0; i < n; ++i) sa[i] = src[i].idx;
+    for (int i = 0; i < n; ++i) {
+      sa[i] = src[i].idx;
+    }
     if (dup_count > 0) {
       int i = 0;
       while (i < n) {
         int j = i + 1;
-        while (j < n && src[j].key == src[i].key) ++j;
+        while (j < n && src[j].key == src[i].key) {
+          ++j;
+        }
         if (j - i > 1) {
           std::sort(sa.data() + i, sa.data() + j, [&](int l, int r) {
             int limit = n - (l > r ? l : r);
@@ -674,9 +688,9 @@ Vi suffix_array_impl(const Vec<T>& s, Compare compare) {
   if (n == 0) return {};
   if (n == 1) return {0};
   constexpr bool is_default_less =
-      std::is_same_v<std::decay_t<Compare>, std::less<>> ||
-      std::is_same_v<std::decay_t<Compare>, std::less<T>>;
-  if constexpr (std::is_same_v<T, bool>) {
+      std::same_as<std::decay_t<Compare>, std::less<>> ||
+      std::same_as<std::decay_t<Compare>, std::less<T>>;
+  if constexpr (std::same_as<T, bool>) {
     if (n <= threshold_naive) {
       Vi sa(n);
       sa_naive(s, n, sa.data(), compare);
@@ -684,7 +698,9 @@ Vi suffix_array_impl(const Vec<T>& s, Compare compare) {
     }
     if constexpr (is_default_less) {
       Vec<u8> s2(n);
-      for (int i = 0; i < n; ++i) s2[i] = (u8)s[i];
+      for (int i = 0; i < n; ++i) {
+        s2[i] = (u8)s[i];
+      }
       return run_sa_is(s2.data(), n, 1, 2 + n, n);
     } else {
       return suffix_array_compress_sort(s, compare);
@@ -697,11 +713,13 @@ Vi suffix_array_impl(const Vec<T>& s, Compare compare) {
     }
     if constexpr (is_default_less && internal::is_integer_v<T>) {
       if constexpr (sizeof(T) == 1) {
-        if constexpr (std::is_unsigned_v<T>) {
+        if constexpr (std::unsigned_integral<T>) {
           return run_sa_is((const u8*)s.data(), n, 255, 256 + n, n);
         } else {
           Vec<u8> s2(n);
-          for (int i = 0; i < n; ++i) s2[i] = (u8)((int)s[i] + 128);
+          for (int i = 0; i < n; ++i) {
+            s2[i] = (u8)((int)s[i] + 128);
+          }
           return run_sa_is(s2.data(), n, 255, 256 + n, n);
         }
       } else {
@@ -718,7 +736,9 @@ Vi suffix_array_impl(const Vec<T>& s, Compare compare) {
         U range = (U)max_v - (U)min_v;
         if (range == 0) {
           Vi sa(n);
-          for (int i = 0; i < n; ++i) sa[i] = n - 1 - i;
+          for (int i = 0; i < n; ++i) {
+            sa[i] = n - 1 - i;
+          }
           return sa;
         }
         if (range <= (U)std::max((i64)n * 2, 4096LL)) {
@@ -727,16 +747,20 @@ Vi suffix_array_impl(const Vec<T>& s, Compare compare) {
           int bkt_cap = upper + 1;
           if (range <= 255) {
             Vec<u8> s2(n);
-            for (int i = 0; i < n; ++i) s2[i] = (u8)((U)s[i] - (U)min_v);
+            for (int i = 0; i < n; ++i) {
+              s2[i] = (u8)((U)s[i] - (U)min_v);
+            }
             return run_sa_is(s2.data(), n, upper, cnt_cap, bkt_cap);
           }
-          if constexpr (std::is_same_v<T, int>) {
+          if constexpr (std::same_as<T, int>) {
             if (min_v == 0) {
               return run_sa_is(s.data(), n, upper, cnt_cap, bkt_cap);
             }
           }
           Vi s2(n);
-          for (int i = 0; i < n; ++i) s2[i] = (int)((U)s[i] - (U)min_v);
+          for (int i = 0; i < n; ++i) {
+            s2[i] = (int)((U)s[i] - (U)min_v);
+          }
           return run_sa_is(s2.data(), n, upper, cnt_cap, bkt_cap);
         }
         if (n >= 256) return suffix_array_radix(s, min_v, range);
@@ -753,7 +777,9 @@ Vi suffix_array_impl(const Vec<T>& s, Compare compare) {
 inline std::vector<int> suffix_array(const std::vector<int>& s, int upper) {
   namespace isa = internal_suffix_array;
   assert(upper >= 0);
-  for (int d : s) assert((isa::u32)d <= (isa::u32)upper);
+  for (int d : s) {
+    assert((isa::u32)d <= (isa::u32)upper);
+  }
   int n = (int)s.size();
   assert(n < (1 << 30));
   if (n == 0) return {};
@@ -769,7 +795,9 @@ inline std::vector<int> suffix_array(const std::vector<int>& s, int upper) {
   int bkt_cap = upper + 1;
   if (upper <= 255 && n >= 4096) {
     isa::Vec<isa::u8> s2(n);
-    for (int i = 0; i < n; ++i) s2[i] = (isa::u8)s[i];
+    for (int i = 0; i < n; ++i) {
+      s2[i] = (isa::u8)s[i];
+    }
     return isa::run_sa_is(s2.data(), n, upper, cnt_cap, bkt_cap);
   }
   return isa::run_sa_is(s.data(), n, upper, cnt_cap, bkt_cap);

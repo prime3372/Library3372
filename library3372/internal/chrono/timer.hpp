@@ -12,19 +12,20 @@
 namespace library3372::internal {
 
 class Timer {
- private:
-  using clock_t = std::chrono::high_resolution_clock;
-  clock_t::time_point start_time_;
-
  public:
-  Timer() : start_time_(clock_t::now()) {}
+  Timer() : start_time_(Clock::now()) {}
 
-  void reset() { start_time_ = clock_t::now(); }
+  void reset() { start_time_ = Clock::now(); }
 
   double elapsed() const {
-    auto end_time = clock_t::now();
+    auto end_time = Clock::now();
     return std::chrono::duration<double>(end_time - start_time_).count();
   }
+
+ private:
+  using Clock = std::chrono::high_resolution_clock;
+
+  Clock::time_point start_time_;
 };
 
 }  // namespace library3372::internal

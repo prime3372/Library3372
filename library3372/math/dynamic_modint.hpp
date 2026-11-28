@@ -154,8 +154,9 @@ template <int id> class DynamicModInt {
   }
 
  private:
-  unsigned int val_;
   static inline internal::Barrett32 barrett_{998244353U};
+
+  unsigned int val_;
 };
 
 }  // namespace library3372

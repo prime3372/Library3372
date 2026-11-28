@@ -18,7 +18,7 @@ namespace library3372::internal {
 template <typename T>
 concept AbelianGroup =
     std::is_object_v<T> && !std::is_const_v<T> && !std::is_volatile_v<T> &&
-    !std::is_same_v<T, bool> && std::default_initializable<T> &&
+    !std::same_as<T, bool> && std::default_initializable<T> &&
     std::copyable<T> && requires(T& a, const T& b) {
       a += b;
       a -= b;
@@ -70,8 +70,8 @@ struct AbelianGroupAdapter {
       } else {
         return x * (Storage)k;
       }
-    } else if constexpr (std::is_floating_point_v<Storage> ||
-                         std::is_same_v<Storage, __float128>) {
+    } else if constexpr (std::floating_point<Storage> ||
+                         std::same_as<Storage, __float128>) {
       x *= (Storage)k;
       return x;
     } else {

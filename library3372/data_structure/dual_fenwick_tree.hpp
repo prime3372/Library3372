@@ -54,7 +54,9 @@ class DualFenwickTree {
     Storage sx = (Storage)x;
     int i = l + 1;
     if (r == n_) {
-      for (; i <= n_; i += i & -i) Adapter::add_assign(data_[i], sx);
+      for (; i <= n_; i += i & -i) {
+        Adapter::add_assign(data_[i], sx);
+      }
       return;
     }
     Storage nx = Adapter::neg_val(sx);
@@ -90,7 +92,9 @@ class DualFenwickTree {
 
   Storage get_storage(int p) const {
     Storage s{};
-    for (int i = p + 1; i > 0; i -= i & -i) Adapter::add_assign(s, data_[i]);
+    for (int i = p + 1; i > 0; i -= i & -i) {
+      Adapter::add_assign(s, data_[i]);
+    }
     return s;
   }
 

@@ -33,7 +33,9 @@ class FenwickTree {
   explicit FenwickTree(const std::vector<T>& a) : n_((int)a.size()) {
     if (n_ == 0) return;
     data_.resize(n_ + 1);
-    for (int i = 0; i < n_; ++i) data_[i + 1] = (Storage)a[i];
+    for (int i = 0; i < n_; ++i) {
+      data_[i + 1] = (Storage)a[i];
+    }
     for (int i = 1; i <= n_; ++i) {
       int j = i + (i & -i);
       if (j <= n_) Adapter::add_assign(data_[j], data_[i]);
@@ -119,21 +121,26 @@ class FenwickTree {
   using Storage = typename Adapter::Storage;
 
   void add_storage(int p, const Storage& x) {
-    for (int i = p + 1; i <= n_; i += i & -i) Adapter::add_assign(data_[i], x);
+    for (int i = p + 1; i <= n_; i += i & -i) {
+      Adapter::add_assign(data_[i], x);
+    }
   }
 
   Storage get_storage(int p) const {
     int i = p + 1;
     int lca = i - (i & -i);
     Storage sub{};
-    for (int j = i - 1; j > lca; j -= j & -j)
+    for (int j = i - 1; j > lca; j -= j & -j) {
       Adapter::add_assign(sub, data_[j]);
+    }
     return Adapter::sub_val(data_[i], sub);
   }
 
   Storage prefix_sum(int r) const {
     Storage s{};
-    for (int i = r; i > 0; i -= i & -i) Adapter::add_assign(s, data_[i]);
+    for (int i = r; i > 0; i -= i & -i) {
+      Adapter::add_assign(s, data_[i]);
+    }
     return s;
   }
 

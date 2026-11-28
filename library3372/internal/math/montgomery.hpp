@@ -21,7 +21,9 @@ class Montgomery32 {
         one_((unsigned int)((1ULL << 32) % mod)),
         r2_((unsigned int)((((unsigned __int128)1) << 64) % mod)) {
     assert((mod & 1U) == 1U);
-    for (int i = 0; i < 4; ++i) inv_ *= 2U - mod_ * inv_;
+    for (int i = 0; i < 4; ++i) {
+      inv_ *= 2U - mod_ * inv_;
+    }
   }
 
   constexpr unsigned int mod() const { return mod_; }
@@ -67,7 +69,7 @@ class Montgomery32 {
   constexpr unsigned int pow(unsigned int base, unsigned long long exp) const {
     unsigned int res = one_;
     while (exp > 0) {
-      if (exp & 1ULL) res = mul(res, base);
+      if ((exp & 1ULL) != 0ULL) res = mul(res, base);
       base = mul(base, base);
       exp >>= 1;
     }
@@ -96,9 +98,13 @@ class Montgomery64 {
       : mod_(mod), inv_(mod), one_(0), r2_(0) {
     assert((mod & 1ULL) == 1ULL);
     one_ = (-mod_) % mod_;
-    for (int i = 0; i < 5; ++i) inv_ *= 2ULL - mod_ * inv_;
+    for (int i = 0; i < 5; ++i) {
+      inv_ *= 2ULL - mod_ * inv_;
+    }
     r2_ = add(one_, one_);
-    for (int i = 0; i < 6; ++i) r2_ = mul(r2_, r2_);
+    for (int i = 0; i < 6; ++i) {
+      r2_ = mul(r2_, r2_);
+    }
   }
 
   constexpr unsigned long long mod() const { return mod_; }
@@ -150,7 +156,7 @@ class Montgomery64 {
                                    unsigned long long exp) const {
     unsigned long long res = one_;
     while (exp > 0) {
-      if (exp & 1ULL) res = mul(res, base);
+      if ((exp & 1ULL) != 0ULL) res = mul(res, base);
       base = mul(base, base);
       exp >>= 1;
     }

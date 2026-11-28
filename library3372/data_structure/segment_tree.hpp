@@ -44,7 +44,9 @@ class SegmentTree {
     data_.resize(size_, e_val);
     data_.insert(data_.end(), a.begin(), a.end());
     if (n_ == size_) {
-      for (unsigned int i = (unsigned int)size_ - 1; i >= 1; --i) update(i);
+      for (unsigned int i = (unsigned int)size_ - 1; i >= 1; --i) {
+        update(i);
+      }
     } else {
       data_.resize((unsigned long long)size_ * 2, e_val);
       unsigned int l = (unsigned int)size_;
@@ -52,7 +54,9 @@ class SegmentTree {
       while (l > 1) {
         l >>= 1;
         r = (r + 1) >> 1;
-        for (unsigned int i = r; i-- > l;) update(i);
+        for (unsigned int i = r; i-- > l;) {
+          update(i);
+        }
       }
     }
   }

@@ -220,7 +220,7 @@ template <long long m, bool HalfZero = false> void butterfly64(u64* a, int n) {
   constexpr u64 lim = lazy ? mod * 2ULL : mod;
   int h = std::countr_zero((u32)n);
 
-  if (h & 1) {
+  if ((h & 1) != 0) {
     int p = n >> 1;
     if constexpr (HalfZero) {
       std::memcpy(a + p, a, sizeof(u64) * (u32)p);
@@ -249,13 +249,17 @@ template <long long m, bool HalfZero = false> void butterfly64(u64* a, int n) {
   }
 
   if (h <= 12) {
-    for (; h >= 6; h -= 2) r4_fwd<m>(a, n, h, info.mont.one());
+    for (; h >= 6; h -= 2) {
+      r4_fwd<m>(a, n, h, info.mont.one());
+    }
     if (h >= 4) r4_fwd<m, 4>(a, n, 4, info.mont.one());
     if (h >= 2) r4_fwd<m, 1>(a, n, 2, info.mont.one());
     return;
   }
 
-  for (; h > 12; h -= 2) r4_fwd<m>(a, n, h, info.mont.one());
+  for (; h > 12; h -= 2) {
+    r4_fwd<m>(a, n, h, info.mont.one());
+  }
 
   u64 one = info.mont.one();
   u64 w_init[6] = {one, one, one, one, one, one};
@@ -298,8 +302,10 @@ void butterfly_inv64(u64* a, const u64* b, int n) {
     pw_mul<m, SameInput>(a, b, n);
     if (2 <= log_n) r4_inv<m, 1>(a, n, 2, info.mont.one());
     if (4 <= log_n) r4_inv<m, 4>(a, n, 4, info.mont.one());
-    for (h = 6; h <= log_n; h += 2) r4_inv<m>(a, n, h, info.mont.one());
-    if (log_n & 1) {
+    for (h = 6; h <= log_n; h += 2) {
+      r4_inv<m>(a, n, h, info.mont.one());
+    }
+    if ((log_n & 1) != 0) {
       int p = n >> 1;
       for (int i = 0; i < p; ++i) {
         u64 x = a[i], y = a[i + p];
@@ -332,8 +338,10 @@ void butterfly_inv64(u64* a, const u64* b, int n) {
     }
   }
 
-  for (h = 14; h <= log_n; h += 2) r4_inv<m>(a, n, h, info.mont.one());
-  if (log_n & 1) {
+  for (h = 14; h <= log_n; h += 2) {
+    r4_inv<m>(a, n, h, info.mont.one());
+  }
+  if ((log_n & 1) != 0) {
     int p = n >> 1;
     for (int i = 0; i < p; ++i) {
       u64 x = a[i], y = a[i + p];
@@ -383,7 +391,9 @@ template <long long m, typename Transform>
 void ntt_scale_out64(const unsigned long long* src, int n,
                      unsigned long long factor, Transform&& transform) {
   const auto& mont = ntt_info64<m>.mont;
-  for (int i = 0; i < n; ++i) transform(i, mont.mul(src[i], factor));
+  for (int i = 0; i < n; ++i) {
+    transform(i, mont.mul(src[i], factor));
+  }
 }
 
 }  // namespace library3372::internal
