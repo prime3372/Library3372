@@ -40,7 +40,9 @@ std::vector<int> naive_sieve(int n) {
   is_p[1] = false;
   for (int i = 2; (long long)i * i <= n; ++i) {
     if (!is_p[i]) continue;
-    for (int j = i * i; j <= n; j += i) is_p[j] = false;
+    for (int j = i * i; j <= n; j += i) {
+      is_p[j] = false;
+    }
   }
   std::vector<int> res;
   for (int i = 2; i <= n; ++i) {

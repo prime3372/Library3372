@@ -71,7 +71,9 @@ void verify_factorization(long long n) {
     assert(p > prev);
     assert(e >= 1);
     assert(is_prime(p));
-    for (int i = 0; i < e; ++i) prod *= (unsigned long long)p;
+    for (int i = 0; i < e; ++i) {
+      prod *= (unsigned long long)p;
+    }
     prev = p;
   }
   assert(prod == (unsigned long long)n);
@@ -126,10 +128,14 @@ void test_special_cases() {
       341550071728321LL,
       3825123056546413051LL,
   };
-  for (long long x : special) verify_factorization(x);
+  for (long long x : special) {
+    verify_factorization(x);
+  }
 
   // Large semiprimes near 10^18 and near LLONG_MAX
-  for (int i = 0; i < 10; ++i) verify_factorization(999381247093216751LL);
+  for (int i = 0; i < 10; ++i) {
+    verify_factorization(999381247093216751LL);
+  }
 
   // Large primes and near LLONG_MAX
   verify_factorization((1LL << 61) - 1);
@@ -166,7 +172,9 @@ void test_random_and_semiprimes(std::mt19937_64& rng) {
   primes.reserve(20);
   while ((int)primes.size() < 20) {
     long long p = p_dist(rng) | 1LL;
-    while (p <= 3037000499LL && !is_prime(p)) p += 2;
+    while (p <= 3037000499LL && !is_prime(p)) {
+      p += 2;
+    }
     if (p <= 3037000499LL) primes.push_back(p);
   }
   for (int i = 0; i < (int)primes.size(); ++i) {

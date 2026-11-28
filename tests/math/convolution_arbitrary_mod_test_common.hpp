@@ -10,8 +10,8 @@
 #include <algorithm>
 #include <cassert>
 #include <climits>
+#include <concepts>
 #include <random>
-#include <type_traits>
 #include <utility>
 #include <vector>
 
@@ -19,7 +19,7 @@
 #include "library3372/math/dynamic_modint.hpp"
 #include "library3372/math/static_modint.hpp"
 
-namespace {
+namespace library3372_test {
 
 using library3372::convolution_arbitrary_mod;
 using library3372::DynamicModInt;
@@ -67,8 +67,12 @@ std::vector<T> naive_convolution_arbitrary_mod(const std::vector<T>& a,
 template <int m> void test_static_pair(std::mt19937_64& rng, int n, int k) {
   std::uniform_int_distribution<int> dist(0, m - 1);
   std::vector<StaticModInt<m>> a(n), b(k);
-  for (int i = 0; i < n; ++i) a[i] = StaticModInt<m>::raw(dist(rng));
-  for (int i = 0; i < k; ++i) b[i] = StaticModInt<m>::raw(dist(rng));
+  for (int i = 0; i < n; ++i) {
+    a[i] = StaticModInt<m>::raw(dist(rng));
+  }
+  for (int i = 0; i < k; ++i) {
+    b[i] = StaticModInt<m>::raw(dist(rng));
+  }
   assert(convolution_arbitrary_mod(a, b) ==
          naive_convolution_arbitrary_mod(a, b, m));
   if (n <= 1024) {
@@ -82,8 +86,12 @@ void test_dynamic_pair(std::mt19937_64& rng, int mod, int n, int k) {
   DynamicModInt<id>::set_mod(mod);
   std::uniform_int_distribution<int> dist(0, mod - 1);
   std::vector<DynamicModInt<id>> a(n), b(k);
-  for (int i = 0; i < n; ++i) a[i] = DynamicModInt<id>::raw(dist(rng));
-  for (int i = 0; i < k; ++i) b[i] = DynamicModInt<id>::raw(dist(rng));
+  for (int i = 0; i < n; ++i) {
+    a[i] = DynamicModInt<id>::raw(dist(rng));
+  }
+  for (int i = 0; i < k; ++i) {
+    b[i] = DynamicModInt<id>::raw(dist(rng));
+  }
   assert(convolution_arbitrary_mod(a, b) ==
          naive_convolution_arbitrary_mod(a, b, mod));
   if (n <= 1024) {
@@ -96,7 +104,7 @@ template <int m, typename T>
 void test_integer_pair(std::mt19937_64& rng, int n, int k) {
   std::vector<T> a(n), b(k);
   for (int i = 0; i < n; ++i) {
-    if constexpr (std::is_same_v<T, bool>) {
+    if constexpr (std::same_as<T, bool>) {
       a[i] = (rng() & 1ULL) != 0;
     } else if constexpr (library3372::internal::is_signed_integer_v<T>) {
       long long r = (long long)(rng() % (unsigned long long)(3LL * m));
@@ -108,7 +116,7 @@ void test_integer_pair(std::mt19937_64& rng, int n, int k) {
     }
   }
   for (int i = 0; i < k; ++i) {
-    if constexpr (std::is_same_v<T, bool>) {
+    if constexpr (std::same_as<T, bool>) {
       b[i] = (rng() & 1ULL) != 0;
     } else if constexpr (library3372::internal::is_signed_integer_v<T>) {
       long long r = (long long)(rng() % (unsigned long long)(3LL * m));
@@ -263,8 +271,12 @@ inline void run_convolution_arbitrary_mod_tests() {
     for (auto [n, k] : std::vector<std::pair<int, int>>{
              {1, 1}, {1, 70}, {60, 60}, {61, 61}, {129, 130}, {256, 257}}) {
       std::vector<long long> a(n), b(k);
-      for (int i = 0; i < n; ++i) a[i] = (long long)rng();
-      for (int i = 0; i < k; ++i) b[i] = (long long)rng();
+      for (int i = 0; i < n; ++i) {
+        a[i] = (long long)rng();
+      }
+      for (int i = 0; i < k; ++i) {
+        b[i] = (long long)rng();
+      }
       assert(convolution_arbitrary_mod(a, b, mod) ==
              naive_convolution_arbitrary_mod(a, b, mod));
       assert(convolution_arbitrary_mod(a, a, mod) ==
@@ -281,6 +293,6 @@ inline void run_convolution_arbitrary_mod_tests() {
   }
 }
 
-}  // namespace
+}  // namespace library3372_test
 
 #endif  // LIBRARY3372_TESTS_MATH_CONVOLUTION_ARBITRARY_MOD_TEST_COMMON_HPP_

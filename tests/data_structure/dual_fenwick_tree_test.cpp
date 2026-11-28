@@ -8,6 +8,7 @@
 
 #include <cassert>
 #include <cmath>
+#include <concepts>
 #include <limits>
 #include <random>
 #include <type_traits>
@@ -65,9 +66,9 @@ static_assert(!CanInstantiate<MissingSub>);
 static_assert(!CanInstantiate<NoDefaultGroup>);
 
 template <typename T> T wrap_add(T a, T b) {
-  if constexpr (std::is_same_v<T, __int128>) {
+  if constexpr (std::same_as<T, __int128>) {
     return (T)((unsigned __int128)a + (unsigned __int128)b);
-  } else if constexpr (std::is_integral_v<T> && std::is_signed_v<T>) {
+  } else if constexpr (std::signed_integral<T>) {
     using U = std::make_unsigned_t<T>;
     return (T)(U)((U)a + (U)b);
   } else {
@@ -79,7 +80,9 @@ template <typename T>
 void verify_state(const DualFenwickTree<T>& fw, const std::vector<T>& a) {
   int n = (int)a.size();
   assert(fw.size() == n);
-  for (int i = 0; i < n; ++i) assert(fw.get(i) == a[i]);
+  for (int i = 0; i < n; ++i) {
+    assert(fw.get(i) == a[i]);
+  }
 }
 
 template <typename T> void test_integer_type(std::mt19937_64& rng) {
@@ -94,7 +97,9 @@ template <typename T> void test_integer_type(std::mt19937_64& rng) {
 
   for (int n : {0, 1, 2, 3, 4, 7, 8, 9, 15, 16, 17, 32, 33}) {
     std::vector<T> a(n);
-    for (int i = 0; i < n; ++i) a[i] = (T)rng();
+    for (int i = 0; i < n; ++i) {
+      a[i] = (T)rng();
+    }
     DualFenwickTree<T> fw(a);
     verify_state(fw, a);
 
@@ -110,7 +115,9 @@ template <typename T> void test_integer_type(std::mt19937_64& rng) {
         if (l > r) std::swap(l, r);
         T x = (T)rng();
         fw.add(l, r, x);
-        for (int i = l; i < r; ++i) a[i] = wrap_add(a[i], x);
+        for (int i = l; i < r; ++i) {
+          a[i] = wrap_add(a[i], x);
+        }
       } else if (kind == 1) {
         int p = (int)(rng() % (unsigned int)n);
         T x = (T)rng();
@@ -135,7 +142,9 @@ void test_exhaustive_ranges() {
     for (int l = 0; l <= n; ++l) {
       for (int r = l; r <= n; ++r) {
         fw.add(l, r, v);
-        for (int i = l; i < r; ++i) a[i] += v;
+        for (int i = l; i < r; ++i) {
+          a[i] += v;
+        }
         ++v;
       }
     }
@@ -160,7 +169,9 @@ void test_modint_and_custom_struct(std::mt19937_64& rng) {
   {
     int n = 25;
     std::vector<Mint> a(n);
-    for (int i = 0; i < n; ++i) a[i] = Mint(rng());
+    for (int i = 0; i < n; ++i) {
+      a[i] = Mint(rng());
+    }
     DualFenwickTree<Mint> fw(a);
     for (int step = 0; step < 30; ++step) {
       int l = (int)(rng() % (unsigned int)(n + 1));
@@ -168,7 +179,9 @@ void test_modint_and_custom_struct(std::mt19937_64& rng) {
       if (l > r) std::swap(l, r);
       Mint x(rng());
       fw.add(l, r, x);
-      for (int i = l; i < r; ++i) a[i] += x;
+      for (int i = l; i < r; ++i) {
+        a[i] += x;
+      }
     }
     verify_state(fw, a);
   }
@@ -178,10 +191,14 @@ void test_modint_and_custom_struct(std::mt19937_64& rng) {
   {
     int n = 20;
     std::vector<DMint> a(n);
-    for (int i = 0; i < n; ++i) a[i] = DMint(rng());
+    for (int i = 0; i < n; ++i) {
+      a[i] = DMint(rng());
+    }
     DualFenwickTree<DMint> fw(a);
     fw.add(3, 18, DMint(987654321));
-    for (int i = 3; i < 18; ++i) a[i] += DMint(987654321);
+    for (int i = 3; i < 18; ++i) {
+      a[i] += DMint(987654321);
+    }
     fw.set(10, DMint(7));
     a[10] = DMint(7);
     verify_state(fw, a);
@@ -196,7 +213,9 @@ void test_modint_and_custom_struct(std::mt19937_64& rng) {
     DualFenwickTree<Vec2> fw(a);
     Vec2 d{123, -456};
     fw.add(2, 17, d);
-    for (int i = 2; i < 17; ++i) a[i] += d;
+    for (int i = 2; i < 17; ++i) {
+      a[i] += d;
+    }
     verify_state(fw, a);
   }
 }
@@ -218,7 +237,9 @@ void test_random_large(std::mt19937_64& rng) {
         if (l > r) std::swap(l, r);
         long long x = (long long)(rng() % 2000001ULL) - 1000000LL;
         fw.add(l, r, x);
-        for (int i = l; i < r; ++i) a[i] += x;
+        for (int i = l; i < r; ++i) {
+          a[i] += x;
+        }
       } else if (kind == 2) {
         int p = pos_dist(rng);
         long long x = (long long)(rng() % 2000001ULL) - 1000000LL;

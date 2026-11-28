@@ -82,8 +82,12 @@ void test_all_types_and_boundaries() {
   test_small_type<short>();
   test_small_type<unsigned short>();
 
-  for (int v = 0; v <= 10000; ++v) check_isqrt(v);
-  for (unsigned int v = 0; v <= 10000; ++v) check_isqrt(v);
+  for (int v = 0; v <= 10000; ++v) {
+    check_isqrt(v);
+  }
+  for (unsigned int v = 0; v <= 10000; ++v) {
+    check_isqrt(v);
+  }
 
   // Around 16-bit, 32-bit, 53-bit, 64-bit, 128-bit boundaries
   for (long long k : {46340LL, 46341LL, 65535LL, 65536LL, 3037000499LL}) {

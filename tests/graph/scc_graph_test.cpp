@@ -36,7 +36,9 @@ void verify_ids_only(int n, const std::vector<std::pair<int, int>>& edges,
   // Check exact mutual reachability when n is small enough for O(V(V + E)).
   if (n <= 200) {
     std::vector<std::vector<int>> adj(n);
-    for (const auto& [u, v] : edges) adj[u].push_back(v);
+    for (const auto& [u, v] : edges) {
+      adj[u].push_back(v);
+    }
 
     std::vector<std::vector<char>> reach(n, std::vector<char>(n, 0));
     std::queue<int> q;
@@ -86,7 +88,9 @@ void verify_scc(int n, const std::vector<std::pair<int, int>>& edges,
       if (i > 0) assert(comp[i - 1] < comp[i]);
     }
   }
-  for (int v = 0; v < n; ++v) assert(seen[v] == 1);
+  for (int v = 0; v < n; ++v) {
+    assert(seen[v] == 1);
+  }
 }
 
 void test_empty_and_single() {
@@ -123,7 +127,9 @@ void test_empty_and_single() {
 void test_incremental_and_copy_move() {
   SccGraph g(4);
   std::vector<std::pair<int, int>> edges = {{0, 1}, {2, 3}};
-  for (const auto& [u, v] : edges) g.add_edge(u, v);
+  for (const auto& [u, v] : edges) {
+    g.add_edge(u, v);
+  }
   g.build_ids();
   verify_ids_only(4, edges, g);
   g.build();
@@ -208,7 +214,9 @@ void test_special_shapes() {
     g.build();
     verify_scc(n, edges, g);
     assert(g.count_groups() == n);
-    for (int i = 0; i < n; ++i) assert(g.ids()[i] == i);
+    for (int i = 0; i < n; ++i) {
+      assert(g.ids()[i] == i);
+    }
   }
   {
     constexpr int n = 20000;
@@ -222,7 +230,9 @@ void test_special_shapes() {
     g.build();
     verify_scc(n, edges, g);
     assert(g.count_groups() == n);
-    for (int i = 0; i < n; ++i) assert(g.ids()[i] == n - 1 - i);
+    for (int i = 0; i < n; ++i) {
+      assert(g.ids()[i] == n - 1 - i);
+    }
   }
   // Single large cycle
   {

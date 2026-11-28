@@ -175,7 +175,9 @@ void test_special_shapes() {
     assert(ts.satisfiable());
     const auto& ans = ts.answer();
     assert((int)ans.size() == n);
-    for (int i = 0; i < n; ++i) assert(ans[i]);
+    for (int i = 0; i < n; ++i) {
+      assert(ans[i]);
+    }
     assert(satisfies_all(ans, clauses));
   }
 
@@ -183,12 +185,16 @@ void test_special_shapes() {
   {
     constexpr int n = 20000;
     TwoSat ts(n);
-    for (int i = 0; i + 1 < n; ++i) ts.add_clause(i, false, i + 1, true);
+    for (int i = 0; i + 1 < n; ++i) {
+      ts.add_clause(i, false, i + 1, true);
+    }
     ts.add_clause(n - 1, false, n - 1, false);
     assert(ts.satisfiable());
     const auto& ans = ts.answer();
     assert((int)ans.size() == n);
-    for (int i = 0; i < n; ++i) assert(!ans[i]);
+    for (int i = 0; i < n; ++i) {
+      assert(!ans[i]);
+    }
   }
 
   // Contradictory cycle of equivalences with odd negations
@@ -236,7 +242,9 @@ void test_random_planted(std::mt19937_64& rng, int n, int m) {
   std::uniform_int_distribution<int> bdist(0, 1);
 
   std::vector<bool> planted(n);
-  for (int i = 0; i < n; ++i) planted[i] = bdist(rng) != 0;
+  for (int i = 0; i < n; ++i) {
+    planted[i] = bdist(rng) != 0;
+  }
 
   TwoSat ts(n);
   std::vector<Clause> clauses;

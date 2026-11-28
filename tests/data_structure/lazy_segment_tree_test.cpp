@@ -13,6 +13,7 @@
 #include <limits>
 #include <random>
 #include <string>
+#include <string_view>
 #include <type_traits>
 #include <utility>
 #include <vector>
@@ -199,7 +200,9 @@ void verify_all_ranges(
   assert(seg.size() == n);
 
   S total = (S)e();
-  for (int i = 0; i < n; ++i) total = (S)op(total, a[i]);
+  for (int i = 0; i < n; ++i) {
+    total = (S)op(total, a[i]);
+  }
   assert(seg.all_prod() == total);
 
   for (int l = 0; l <= n; ++l) {
@@ -209,7 +212,9 @@ void verify_all_ranges(
       if (r < n) acc = (S)op(acc, a[r]);
     }
   }
-  for (int i = 0; i < n; ++i) assert(seg.get(i) == a[i]);
+  for (int i = 0; i < n; ++i) {
+    assert(seg.get(i) == a[i]);
+  }
 }
 
 void test_empty_and_small_exhaustive(std::mt19937_64& rng) {
@@ -235,7 +240,9 @@ void test_empty_and_small_exhaustive(std::mt19937_64& rng) {
   std::uniform_int_distribution<int> val_dist(0, 998244352);
   for (int n = 0; n <= 33; ++n) {
     std::vector<SumLen> a(n);
-    for (int i = 0; i < n; ++i) a[i] = {Mint(val_dist(rng)), 1};
+    for (int i = 0; i < n; ++i) {
+      a[i] = {Mint(val_dist(rng)), 1};
+    }
 
     LazySegmentTree<SumLen, sum_op, sum_e, Affine, aff_mapping_val,
                     aff_composition, aff_id>
@@ -261,7 +268,9 @@ void test_empty_and_small_exhaustive(std::mt19937_64& rng) {
         if (l > r) std::swap(l, r);
         Affine f = {Mint(val_dist(rng)), Mint(val_dist(rng))};
         seg.apply(l, r, f);
-        for (int i = l; i < r; ++i) a[i] = aff_mapping_ref(f, a[i]);
+        for (int i = l; i < r; ++i) {
+          a[i] = aff_mapping_ref(f, a[i]);
+        }
       } else if (kind == 1) {
         int p = (int)(rng() % (unsigned int)n);
         Affine f = {Mint(val_dist(rng)), Mint(val_dist(rng))};
@@ -290,24 +299,32 @@ void test_binary_search_exhaustive(std::mt19937_64& rng) {
   std::uniform_int_distribution<long long> val_dist(0, 4);
   for (int n = 0; n <= 33; ++n) {
     std::vector<long long> a(n);
-    for (int i = 0; i < n; ++i) a[i] = val_dist(rng);
+    for (int i = 0; i < n; ++i) {
+      a[i] = val_dist(rng);
+    }
     LazySegmentTree<long long, max_op, max_e, long long, add_map, add_comp,
                     add_id>
         seg(a);
 
     auto check_all = [&]() {
       long long max_v = 0;
-      for (long long v : a) max_v = std::max(max_v, v);
+      for (long long v : a) {
+        max_v = std::max(max_v, v);
+      }
       for (long long limit = 0; limit <= max_v + 1; ++limit) {
         auto pred = [limit](long long s) { return s <= limit; };
         for (int l = 0; l <= n; ++l) {
           int expected_r = l;
-          while (expected_r < n && a[expected_r] <= limit) ++expected_r;
+          while (expected_r < n && a[expected_r] <= limit) {
+            ++expected_r;
+          }
           assert(seg.max_right(l, pred) == expected_r);
         }
         for (int r = 0; r <= n; ++r) {
           int expected_l = r;
-          while (expected_l > 0 && a[expected_l - 1] <= limit) --expected_l;
+          while (expected_l > 0 && a[expected_l - 1] <= limit) {
+            --expected_l;
+          }
           assert(seg.min_left(r, pred) == expected_l);
         }
       }
@@ -320,7 +337,9 @@ void test_binary_search_exhaustive(std::mt19937_64& rng) {
       if (l > r) std::swap(l, r);
       long long d = val_dist(rng);
       seg.apply(l, r, d);
-      for (int i = l; i < r; ++i) a[i] += d;
+      for (int i = l; i < r; ++i) {
+        a[i] += d;
+      }
       check_all();
     }
   }
@@ -354,8 +373,8 @@ void test_callable_variants() {
 
 void test_non_commutative_and_non_default_constructible() {
   std::vector<std::string> words = {"ab", "Cd", "eFg", "H", "ij", "KlMn", "op"};
-  constexpr auto str_op = [](const std::string& a, const std::string& b) {
-    return a + b;
+  constexpr auto str_op = [](std::string_view a, std::string_view b) {
+    return std::string(a) + std::string(b);
   };
   constexpr auto str_e = []() { return std::string(); };
   constexpr auto toggle_map = [](bool f, std::string s) {
@@ -379,15 +398,19 @@ void test_non_commutative_and_non_default_constructible() {
   verify_all_ranges(seg_str, words);
 
   seg_str.apply(1, 5, true);
-  for (int i = 1; i < 5; ++i) words[i] = toggle_map(true, words[i]);
+  for (int i = 1; i < 5; ++i) {
+    words[i] = toggle_map(true, words[i]);
+  }
   seg_str.apply(3, 7, true);
-  for (int i = 3; i < 7; ++i) words[i] = toggle_map(true, words[i]);
+  for (int i = 3; i < 7; ++i) {
+    words[i] = toggle_map(true, words[i]);
+  }
   seg_str.apply(2, true);
   words[2] = toggle_map(true, words[2]);
   verify_all_ranges(seg_str, words);
 
   for (int limit = 0; limit <= 20; ++limit) {
-    auto len_pred = [limit](const std::string& s) {
+    auto len_pred = [limit](std::string_view s) {
       return (int)s.size() <= limit;
     };
     for (int l = 0; l <= (int)words.size(); ++l) {
@@ -413,13 +436,17 @@ void test_non_commutative_and_non_default_constructible() {
   }
 
   std::vector<NoDefaultS> nd;
-  for (int i = 1; i <= 17; ++i) nd.emplace_back(i * 11 - 5, 1);
+  for (int i = 1; i <= 17; ++i) {
+    nd.emplace_back(i * 11 - 5, 1);
+  }
   LazySegmentTree<NoDefaultS, nd_op, nd_e, NoDefaultF, nd_mapping,
                   nd_composition, nd_id>
       seg_nd(nd);
   verify_all_ranges(seg_nd, nd);
   seg_nd.apply(2, 13, NoDefaultF(0x55));
-  for (int i = 2; i < 13; ++i) nd[i] = nd_mapping(NoDefaultF(0x55), nd[i]);
+  for (int i = 2; i < 13; ++i) {
+    nd[i] = nd_mapping(NoDefaultF(0x55), nd[i]);
+  }
   seg_nd.set(7, NoDefaultS(999, 1));
   nd[7] = NoDefaultS(999, 1);
   verify_all_ranges(seg_nd, nd);
@@ -443,7 +470,9 @@ void test_bool_monoid() {
   assert(seg_and.min_left(6, [](bool x) { return x; }) == 3);
 
   seg_and.apply(2, 5, true);
-  for (int i = 2; i < 5; ++i) b1[i] = true;
+  for (int i = 2; i < 5; ++i) {
+    b1[i] = true;
+  }
   verify_all_ranges(seg_and, b1);
   assert(seg_and.max_right(0, [](bool x) { return x; }) == 6);
 
@@ -488,7 +517,9 @@ void test_random_large(std::mt19937_64& rng) {
   std::uniform_int_distribution<int> val_dist(0, 998244352);
   for (int n : {63, 64, 65, 255, 256, 257, 1023, 1024, 1025}) {
     std::vector<SumLen> a(n);
-    for (int i = 0; i < n; ++i) a[i] = {Mint(val_dist(rng)), 1};
+    for (int i = 0; i < n; ++i) {
+      a[i] = {Mint(val_dist(rng)), 1};
+    }
     LazySegmentTree<SumLen, sum_op, sum_e, Affine, aff_mapping_ref,
                     aff_composition, aff_id>
         seg(a);
@@ -503,7 +534,9 @@ void test_random_large(std::mt19937_64& rng) {
         if (l > r) std::swap(l, r);
         Affine f = {Mint(val_dist(rng)), Mint(val_dist(rng))};
         seg.apply(l, r, f);
-        for (int i = l; i < r; ++i) a[i] = aff_mapping_ref(f, a[i]);
+        for (int i = l; i < r; ++i) {
+          a[i] = aff_mapping_ref(f, a[i]);
+        }
       } else if (kind == 1) {
         int p = pos_dist(rng);
         Affine f = {Mint(val_dist(rng)), Mint(val_dist(rng))};
@@ -522,12 +555,16 @@ void test_random_large(std::mt19937_64& rng) {
         int r = bound_dist(rng);
         if (l > r) std::swap(l, r);
         SumLen expected = sum_e();
-        for (int i = l; i < r; ++i) expected = sum_op(expected, a[i]);
+        for (int i = l; i < r; ++i) {
+          expected = sum_op(expected, a[i]);
+        }
         assert(seg.prod(l, r) == expected);
       }
     }
     SumLen expected_all = sum_e();
-    for (int i = 0; i < n; ++i) expected_all = sum_op(expected_all, a[i]);
+    for (int i = 0; i < n; ++i) {
+      expected_all = sum_op(expected_all, a[i]);
+    }
     assert(seg.all_prod() == expected_all);
   }
 }
@@ -544,7 +581,9 @@ void test_random_binary_search_medium(std::mt19937_64& rng) {
   std::uniform_int_distribution<long long> val_dist(0, 100);
   for (int n : {100, 511, 512, 513}) {
     std::vector<long long> a(n);
-    for (int i = 0; i < n; ++i) a[i] = val_dist(rng);
+    for (int i = 0; i < n; ++i) {
+      a[i] = val_dist(rng);
+    }
     LazySegmentTree<long long, max_op, max_e, long long, add_map, add_comp,
                     add_id>
         seg(a);
@@ -559,7 +598,9 @@ void test_random_binary_search_medium(std::mt19937_64& rng) {
         if (l > r) std::swap(l, r);
         long long d = val_dist(rng);
         seg.apply(l, r, d);
-        for (int i = l; i < r; ++i) a[i] += d;
+        for (int i = l; i < r; ++i) {
+          a[i] += d;
+        }
         max_possible += d;
       } else if (kind == 1) {
         int p = pos_dist(rng);
@@ -571,7 +612,9 @@ void test_random_binary_search_medium(std::mt19937_64& rng) {
         std::uniform_int_distribution<long long> lim_dist(0, max_possible);
         long long limit = lim_dist(rng);
         int r = l;
-        while (r < n && a[r] <= limit) ++r;
+        while (r < n && a[r] <= limit) {
+          ++r;
+        }
         assert(seg.max_right(l, [limit](long long x) { return x <= limit; }) ==
                r);
       } else {
@@ -579,7 +622,9 @@ void test_random_binary_search_medium(std::mt19937_64& rng) {
         std::uniform_int_distribution<long long> lim_dist(0, max_possible);
         long long limit = lim_dist(rng);
         int l = r;
-        while (l > 0 && a[l - 1] <= limit) --l;
+        while (l > 0 && a[l - 1] <= limit) {
+          --l;
+        }
         assert(seg.min_left(r, [limit](long long x) { return x <= limit; }) ==
                l);
       }

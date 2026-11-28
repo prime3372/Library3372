@@ -11,7 +11,7 @@
 #include "tests/string/suffix_array_test_common.hpp"
 
 int main() {
-  run_all_suffix_array_tests();
+  library3372_test::run_all_suffix_array_tests();
   return 0;
 }
 

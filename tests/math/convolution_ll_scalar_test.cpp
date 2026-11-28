@@ -11,7 +11,7 @@
 #include "tests/math/convolution_ll_test_common.hpp"
 
 int main() {
-  run_all_convolution_ll_tests();
+  library3372_test::run_all_convolution_ll_tests();
   return 0;
 }
 

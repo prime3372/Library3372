@@ -8,6 +8,7 @@
 
 #include <cassert>
 #include <climits>
+#include <concepts>
 #include <numeric>
 #include <random>
 #include <sstream>
@@ -180,7 +181,9 @@ template <int m> void test_modulus_boundaries() {
       "-9223372036854775808 9223372036854775807 "
       "18446744073709551615 +18446744073709551615");
   Mint in[12];
-  for (int i = 0; i < 12; ++i) iss >> in[i];
+  for (int i = 0; i < 12; ++i) {
+    iss >> in[i];
+  }
   assert(in[0] == Mint(0));
   assert(in[1] == Mint(1));
   assert(in[2] == Mint(-1));
@@ -200,7 +203,9 @@ template <int m> void test_modulus_boundaries() {
   std::istringstream iss_loop("10 20 30");
   int count = 0;
   Mint val;
-  while (iss_loop >> val) ++count;
+  while (iss_loop >> val) {
+    ++count;
+  }
   assert(count == 3);
   assert(val == Mint(30));
 }
@@ -245,7 +250,9 @@ template <int m> void test_random(std::mt19937_64& rng, int iterations) {
 
     long long e = exp_dist(rng);
     long long p = 1 % m;
-    for (long long k = 0; k < e; ++k) p = (p * mx.val()) % m;
+    for (long long k = 0; k < e; ++k) {
+      p = (p * mx.val()) % m;
+    }
     assert(mx.pow(e).val() == (int)p);
   }
 }
@@ -256,8 +263,8 @@ void test_type_constraints() {
   static_assert(sizeof(StaticModInt<1>) == sizeof(unsigned int));
   static_assert(sizeof(StaticModInt<998244353>) == sizeof(unsigned int));
   static_assert(sizeof(StaticModInt<INT_MAX>) == sizeof(unsigned int));
-  static_assert(std::is_same_v<decltype(Mint::mod()), int>);
-  static_assert(std::is_same_v<decltype(std::declval<Mint>().val()), int>);
+  static_assert(std::same_as<decltype(Mint::mod()), int>);
+  static_assert(std::same_as<decltype(std::declval<Mint>().val()), int>);
 
   static_assert(std::is_constructible_v<Mint, bool>);
   static_assert(std::is_constructible_v<Mint, char>);

@@ -69,7 +69,9 @@ naive_enumerate_quotients(long long n) {
     long long x = r - 1;
     long long q = n / x;
     long long l = x;
-    while (l > 1 && n / (l - 1) == q) --l;
+    while (l > 1 && n / (l - 1) == q) {
+      --l;
+    }
     res.emplace_back(q, l, r);
     r = l;
   }
@@ -140,14 +142,20 @@ void test_random(std::mt19937_64& rng) {
   }
 
   std::uniform_int_distribution<long long> mid_dist(100001LL, 10000000LL);
-  for (int i = 0; i < 10; ++i) verify_quotients(mid_dist(rng));
+  for (int i = 0; i < 10; ++i) {
+    verify_quotients(mid_dist(rng));
+  }
 
   std::uniform_int_distribution<long long> u32_dist(10000001LL, 4294967295LL);
-  for (int i = 0; i < 5; ++i) verify_quotients(u32_dist(rng));
+  for (int i = 0; i < 5; ++i) {
+    verify_quotients(u32_dist(rng));
+  }
 
   std::uniform_int_distribution<long long> u64_dist(4294967296LL,
                                                     10000000000LL);
-  for (int i = 0; i < 3; ++i) verify_quotients(u64_dist(rng));
+  for (int i = 0; i < 3; ++i) {
+    verify_quotients(u64_dist(rng));
+  }
 }
 
 }  // namespace

@@ -75,7 +75,9 @@ void test_boundaries_and_special_cases() {
   // Carmichael numbers
   const long long carmichael[] = {561,  1105, 1729,  2465,  2821,
                                   6601, 8911, 41041, 62745, 63973};
-  for (long long x : carmichael) assert(!is_prime(x));
+  for (long long x : carmichael) {
+    assert(!is_prime(x));
+  }
 
   // Strong pseudoprimes to consecutive prime bases
   const long long sprp[] = {
@@ -88,7 +90,9 @@ void test_boundaries_and_special_cases() {
       341550071728321LL,
       3825123056546413051LL,
   };
-  for (long long x : sprp) assert(!is_prime(x));
+  for (long long x : sprp) {
+    assert(!is_prime(x));
+  }
 
   // Powers of two and Mersenne numbers
   assert(is_prime((1LL << 31) - 1));
@@ -112,7 +116,9 @@ void test_small_exhaustive() {
   sieve[1] = false;
   for (int i = 2; (long long)i * i <= limit; ++i) {
     if (!sieve[i]) continue;
-    for (int j = i * i; j <= limit; j += i) sieve[j] = false;
+    for (int j = i * i; j <= limit; j += i) {
+      sieve[j] = false;
+    }
   }
 
   for (int x = -100; x <= limit; ++x) {
@@ -142,7 +148,9 @@ void test_large_semiprimes(std::mt19937_64& rng) {
   std::uniform_int_distribution<long long> dist(1000000000LL, 3037000499LL);
   auto next_prime = [&](long long x) {
     x |= 1LL;
-    while (!trial_is_prime(x)) x += 2;
+    while (!trial_is_prime(x)) {
+      x += 2;
+    }
     return x;
   };
 

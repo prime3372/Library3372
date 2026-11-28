@@ -14,6 +14,7 @@
 #include <limits>
 #include <random>
 #include <string>
+#include <string_view>
 #include <type_traits>
 #include <utility>
 #include <vector>
@@ -143,10 +144,14 @@ void verify_all_ranges(const std::vector<S>& a) {
   const DisjointSparseTable<S, op, e> dst(a);
   int n = (int)a.size();
   assert(dst.size() == n);
-  for (int i = 0; i < n; ++i) assert(dst.get(i) == a[i]);
+  for (int i = 0; i < n; ++i) {
+    assert(dst.get(i) == a[i]);
+  }
 
   S total = (S)e();
-  for (int i = 0; i < n; ++i) total = (S)op(total, a[i]);
+  for (int i = 0; i < n; ++i) {
+    total = (S)op(total, a[i]);
+  }
   assert(dst.all_prod() == total);
 
   for (int l = 0; l <= n; ++l) {
@@ -204,14 +209,16 @@ void test_callable_variants() {
 
 void test_non_commutative_and_non_default_constructible() {
   std::vector<std::string> words = {"a", "bc", "def", "g", "hi", "jklm", "no"};
-  constexpr auto str_op = [](const std::string& a, const std::string& b) {
-    return a + b;
+  constexpr auto str_op = [](std::string_view a, std::string_view b) {
+    return std::string(a) + std::string(b);
   };
   constexpr auto str_e = []() { return std::string(); };
   verify_all_ranges<std::string, str_op, str_e>(words);
 
   std::vector<NoDefault> nd;
-  for (int i = 1; i <= 17; ++i) nd.emplace_back(i * 7 - 3);
+  for (int i = 1; i <= 17; ++i) {
+    nd.emplace_back(i * 7 - 3);
+  }
   verify_all_ranges<NoDefault, nodef_op, nodef_e>(nd);
 }
 
@@ -297,7 +304,9 @@ void test_random_large(std::mt19937_64& rng) {
     DisjointSparseTable<Mat2, mat_op, mat_e> dst(a);
 
     std::vector<Mat2> pref(n + 1, mat_e());
-    for (int i = 0; i < n; ++i) pref[i + 1] = mat_op(pref[i], a[i]);
+    for (int i = 0; i < n; ++i) {
+      pref[i + 1] = mat_op(pref[i], a[i]);
+    }
     // Note: Mat2 isn't invertible, so verify against naive for sampled queries.
     std::uniform_int_distribution<int> bound_dist(0, n);
     for (int q = 0; q < 200; ++q) {
@@ -305,7 +314,9 @@ void test_random_large(std::mt19937_64& rng) {
       int r = bound_dist(rng);
       if (l > r) std::swap(l, r);
       Mat2 expected = mat_e();
-      for (int i = l; i < r; ++i) expected = mat_op(expected, a[i]);
+      for (int i = l; i < r; ++i) {
+        expected = mat_op(expected, a[i]);
+      }
       assert(dst.prod(l, r) == expected);
     }
     assert(dst.all_prod() == pref[n]);

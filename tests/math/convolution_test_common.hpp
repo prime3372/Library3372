@@ -10,15 +10,15 @@
 #include <algorithm>
 #include <cassert>
 #include <climits>
+#include <concepts>
 #include <random>
-#include <type_traits>
 #include <utility>
 #include <vector>
 
 #include "library3372/math/convolution.hpp"
 #include "library3372/math/static_modint.hpp"
 
-namespace {
+namespace library3372_test {
 
 using library3372::convolution;
 using library3372::StaticModInt;
@@ -32,7 +32,7 @@ std::vector<T> naive_convolution_mod(const std::vector<T>& a,
   std::vector<T> c(n + k - 1);
   for (int i = 0; i < n; ++i) {
     for (int j = 0; j < k; ++j) {
-      if constexpr (std::is_same_v<T, StaticModInt<m>>) {
+      if constexpr (std::same_as<T, StaticModInt<m>>) {
         c[i + j] += a[i] * b[j];
       } else {
         unsigned int prod =
@@ -52,8 +52,12 @@ std::vector<T> naive_convolution_mod(const std::vector<T>& a,
 template <int m> void test_modint_pair(std::mt19937_64& rng, int n, int k) {
   std::uniform_int_distribution<int> dist(0, m - 1);
   std::vector<StaticModInt<m>> a(n), b(k);
-  for (int i = 0; i < n; ++i) a[i] = StaticModInt<m>::raw(dist(rng));
-  for (int i = 0; i < k; ++i) b[i] = StaticModInt<m>::raw(dist(rng));
+  for (int i = 0; i < n; ++i) {
+    a[i] = StaticModInt<m>::raw(dist(rng));
+  }
+  for (int i = 0; i < k; ++i) {
+    b[i] = StaticModInt<m>::raw(dist(rng));
+  }
   assert(convolution(a, b) == naive_convolution_mod<m>(a, b));
   if (n <= 1024) assert(convolution(a, a) == naive_convolution_mod<m>(a, a));
 }
@@ -62,7 +66,7 @@ template <int m, typename T>
 void test_integer_pair(std::mt19937_64& rng, int n, int k) {
   std::vector<T> a(n), b(k);
   for (int i = 0; i < n; ++i) {
-    if constexpr (std::is_same_v<T, bool>) {
+    if constexpr (std::same_as<T, bool>) {
       a[i] = (rng() & 1ULL) != 0;
     } else if constexpr (library3372::internal::is_signed_integer_v<T>) {
       long long r = (long long)(rng() % (unsigned long long)(3LL * m));
@@ -74,7 +78,7 @@ void test_integer_pair(std::mt19937_64& rng, int n, int k) {
     }
   }
   for (int i = 0; i < k; ++i) {
-    if constexpr (std::is_same_v<T, bool>) {
+    if constexpr (std::same_as<T, bool>) {
       b[i] = (rng() & 1ULL) != 0;
     } else if constexpr (library3372::internal::is_signed_integer_v<T>) {
       long long r = (long long)(rng() % (unsigned long long)(3LL * m));
@@ -267,6 +271,6 @@ inline void run_all_convolution_tests() {
   test_64bit_primes(rng);
 }
 
-}  // namespace
+}  // namespace library3372_test
 
 #endif  // LIBRARY3372_TESTS_MATH_CONVOLUTION_TEST_COMMON_HPP_
