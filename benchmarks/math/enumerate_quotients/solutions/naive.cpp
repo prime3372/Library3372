@@ -4,8 +4,8 @@
 // Author: prime3372
 // License: CC0 1.0 Universal
 
+#include <array>
 #include <iostream>
-#include <tuple>
 #include <vector>
 
 #include "library3372/internal/chrono/timer.hpp"
@@ -13,9 +13,8 @@
 
 namespace {
 
-std::vector<std::tuple<long long, long long, long long>> naive_enumerate(
-    long long n) {
-  std::vector<std::tuple<long long, long long, long long>> res;
+std::vector<std::array<long long, 3>> naive_enumerate(long long n) {
+  std::vector<std::array<long long, 3>> res;
   for (long long r = n + 1; r > 1;) {
     long long x = r - 1;
     long long q = n / x;
@@ -23,7 +22,7 @@ std::vector<std::tuple<long long, long long, long long>> naive_enumerate(
     while (l > 1 && n / (l - 1) == q) {
       --l;
     }
-    res.emplace_back(q, l, r);
+    res.push_back({q, l, r});
     r = l;
   }
   return res;
@@ -54,8 +53,7 @@ int main() {
   }
 
   library3372::internal::Timer timer;
-  std::vector<std::vector<std::tuple<long long, long long, long long>>> res(
-      q_cnt);
+  std::vector<std::vector<std::array<long long, 3>>> res(q_cnt);
   for (int i = 0; i < q_cnt; ++i) {
     res[i] = naive_enumerate(a[i]);
   }

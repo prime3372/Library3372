@@ -4,8 +4,8 @@
 // Author: prime3372
 // License: CC0 1.0 Universal
 
+#include <array>
 #include <iostream>
-#include <tuple>
 #include <vector>
 
 #include "library3372/internal/chrono/timer.hpp"
@@ -24,8 +24,7 @@ int main() {
   }
 
   library3372::internal::Timer timer;
-  std::vector<std::vector<std::tuple<long long, long long, long long>>> res(
-      q_cnt);
+  std::vector<std::vector<std::array<long long, 3>>> res(q_cnt);
   for (int i = 0; i < q_cnt; ++i) {
     res[i] = library3372::enumerate_quotients(a[i]);
   }

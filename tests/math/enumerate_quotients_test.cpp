@@ -6,9 +6,9 @@
 
 #include "library3372/math/enumerate_quotients.hpp"
 
+#include <array>
 #include <cassert>
 #include <random>
-#include <tuple>
 #include <vector>
 
 namespace {
@@ -37,7 +37,7 @@ constexpr bool verify_quotients_constexpr(long long n) {
 }
 
 constexpr bool test_constexpr() {
-  using Vec = std::vector<std::tuple<long long, long long, long long>>;
+  using Vec = std::vector<std::array<long long, 3>>;
   if (!enumerate_quotients(0).empty()) return false;
   if (enumerate_quotients(1) != Vec{{1, 1, 2}}) return false;
   if (enumerate_quotients(2) != Vec{{1, 2, 3}, {2, 1, 2}}) return false;
@@ -62,9 +62,8 @@ constexpr bool test_constexpr() {
   return true;
 }
 
-std::vector<std::tuple<long long, long long, long long>>
-naive_enumerate_quotients(long long n) {
-  std::vector<std::tuple<long long, long long, long long>> res;
+std::vector<std::array<long long, 3>> naive_enumerate_quotients(long long n) {
+  std::vector<std::array<long long, 3>> res;
   for (long long r = n + 1; r > 1;) {
     long long x = r - 1;
     long long q = n / x;
@@ -72,7 +71,7 @@ naive_enumerate_quotients(long long n) {
     while (l > 1 && n / (l - 1) == q) {
       --l;
     }
-    res.emplace_back(q, l, r);
+    res.push_back({q, l, r});
     r = l;
   }
   return res;
