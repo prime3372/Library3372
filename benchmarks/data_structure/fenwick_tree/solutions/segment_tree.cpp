@@ -4,11 +4,10 @@
 // Author: prime3372
 // License: CC0 1.0 Universal
 
-#include "library3372/data_structure/segment_tree.hpp"
-
 #include <iostream>
 #include <vector>
 
+#include "library3372/data_structure/segment_tree.hpp"
 #include "library3372/internal/chrono/timer.hpp"
 #include "library3372/internal/hash/hash_combine.hpp"
 

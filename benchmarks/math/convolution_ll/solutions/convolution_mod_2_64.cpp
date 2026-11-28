@@ -4,13 +4,12 @@
 // Author: prime3372
 // License: CC0 1.0 Universal
 
-#include "library3372/math/convolution_mod_2_64.hpp"
-
 #include <iostream>
 #include <vector>
 
 #include "library3372/internal/chrono/timer.hpp"
 #include "library3372/internal/hash/hash_combine.hpp"
+#include "library3372/math/convolution_mod_2_64.hpp"
 
 int main() {
   std::ios::sync_with_stdio(false);

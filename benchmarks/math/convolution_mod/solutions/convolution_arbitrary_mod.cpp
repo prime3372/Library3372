@@ -4,13 +4,12 @@
 // Author: prime3372
 // License: CC0 1.0 Universal
 
-#include "library3372/math/convolution_arbitrary_mod.hpp"
-
 #include <iostream>
 #include <vector>
 
 #include "library3372/internal/chrono/timer.hpp"
 #include "library3372/internal/hash/hash_combine.hpp"
+#include "library3372/math/convolution_arbitrary_mod.hpp"
 #include "library3372/math/static_modint.hpp"
 
 int main() {
