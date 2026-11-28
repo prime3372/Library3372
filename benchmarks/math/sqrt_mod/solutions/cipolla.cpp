@@ -51,7 +51,7 @@ std::optional<long long> sqrt_mod_cipolla(long long a, long long p) {
     const unsigned long long xy = mont.mul(rx, ry);
     rx = mont.add(xx, mont.mul(yy, w));
     ry = mont.add(xy, xy);
-    if (e & bit) {
+    if ((e & bit) != 0ULL) {
       const unsigned long long nx = mont.add(mont.mul(rx, tm), mont.mul(ry, w));
       ry = mont.add(rx, mont.mul(ry, tm));
       rx = nx;
@@ -68,10 +68,12 @@ int main() {
   std::ios::sync_with_stdio(false);
   std::cin.tie(nullptr);
 
-  int q;
+  int q = 0;
   std::cin >> q;
   std::vector<std::pair<long long, long long>> qs(q);
-  for (int i = 0; i < q; ++i) std::cin >> qs[i].first >> qs[i].second;
+  for (int i = 0; i < q; ++i) {
+    std::cin >> qs[i].first >> qs[i].second;
+  }
 
   library3372::internal::Timer timer;
   std::vector<std::optional<long long>> res(q);

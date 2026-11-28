@@ -14,15 +14,15 @@
 
 namespace {
 
-constexpr unsigned int kMod = 998244353U;
-constexpr unsigned int kRoot = 3U;
+constexpr unsigned int mod = 998244353U;
+constexpr unsigned int root = 3U;
 
 unsigned int mod_pow(unsigned int base, unsigned int exp) {
   unsigned long long res = 1;
   unsigned long long b = base;
   while (exp > 0) {
-    if (exp & 1U) res = res * b % kMod;
-    b = b * b % kMod;
+    if ((exp & 1U) != 0U) res = res * b % mod;
+    b = b * b % mod;
     exp >>= 1;
   }
   return (unsigned int)res;
@@ -32,33 +32,35 @@ void ntt_radix2(std::vector<unsigned int>& a, bool invert) {
   int n = (int)a.size();
   for (int i = 1, j = 0; i < n; ++i) {
     int bit = n >> 1;
-    for (; j & bit; bit >>= 1) j ^= bit;
+    for (; (j & bit) != 0; bit >>= 1) {
+      j ^= bit;
+    }
     j ^= bit;
     if (i < j) std::swap(a[i], a[j]);
   }
 
-  unsigned int g = invert ? mod_pow(kRoot, kMod - 2) : kRoot;
+  unsigned int g = invert ? mod_pow(root, mod - 2) : root;
   for (int len = 2; len <= n; len <<= 1) {
-    unsigned int wlen = mod_pow(g, (kMod - 1) / (unsigned int)len);
+    unsigned int wlen = mod_pow(g, (mod - 1) / (unsigned int)len);
     int half = len >> 1;
     for (int i = 0; i < n; i += len) {
       unsigned int w = 1;
       for (int j = 0; j < half; ++j) {
         unsigned int u = a[i + j];
         unsigned int v =
-            (unsigned int)((unsigned long long)a[i + j + half] * w % kMod);
+            (unsigned int)((unsigned long long)a[i + j + half] * w % mod);
         unsigned int s = u + v;
-        a[i + j] = s >= kMod ? s - kMod : s;
-        a[i + j + half] = u >= v ? u - v : u + kMod - v;
-        w = (unsigned int)((unsigned long long)w * wlen % kMod);
+        a[i + j] = s >= mod ? s - mod : s;
+        a[i + j + half] = u >= v ? u - v : u + mod - v;
+        w = (unsigned int)((unsigned long long)w * wlen % mod);
       }
     }
   }
 
   if (invert) {
-    unsigned int inv_n = mod_pow((unsigned int)n, kMod - 2);
+    unsigned int inv_n = mod_pow((unsigned int)n, mod - 2);
     for (int i = 0; i < n; ++i) {
-      a[i] = (unsigned int)((unsigned long long)a[i] * inv_n % kMod);
+      a[i] = (unsigned int)((unsigned long long)a[i] * inv_n % mod);
     }
   }
 }
@@ -69,19 +71,24 @@ int main() {
   std::ios::sync_with_stdio(false);
   std::cin.tie(nullptr);
 
-  int n, m;
+  int n = 0;
+  int m = 0;
   std::cin >> n >> m;
   int s = n + m - 1;
   int z = (int)std::bit_ceil((unsigned int)s);
   std::vector<unsigned int> a(z, 0), b(z, 0);
-  for (int i = 0; i < n; ++i) std::cin >> a[i];
-  for (int i = 0; i < m; ++i) std::cin >> b[i];
+  for (int i = 0; i < n; ++i) {
+    std::cin >> a[i];
+  }
+  for (int i = 0; i < m; ++i) {
+    std::cin >> b[i];
+  }
 
   library3372::internal::Timer timer;
   ntt_radix2(a, false);
   ntt_radix2(b, false);
   for (int i = 0; i < z; ++i) {
-    a[i] = (unsigned int)((unsigned long long)a[i] * b[i] % kMod);
+    a[i] = (unsigned int)((unsigned long long)a[i] * b[i] % mod);
   }
   ntt_radix2(a, true);
   a.resize(s);

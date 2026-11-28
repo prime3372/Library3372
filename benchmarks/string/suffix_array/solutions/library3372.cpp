@@ -15,10 +15,12 @@ int main() {
   std::ios::sync_with_stdio(false);
   std::cin.tie(nullptr);
 
-  int n;
+  int n = 0;
   std::cin >> n;
   std::vector<int> a(n);
-  for (int i = 0; i < n; ++i) std::cin >> a[i];
+  for (int i = 0; i < n; ++i) {
+    std::cin >> a[i];
+  }
 
   library3372::internal::Timer timer;
   std::vector<int> sa = library3372::suffix_array(a);

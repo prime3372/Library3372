@@ -34,7 +34,8 @@ int main(int argc, char* argv[]) {
   for (int i = 0; i < q; ++i) {
     int r = (int)(rng() % 10);
     if (r < 4) {
-      int ql, qr;
+      int ql = 0;
+      int qr = 0;
       if (mode == 0) {
         ql = bound_dist(rng);
         qr = bound_dist(rng);

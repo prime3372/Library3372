@@ -15,10 +15,13 @@ int main() {
   std::ios::sync_with_stdio(false);
   std::cin.tie(nullptr);
 
-  int n, k;
+  int n = 0;
+  int k = 0;
   std::cin >> n >> k;
   std::vector<int> a(n);
-  for (int i = 0; i < n; ++i) std::cin >> a[i];
+  for (int i = 0; i < n; ++i) {
+    std::cin >> a[i];
+  }
 
   using Mint = library3372::StaticModInt<998244353>;
 
@@ -26,8 +29,12 @@ int main() {
   std::vector<Mint> c(n);
   for (int r = 0; r < k; ++r) {
     int s = r % n;
-    for (int i = 0; i < n - s; ++i) c[i] += Mint::raw(a[i + s]);
-    for (int i = n - s; i < n; ++i) c[i] += Mint::raw(a[i + s - n]);
+    for (int i = 0; i < n - s; ++i) {
+      c[i] += Mint::raw(a[i + s]);
+    }
+    for (int i = n - s; i < n; ++i) {
+      c[i] += Mint::raw(a[i + s - n]);
+    }
   }
   double run_sec = timer.elapsed();
 

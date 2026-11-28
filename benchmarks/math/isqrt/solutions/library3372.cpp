@@ -15,14 +15,18 @@ int main() {
   std::ios::sync_with_stdio(false);
   std::cin.tie(nullptr);
 
-  int q;
+  int q = 0;
   std::cin >> q;
   std::vector<long long> a(q);
-  for (int i = 0; i < q; ++i) std::cin >> a[i];
+  for (int i = 0; i < q; ++i) {
+    std::cin >> a[i];
+  }
 
   library3372::internal::Timer timer;
   std::vector<long long> res(q);
-  for (int i = 0; i < q; ++i) res[i] = library3372::isqrt(a[i]);
+  for (int i = 0; i < q; ++i) {
+    res[i] = library3372::isqrt(a[i]);
+  }
   double run_sec = timer.elapsed();
 
   unsigned long long ans_hash = 0;

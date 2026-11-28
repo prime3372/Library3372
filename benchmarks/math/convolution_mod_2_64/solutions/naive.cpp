@@ -14,11 +14,16 @@ int main() {
   std::ios::sync_with_stdio(false);
   std::cin.tie(nullptr);
 
-  int n, m;
+  int n = 0;
+  int m = 0;
   std::cin >> n >> m;
   std::vector<unsigned long long> a(n), b(m);
-  for (int i = 0; i < n; ++i) std::cin >> a[i];
-  for (int i = 0; i < m; ++i) std::cin >> b[i];
+  for (int i = 0; i < n; ++i) {
+    std::cin >> a[i];
+  }
+  for (int i = 0; i < m; ++i) {
+    std::cin >> b[i];
+  }
 
   if ((long long)n * m > 100000000LL) {
     std::cout << "skip N * M > 10^8\n";
@@ -28,7 +33,9 @@ int main() {
   library3372::internal::Timer timer;
   std::vector<unsigned long long> c(n + m - 1);
   for (int i = 0; i < n; ++i) {
-    for (int j = 0; j < m; ++j) c[i + j] += a[i] * b[j];
+    for (int j = 0; j < m; ++j) {
+      c[i + j] += a[i] * b[j];
+    }
   }
   double run_sec = timer.elapsed();
 

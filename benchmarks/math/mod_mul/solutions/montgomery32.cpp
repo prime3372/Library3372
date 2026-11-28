@@ -18,7 +18,9 @@ class Montgomery32 {
       : mod_(mod),
         inv_(mod),
         r2_((unsigned int)((-(unsigned long long)mod) % mod)) {
-    for (int i = 0; i < 4; ++i) inv_ *= 2U - mod_ * inv_;
+    for (int i = 0; i < 4; ++i) {
+      inv_ *= 2U - mod_ * inv_;
+    }
   }
 
   unsigned int to_mont(unsigned int x) const {
@@ -44,8 +46,6 @@ class Montgomery32 {
   unsigned int r2_;
 };
 
-}  // namespace
-
 struct Query {
   unsigned long long m;
   unsigned long long x;
@@ -53,11 +53,13 @@ struct Query {
   int k;
 };
 
+}  // namespace
+
 int main() {
   std::ios::sync_with_stdio(false);
   std::cin.tie(nullptr);
 
-  int q;
+  int q = 0;
   std::cin >> q;
   std::vector<Query> queries(q);
   bool overflow = false;

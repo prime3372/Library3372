@@ -45,7 +45,9 @@ int main(int argc, char* argv[]) {
 
   // Dinic worst-case front-end to trigger HLPP fallback before reaching the
   // dense core.
-  for (int r = 0; r < k1; ++r) edges.push_back({0, x_base + r, p1});
+  for (int r = 0; r < k1; ++r) {
+    edges.push_back({0, x_base + r, p1});
+  }
   for (int r = 1; r < k1; ++r) {
     edges.push_back({x_base + r, x_base + r - 1, inf});
   }
@@ -58,7 +60,9 @@ int main(int argc, char* argv[]) {
     edges.push_back({y_base + r, y_base + r + 1, inf});
   }
   for (int r = 0; r < k1; ++r) {
-    for (int j = 0; j < p1; ++j) edges.push_back({y_base + r, t, 1});
+    for (int j = 0; j < p1; ++j) {
+      edges.push_back({y_base + r, t, 1});
+    }
   }
 
   // Backbone keeping all heights 1..(l0 + l) non-empty to prevent gap pruning.

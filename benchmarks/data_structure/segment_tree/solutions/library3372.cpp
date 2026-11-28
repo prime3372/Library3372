@@ -29,10 +29,13 @@ int main() {
   std::ios::sync_with_stdio(false);
   std::cin.tie(nullptr);
 
-  int n, q;
+  int n = 0;
+  int q = 0;
   std::cin >> n >> q;
   std::vector<int> init(n);
-  for (int i = 0; i < n; ++i) std::cin >> init[i];
+  for (int i = 0; i < n; ++i) {
+    std::cin >> init[i];
+  }
 
   std::vector<Query> queries(q);
   for (int i = 0; i < q; ++i) {

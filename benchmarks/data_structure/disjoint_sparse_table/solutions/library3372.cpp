@@ -14,7 +14,7 @@
 
 namespace {
 
-constexpr unsigned long long kMod = 998244353ULL;
+constexpr unsigned long long mod = 998244353ULL;
 
 struct Affine {
   unsigned int a;
@@ -23,8 +23,8 @@ struct Affine {
 
 Affine affine_op(const Affine& f, const Affine& g) {
   return {
-      (unsigned int)((unsigned long long)g.a * f.a % kMod),
-      (unsigned int)(((unsigned long long)g.a * f.b + g.b) % kMod),
+      (unsigned int)((unsigned long long)g.a * f.a % mod),
+      (unsigned int)(((unsigned long long)g.a * f.b + g.b) % mod),
   };
 }
 
@@ -36,10 +36,13 @@ int main() {
   std::ios::sync_with_stdio(false);
   std::cin.tie(nullptr);
 
-  int n, q;
+  int n = 0;
+  int q = 0;
   std::cin >> n >> q;
   std::vector<Affine> a(n);
-  for (int i = 0; i < n; ++i) std::cin >> a[i].a >> a[i].b;
+  for (int i = 0; i < n; ++i) {
+    std::cin >> a[i].a >> a[i].b;
+  }
 
   std::vector<std::pair<int, int>> queries(q);
   for (int i = 0; i < q; ++i) {

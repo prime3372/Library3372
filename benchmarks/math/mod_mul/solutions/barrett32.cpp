@@ -11,6 +11,8 @@
 #include "library3372/internal/hash/hash_combine.hpp"
 #include "library3372/internal/math/barrett.hpp"
 
+namespace {
+
 struct Query {
   unsigned long long m;
   unsigned long long x;
@@ -18,11 +20,13 @@ struct Query {
   int k;
 };
 
+}  // namespace
+
 int main() {
   std::ios::sync_with_stdio(false);
   std::cin.tie(nullptr);
 
-  int q;
+  int q = 0;
   std::cin >> q;
   std::vector<Query> queries(q);
   bool overflow = false;

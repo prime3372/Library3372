@@ -45,7 +45,9 @@ int main(int argc, char* argv[]) {
     std::uniform_int_distribution<long long> base_dist(1, max_base);
     long long m = base_dist(rng);
     unsigned __int128 p = 1;
-    for (int j = 0; j < k; ++j) p *= (unsigned __int128)m;
+    for (int j = 0; j < k; ++j) {
+      p *= (unsigned __int128)m;
+    }
     long long x = (long long)p + offset_dist(rng);
     if (x < 0) x = 0;
     std::cout << x << ' ' << k << '\n';

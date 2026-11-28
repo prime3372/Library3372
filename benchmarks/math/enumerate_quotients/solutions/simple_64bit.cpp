@@ -36,15 +36,19 @@ int main() {
   std::ios::sync_with_stdio(false);
   std::cin.tie(nullptr);
 
-  int q_cnt;
+  int q_cnt = 0;
   std::cin >> q_cnt;
   std::vector<long long> a(q_cnt);
-  for (int i = 0; i < q_cnt; ++i) std::cin >> a[i];
+  for (int i = 0; i < q_cnt; ++i) {
+    std::cin >> a[i];
+  }
 
   library3372::internal::Timer timer;
   std::vector<std::vector<std::tuple<long long, long long, long long>>> res(
       q_cnt);
-  for (int i = 0; i < q_cnt; ++i) res[i] = simple_enumerate(a[i]);
+  for (int i = 0; i < q_cnt; ++i) {
+    res[i] = simple_enumerate(a[i]);
+  }
   double run_sec = timer.elapsed();
 
   unsigned long long ans_hash = 0;

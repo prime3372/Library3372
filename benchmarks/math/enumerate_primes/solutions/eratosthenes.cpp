@@ -14,7 +14,7 @@ int main() {
   std::ios::sync_with_stdio(false);
   std::cin.tie(nullptr);
 
-  int n;
+  int n = 0;
   std::cin >> n;
 
   library3372::internal::Timer timer;
@@ -23,7 +23,9 @@ int main() {
   if (n >= 1) is_p[1] = 0;
   for (int i = 2; (long long)i * i <= n; ++i) {
     if (!is_p[i]) continue;
-    for (int j = i * i; j <= n; j += i) is_p[j] = 0;
+    for (int j = i * i; j <= n; j += i) {
+      is_p[j] = 0;
+    }
   }
   std::vector<int> primes;
   for (int i = 2; i <= n; ++i) {

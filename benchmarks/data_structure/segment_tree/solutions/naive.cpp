@@ -25,7 +25,8 @@ int main() {
   std::ios::sync_with_stdio(false);
   std::cin.tie(nullptr);
 
-  int n, q;
+  int n = 0;
+  int q = 0;
   std::cin >> n >> q;
   if ((long long)n * q > 100000000LL) {
     std::cout << "skip N * Q > 10^8\n";
@@ -33,7 +34,9 @@ int main() {
   }
 
   std::vector<int> a(n);
-  for (int i = 0; i < n; ++i) std::cin >> a[i];
+  for (int i = 0; i < n; ++i) {
+    std::cin >> a[i];
+  }
 
   std::vector<Query> queries(q);
   for (int i = 0; i < q; ++i) {
@@ -51,17 +54,23 @@ int main() {
           ans_hash, (unsigned long long)a[qry.a]);
     } else if (qry.type == 2) {
       int res = 0;
-      for (int i = qry.a; i < qry.b; ++i) res = std::max(res, a[i]);
+      for (int i = qry.a; i < qry.b; ++i) {
+        res = std::max(res, a[i]);
+      }
       ans_hash = library3372::internal::hash_combine(ans_hash,
                                                      (unsigned long long)res);
     } else if (qry.type == 3) {
       int r = qry.a;
-      while (r < n && a[r] <= qry.b) ++r;
+      while (r < n && a[r] <= qry.b) {
+        ++r;
+      }
       ans_hash =
           library3372::internal::hash_combine(ans_hash, (unsigned long long)r);
     } else {
       int l = qry.a;
-      while (l > 0 && a[l - 1] <= qry.b) --l;
+      while (l > 0 && a[l - 1] <= qry.b) {
+        --l;
+      }
       ans_hash =
           library3372::internal::hash_combine(ans_hash, (unsigned long long)l);
     }

@@ -12,7 +12,7 @@
 
 namespace {
 
-constexpr unsigned long long kMod = 998244353ULL;
+constexpr unsigned long long mod = 998244353ULL;
 
 struct Query {
   int type;
@@ -28,7 +28,8 @@ int main() {
   std::ios::sync_with_stdio(false);
   std::cin.tie(nullptr);
 
-  int n, q;
+  int n = 0;
+  int q = 0;
   std::cin >> n >> q;
   if ((long long)n * q > 100000000LL) {
     std::cout << "skip N * Q > 10^8\n";
@@ -36,7 +37,9 @@ int main() {
   }
 
   std::vector<unsigned int> a(n);
-  for (int i = 0; i < n; ++i) std::cin >> a[i];
+  for (int i = 0; i < n; ++i) {
+    std::cin >> a[i];
+  }
 
   std::vector<Query> queries(q);
   for (int i = 0; i < q; ++i) {
@@ -55,8 +58,7 @@ int main() {
   for (const auto& qry : queries) {
     if (qry.type == 0) {
       for (int i = qry.a; i < qry.b; ++i) {
-        a[i] =
-            (unsigned int)(((unsigned long long)qry.c * a[i] + qry.d) % kMod);
+        a[i] = (unsigned int)(((unsigned long long)qry.c * a[i] + qry.d) % mod);
       }
     } else if (qry.type == 1) {
       a[qry.a] = qry.c;
@@ -64,8 +66,10 @@ int main() {
       ans_hash = library3372::internal::hash_combine(ans_hash, a[qry.a]);
     } else {
       unsigned long long s = 0;
-      for (int i = qry.a; i < qry.b; ++i) s += a[i];
-      ans_hash = library3372::internal::hash_combine(ans_hash, s % kMod);
+      for (int i = qry.a; i < qry.b; ++i) {
+        s += a[i];
+      }
+      ans_hash = library3372::internal::hash_combine(ans_hash, s % mod);
     }
   }
   double queries_sec = timer.elapsed();

@@ -20,9 +20,9 @@ int main(int argc, char* argv[]) {
   std::ios::sync_with_stdio(false);
   std::cin.tie(nullptr);
 
-  constexpr int kMod = 998244353;
+  constexpr int mod = 998244353;
   std::mt19937_64 rng(0x3c6ef372fe94f82bULL);
-  std::uniform_int_distribution<int> val_dist(0, kMod - 1);
+  std::uniform_int_distribution<int> val_dist(0, mod - 1);
   std::uniform_int_distribution<int> pos_dist(0, n - 1);
   std::uniform_int_distribution<int> bound_dist(0, n);
 

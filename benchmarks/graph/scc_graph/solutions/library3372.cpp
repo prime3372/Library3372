@@ -16,14 +16,19 @@ int main() {
   std::ios::sync_with_stdio(false);
   std::cin.tie(nullptr);
 
-  int n, m;
+  int n = 0;
+  int m = 0;
   std::cin >> n >> m;
   std::vector<std::pair<int, int>> edges(m);
-  for (int i = 0; i < m; ++i) std::cin >> edges[i].first >> edges[i].second;
+  for (int i = 0; i < m; ++i) {
+    std::cin >> edges[i].first >> edges[i].second;
+  }
 
   library3372::internal::Timer timer;
   library3372::SccGraph g(n);
-  for (const auto& e : edges) g.add_edge(e.first, e.second);
+  for (const auto& e : edges) {
+    g.add_edge(e.first, e.second);
+  }
   double add_sec = timer.elapsed();
 
   timer.reset();
