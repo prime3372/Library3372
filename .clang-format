@@ -6,3 +6,4 @@ AllowShortIfStatementsOnASingleLine: WithoutElse
 AlwaysBreakTemplateDeclarations: false
 ColumnLimit: 80
 ReflowComments: false
+IncludeBlocks: Preserve
