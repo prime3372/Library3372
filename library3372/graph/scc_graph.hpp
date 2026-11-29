@@ -18,35 +18,46 @@ namespace library3372 {
 // https://en.wikipedia.org/wiki/Tarjan%27s_strongly_connected_components_algorithm
 class SccGraph {
  public:
-  SccGraph()
-      : n_(0), count_groups_(0), ids_built_(false), groups_built_(false) {}
+  struct BuildResult {
+    std::vector<int> ids;
+    std::vector<std::vector<int>> groups;
+  };
 
-  explicit SccGraph(int n)
-      : n_(n), count_groups_(n), ids_built_(false), groups_built_(false) {
-    assert(n >= 0);
-  }
+  SccGraph() : n_(0) {}
+
+  explicit SccGraph(int n) : n_(n) { assert(n >= 0); }
 
   void add_edge(int from, int to) {
     assert(0 <= from && from < n_);
     assert(0 <= to && to < n_);
     edges_.emplace_back(from, to);
-    ids_built_ = false;
-    groups_built_ = false;
   }
 
-  void build_ids() {
-    if (ids_built_) return;
-    groups_.clear();
-    groups_built_ = false;
-    ids_built_ = true;
-
-    if (n_ == 0) {
-      ids_.clear();
-      count_groups_ = 0;
-      return;
+  BuildResult build() const {
+    auto [ids, k] = build_ids_with_count();
+    std::vector<int> counts(k, 0);
+    for (int id : ids) {
+      ++counts[id];
     }
+    std::vector<std::vector<int>> groups(k);
+    for (int i = 0; i < k; ++i) {
+      groups[i].reserve(counts[i]);
+    }
+    for (int i = 0; i < n_; ++i) {
+      groups[ids[i]].push_back(i);
+    }
+    return {std::move(ids), std::move(groups)};
+  }
 
-    ids_.resize(n_);
+  std::vector<int> build_ids() const { return build_ids_with_count().first; }
+
+  std::vector<std::vector<int>> build_groups() const { return build().groups; }
+
+ private:
+  std::pair<std::vector<int>, int> build_ids_with_count() const {
+    if (n_ == 0) return {{}, 0};
+
+    std::vector<int> ids(n_);
     int m = (int)edges_.size();
     std::vector<int> start(n_ + 1, 0);
     for (const auto& e : edges_) {
@@ -86,7 +97,7 @@ class SccGraph {
           int u = visited.back();
           visited.pop_back();
           ord[u] = n_;
-          ids_[u] = group_num;
+          ids[u] = group_num;
           if (u == v) break;
         }
         ++group_num;
@@ -97,53 +108,14 @@ class SccGraph {
       if (ord[i] == -1) dfs(dfs, i);
     }
 
-    for (int& id : ids_) {
+    for (int& id : ids) {
       id = group_num - 1 - id;
     }
-    count_groups_ = group_num;
+    return {std::move(ids), group_num};
   }
 
-  void build() {
-    if (groups_built_) return;
-    build_ids();
-
-    std::vector<int> counts(count_groups_, 0);
-    for (int id : ids_) {
-      ++counts[id];
-    }
-    groups_.assign(count_groups_, {});
-    for (int i = 0; i < count_groups_; ++i) {
-      groups_[i].reserve(counts[i]);
-    }
-    for (int i = 0; i < n_; ++i) {
-      groups_[ids_[i]].push_back(i);
-    }
-    groups_built_ = true;
-  }
-
-  int count_groups() const {
-    assert(ids_built_);
-    return count_groups_;
-  }
-
-  const std::vector<int>& ids() const {
-    assert(ids_built_);
-    return ids_;
-  }
-
-  const std::vector<std::vector<int>>& groups() const {
-    assert(groups_built_);
-    return groups_;
-  }
-
- private:
   int n_;
   std::vector<std::pair<int, int>> edges_;
-  std::vector<int> ids_;
-  std::vector<std::vector<int>> groups_;
-  int count_groups_;
-  bool ids_built_;
-  bool groups_built_;
 };
 
 }  // namespace library3372

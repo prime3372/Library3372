@@ -1,6 +1,22 @@
 # SCC Graph
 
-有向グラフの強連結成分分解を計算量 $O(n + m)$ で行うクラスです。
+有向グラフの強連結成分分解を $O(n + m)$ で行うクラスです。
+
+## メンバ型
+
+### BuildResult
+
+```cpp
+struct BuildResult {
+  std::vector<int> ids;
+  std::vector<std::vector<int>> groups;
+};
+```
+
+`build()` の実行結果を表す構造体です。
+
+- `ids`: 各頂点が属する強連結成分の番号の配列
+- `groups`: 強連結成分ごとの頂点番号の配列をまとめた配列
 
 ## コンストラクタ
 
@@ -41,92 +57,44 @@ void SccGraph::add_edge(int from, int to);
 ## build
 
 ```cpp
-void SccGraph::build();
+BuildResult SccGraph::build() const;
 ```
 
-強連結成分分解を行います。
+強連結成分分解を行い、結果を `BuildResult` として返します。
+
+強連結成分の個数を $k$ とすると、`ids` と `groups` について以下が成り立ちます。
+
+- 各頂点 $v$ について $0 \leq \mathrm{ids}[v] < k$
+- 頂点 $u$ から頂点 $v$ への有向辺が存在する $\implies \mathrm{ids}[u] \leq \mathrm{ids}[v]$
+- `groups` の $i$ 番目の要素には `ids` で番号 $i$ が割り当てられた頂点が昇順に格納される
 
 ### 計算量
 
 - $O(n + m)$
-
-### 補足
-
-`build_ids()` を呼び出した後に `build()` を呼び出した場合は、`ids()` の計算結果を再利用して `groups()` 用の配列のみを $O(n)$ で構築します。
 
 ## build_ids
 
 ```cpp
-void SccGraph::build_ids();
+std::vector<int> SccGraph::build_ids() const;
 ```
 
-強連結成分分解を行います。`count_groups()` および `ids()` で取得できる結果のみを構築します。
+強連結成分分解を行い、`build().ids` と同じ配列のみを返します。
 
 ### 計算量
 
 - $O(n + m)$
 
-## count_groups
+## build_groups
 
 ```cpp
-int SccGraph::count_groups() const;
+std::vector<std::vector<int>> SccGraph::build_groups() const;
 ```
 
-強連結成分の個数を返します。
-
-### 制約
-
-- `build()` または `build_ids()` を 1 回以上呼んでいる
-- 直前に `build()` または `build_ids()` を呼んでから `add_edge()` を 1 回も呼んでいない
+強連結成分分解を行い、`build().groups` と同じ配列のみを返します。
 
 ### 計算量
 
-- $O(1)$
-
-## ids
-
-```cpp
-const std::vector<int>& SccGraph::ids() const;
-```
-
-各頂点が属する強連結成分の番号を格納した配列 $\mathrm{ids}$ を返します。これは縮約 DAG におけるトポロジカルソート順になっています。すなわち以下が成り立ちます。
-
-- 強連結成分の個数を $k$ として $0 \leq \mathrm{ids}[v] < k$
-- 頂点 $u$ から頂点 $v$ への有向辺が存在する $\implies \mathrm{ids}[u] \leq \mathrm{ids}[v]$
-
-### 制約
-
-- `build()` または `build_ids()` を 1 回以上呼んでいる
-- 直前に `build()` または `build_ids()` を呼んでから `add_edge()` を 1 回も呼んでいない
-
-### 計算量
-
-- $O(1)$
-
-### 補足
-
-`add_edge()`、`build()`、`build_ids()` を呼び出すと、以前に取得した `ids()` の参照は無効になります。
-
-## groups
-
-```cpp
-const std::vector<std::vector<int>>& SccGraph::groups() const;
-```
-
-すべての強連結成分について「その成分に属する頂点番号の配列」をまとめた配列を返します。配列の $k$ 番目の要素には `ids()` で番号 $k$ が割り当てられた頂点が昇順に格納されます。
-
-### 制約
-
-- `build()` を 1 回以上呼んでいる
-- 直前に `build()` を呼んでから `add_edge()` を 1 回も呼んでいない
-
-### 計算量
-
-- $O(1)$
-
-### 補足
-
-`add_edge()`、`build()`、`build_ids()` を呼び出すと、以前に取得した `groups()` の参照は無効になります。
+- $O(n + m)$
 
 ## 使用例
 
@@ -141,16 +109,15 @@ int main() {
   g.add_edge(1, 0);
   g.add_edge(1, 2);
   g.add_edge(2, 3);
-  g.build();
 
-  std::cout << g.count_groups() << "\n";  // 3
+  auto [id, groups] = g.build();
+  std::cout << groups.size() << "\n";  // 3
 
-  const auto& id = g.ids();
   std::cout << (id[0] == id[1]) << "\n";  // 1
   std::cout << (id[0] < id[2]) << "\n";   // 1
   std::cout << (id[2] < id[3]) << "\n";   // 1
 
-  for (const auto& comp : g.groups()) {
+  for (const auto& comp : groups) {
     for (int v : comp) {
       std::cout << v << " ";
     }
