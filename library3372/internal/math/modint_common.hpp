@@ -49,20 +49,12 @@ std::istream& modint_istream(std::istream& is, Mint& x) {
   if (!(is >> s)) return is;
   const char* begin = s.data();
   const char* end = begin + s.size();
-  if (s[0] == '-') {
-    long long v = 0;
-    [[maybe_unused]] std::from_chars_result res =
-        std::from_chars(begin, end, v);
-    assert(res.ec == std::errc() && res.ptr == end);
-    x = v;
-  } else {
-    if (s[0] == '+') ++begin;
-    unsigned long long v = 0;
-    [[maybe_unused]] std::from_chars_result res =
-        std::from_chars(begin, end, v);
-    assert(res.ec == std::errc() && res.ptr == end);
-    x = v;
-  }
+  bool neg = (s[0] == '-');
+  if (neg || s[0] == '+') ++begin;
+  unsigned long long v = 0;
+  [[maybe_unused]] std::from_chars_result res = std::from_chars(begin, end, v);
+  assert(res.ec == std::errc() && res.ptr == end);
+  x = neg ? -Mint(v) : Mint(v);
   return is;
 }
 
