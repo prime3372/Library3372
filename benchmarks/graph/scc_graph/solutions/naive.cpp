@@ -16,10 +16,13 @@ int main() {
   std::ios::sync_with_stdio(false);
   std::cin.tie(nullptr);
 
-  int n, m;
+  int n = 0;
+  int m = 0;
   std::cin >> n >> m;
   std::vector<std::pair<int, int>> edges(m);
-  for (int i = 0; i < m; ++i) std::cin >> edges[i].first >> edges[i].second;
+  for (int i = 0; i < m; ++i) {
+    std::cin >> edges[i].first >> edges[i].second;
+  }
 
   if (n > 3000) {
     std::cout << "skip N > 3000\n";
@@ -28,7 +31,9 @@ int main() {
 
   library3372::internal::Timer timer;
   std::vector<std::vector<int>> adj(n);
-  for (const auto& e : edges) adj[e.first].push_back(e.second);
+  for (const auto& e : edges) {
+    adj[e.first].push_back(e.second);
+  }
   double add_sec = timer.elapsed();
 
   timer.reset();
@@ -62,7 +67,9 @@ int main() {
 
   timer.reset();
   std::vector<std::vector<int>> gs(k);
-  for (int i = 0; i < n; ++i) gs[ids[i]].push_back(i);
+  for (int i = 0; i < n; ++i) {
+    gs[ids[i]].push_back(i);
+  }
   double groups_sec = timer.elapsed();
 
   unsigned long long groups_hash = 0;

@@ -24,10 +24,13 @@ int main() {
   std::ios::sync_with_stdio(false);
   std::cin.tie(nullptr);
 
-  int n, q;
+  int n = 0;
+  int q = 0;
   std::cin >> n >> q;
   std::vector<long long> init(n);
-  for (int i = 0; i < n; ++i) std::cin >> init[i];
+  for (int i = 0; i < n; ++i) {
+    std::cin >> init[i];
+  }
 
   std::vector<Query> queries(q);
   for (int i = 0; i < q; ++i) {
@@ -57,7 +60,9 @@ int main() {
     } else if (qry.type == 3) {
       int r = (int)qry.b;
       long long res = 0;
-      for (int i = qry.a; i < r; ++i) res += a[i];
+      for (int i = qry.a; i < r; ++i) {
+        res += a[i];
+      }
       ans_hash = library3372::internal::hash_combine(ans_hash,
                                                      (unsigned long long)res);
     } else if (qry.type == 4) {

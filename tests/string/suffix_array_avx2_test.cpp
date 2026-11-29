@@ -14,6 +14,6 @@
 
 int main() {
   assert(__builtin_cpu_supports("avx2"));
-  run_all_suffix_array_tests();
+  library3372_test::run_all_suffix_array_tests();
   return 0;
 }

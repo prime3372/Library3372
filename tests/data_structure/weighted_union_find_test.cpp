@@ -71,7 +71,9 @@ template <typename T> class NaiveWeightedUnionFind {
 
   explicit NaiveWeightedUnionFind(int n)
       : root_(n), pot_(n, T{}), comp_size_(n, 1), count_groups_(n) {
-    for (int i = 0; i < n; ++i) root_[i] = i;
+    for (int i = 0; i < n; ++i) {
+      root_[i] = i;
+    }
   }
 
   int find(int x) const { return root_[x]; }

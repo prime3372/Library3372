@@ -14,11 +14,16 @@ int main() {
   std::ios::sync_with_stdio(false);
   std::cin.tie(nullptr);
 
-  int n, m;
+  int n = 0;
+  int m = 0;
   std::cin >> n >> m;
   std::vector<unsigned int> a(n), b(m);
-  for (int i = 0; i < n; ++i) std::cin >> a[i];
-  for (int i = 0; i < m; ++i) std::cin >> b[i];
+  for (int i = 0; i < n; ++i) {
+    std::cin >> a[i];
+  }
+  for (int i = 0; i < m; ++i) {
+    std::cin >> b[i];
+  }
 
   if ((long long)n * m > 100000000LL) {
     std::cout << "skip N * M > 10^8\n";

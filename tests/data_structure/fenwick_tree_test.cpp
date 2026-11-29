@@ -10,6 +10,7 @@
 #include <cassert>
 #include <climits>
 #include <cmath>
+#include <concepts>
 #include <random>
 #include <type_traits>
 #include <utility>
@@ -89,7 +90,9 @@ template <typename T> class NaiveFenwickTree {
 
   T sum(int l, int r) const {
     T res{};
-    for (int i = l; i < r; ++i) res += a_[i];
+    for (int i = l; i < r; ++i) {
+      res += a_[i];
+    }
     return res;
   }
 
@@ -130,7 +133,9 @@ void assert_all_match(const FenwickTree<T>& fw,
                       const NaiveFenwickTree<T>& naive) {
   int n = naive.size();
   assert(fw.size() == n);
-  for (int i = 0; i < n; ++i) assert(fw.get(i) == naive.sum(i, i + 1));
+  for (int i = 0; i < n; ++i) {
+    assert(fw.get(i) == naive.sum(i, i + 1));
+  }
   for (int l = 0; l <= n; ++l) {
     for (int r = l; r <= n; ++r) {
       assert(fw.sum(l, r) == naive.sum(l, r));
@@ -175,7 +180,7 @@ void test_empty_and_single() {
 void test_constructors_and_ctad_integers() {
   std::vector<int> vi = {1, 2, 3, 4, 5};
   FenwickTree fw_ctad(vi);
-  static_assert(std::is_same_v<decltype(fw_ctad), FenwickTree<int>>);
+  static_assert(std::same_as<decltype(fw_ctad), FenwickTree<int>>);
   assert(fw_ctad.size() == 5);
   assert(fw_ctad.sum(0, 5) == 15);
 
@@ -298,7 +303,9 @@ template <typename T> void test_integer_type(std::mt19937_64& rng) {
   std::uniform_int_distribution<int> val_dist(-2, 2);
   for (int n : {0, 1, 2, 7, 8, 15, 16, 17, 32}) {
     std::vector<T> init(n);
-    for (int i = 0; i < n; ++i) init[i] = (T)val_dist(rng);
+    for (int i = 0; i < n; ++i) {
+      init[i] = (T)val_dist(rng);
+    }
 
     FenwickTree<T> fw(init);
     NaiveFenwickTree<T> naive(init);
@@ -345,7 +352,9 @@ void test_modint_and_custom_struct(std::mt19937_64& rng) {
     int n = 25;
     std::uniform_int_distribution<int> vdist(0, 998244352);
     std::vector<Mint> init(n);
-    for (int i = 0; i < n; ++i) init[i] = vdist(rng);
+    for (int i = 0; i < n; ++i) {
+      init[i] = vdist(rng);
+    }
     FenwickTree<Mint> fw(init);
     NaiveFenwickTree<Mint> naive(init);
     for (int step = 0; step < 50; ++step) {
@@ -411,7 +420,9 @@ void test_modint_and_custom_struct(std::mt19937_64& rng) {
 void test_random_comprehensive(std::mt19937_64& rng, int n, int ops) {
   std::uniform_int_distribution<long long> init_dist(-1000, 1000);
   std::vector<long long> init(n);
-  for (int i = 0; i < n; ++i) init[i] = init_dist(rng);
+  for (int i = 0; i < n; ++i) {
+    init[i] = init_dist(rng);
+  }
 
   FenwickTree<long long> fw =
       (n % 2 == 0) ? FenwickTree<long long>(init) : FenwickTree<long long>(n);
@@ -449,7 +460,9 @@ template <typename T>
 void test_random_binary_search(std::mt19937_64& rng, int n, int ops) {
   std::uniform_int_distribution<long long> val_dist(0, 20);
   std::vector<T> init(n);
-  for (int i = 0; i < n; ++i) init[i] = (T)val_dist(rng);
+  for (int i = 0; i < n; ++i) {
+    init[i] = (T)val_dist(rng);
+  }
 
   FenwickTree<T> fw(init);
   NaiveFenwickTree<T> naive(init);

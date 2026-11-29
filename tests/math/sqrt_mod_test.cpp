@@ -31,7 +31,7 @@ constexpr long long pow_mod_128(long long a, long long e, long long p) {
   unsigned long long exp = (unsigned long long)e;
   unsigned long long mod = (unsigned long long)p;
   while (exp > 0) {
-    if (exp & 1ULL) res = (res * base) % mod;
+    if ((exp & 1ULL) != 0ULL) res = (res * base) % mod;
     base = (base * base) % mod;
     exp >>= 1;
   }
@@ -190,7 +190,9 @@ void test_special_primes(std::mt19937_64& rng) {
         LLONG_MAX - 1,
         LLONG_MAX,
     };
-    for (long long a : special_a) verify_with_euler(a, p);
+    for (long long a : special_a) {
+      verify_with_euler(a, p);
+    }
 
     std::uniform_int_distribution<long long> dist_x(0, p - 1);
     std::uniform_int_distribution<long long> dist_all(LLONG_MIN, LLONG_MAX);
@@ -211,7 +213,9 @@ void test_special_primes(std::mt19937_64& rng) {
 void test_random_primes(std::mt19937_64& rng) {
   auto next_prime = [](long long x) {
     x |= 1LL;
-    while (!is_prime(x)) x += 2;
+    while (!is_prime(x)) {
+      x += 2;
+    }
     return x;
   };
 

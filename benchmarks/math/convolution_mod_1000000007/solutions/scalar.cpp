@@ -19,17 +19,18 @@ int main() {
   std::ios::sync_with_stdio(false);
   std::cin.tie(nullptr);
 
-  int n, m;
+  int n = 0;
+  int m = 0;
   std::cin >> n >> m;
   using Mint = library3372::StaticModInt<1000000007>;
   std::vector<Mint> a(n), b(m);
   for (int i = 0; i < n; ++i) {
-    int x;
+    int x = 0;
     std::cin >> x;
     a[i] = Mint::raw(x);
   }
   for (int i = 0; i < m; ++i) {
-    int x;
+    int x = 0;
     std::cin >> x;
     b[i] = Mint::raw(x);
   }

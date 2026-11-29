@@ -20,7 +20,7 @@ constexpr bool pow_le_u128(unsigned __int128 x, unsigned __int128 k,
   if (x <= 1) return x <= u;
   unsigned __int128 res = 1;
   while (k > 0) {
-    if (k & 1) {
+    if ((k & 1) != 0) {
       if (__builtin_mul_overflow(res, x, &res) || res > u) return false;
     }
     k >>= 1;
@@ -102,7 +102,9 @@ constexpr bool test_constexpr() {
 
 template <typename T> void test_small_type(int max_n, int max_k) {
   for (int v = 0; v <= max_n; ++v) {
-    for (int k = 1; k <= max_k; ++k) check_kth_root((T)v, k);
+    for (int k = 1; k <= max_k; ++k) {
+      check_kth_root((T)v, k);
+    }
   }
 }
 

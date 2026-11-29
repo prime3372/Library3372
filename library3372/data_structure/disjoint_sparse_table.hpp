@@ -43,12 +43,14 @@ class DisjointSparseTable {
       for (long long mid = half; mid < n_; mid += step) {
         int m = (int)mid;
         row[m - 1] = table_[m - 1];
-        for (int i = m - 2; i >= (int)(mid - half); --i)
+        for (int i = m - 2; i >= (int)(mid - half); --i) {
           row[i] = Adapter::op_storage(table_[i], row[i + 1]);
+        }
         int end = (int)std::min(mid + half, (long long)n_);
         row[m] = table_[m];
-        for (int i = m + 1; i < end; ++i)
+        for (int i = m + 1; i < end; ++i) {
           row[i] = Adapter::op_storage(row[i - 1], table_[i]);
+        }
       }
     }
   }

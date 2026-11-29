@@ -13,7 +13,7 @@
 
 namespace {
 
-constexpr unsigned long long kMod = 998244353ULL;
+constexpr unsigned long long mod = 998244353ULL;
 
 struct Affine {
   unsigned int a;
@@ -22,8 +22,8 @@ struct Affine {
 
 Affine affine_op(const Affine& f, const Affine& g) {
   return {
-      (unsigned int)((unsigned long long)g.a * f.a % kMod),
-      (unsigned int)(((unsigned long long)g.a * f.b + g.b) % kMod),
+      (unsigned int)((unsigned long long)g.a * f.a % mod),
+      (unsigned int)(((unsigned long long)g.a * f.b + g.b) % mod),
   };
 }
 
@@ -33,7 +33,8 @@ int main() {
   std::ios::sync_with_stdio(false);
   std::cin.tie(nullptr);
 
-  int n, q;
+  int n = 0;
+  int q = 0;
   std::cin >> n >> q;
   if ((long long)n * q > 100000000LL) {
     std::cout << "skip N * Q > 10^8\n";
@@ -41,7 +42,9 @@ int main() {
   }
 
   std::vector<Affine> a(n);
-  for (int i = 0; i < n; ++i) std::cin >> a[i].a >> a[i].b;
+  for (int i = 0; i < n; ++i) {
+    std::cin >> a[i].a >> a[i].b;
+  }
 
   std::vector<std::pair<int, int>> queries(q);
   for (int i = 0; i < q; ++i) {
@@ -52,7 +55,9 @@ int main() {
   unsigned long long ans_hash = 0;
   for (const auto& [l, r] : queries) {
     Affine res = {1U, 0U};
-    for (int i = l; i < r; ++i) res = affine_op(res, a[i]);
+    for (int i = l; i < r; ++i) {
+      res = affine_op(res, a[i]);
+    }
     ans_hash = library3372::internal::hash_combine(ans_hash, res.a);
     ans_hash = library3372::internal::hash_combine(ans_hash, res.b);
   }

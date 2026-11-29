@@ -151,7 +151,9 @@ int main() {
   std::cout << (id[2] < id[3]) << "\n";   // 1
 
   for (const auto& comp : g.groups()) {
-    for (int v : comp) std::cout << v << " ";
+    for (int v : comp) {
+      std::cout << v << " ";
+    }
     std::cout << "\n";
   }
   // 0 1

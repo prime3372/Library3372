@@ -17,7 +17,7 @@ namespace {
 bool pow_le(unsigned long long x, int k, unsigned long long u) {
   unsigned long long res = 1;
   while (true) {
-    if (k & 1) {
+    if ((k & 1) != 0) {
       unsigned __int128 p = (unsigned __int128)res * x;
       if (p > u) return false;
       res = (unsigned long long)p;
@@ -56,10 +56,12 @@ int main() {
   std::ios::sync_with_stdio(false);
   std::cin.tie(nullptr);
 
-  int q;
+  int q = 0;
   std::cin >> q;
   std::vector<std::pair<long long, long long>> qs(q);
-  for (int i = 0; i < q; ++i) std::cin >> qs[i].first >> qs[i].second;
+  for (int i = 0; i < q; ++i) {
+    std::cin >> qs[i].first >> qs[i].second;
+  }
 
   library3372::internal::Timer timer;
   std::vector<long long> res(q);

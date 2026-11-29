@@ -18,7 +18,7 @@ unsigned int mod_pow(unsigned int base, unsigned int exp, unsigned int mod) {
   unsigned long long res = 1;
   unsigned long long b = base;
   while (exp > 0) {
-    if (exp & 1U) res = res * b % mod;
+    if ((exp & 1U) != 0U) res = res * b % mod;
     b = b * b % mod;
     exp >>= 1;
   }
@@ -30,7 +30,9 @@ void ntt_radix2(std::vector<unsigned int>& a, bool invert, unsigned int mod,
   int n = (int)a.size();
   for (int i = 1, j = 0; i < n; ++i) {
     int bit = n >> 1;
-    for (; j & bit; bit >>= 1) j ^= bit;
+    for (; (j & bit) != 0; bit >>= 1) {
+      j ^= bit;
+    }
     j ^= bit;
     if (i < j) std::swap(a[i], a[j]);
   }
@@ -66,8 +68,12 @@ std::vector<unsigned int> conv_prime(const std::vector<unsigned int>& a,
                                      int s, unsigned int mod,
                                      unsigned int root) {
   std::vector<unsigned int> fa(z, 0), fb(z, 0);
-  for (int i = 0; i < (int)a.size(); ++i) fa[i] = a[i] % mod;
-  for (int i = 0; i < (int)b.size(); ++i) fb[i] = b[i] % mod;
+  for (int i = 0; i < (int)a.size(); ++i) {
+    fa[i] = a[i] % mod;
+  }
+  for (int i = 0; i < (int)b.size(); ++i) {
+    fb[i] = b[i] % mod;
+  }
   ntt_radix2(fa, false, mod, root);
   ntt_radix2(fb, false, mod, root);
   for (int i = 0; i < z; ++i) {
@@ -84,11 +90,16 @@ int main() {
   std::ios::sync_with_stdio(false);
   std::cin.tie(nullptr);
 
-  int n, m;
+  int n = 0;
+  int m = 0;
   std::cin >> n >> m;
   std::vector<unsigned int> a(n), b(m);
-  for (int i = 0; i < n; ++i) std::cin >> a[i];
-  for (int i = 0; i < m; ++i) std::cin >> b[i];
+  for (int i = 0; i < n; ++i) {
+    std::cin >> a[i];
+  }
+  for (int i = 0; i < m; ++i) {
+    std::cin >> b[i];
+  }
 
   library3372::internal::Timer timer;
   int s = n + m - 1;
@@ -96,7 +107,7 @@ int main() {
   constexpr unsigned int m0 = 167772161U;
   constexpr unsigned int m1 = 469762049U;
   constexpr unsigned int m2 = 754974721U;
-  constexpr unsigned long long kOutMod = 1000000007ULL;
+  constexpr unsigned long long out_mod = 1000000007ULL;
 
   std::vector<unsigned int> c0 = conv_prime(a, b, z, s, m0, 3U);
   std::vector<unsigned int> c1 = conv_prime(a, b, z, s, m1, 3U);
@@ -105,7 +116,7 @@ int main() {
   unsigned int inv01 = mod_pow(m0 % m1, m1 - 2, m1);
   unsigned int m01_mod2 = (unsigned int)((unsigned long long)m0 * m1 % m2);
   unsigned int inv012 = mod_pow(m01_mod2, m2 - 2, m2);
-  unsigned long long m01_out = (unsigned long long)m0 * m1 % kOutMod;
+  unsigned long long m01_out = (unsigned long long)m0 * m1 % out_mod;
 
   std::vector<unsigned int> c(s);
   for (int i = 0; i < s; ++i) {
@@ -118,7 +129,7 @@ int main() {
     unsigned int v01_mod2 = (unsigned int)(v01 % m2);
     unsigned int d2 = r2 >= v01_mod2 ? r2 - v01_mod2 : r2 + m2 - v01_mod2;
     unsigned int x2 = (unsigned int)((unsigned long long)d2 * inv012 % m2);
-    c[i] = (unsigned int)((v01 + m01_out * x2) % kOutMod);
+    c[i] = (unsigned int)((v01 + m01_out * x2) % out_mod);
   }
   double run_sec = timer.elapsed();
 

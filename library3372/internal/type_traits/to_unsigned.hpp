@@ -7,6 +7,7 @@
 #ifndef LIBRARY3372_LIBRARY3372_INTERNAL_TYPE_TRAITS_TO_UNSIGNED_HPP_
 #define LIBRARY3372_LIBRARY3372_INTERNAL_TYPE_TRAITS_TO_UNSIGNED_HPP_
 
+#include <concepts>
 #include <type_traits>
 
 #include "library3372/internal/type_traits/is_integer.hpp"
@@ -19,7 +20,7 @@ template <typename T> struct to_unsigned {
 
 template <typename T>
   requires(is_signed_integer_v<T> &&
-           !std::is_same_v<std::remove_cv_t<T>, __int128>)
+           !std::same_as<std::remove_cv_t<T>, __int128>)
 struct to_unsigned<T> {
   using type = std::make_unsigned_t<T>;
 };

@@ -9,6 +9,7 @@
 
 #include <algorithm>
 #include <cassert>
+#include <concepts>
 #include <limits>
 #include <type_traits>
 #include <vector>
@@ -22,7 +23,7 @@ namespace library3372 {
 // https://en.wikipedia.org/wiki/Dinic%27s_algorithm
 // https://en.wikipedia.org/wiki/Push%E2%80%93relabel_maximum_flow_algorithm
 template <typename Cap>
-  requires(internal::is_integer_v<Cap> && !std::is_same_v<Cap, bool> &&
+  requires(internal::is_integer_v<Cap> && !std::same_as<Cap, bool> &&
            !std::is_const_v<Cap> && !std::is_volatile_v<Cap>)
 class MaxFlow {
  public:
@@ -119,7 +120,9 @@ class MaxFlow {
       }
     }
     std::vector<bool> visited(n_);
-    for (int i = 0; i < n_; ++i) visited[i] = level[i] >= 0;
+    for (int i = 0; i < n_; ++i) {
+      visited[i] = level[i] >= 0;
+    }
     return visited;
   }
 
@@ -151,7 +154,9 @@ class MaxFlow {
       ++start_[e.from + 1];
       ++start_[e.to + 1];
     }
-    for (int i = 0; i < n_; ++i) start_[i + 1] += start_[i];
+    for (int i = 0; i < n_; ++i) {
+      start_[i + 1] += start_[i];
+    }
 
     std::vector<int> cur = start_;
     edge_pos_.resize(m);
@@ -210,7 +215,7 @@ class MaxFlow {
         ++i;
         if (level[e.to] == target_level) {
           unsigned int rev = e.rev_cap >> 1;
-          if ((ulist_[rev].rev_cap & 1U) && self(self, e.to)) {
+          if ((ulist_[rev].rev_cap & 1U) != 0U && self(self, e.to)) {
             e.rev_cap |= 1U;
             ulist_[rev].rev_cap &= ~1U;
             return true;
@@ -233,7 +238,7 @@ class MaxFlow {
         UnitEdge& e = ulist_[i];
         if (level[e.to] == target_level) {
           unsigned int rev = e.rev_cap >> 1;
-          if ((ulist_[rev].rev_cap & 1U) && dfs(dfs, e.to)) {
+          if ((ulist_[rev].rev_cap & 1U) != 0U && dfs(dfs, e.to)) {
             e.rev_cap |= 1U;
             ulist_[rev].rev_cap &= ~1U;
             ++pushed;
@@ -327,7 +332,9 @@ class MaxFlow {
       std::fill(h.begin(), h.end(), n);
       if (!phase2) std::fill(gap.begin(), gap.end(), 0);
       std::copy(start_.begin(), start_.begin() + n, arc.begin());
-      for (int i = 0; i < n; ++i) buckets[i].clear();
+      for (int i = 0; i < n; ++i) {
+        buckets[i].clear();
+      }
       max_h = 0;
       if (phase2 && vs_pushed == 0) return;
 
@@ -363,7 +370,9 @@ class MaxFlow {
     auto run_phase = [&](bool phase2) {
       int relabels = 0;
       while (max_h >= 0) {
-        while (max_h >= 0 && buckets[max_h].empty()) --max_h;
+        while (max_h >= 0 && buckets[max_h].empty()) {
+          --max_h;
+        }
         if (max_h < 0) break;
         int u = buckets[max_h].back();
         buckets[max_h].pop_back();

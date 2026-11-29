@@ -12,6 +12,6 @@
 #include "tests/math/convolution_mod_2_32_test_common.hpp"
 
 int main() {
-  run_convolution_mod_2_32_tests();
+  library3372_test::run_convolution_mod_2_32_tests();
   return 0;
 }

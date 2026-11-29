@@ -25,7 +25,8 @@ int main() {
   std::ios::sync_with_stdio(false);
   std::cin.tie(nullptr);
 
-  int n, q;
+  int n = 0;
+  int q = 0;
   std::cin >> n >> q;
   if ((long long)n * q > 100000000LL) {
     std::cout << "skip N * Q > 10^8\n";
@@ -33,7 +34,9 @@ int main() {
   }
 
   std::vector<long long> a(n);
-  for (int i = 0; i < n; ++i) std::cin >> a[i];
+  for (int i = 0; i < n; ++i) {
+    std::cin >> a[i];
+  }
 
   std::vector<Query> queries(q);
   for (int i = 0; i < q; ++i) {
@@ -50,10 +53,14 @@ int main() {
   unsigned long long ans_hash = 0;
   for (const auto& qry : queries) {
     if (qry.type == 0) {
-      for (int i = qry.a; i < qry.b; ++i) a[i] += qry.x;
+      for (int i = qry.a; i < qry.b; ++i) {
+        a[i] += qry.x;
+      }
     } else if (qry.type == 1) {
       long long res = 0;
-      for (int i = qry.a; i < qry.b; ++i) res += a[i];
+      for (int i = qry.a; i < qry.b; ++i) {
+        res += a[i];
+      }
       ans_hash = library3372::internal::hash_combine(ans_hash,
                                                      (unsigned long long)res);
     } else if (qry.type == 2) {

@@ -193,7 +193,9 @@ template <typename Cap> void test_integer_type() {
   assert(cut[0] && !cut[3]);
   auto es = mf.edges();
   assert(es.size() == 5);
-  for (int i = 0; i < 5; ++i) assert_edge_eq<Cap>(es[i], mf.get_edge(i));
+  for (int i = 0; i < 5; ++i) {
+    assert_edge_eq<Cap>(es[i], mf.get_edge(i));
+  }
   assert_edge_eq<Cap>(es[0], {0, 1, (Cap)3, (Cap)3});
   assert_edge_eq<Cap>(es[1], {0, 2, (Cap)2, (Cap)2});
 }
@@ -308,7 +310,9 @@ void test_special_and_boundary_cases() {
     MaxFlow<int> mf(4);
     std::vector<std::pair<std::pair<int, int>, int>> added = {
         {{0, 1}, 1}, {{0, 2}, 1}, {{1, 3}, 1}, {{2, 3}, 1}, {{1, 2}, 0}};
-    for (const auto& [uv, c] : added) mf.add_edge(uv.first, uv.second, c);
+    for (const auto& [uv, c] : added) {
+      mf.add_edge(uv.first, uv.second, c);
+    }
     assert(mf.flow(0, 3, 1) == 1);
     verify_flow_and_cut(4, 0, 3, added, mf, 1, false);
     assert(mf.flow(0, 3) == 1);
@@ -321,7 +325,9 @@ void test_special_and_boundary_cases() {
     std::vector<std::pair<std::pair<int, int>, int>> added = {
         {{0, 0}, 50}, {{0, 1}, 0}, {{0, 1}, 3},  {{0, 1}, 4},
         {{1, 1}, 20}, {{1, 2}, 5}, {{1, 2}, 10}, {{2, 0}, 7}};
-    for (const auto& [uv, c] : added) mf.add_edge(uv.first, uv.second, c);
+    for (const auto& [uv, c] : added) {
+      mf.add_edge(uv.first, uv.second, c);
+    }
     int ans = mf.flow(0, 2);
     assert(ans == 7);
     verify_flow_and_cut(3, 0, 2, added, mf, ans, true);
@@ -334,7 +340,9 @@ void test_special_and_boundary_cases() {
   {
     constexpr int n = 10000;
     MaxFlow<int> mf(n);
-    for (int i = 0; i + 1 < n; ++i) mf.add_edge(i, i + 1, 1000000000);
+    for (int i = 0; i + 1 < n; ++i) {
+      mf.add_edge(i, i + 1, 1000000000);
+    }
     assert(mf.flow(0, n - 1) == 1000000000);
     auto cut = mf.min_cut(0);
     assert(cut[0] && !cut[n - 1]);
@@ -362,15 +370,24 @@ void test_special_and_boundary_cases() {
       added.push_back({{u, v}, c});
     };
 
-    for (int r = 0; r < k; ++r) push_e(s, x_base + r, p);
-    for (int r = 1; r < k; ++r) push_e(x_base + r, x_base + r - 1, inf);
-    push_e(x_base, c_base, inf);
-    for (int i = 0; i + 1 < chain_len; ++i)
-      push_e(c_base + i, c_base + i + 1, inf);
-    push_e(c_base + chain_len - 1, y_base, inf);
-    for (int r = 0; r + 1 < k; ++r) push_e(y_base + r, y_base + r + 1, inf);
     for (int r = 0; r < k; ++r) {
-      for (int j = 0; j < p; ++j) push_e(y_base + r, t, 1);
+      push_e(s, x_base + r, p);
+    }
+    for (int r = 1; r < k; ++r) {
+      push_e(x_base + r, x_base + r - 1, inf);
+    }
+    push_e(x_base, c_base, inf);
+    for (int i = 0; i + 1 < chain_len; ++i) {
+      push_e(c_base + i, c_base + i + 1, inf);
+    }
+    push_e(c_base + chain_len - 1, y_base, inf);
+    for (int r = 0; r + 1 < k; ++r) {
+      push_e(y_base + r, y_base + r + 1, inf);
+    }
+    for (int r = 0; r < k; ++r) {
+      for (int j = 0; j < p; ++j) {
+        push_e(y_base + r, t, 1);
+      }
     }
     // Dead-end branch with tiny sink capacity and self-loop to exercise Phase 2.
     push_e(s, dead, inf);
@@ -407,16 +424,24 @@ void test_special_and_boundary_cases() {
       added.push_back({{u, v}, c});
     };
 
-    for (int r = 0; r < k; ++r) push_e(s, x_base + r, p);
-    for (int r = 1; r < k; ++r) push_e(x_base + r, x_base + r - 1, chain_cap);
-    push_e(x_base, c_base, chain_cap);
-    for (int i = 0; i + 1 < chain_len; ++i)
-      push_e(c_base + i, c_base + i + 1, chain_cap);
-    push_e(c_base + chain_len - 1, y_base, chain_cap);
-    for (int r = 0; r + 1 < k; ++r)
-      push_e(y_base + r, y_base + r + 1, chain_cap);
     for (int r = 0; r < k; ++r) {
-      for (int j = 0; j < p; ++j) push_e(y_base + r, t, 1);
+      push_e(s, x_base + r, p);
+    }
+    for (int r = 1; r < k; ++r) {
+      push_e(x_base + r, x_base + r - 1, chain_cap);
+    }
+    push_e(x_base, c_base, chain_cap);
+    for (int i = 0; i + 1 < chain_len; ++i) {
+      push_e(c_base + i, c_base + i + 1, chain_cap);
+    }
+    push_e(c_base + chain_len - 1, y_base, chain_cap);
+    for (int r = 0; r + 1 < k; ++r) {
+      push_e(y_base + r, y_base + r + 1, chain_cap);
+    }
+    for (int r = 0; r < k; ++r) {
+      for (int j = 0; j < p; ++j) {
+        push_e(y_base + r, t, 1);
+      }
     }
     for (int i = 0; i + 1 < extra_n; ++i) {
       push_e(y_base + k + i, y_base + k + i + 1, 1);
@@ -479,7 +504,9 @@ void test_random_against_naive(std::mt19937_64& rng, int n, int m,
 
   int s = vdist(rng);
   int t = vdist(rng);
-  while (t == s) t = vdist(rng);
+  while (t == s) {
+    t = vdist(rng);
+  }
 
   // Test partial limit first, then full flow.
   long long limit1 = cdist(rng);

@@ -7,33 +7,34 @@
 #ifndef LIBRARY3372_LIBRARY3372_INTERNAL_TYPE_TRAITS_IS_INTEGER_HPP_
 #define LIBRARY3372_LIBRARY3372_INTERNAL_TYPE_TRAITS_IS_INTEGER_HPP_
 
+#include <concepts>
 #include <type_traits>
 
 namespace library3372::internal {
 
 template <typename T>
 struct is_signed_integer
-    : std::bool_constant<(std::is_integral_v<T> && std::is_signed_v<T>) ||
-                         std::is_same_v<std::remove_cv_t<T>, __int128>> {};
+    : std::bool_constant<std::signed_integral<T> ||
+                         std::same_as<std::remove_cv_t<T>, __int128>> {};
 
 template <typename T>
 inline constexpr bool is_signed_integer_v = is_signed_integer<T>::value;
 
 template <typename T>
 struct is_unsigned_integer
-    : std::bool_constant<
-          (std::is_integral_v<T> && std::is_unsigned_v<T>) ||
-          std::is_same_v<std::remove_cv_t<T>, unsigned __int128>> {};
+    : std::bool_constant<std::unsigned_integral<T> ||
+                         std::same_as<std::remove_cv_t<T>, unsigned __int128>> {
+};
 
 template <typename T>
 inline constexpr bool is_unsigned_integer_v = is_unsigned_integer<T>::value;
 
 template <typename T>
 struct is_integer
-    : std::bool_constant<
-          std::is_integral_v<T> ||
-          std::is_same_v<std::remove_cv_t<T>, __int128> ||
-          std::is_same_v<std::remove_cv_t<T>, unsigned __int128>> {};
+    : std::bool_constant<std::integral<T> ||
+                         std::same_as<std::remove_cv_t<T>, __int128> ||
+                         std::same_as<std::remove_cv_t<T>, unsigned __int128>> {
+};
 
 template <typename T> inline constexpr bool is_integer_v = is_integer<T>::value;
 

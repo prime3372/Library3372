@@ -49,12 +49,18 @@ class SccGraph {
     ids_.resize(n_);
     int m = (int)edges_.size();
     std::vector<int> start(n_ + 1, 0);
-    for (const auto& e : edges_) ++start[e.first + 1];
-    for (int i = 0; i < n_; ++i) start[i + 1] += start[i];
+    for (const auto& e : edges_) {
+      ++start[e.first + 1];
+    }
+    for (int i = 0; i < n_; ++i) {
+      start[i + 1] += start[i];
+    }
 
     std::vector<int> elist(m);
     std::vector<int> counter = start;
-    for (const auto& e : edges_) elist[counter[e.first]++] = e.second;
+    for (const auto& e : edges_) {
+      elist[counter[e.first]++] = e.second;
+    }
 
     int now_ord = 0;
     int group_num = 0;
@@ -91,7 +97,9 @@ class SccGraph {
       if (ord[i] == -1) dfs(dfs, i);
     }
 
-    for (int& id : ids_) id = group_num - 1 - id;
+    for (int& id : ids_) {
+      id = group_num - 1 - id;
+    }
     count_groups_ = group_num;
   }
 
@@ -100,10 +108,16 @@ class SccGraph {
     build_ids();
 
     std::vector<int> counts(count_groups_, 0);
-    for (int id : ids_) ++counts[id];
+    for (int id : ids_) {
+      ++counts[id];
+    }
     groups_.assign(count_groups_, {});
-    for (int i = 0; i < count_groups_; ++i) groups_[i].reserve(counts[i]);
-    for (int i = 0; i < n_; ++i) groups_[ids_[i]].push_back(i);
+    for (int i = 0; i < count_groups_; ++i) {
+      groups_[i].reserve(counts[i]);
+    }
+    for (int i = 0; i < n_; ++i) {
+      groups_[ids_[i]].push_back(i);
+    }
     groups_built_ = true;
   }
 

@@ -14,6 +14,7 @@
 #include <limits>
 #include <random>
 #include <string>
+#include <string_view>
 #include <type_traits>
 #include <utility>
 #include <vector>
@@ -172,10 +173,14 @@ void verify_all_ranges(const SegmentTree<S, op, e>& seg,
                        const std::vector<S>& a) {
   int n = (int)a.size();
   assert(seg.size() == n);
-  for (int i = 0; i < n; ++i) assert(seg.get(i) == a[i]);
+  for (int i = 0; i < n; ++i) {
+    assert(seg.get(i) == a[i]);
+  }
 
   S total = (S)e();
-  for (int i = 0; i < n; ++i) total = (S)op(total, a[i]);
+  for (int i = 0; i < n; ++i) {
+    total = (S)op(total, a[i]);
+  }
   assert(seg.all_prod() == total);
 
   for (int l = 0; l <= n; ++l) {
@@ -237,12 +242,16 @@ void test_binary_search_exhaustive(std::mt19937_64& rng) {
   std::uniform_int_distribution<long long> val_dist(0, 5);
   for (int n = 0; n <= 33; ++n) {
     std::vector<long long> a(n);
-    for (int i = 0; i < n; ++i) a[i] = val_dist(rng);
+    for (int i = 0; i < n; ++i) {
+      a[i] = val_dist(rng);
+    }
     SegmentTree<long long, sum_op, sum_e> seg(a);
 
     auto check_all = [&]() {
       long long total = 0;
-      for (long long v : a) total += v;
+      for (long long v : a) {
+        total += v;
+      }
       for (long long limit = 0; limit <= total + 2; ++limit) {
         auto pred = [limit](long long s) { return s <= limit; };
         for (int l = 0; l <= n; ++l) {
@@ -309,8 +318,8 @@ void test_callable_variants() {
 
 void test_non_commutative_and_non_default_constructible() {
   std::vector<std::string> words = {"a", "bc", "def", "g", "hi", "jklm", "no"};
-  constexpr auto str_op = [](const std::string& a, const std::string& b) {
-    return a + b;
+  constexpr auto str_op = [](std::string_view a, std::string_view b) {
+    return std::string(a) + std::string(b);
   };
   constexpr auto str_e = []() { return std::string(); };
   SegmentTree<std::string, str_op, str_e> seg_str(words);
@@ -321,7 +330,7 @@ void test_non_commutative_and_non_default_constructible() {
   verify_all_ranges(seg_str, words);
 
   for (int limit = 0; limit <= 20; ++limit) {
-    auto len_pred = [limit](const std::string& s) {
+    auto len_pred = [limit](std::string_view s) {
       return (int)s.size() <= limit;
     };
     for (int l = 0; l <= (int)words.size(); ++l) {
@@ -348,10 +357,12 @@ void test_non_commutative_and_non_default_constructible() {
 
   // Verify order preservation inside predicate during max_right / min_left.
   for (int l = 0; l <= (int)words.size(); ++l) {
-    int r = seg_str.max_right(l, [&](const std::string& s) {
+    int r = seg_str.max_right(l, [&](std::string_view s) {
       if (s.empty()) return true;
       std::string full;
-      for (int i = l; i < (int)words.size(); ++i) full += words[i];
+      for (int i = l; i < (int)words.size(); ++i) {
+        full += words[i];
+      }
       return full.starts_with(s) && s.size() <= 6;
     });
     std::string acc;
@@ -364,10 +375,12 @@ void test_non_commutative_and_non_default_constructible() {
     assert(r == expected_r);
   }
   for (int r = 0; r <= (int)words.size(); ++r) {
-    int l = seg_str.min_left(r, [&](const std::string& s) {
+    int l = seg_str.min_left(r, [&](std::string_view s) {
       if (s.empty()) return true;
       std::string full;
-      for (int i = 0; i < r; ++i) full += words[i];
+      for (int i = 0; i < r; ++i) {
+        full += words[i];
+      }
       return full.ends_with(s) && s.size() <= 6;
     });
     std::string acc;
@@ -380,7 +393,9 @@ void test_non_commutative_and_non_default_constructible() {
   }
 
   std::vector<NoDefault> nd;
-  for (int i = 1; i <= 17; ++i) nd.emplace_back(i * 7 - 3);
+  for (int i = 1; i <= 17; ++i) {
+    nd.emplace_back(i * 7 - 3);
+  }
   SegmentTree<NoDefault, nodef_op, nodef_e> seg_nd(nd);
   verify_all_ranges(seg_nd, nd);
   seg_nd.set(5, NoDefault(12345));
@@ -530,12 +545,16 @@ void test_random_large(std::mt19937_64& rng) {
         int r = bound_dist(rng);
         if (l > r) std::swap(l, r);
         Mat2 expected = mat_e();
-        for (int i = l; i < r; ++i) expected = mat_op(expected, a[i]);
+        for (int i = l; i < r; ++i) {
+          expected = mat_op(expected, a[i]);
+        }
         assert(seg.prod(l, r) == expected);
       }
     }
     Mat2 expected_all = mat_e();
-    for (int i = 0; i < n; ++i) expected_all = mat_op(expected_all, a[i]);
+    for (int i = 0; i < n; ++i) {
+      expected_all = mat_op(expected_all, a[i]);
+    }
     assert(seg.all_prod() == expected_all);
   }
 }
@@ -548,7 +567,9 @@ void test_random_binary_search_medium(std::mt19937_64& rng) {
   std::uniform_int_distribution<long long> val_dist(0, 1000);
   for (int n : {100, 511, 512, 513}) {
     std::vector<long long> a(n);
-    for (int i = 0; i < n; ++i) a[i] = val_dist(rng);
+    for (int i = 0; i < n; ++i) {
+      a[i] = val_dist(rng);
+    }
     SegmentTree<long long, max_op, max_e> seg(a);
     std::uniform_int_distribution<int> pos_dist(0, n - 1);
     std::uniform_int_distribution<int> bound_dist(0, n);

@@ -15,7 +15,7 @@
 
 #include "library3372/math/convolution_mod_2_32.hpp"
 
-namespace {
+namespace library3372_test {
 
 using library3372::convolution_mod_2_32;
 
@@ -39,8 +39,12 @@ std::vector<T> naive_convolution_mod_2_32(const std::vector<T>& a,
 template <typename T>
 void test_mod_2_32_pair(std::mt19937_64& rng, int n, int k) {
   std::vector<T> a(n), b(k);
-  for (int i = 0; i < n; ++i) a[i] = (T)rng();
-  for (int i = 0; i < k; ++i) b[i] = (T)rng();
+  for (int i = 0; i < n; ++i) {
+    a[i] = (T)rng();
+  }
+  for (int i = 0; i < k; ++i) {
+    b[i] = (T)rng();
+  }
   assert(convolution_mod_2_32(a, b) == naive_convolution_mod_2_32(a, b));
   if (n <= 256) {
     assert(convolution_mod_2_32(a, a) == naive_convolution_mod_2_32(a, a));
@@ -99,6 +103,6 @@ inline void run_convolution_mod_2_32_tests() {
   }
 }
 
-}  // namespace
+}  // namespace library3372_test
 
 #endif  // LIBRARY3372_TESTS_MATH_CONVOLUTION_MOD_2_32_TEST_COMMON_HPP_

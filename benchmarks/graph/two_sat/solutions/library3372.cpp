@@ -25,11 +25,13 @@ int main() {
   std::ios::sync_with_stdio(false);
   std::cin.tie(nullptr);
 
-  int n, m;
+  int n = 0;
+  int m = 0;
   std::cin >> n >> m;
   std::vector<Clause> clauses(m);
   for (int k = 0; k < m; ++k) {
-    int f, g;
+    int f = 0;
+    int g = 0;
     std::cin >> clauses[k].i >> f >> clauses[k].j >> g;
     clauses[k].f = f != 0;
     clauses[k].g = g != 0;
@@ -37,7 +39,9 @@ int main() {
 
   library3372::internal::Timer timer;
   library3372::TwoSat ts(n);
-  for (const auto& c : clauses) ts.add_clause(c.i, c.f, c.j, c.g);
+  for (const auto& c : clauses) {
+    ts.add_clause(c.i, c.f, c.j, c.g);
+  }
   double add_sec = timer.elapsed();
 
   timer.reset();

@@ -4,23 +4,27 @@
 // Author: prime3372
 // License: CC0 1.0 Universal
 
-#include "library3372/math/convolution_ll.hpp"
-
 #include <iostream>
 #include <vector>
 
 #include "library3372/internal/chrono/timer.hpp"
 #include "library3372/internal/hash/hash_combine.hpp"
+#include "library3372/math/convolution_ll.hpp"
 
 int main() {
   std::ios::sync_with_stdio(false);
   std::cin.tie(nullptr);
 
-  int n, m;
+  int n = 0;
+  int m = 0;
   std::cin >> n >> m;
   std::vector<long long> a(n), b(m);
-  for (int i = 0; i < n; ++i) std::cin >> a[i];
-  for (int i = 0; i < m; ++i) std::cin >> b[i];
+  for (int i = 0; i < n; ++i) {
+    std::cin >> a[i];
+  }
+  for (int i = 0; i < m; ++i) {
+    std::cin >> b[i];
+  }
 
   library3372::internal::Timer timer;
   std::vector<long long> c = library3372::convolution_ll(a, b);

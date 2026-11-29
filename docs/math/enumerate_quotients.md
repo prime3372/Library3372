@@ -5,7 +5,7 @@
 ## enumerate_quotients
 
 ```cpp
-std::vector<std::tuple<long long, long long, long long>> enumerate_quotients(
+constexpr std::vector<std::array<long long, 3>> enumerate_quotients(
     long long n);
 ```
 

@@ -8,6 +8,7 @@
 #define LIBRARY3372_TESTS_STRING_SUFFIX_ARRAY_TEST_COMMON_HPP_
 
 #include <algorithm>
+#include <bit>
 #include <cassert>
 #include <functional>
 #include <limits>
@@ -19,7 +20,7 @@
 
 #include "library3372/string/suffix_array.hpp"
 
-namespace {
+namespace library3372_test {
 
 template <typename T, typename Compare = std::less<>>
 std::vector<int> naive_sa_vec(const std::vector<T>& s,
@@ -38,7 +39,7 @@ std::vector<int> naive_sa_vec(const std::vector<T>& s,
   return sa;
 }
 
-std::vector<int> naive_sa_str(std::string_view s) {
+inline std::vector<int> naive_sa_str(std::string_view s) {
   int n = (int)s.size();
   std::vector<int> sa(n);
   std::iota(sa.begin(), sa.end(), 0);
@@ -61,9 +62,9 @@ struct NoOrder {
   int y;
 };
 
-bool cmp_int_desc(int a, int b) { return a > b; }
+inline bool cmp_int_desc(int a, int b) { return a > b; }
 
-void test_empty_and_tiny() {
+inline void test_empty_and_tiny() {
   assert(library3372::suffix_array(std::string_view("")).empty());
   assert(library3372::suffix_array(std::string("")).empty());
   assert(library3372::suffix_array("").empty());
@@ -94,10 +95,14 @@ void test_empty_and_tiny() {
          naive_sa_str("mississippi"));
 }
 
-void test_signed_and_unsigned_bytes() {
+inline void test_signed_and_unsigned_bytes() {
   std::string raw;
-  for (int i = 0; i < 256; ++i) raw.push_back((char)(unsigned char)i);
-  for (int i = 255; i >= 0; --i) raw.push_back((char)(unsigned char)i);
+  for (int i = 0; i < 256; ++i) {
+    raw.push_back((char)(unsigned char)i);
+  }
+  for (int i = 255; i >= 0; --i) {
+    raw.push_back((char)(unsigned char)i);
+  }
   assert(library3372::suffix_array(raw) == naive_sa_str(raw));
 
   std::vector<char> vc(raw.begin(), raw.end());
@@ -110,7 +115,7 @@ void test_signed_and_unsigned_bytes() {
   assert(library3372::suffix_array(vuc) == naive_sa_vec(vuc));
 }
 
-void test_threshold_and_exhaustive_small() {
+inline void test_threshold_and_exhaustive_small() {
   // Exhaustive binary strings up to length 10.
   for (int n = 1; n <= 10; ++n) {
     for (int mask = 0; mask < (1 << n); ++mask) {
@@ -150,7 +155,7 @@ void test_threshold_and_exhaustive_small() {
   }
 }
 
-void test_special_patterns() {
+inline void test_special_patterns() {
   for (int n : {1, 2, 10, 33, 100, 300}) {
     std::string all_eq(n, 'x');
     assert(library3372::suffix_array(all_eq) == naive_sa_str(all_eq));
@@ -182,7 +187,7 @@ void test_special_patterns() {
     int n = 400;
     std::string tm(n, 'a');
     for (int i = 0; i < n; ++i) {
-      tm[i] = (__builtin_popcount((unsigned int)i) & 1) ? 'b' : 'a';
+      tm[i] = (std::popcount((unsigned int)i) & 1) != 0 ? 'b' : 'a';
     }
     assert(library3372::suffix_array(tm) == naive_sa_str(tm));
   }
@@ -192,7 +197,9 @@ void test_special_patterns() {
     std::vector<int> v{1, 0, 1, 0, 1, 0};
     assert(library3372::suffix_array(v, 1) == naive_sa_vec(v));
     std::vector<int> v2(200);
-    for (int i = 0; i < 200; ++i) v2[i] = (i & 1) ? 0 : 1;
+    for (int i = 0; i < 200; ++i) {
+      v2[i] = (i & 1) != 0 ? 0 : 1;
+    }
     assert(library3372::suffix_array(v2, 1) == naive_sa_vec(v2));
   }
 
@@ -217,13 +224,15 @@ void test_special_patterns() {
   }
 }
 
-void test_integer_types_and_radix_paths() {
+inline void test_integer_types_and_radix_paths() {
   std::mt19937_64 rng(0x9e3779b97f4a7c15ULL);
 
   // Sparse upper in suffix_array(s, upper).
   {
     std::vector<int> s(150);
-    for (int& x : s) x = (int)(rng() % 50000);
+    for (int& x : s) {
+      x = (int)(rng() % 50000);
+    }
     assert(library3372::suffix_array(s, 50000) == naive_sa_vec(s));
   }
 
@@ -247,13 +256,17 @@ void test_integer_types_and_radix_paths() {
   // Radix sort path with dup_count <= 256 (mostly distinct) and > 256.
   for (int mod : {200, 1000000000}) {
     std::vector<int> s(400);
-    for (int& x : s) x = (int)(rng() % (unsigned int)mod) - mod / 2;
+    for (int& x : s) {
+      x = (int)(rng() % (unsigned int)mod) - mod / 2;
+    }
     assert(library3372::suffix_array(s) == naive_sa_vec(s));
   }
   {
     // n = 600 with 300 values repeated twice -> dup_count == 300 > 256.
     std::vector<int> s(600);
-    for (int i = 0; i < 600; ++i) s[i] = (i % 300) * 100000;
+    for (int i = 0; i < 600; ++i) {
+      s[i] = (i % 300) * 100000;
+    }
     std::shuffle(s.begin(), s.end(), rng);
     assert(library3372::suffix_array(s) == naive_sa_vec(s));
   }
@@ -267,29 +280,39 @@ void test_integer_types_and_radix_paths() {
                           1,
                           std::numeric_limits<short>::min()};
     vs.resize(300, 0);
-    for (int i = 6; i < 300; ++i) vs[i] = (short)(rng());
+    for (int i = 6; i < 300; ++i) {
+      vs[i] = (short)(rng());
+    }
     assert(library3372::suffix_array(vs) == naive_sa_vec(vs));
 
     std::vector<unsigned short> vus(300);
-    for (int i = 0; i < 300; ++i) vus[i] = (unsigned short)(rng());
+    for (int i = 0; i < 300; ++i) {
+      vus[i] = (unsigned short)(rng());
+    }
     vus[0] = 0;
     vus[1] = std::numeric_limits<unsigned short>::max();
     assert(library3372::suffix_array(vus) == naive_sa_vec(vus));
 
     std::vector<unsigned int> vui(300);
-    for (int i = 0; i < 300; ++i) vui[i] = (unsigned int)rng();
+    for (int i = 0; i < 300; ++i) {
+      vui[i] = (unsigned int)rng();
+    }
     vui[0] = 0;
     vui[1] = std::numeric_limits<unsigned int>::max();
     assert(library3372::suffix_array(vui) == naive_sa_vec(vui));
 
     std::vector<long long> vll(300);
-    for (int i = 0; i < 300; ++i) vll[i] = (long long)rng();
+    for (int i = 0; i < 300; ++i) {
+      vll[i] = (long long)rng();
+    }
     vll[0] = std::numeric_limits<long long>::min();
     vll[1] = std::numeric_limits<long long>::max();
     assert(library3372::suffix_array(vll) == naive_sa_vec(vll));
 
     std::vector<unsigned long long> vull(300);
-    for (int i = 0; i < 300; ++i) vull[i] = rng();
+    for (int i = 0; i < 300; ++i) {
+      vull[i] = rng();
+    }
     vull[0] = 0;
     vull[1] = std::numeric_limits<unsigned long long>::max();
     assert(library3372::suffix_array(vull) == naive_sa_vec(vull));
@@ -308,7 +331,7 @@ void test_integer_types_and_radix_paths() {
   }
 }
 
-void test_non_integer_types() {
+inline void test_non_integer_types() {
   std::mt19937_64 rng(0xfeedfacecafebeefULL);
 
   std::vector<double> vd(150);
@@ -332,7 +355,7 @@ void test_non_integer_types() {
   assert(library3372::suffix_array(vlo) == naive_sa_vec(vlo));
 }
 
-void test_random_medium() {
+inline void test_random_medium() {
   std::mt19937_64 rng(0x243f6a8885a308d3ULL);
   for (int n : {50, 100, 250}) {
     for (int sigma : {2, 4, 26, 200, 300}) {
@@ -352,7 +375,7 @@ void test_random_medium() {
   }
 }
 
-void test_custom_compare() {
+inline void test_custom_compare() {
   std::mt19937_64 rng(0x517cc1b727220a95ULL);
 
   // Overload disambiguation with non-int upper (calls (1), not (3)).
@@ -368,7 +391,9 @@ void test_custom_compare() {
   // comparators.
   for (int n : {0, 1, 2, 10, 32, 33, 64, 150}) {
     std::vector<int> v(n);
-    for (int& x : v) x = (int)(rng() % 50) - 25;
+    for (int& x : v) {
+      x = (int)(rng() % 50) - 25;
+    }
     assert(library3372::suffix_array(v, std::less<>{}) == naive_sa_vec(v));
     assert(library3372::suffix_array(v, std::less<int>{}) == naive_sa_vec(v));
     assert(library3372::suffix_array(v, std::greater<>{}) ==
@@ -392,7 +417,9 @@ void test_custom_compare() {
   // std::vector<bool> with custom comparator.
   for (int n : {0, 1, 2, 10, 32, 33, 80}) {
     std::vector<bool> vb(n);
-    for (int i = 0; i < n; ++i) vb[i] = ((rng() & 1) != 0);
+    for (int i = 0; i < n; ++i) {
+      vb[i] = ((rng() & 1) != 0);
+    }
     assert(library3372::suffix_array(vb, std::greater<>{}) ==
            naive_sa_vec(vb, std::greater<>{}));
   }
@@ -400,7 +427,9 @@ void test_custom_compare() {
   // Type without operator< sorted via custom comparator.
   for (int n : {0, 1, 2, 20, 33, 120}) {
     std::vector<NoOrder> vn(n);
-    for (auto& e : vn) e = NoOrder{(int)(rng() % 4), (int)(rng() % 3)};
+    for (auto& e : vn) {
+      e = NoOrder{(int)(rng() % 4), (int)(rng() % 3)};
+    }
     auto cmp_x_only = [](const NoOrder& a, const NoOrder& b) {
       return a.x < b.x;
     };
@@ -414,7 +443,7 @@ void test_custom_compare() {
   }
 }
 
-void run_all_suffix_array_tests() {
+inline void run_all_suffix_array_tests() {
   test_empty_and_tiny();
   test_signed_and_unsigned_bytes();
   test_threshold_and_exhaustive_small();
@@ -425,6 +454,6 @@ void run_all_suffix_array_tests() {
   test_custom_compare();
 }
 
-}  // namespace
+}  // namespace library3372_test
 
 #endif  // LIBRARY3372_TESTS_STRING_SUFFIX_ARRAY_TEST_COMMON_HPP_

@@ -25,7 +25,10 @@ int main() {
   std::ios::sync_with_stdio(false);
   std::cin.tie(nullptr);
 
-  int n, m, s, t;
+  int n = 0;
+  int m = 0;
+  int s = 0;
+  int t = 0;
   std::cin >> n >> m >> s >> t;
   std::vector<RawEdge> raw_edges(m);
   for (int i = 0; i < m; ++i) {
@@ -34,7 +37,9 @@ int main() {
 
   library3372::internal::Timer timer;
   library3372::MaxFlow<long long> mf(n);
-  for (const auto& e : raw_edges) mf.add_edge(e.u, e.v, e.c);
+  for (const auto& e : raw_edges) {
+    mf.add_edge(e.u, e.v, e.c);
+  }
   double build_sec = timer.elapsed();
 
   timer.reset();

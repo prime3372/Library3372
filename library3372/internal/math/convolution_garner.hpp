@@ -10,6 +10,7 @@
 #include <algorithm>
 #include <bit>
 #include <cassert>
+#include <concepts>
 #include <type_traits>
 #include <utility>
 #include <vector>
@@ -64,7 +65,9 @@ void convolution_garner(SrcA&& get_a, int n, SrcB&& get_b, int k,
   NttAlignedBuffer ra(z);
   NttAlignedBuffer rb(same_input ? 0 : z);
   NttAlignedBuffer bufs[num_primes > 1 ? num_primes - 1 : 1];
-  for (int j = 0; j < num_primes - 1; ++j) bufs[j] = NttAlignedBuffer(s);
+  for (int j = 0; j < num_primes - 1; ++j) {
+    bufs[j] = NttAlignedBuffer(s);
+  }
 
   auto fill_prime = []<int prime, typename Getter>(Getter&& getter, int len,
                                                    unsigned int* dst) {
@@ -181,7 +184,7 @@ std::vector<OutT> convolution_naive32(const ElemT* pa, int n, const ElemT* pb,
     int hi = idx < n ? idx : n - 1;
     unsigned __int128 sum = 0;
     for (int i = lo; i <= hi; ++i) {
-      if constexpr (std::is_same_v<std::remove_cv_t<ElemT>, unsigned int>) {
+      if constexpr (std::same_as<std::remove_cv_t<ElemT>, unsigned int>) {
         sum += (unsigned long long)pa[i] * pb[idx - i];
       } else {
         sum += (unsigned long long)(unsigned int)pa[i].val() *

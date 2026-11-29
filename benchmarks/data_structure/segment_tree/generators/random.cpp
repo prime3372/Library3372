@@ -21,9 +21,9 @@ int main(int argc, char* argv[]) {
   std::ios::sync_with_stdio(false);
   std::cin.tie(nullptr);
 
-  constexpr int kMaxVal = 1000000000;
+  constexpr int max_val = 1000000000;
   std::mt19937_64 rng(0x517cc1b727220a95ULL);
-  std::uniform_int_distribution<int> val_dist(0, kMaxVal);
+  std::uniform_int_distribution<int> val_dist(0, max_val);
   std::uniform_int_distribution<int> pos_dist(0, n - 1);
   std::uniform_int_distribution<int> bound_dist(0, n);
 
@@ -33,7 +33,7 @@ int main(int argc, char* argv[]) {
   }
 
   for (int i = 0; i < q; ++i) {
-    int type;
+    int type = 0;
     if (mode == 0) {
       int r = (int)(rng() % 10);
       if (r < 3) {

@@ -24,7 +24,9 @@ int main(int argc, char* argv[]) {
   std::uniform_int_distribution<int> bdist(0, 1);
 
   std::vector<int> planted(n);
-  for (int i = 0; i < n; ++i) planted[i] = bdist(rng);
+  for (int i = 0; i < n; ++i) {
+    planted[i] = bdist(rng);
+  }
 
   std::cout << n << " " << m << "\n";
   for (int k = 0; k < m; ++k) {

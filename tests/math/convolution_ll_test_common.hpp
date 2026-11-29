@@ -14,7 +14,7 @@
 
 #include "library3372/math/convolution_ll.hpp"
 
-namespace {
+namespace library3372_test {
 
 using library3372::convolution_ll;
 
@@ -54,8 +54,12 @@ inline void test_convolution_ll_random_and_boundary(std::mt19937_64& rng) {
   std::uniform_int_distribution<long long> dist(-100000000LL, 100000000LL);
   for (auto [n, k] : sizes) {
     std::vector<long long> a(n), b(k);
-    for (int i = 0; i < n; ++i) a[i] = dist(rng);
-    for (int i = 0; i < k; ++i) b[i] = dist(rng);
+    for (int i = 0; i < n; ++i) {
+      a[i] = dist(rng);
+    }
+    for (int i = 0; i < k; ++i) {
+      b[i] = dist(rng);
+    }
     assert(convolution_ll(a, b) == naive_convolution_ll(a, b));
     if (n <= 1024) assert(convolution_ll(a, a) == naive_convolution_ll(a, a));
   }
@@ -91,6 +95,6 @@ inline void run_all_convolution_ll_tests() {
   test_convolution_ll_random_and_boundary(rng);
 }
 
-}  // namespace
+}  // namespace library3372_test
 
 #endif  // LIBRARY3372_TESTS_MATH_CONVOLUTION_LL_TEST_COMMON_HPP_

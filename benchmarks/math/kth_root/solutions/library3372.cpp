@@ -16,10 +16,12 @@ int main() {
   std::ios::sync_with_stdio(false);
   std::cin.tie(nullptr);
 
-  int q;
+  int q = 0;
   std::cin >> q;
   std::vector<std::pair<long long, long long>> qs(q);
-  for (int i = 0; i < q; ++i) std::cin >> qs[i].first >> qs[i].second;
+  for (int i = 0; i < q; ++i) {
+    std::cin >> qs[i].first >> qs[i].second;
+  }
 
   library3372::internal::Timer timer;
   std::vector<long long> res(q);

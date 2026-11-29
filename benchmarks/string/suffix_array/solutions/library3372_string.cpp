@@ -17,7 +17,7 @@ int main() {
   std::ios::sync_with_stdio(false);
   std::cin.tie(nullptr);
 
-  int n;
+  int n = 0;
   std::cin >> n;
   std::vector<int> a(n);
   int max_v = 0;
@@ -31,7 +31,9 @@ int main() {
   }
 
   std::string s(n, '\0');
-  for (int i = 0; i < n; ++i) s[i] = (char)(unsigned char)a[i];
+  for (int i = 0; i < n; ++i) {
+    s[i] = (char)(unsigned char)a[i];
+  }
 
   library3372::internal::Timer timer;
   std::vector<int> sa = library3372::suffix_array(s);

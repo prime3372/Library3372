@@ -5,7 +5,8 @@
 ## enumerate_primes_range
 
 ```cpp
-std::vector<long long> enumerate_primes_range(long long l, long long r);
+constexpr std::vector<long long> enumerate_primes_range(long long l,
+                                                        long long r);
 ```
 
 半開区間 $[l, r)$ に含まれるすべての素数を昇順に格納した配列を返します。

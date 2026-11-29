@@ -29,9 +29,9 @@ std::vector<Cpx> build_roots(int n) {
   std::vector<Cpx> roots(n);
   roots[0] = {1.0L, 0.0L};
   if (n <= 1) return roots;
-  static const long double kPi = std::acos(-1.0L);
+  static const long double pi = std::acos(-1.0L);
   int top = n >> 1;
-  long double ang = kPi / (long double)top;
+  long double ang = pi / (long double)top;
   for (int j = 0; j < top; ++j) {
     long double theta = ang * (long double)j;
     roots[top + j] = {std::cos(theta), std::sin(theta)};
@@ -48,7 +48,9 @@ void fft_ld(std::vector<Cpx>& a, const std::vector<Cpx>& roots, bool invert) {
   int n = (int)a.size();
   for (int i = 1, j = 0; i < n; ++i) {
     int bit = n >> 1;
-    for (; j & bit; bit >>= 1) j ^= bit;
+    for (; (j & bit) != 0; bit >>= 1) {
+      j ^= bit;
+    }
     j ^= bit;
     if (i < j) std::swap(a[i], a[j]);
   }
@@ -74,11 +76,16 @@ int main() {
   std::ios::sync_with_stdio(false);
   std::cin.tie(nullptr);
 
-  int n, m;
+  int n = 0;
+  int m = 0;
   std::cin >> n >> m;
   std::vector<unsigned int> a(n), b(m);
-  for (int i = 0; i < n; ++i) std::cin >> a[i];
-  for (int i = 0; i < m; ++i) std::cin >> b[i];
+  for (int i = 0; i < n; ++i) {
+    std::cin >> a[i];
+  }
+  for (int i = 0; i < m; ++i) {
+    std::cin >> b[i];
+  }
 
   library3372::internal::Timer timer;
   int s = n + m - 1;
@@ -111,16 +118,16 @@ int main() {
   fft_ld(r, roots, true);
   fft_ld(t, roots, true);
 
-  constexpr unsigned long long kOutMod = 1000000007ULL;
+  constexpr unsigned long long out_mod = 1000000007ULL;
   std::vector<unsigned int> c(s);
   for (int i = 0; i < s; ++i) {
-    unsigned long long c00 = (unsigned long long)std::llround(r[i].x) % kOutMod;
+    unsigned long long c00 = (unsigned long long)std::llround(r[i].x) % out_mod;
     unsigned long long c01 =
         (unsigned long long)(std::llround(r[i].y) + std::llround(t[i].x)) %
-        kOutMod;
-    unsigned long long c11 = (unsigned long long)std::llround(t[i].y) % kOutMod;
+        out_mod;
+    unsigned long long c11 = (unsigned long long)std::llround(t[i].y) % out_mod;
     c[i] =
-        (unsigned int)((c00 + (c01 << 15) + ((c11 << 30) % kOutMod)) % kOutMod);
+        (unsigned int)((c00 + (c01 << 15) + ((c11 << 30) % out_mod)) % out_mod);
   }
   double run_sec = timer.elapsed();
 

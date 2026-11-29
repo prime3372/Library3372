@@ -48,7 +48,9 @@ class LazySegmentTree {
     data_.resize(size_, e_val);
     data_.insert(data_.end(), a.begin(), a.end());
     if (n_ == size_) {
-      for (unsigned int i = (unsigned int)size_ - 1; i >= 1; --i) update(i);
+      for (unsigned int i = (unsigned int)size_ - 1; i >= 1; --i) {
+        update(i);
+      }
     } else {
       data_.resize((unsigned long long)size_ * 2, e_val);
       unsigned int l = (unsigned int)size_;
@@ -56,7 +58,9 @@ class LazySegmentTree {
       while (l > 1) {
         l >>= 1;
         r = (r + 1) >> 1;
-        for (unsigned int i = r; i-- > l;) update(i);
+        for (unsigned int i = r; i-- > l;) {
+          update(i);
+        }
       }
     }
     lazy_.assign((unsigned long long)size_, FAdapter::e_storage());
@@ -65,15 +69,21 @@ class LazySegmentTree {
   void set(int p, const S& x) {
     assert(0 <= p && p < n_);
     unsigned int k = (unsigned int)(p + size_);
-    for (int i = log_; i >= 1; --i) push(k >> i);
+    for (int i = log_; i >= 1; --i) {
+      push(k >> i);
+    }
     data_[k] = SAdapter::to_storage(x);
-    for (int i = 1; i <= log_; ++i) update(k >> i);
+    for (int i = 1; i <= log_; ++i) {
+      update(k >> i);
+    }
   }
 
   S get(int p) {
     assert(0 <= p && p < n_);
     unsigned int k = (unsigned int)(p + size_);
-    for (int i = log_; i >= 1; --i) push(k >> i);
+    for (int i = log_; i >= 1; --i) {
+      push(k >> i);
+    }
     return SAdapter::to_s(data_[k]);
   }
 
@@ -82,7 +92,9 @@ class LazySegmentTree {
     if (l == r) return SAdapter::call_e();
     unsigned int ul = (unsigned int)(l + size_);
     if (l + 1 == r) {
-      for (int i = log_; i >= 1; --i) push(ul >> i);
+      for (int i = log_; i >= 1; --i) {
+        push(ul >> i);
+      }
       return SAdapter::to_s(data_[ul]);
     }
     unsigned int ur = (unsigned int)(r + size_);
@@ -107,9 +119,13 @@ class LazySegmentTree {
   void apply(int p, const F& f) {
     assert(0 <= p && p < n_);
     unsigned int k = (unsigned int)(p + size_);
-    for (int i = log_; i >= 1; --i) push(k >> i);
+    for (int i = log_; i >= 1; --i) {
+      push(k >> i);
+    }
     data_[k] = Acted::mapping_storage(FAdapter::to_storage(f), data_[k]);
-    for (int i = 1; i <= log_; ++i) update(k >> i);
+    for (int i = 1; i <= log_; ++i) {
+      update(k >> i);
+    }
   }
 
   void apply(int l, int r, const F& f) {
@@ -131,8 +147,8 @@ class LazySegmentTree {
       int s = std::countr_zero(cur_l | cur_r);
       cur_l >>= s;
       cur_r >>= s;
-      if (cur_l & 1) all_apply(cur_l++, f_val);
-      if (cur_r & 1) all_apply(--cur_r, f_val);
+      if ((cur_l & 1U) != 0U) all_apply(cur_l++, f_val);
+      if ((cur_r & 1U) != 0U) all_apply(--cur_r, f_val);
       cur_l >>= 1;
       cur_r >>= 1;
     }
@@ -147,7 +163,9 @@ class LazySegmentTree {
     assert(pred(SAdapter::call_e()));
     if (l == n_) return n_;
     unsigned int ul = (unsigned int)(l + size_);
-    for (int i = log_; i >= 1; --i) push(ul >> i);
+    for (int i = log_; i >= 1; --i) {
+      push(ul >> i);
+    }
     SStorage sm = SAdapter::e_storage();
     do {
       ul >>= std::countr_zero(ul);
@@ -176,7 +194,9 @@ class LazySegmentTree {
     assert(pred(SAdapter::call_e()));
     if (r == 0) return 0;
     unsigned int ur = (unsigned int)(r + size_);
-    for (int i = log_; i >= 1; --i) push((ur - 1) >> i);
+    for (int i = log_; i >= 1; --i) {
+      push((ur - 1) >> i);
+    }
     SStorage sm = SAdapter::e_storage();
     do {
       --ur;

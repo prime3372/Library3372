@@ -5,7 +5,7 @@
 ## primitive_root
 
 ```cpp
-long long primitive_root(long long p);
+constexpr long long primitive_root(long long p);
 ```
 
 素数 $p$ に対する最小の原始根を返します。

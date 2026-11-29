@@ -29,8 +29,12 @@ int main(int argc, char* argv[]) {
   std::uniform_int_distribution<int> rdist(l + 1, l + r);
 
   std::cout << n << ' ' << total_m << ' ' << s << ' ' << t << '\n';
-  for (int i = 1; i <= l; ++i) std::cout << s << ' ' << i << " 1\n";
-  for (int i = l + 1; i <= l + r; ++i) std::cout << i << ' ' << t << " 1\n";
+  for (int i = 1; i <= l; ++i) {
+    std::cout << s << ' ' << i << " 1\n";
+  }
+  for (int i = l + 1; i <= l + r; ++i) {
+    std::cout << i << ' ' << t << " 1\n";
+  }
   for (int i = 0; i < m; ++i) {
     std::cout << ldist(rng) << ' ' << rdist(rng) << " 1\n";
   }

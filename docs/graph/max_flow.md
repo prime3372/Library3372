@@ -175,7 +175,9 @@ int main() {
   // 2 -> 3 : 3/3
 
   auto cut = mf.min_cut(0);
-  for (int v = 0; v < 4; ++v) std::cout << cut[v] << (v == 3 ? "\n" : " ");
+  for (int v = 0; v < 4; ++v) {
+    std::cout << cut[v] << (v == 3 ? "\n" : " ");
+  }
   // 1 0 0 0
   return 0;
 }

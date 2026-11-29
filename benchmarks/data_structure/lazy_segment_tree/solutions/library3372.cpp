@@ -13,7 +13,7 @@
 
 namespace {
 
-constexpr unsigned long long kMod = 998244353ULL;
+constexpr unsigned long long mod = 998244353ULL;
 
 struct S {
   unsigned int sum;
@@ -27,7 +27,7 @@ struct F {
 
 S op(const S& l, const S& r) {
   unsigned int s = l.sum + r.sum;
-  if (s >= kMod) s -= (unsigned int)kMod;
+  if (s >= mod) s -= (unsigned int)mod;
   return {s, l.len + r.len};
 }
 
@@ -36,13 +36,13 @@ S e() { return {0U, 0U}; }
 S mapping(const F& f, const S& x) {
   return {(unsigned int)(((unsigned long long)f.b * x.sum +
                           (unsigned long long)f.c * x.len) %
-                         kMod),
+                         mod),
           x.len};
 }
 
 F composition(const F& f, const F& g) {
-  return {(unsigned int)((unsigned long long)f.b * g.b % kMod),
-          (unsigned int)(((unsigned long long)f.b * g.c + f.c) % kMod)};
+  return {(unsigned int)((unsigned long long)f.b * g.b % mod),
+          (unsigned int)(((unsigned long long)f.b * g.c + f.c) % mod)};
 }
 
 F id() { return {1U, 0U}; }
@@ -61,11 +61,12 @@ int main() {
   std::ios::sync_with_stdio(false);
   std::cin.tie(nullptr);
 
-  int n, q;
+  int n = 0;
+  int q = 0;
   std::cin >> n >> q;
   std::vector<S> init(n);
   for (int i = 0; i < n; ++i) {
-    unsigned int v;
+    unsigned int v = 0;
     std::cin >> v;
     init[i] = {v, 1U};
   }

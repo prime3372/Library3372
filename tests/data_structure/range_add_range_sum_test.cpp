@@ -8,7 +8,7 @@
 
 #include <cassert>
 #include <cmath>
-#include <cstdint>
+#include <concepts>
 #include <limits>
 #include <random>
 #include <type_traits>
@@ -102,9 +102,9 @@ static_assert(!HasBinarySearch<Vec2>);
 static_assert(!CanInstantiate<NoDefaultGroup>);
 
 template <typename T> T wrap_add(T a, T b) {
-  if constexpr (std::is_same_v<T, __int128>) {
+  if constexpr (std::same_as<T, __int128>) {
     return (T)((unsigned __int128)a + (unsigned __int128)b);
-  } else if constexpr (std::is_integral_v<T> && std::is_signed_v<T>) {
+  } else if constexpr (std::signed_integral<T>) {
     using U = std::make_unsigned_t<T>;
     return (T)(U)((U)a + (U)b);
   } else {
@@ -117,7 +117,9 @@ template <typename T>
 void verify_state(const RangeAddRangeSum<T>& fw, const std::vector<T>& a) {
   int n = (int)a.size();
   assert(fw.size() == n);
-  for (int i = 0; i < n; ++i) assert(fw.get(i) == a[i]);
+  for (int i = 0; i < n; ++i) {
+    assert(fw.get(i) == a[i]);
+  }
   for (int l = 0; l <= n; ++l) {
     T acc{};
     for (int r = l; r <= n; ++r) {
@@ -141,7 +143,9 @@ template <typename T> void test_integer_type(std::mt19937_64& rng) {
 
   for (int n : {0, 1, 2, 3, 4, 7, 8, 9, 15, 16, 17, 32, 33}) {
     std::vector<T> a(n);
-    for (int i = 0; i < n; ++i) a[i] = (T)rng();
+    for (int i = 0; i < n; ++i) {
+      a[i] = (T)rng();
+    }
     RangeAddRangeSum<T> fw(a);
     verify_state(fw, a);
 
@@ -157,7 +161,9 @@ template <typename T> void test_integer_type(std::mt19937_64& rng) {
         if (l > r) std::swap(l, r);
         T x = (T)rng();
         fw.add(l, r, x);
-        for (int i = l; i < r; ++i) a[i] = wrap_add(a[i], x);
+        for (int i = l; i < r; ++i) {
+          a[i] = wrap_add(a[i], x);
+        }
       } else if (kind == 1) {
         int p = (int)(rng() % (unsigned int)n);
         T x = (T)rng();
@@ -192,7 +198,9 @@ void test_modint_and_custom_ring(std::mt19937_64& rng) {
   {
     int n = 25;
     std::vector<Mint> a(n);
-    for (int i = 0; i < n; ++i) a[i] = Mint(rng());
+    for (int i = 0; i < n; ++i) {
+      a[i] = Mint(rng());
+    }
     RangeAddRangeSum<Mint> fw(a);
     verify_state(fw, a);
     for (int step = 0; step < 30; ++step) {
@@ -201,7 +209,9 @@ void test_modint_and_custom_ring(std::mt19937_64& rng) {
       if (l > r) std::swap(l, r);
       Mint x(rng());
       fw.add(l, r, x);
-      for (int i = l; i < r; ++i) a[i] += x;
+      for (int i = l; i < r; ++i) {
+        a[i] += x;
+      }
     }
     verify_state(fw, a);
   }
@@ -211,10 +221,14 @@ void test_modint_and_custom_ring(std::mt19937_64& rng) {
   {
     int n = 20;
     std::vector<DMint> a(n);
-    for (int i = 0; i < n; ++i) a[i] = DMint(rng());
+    for (int i = 0; i < n; ++i) {
+      a[i] = DMint(rng());
+    }
     RangeAddRangeSum<DMint> fw(a);
     fw.add(3, 15, DMint(123456789));
-    for (int i = 3; i < 15; ++i) a[i] += DMint(123456789);
+    for (int i = 3; i < 15; ++i) {
+      a[i] += DMint(123456789);
+    }
     fw.set(5, DMint(42));
     a[5] = DMint(42);
     verify_state(fw, a);
@@ -222,10 +236,14 @@ void test_modint_and_custom_ring(std::mt19937_64& rng) {
   {
     int n = 15;
     std::vector<Vec2> a(n);
-    for (int i = 0; i < n; ++i) a[i] = {i + 1, -(i + 2)};
+    for (int i = 0; i < n; ++i) {
+      a[i] = {i + 1, -(i + 2)};
+    }
     RangeAddRangeSum<Vec2> fw(a);
     fw.add(2, 11, Vec2{3, -5});
-    for (int i = 2; i < 11; ++i) a[i] += Vec2{3, -5};
+    for (int i = 2; i < 11; ++i) {
+      a[i] += Vec2{3, -5};
+    }
     fw.set(4, Vec2{100, 200});
     a[4] = Vec2{100, 200};
     verify_state(fw, a);
@@ -260,7 +278,9 @@ void test_random_large(std::mt19937_64& rng) {
         if (l > r) std::swap(l, r);
         long long x = (long long)(rng() % 2000001ULL) - 1000000LL;
         fw.add(l, r, x);
-        for (int i = l; i < r; ++i) a[i] += x;
+        for (int i = l; i < r; ++i) {
+          a[i] += x;
+        }
       } else if (kind == 2) {
         int p = pos_dist(rng);
         long long x = (long long)(rng() % 2000001ULL) - 1000000LL;
@@ -274,7 +294,9 @@ void test_random_large(std::mt19937_64& rng) {
         int r = bound_dist(rng);
         if (l > r) std::swap(l, r);
         long long expected = 0;
-        for (int i = l; i < r; ++i) expected += a[i];
+        for (int i = l; i < r; ++i) {
+          expected += a[i];
+        }
         assert(fw.sum(l, r) == expected);
       }
     }
@@ -334,7 +356,9 @@ template <typename T>
 void test_random_binary_search(std::mt19937_64& rng, int n, int ops) {
   std::uniform_int_distribution<long long> val_dist(0, 10);
   std::vector<T> init(n);
-  for (int i = 0; i < n; ++i) init[i] = (T)val_dist(rng);
+  for (int i = 0; i < n; ++i) {
+    init[i] = (T)val_dist(rng);
+  }
 
   RangeAddRangeSum<T> fw(init);
   std::vector<T> a = init;
@@ -349,7 +373,9 @@ void test_random_binary_search(std::mt19937_64& rng, int n, int ops) {
       if (l > r) std::swap(l, r);
       T x = (T)val_dist(rng);
       fw.add(l, r, x);
-      for (int i = l; i < r; ++i) a[i] += x;
+      for (int i = l; i < r; ++i) {
+        a[i] += x;
+      }
     } else if (kind == 1) {
       int p = pos_dist(rng);
       T x = (T)val_dist(rng);
@@ -358,9 +384,11 @@ void test_random_binary_search(std::mt19937_64& rng, int n, int ops) {
     } else if (kind == 2) {
       int l = bound_dist(rng);
       long long rem = 0;
-      for (int i = l; i < n; ++i) rem += (long long)a[i];
+      for (int i = l; i < n; ++i) {
+        rem += (long long)a[i];
+      }
       long long max_lim = rem + 10;
-      if constexpr (std::is_same_v<T, signed char>) {
+      if constexpr (std::same_as<T, signed char>) {
         if (rem + 10 > 127) continue;
       }
       std::uniform_int_distribution<long long> lim_dist(0, max_lim);
@@ -374,8 +402,10 @@ void test_random_binary_search(std::mt19937_64& rng, int n, int ops) {
     } else {
       int r = bound_dist(rng);
       long long pref = 0;
-      for (int i = 0; i < r; ++i) pref += (long long)a[i];
-      if constexpr (std::is_same_v<T, signed char>) {
+      for (int i = 0; i < r; ++i) {
+        pref += (long long)a[i];
+      }
+      if constexpr (std::same_as<T, signed char>) {
         if (pref + 10 > 127) continue;
       }
       std::uniform_int_distribution<long long> lim_dist(0, pref + 10);

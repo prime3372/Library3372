@@ -10,7 +10,7 @@
 #include <algorithm>
 #include <bit>
 #include <cassert>
-#include <type_traits>
+#include <concepts>
 #include <utility>
 #include <vector>
 
@@ -36,7 +36,9 @@ std::vector<unsigned int> convolution_naive(const unsigned int* a, int n,
     int lo = idx >= k - 1 ? idx - k + 1 : 0;
     int hi = idx < n ? idx : n - 1;
     unsigned __int128 sum = 0;
-    for (int i = lo; i <= hi; ++i) sum += (unsigned long long)a[i] * b[idx - i];
+    for (int i = lo; i <= hi; ++i) {
+      sum += (unsigned long long)a[i] * b[idx - i];
+    }
     ans[idx] = (unsigned int)(sum % mod);
   }
   return ans;
@@ -53,7 +55,9 @@ void fill_raw_vector(const std::vector<T>& v, unsigned int* dst) {
 template <int m>
 void fill_raw_vector(const std::vector<StaticModInt<m>>& v, unsigned int* dst) {
   int n = (int)v.size();
-  for (int i = 0; i < n; ++i) dst[i] = (unsigned int)v[i].val();
+  for (int i = 0; i < n; ++i) {
+    dst[i] = (unsigned int)v[i].val();
+  }
 }
 
 template <int m, typename Vec>
@@ -73,7 +77,7 @@ std::vector<OutT> convolution_impl(const std::vector<InT>& a,
   assert(s <= (1LL << internal::NttInfo<m>::rank2));
 
   auto to_out = [](unsigned int v) -> OutT {
-    if constexpr (std::is_same_v<OutT, StaticModInt<m>>) {
+    if constexpr (std::same_as<OutT, StaticModInt<m>>) {
       return StaticModInt<m>::raw(v);
     } else {
       return (OutT)v;
@@ -93,7 +97,9 @@ std::vector<OutT> convolution_impl(const std::vector<InT>& a,
       raw_c = convolution_naive<m>(raw_a.data, n, raw_b.data, k);
     }
     std::vector<OutT> res((int)s);
-    for (int i = 0; i < (int)s; ++i) res[i] = to_out(raw_c[i]);
+    for (int i = 0; i < (int)s; ++i) {
+      res[i] = to_out(raw_c[i]);
+    }
     return res;
   }
 
@@ -112,11 +118,13 @@ std::vector<OutT> convolution_impl(const std::vector<InT>& a,
   }
 
   std::vector<OutT> res((int)s);
-  if constexpr (std::is_same_v<OutT, unsigned int>) {
+  if constexpr (std::same_as<OutT, unsigned int>) {
     internal::ntt_scale_out<m>(raw_a.data, res.data(), (int)s, factor);
-  } else if constexpr (std::is_same_v<OutT, bool>) {
+  } else if constexpr (std::same_as<OutT, bool>) {
     internal::ntt_scale_out<m>(raw_a.data, raw_a.data, (int)s, factor);
-    for (int i = 0; i < (int)s; ++i) res[i] = to_out(raw_a.data[i]);
+    for (int i = 0; i < (int)s; ++i) {
+      res[i] = to_out(raw_a.data[i]);
+    }
   } else {
     internal::ntt_scale_out<m>(raw_a.data, res.data(), (int)s, factor, to_out);
   }
@@ -180,18 +188,24 @@ std::vector<T> convolution64_impl(const std::vector<T>& a,
   bool same_input = (&a == &b);
   if (std::min(n, k) <= internal::ntt_naive_threshold) {
     internal::NttAlignedBuffer64 raw_a(n);
-    for (int i = 0; i < n; ++i) raw_a.data[i] = normalize_elem64<m>(a[i]);
+    for (int i = 0; i < n; ++i) {
+      raw_a.data[i] = normalize_elem64<m>(a[i]);
+    }
     if (same_input) {
       return convolution64_naive<m, T>(raw_a.data, n, raw_a.data, n);
     }
     internal::NttAlignedBuffer64 raw_b(k);
-    for (int i = 0; i < k; ++i) raw_b.data[i] = normalize_elem64<m>(b[i]);
+    for (int i = 0; i < k; ++i) {
+      raw_b.data[i] = normalize_elem64<m>(b[i]);
+    }
     return convolution64_naive<m, T>(raw_a.data, n, raw_b.data, k);
   }
 
   int z = (int)std::bit_ceil((unsigned int)s);
   internal::NttAlignedBuffer64 raw_a(z);
-  for (int i = 0; i < n; ++i) raw_a.data[i] = normalize_elem64<m>(a[i]);
+  for (int i = 0; i < n; ++i) {
+    raw_a.data[i] = normalize_elem64<m>(a[i]);
+  }
   internal::ntt_forward_prepared64<m>(raw_a.data, n, z);
 
   unsigned long long factor = 0;
@@ -200,7 +214,9 @@ std::vector<T> convolution64_impl(const std::vector<T>& a,
         internal::finish_ntt_convolution64<m>(raw_a.data, nullptr, z, true);
   } else {
     internal::NttAlignedBuffer64 raw_b(z);
-    for (int i = 0; i < k; ++i) raw_b.data[i] = normalize_elem64<m>(b[i]);
+    for (int i = 0; i < k; ++i) {
+      raw_b.data[i] = normalize_elem64<m>(b[i]);
+    }
     internal::ntt_forward_prepared64<m>(raw_b.data, k, z);
     factor =
         internal::finish_ntt_convolution64<m>(raw_a.data, raw_b.data, z, false);

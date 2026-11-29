@@ -5,7 +5,7 @@ $n$ 以下のすべての素数を $O(n \log \log n)$ で列挙します。
 ## enumerate_primes
 
 ```cpp
-std::vector<int> enumerate_primes(int n);
+constexpr std::vector<int> enumerate_primes(int n);
 ```
 
 $n$ 以下のすべての素数を昇順に格納した配列を返します。

@@ -4,6 +4,7 @@
 // Author: prime3372
 // License: CC0 1.0 Universal
 
+#include <bit>
 #include <cassert>
 #include <cstdlib>
 #include <iostream>
@@ -18,7 +19,7 @@ int main(int argc, char* argv[]) {
   std::cout << n << "\n";
   for (int i = 0; i < n; ++i) {
     if (i > 0) std::cout << ' ';
-    std::cout << (__builtin_popcount((unsigned int)i) & 1);
+    std::cout << (std::popcount((unsigned int)i) & 1);
   }
   std::cout << "\n";
   return 0;

@@ -6,7 +6,7 @@
 
 ```cpp
 template <typename T, typename K>
-T kth_root(T n, K k);
+constexpr T kth_root(T n, K k);
 ```
 
 非負整数 $n$ と正整数 $k$ に対して $\lfloor n^{1/k} \rfloor$ を返します。

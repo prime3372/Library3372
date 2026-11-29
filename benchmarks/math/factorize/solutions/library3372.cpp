@@ -16,20 +16,26 @@ int main() {
   std::ios::sync_with_stdio(false);
   std::cin.tie(nullptr);
 
-  int q;
+  int q = 0;
   std::cin >> q;
   std::vector<long long> a(q);
-  for (int i = 0; i < q; ++i) std::cin >> a[i];
+  for (int i = 0; i < q; ++i) {
+    std::cin >> a[i];
+  }
 
   library3372::internal::Timer timer;
   std::vector<std::vector<std::pair<long long, int>>> res(q);
-  for (int i = 0; i < q; ++i) res[i] = library3372::factorize(a[i]);
+  for (int i = 0; i < q; ++i) {
+    res[i] = library3372::factorize(a[i]);
+  }
   double run_sec = timer.elapsed();
 
   unsigned long long ans_hash = 0;
   for (int i = 0; i < q; ++i) {
     unsigned long long k = 0;
-    for (const auto& [p, e] : res[i]) k += (unsigned long long)e;
+    for (const auto& [p, e] : res[i]) {
+      k += (unsigned long long)e;
+    }
     ans_hash = library3372::internal::hash_combine(ans_hash, k);
     for (const auto& [p, e] : res[i]) {
       for (int c = 0; c < e; ++c) {

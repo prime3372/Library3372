@@ -62,7 +62,8 @@ int main(int argc, char* argv[]) {
     }
 
     if (type <= 1) {
-      int l, r;
+      int l = 0;
+      int r = 0;
       if (mode == 1) {
         int len = (int)(rng() % (unsigned int)std::min(16, n)) + 1;
         l = (int)(rng() % (unsigned int)(n - len + 1));

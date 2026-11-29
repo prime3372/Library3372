@@ -201,7 +201,9 @@ constexpr std::vector<std::pair<long long, int>> factorize(long long n) {
   std::sort(factors, factors + cnt);
   for (int i = 0; i < cnt;) {
     int j = i + 1;
-    while (j < cnt && factors[j] == factors[i]) ++j;
+    while (j < cnt && factors[j] == factors[i]) {
+      ++j;
+    }
     res.emplace_back((long long)factors[i], j - i);
     i = j;
   }

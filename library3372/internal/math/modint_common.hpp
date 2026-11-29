@@ -19,7 +19,7 @@ template <typename Mint> constexpr Mint modint_pow(Mint x, long long n) {
   assert(n >= 0);
   Mint res = 1;
   while (n > 0) {
-    if (n & 1) res *= x;
+    if ((n & 1) != 0) res *= x;
     x *= x;
     n >>= 1;
   }

@@ -32,7 +32,7 @@ constexpr int jacobi_bin(unsigned long long a, unsigned long long n) {
       a -= n;
     }
   }
-  return n == 1 ? (neg ? -1 : 1) : 0;
+  return n == 1 ? (neg != 0 ? -1 : 1) : 0;
 }
 
 }  // namespace internal_sqrt_mod
@@ -108,7 +108,7 @@ constexpr std::optional<long long> sqrt_mod(long long a, long long p) {
         const unsigned long long xy = mont.mul(rx, ry);
         rx = mont.add(xx, mont.mul(yy, wm));
         ry = mont.add(xy, xy);
-        if (e & bit) {
+        if ((e & bit) != 0ULL) {
           const unsigned long long nx =
               mont.add(mont.mul(rx, tm), mont.mul(ry, wm));
           ry = mont.add(rx, mont.mul(ry, tm));
@@ -121,13 +121,17 @@ constexpr std::optional<long long> sqrt_mod(long long a, long long p) {
     }
 
     unsigned long long z = 3;
-    while (internal_sqrt_mod::jacobi_bin(z, u) != -1) ++z;
+    while (internal_sqrt_mod::jacobi_bin(z, u) != -1) {
+      ++z;
+    }
     unsigned long long c = mont.pow(mont.to_mont(z), q);
 
     int m = s;
     for (;;) {
       unsigned long long b = c;
-      for (int j = 0; j < m - i - 1; ++j) b = mont.mul(b, b);
+      for (int j = 0; j < m - i - 1; ++j) {
+        b = mont.mul(b, b);
+      }
       m = i;
       c = mont.mul(b, b);
       x = mont.mul(x, b);

@@ -4,12 +4,11 @@
 // Author: prime3372
 // License: CC0 1.0 Universal
 
-#include "library3372/data_structure/lazy_segment_tree.hpp"
-
 #include <algorithm>
 #include <iostream>
 #include <vector>
 
+#include "library3372/data_structure/lazy_segment_tree.hpp"
 #include "library3372/internal/chrono/timer.hpp"
 #include "library3372/internal/hash/hash_combine.hpp"
 
@@ -34,10 +33,13 @@ int main() {
   std::ios::sync_with_stdio(false);
   std::cin.tie(nullptr);
 
-  int n, q;
+  int n = 0;
+  int q = 0;
   std::cin >> n >> q;
   std::vector<long long> init(n);
-  for (int i = 0; i < n; ++i) std::cin >> init[i];
+  for (int i = 0; i < n; ++i) {
+    std::cin >> init[i];
+  }
 
   std::vector<Query> queries(q);
   for (int i = 0; i < q; ++i) {

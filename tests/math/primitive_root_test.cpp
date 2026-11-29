@@ -26,7 +26,9 @@ constexpr long long mod_pow_128(long long base, long long exp, long long mod) {
   unsigned long long u = (unsigned long long)mod;
   unsigned long long e = (unsigned long long)exp;
   while (e > 0) {
-    if (e & 1ULL) res = (unsigned long long)((unsigned __int128)res * b % u);
+    if ((e & 1ULL) != 0ULL) {
+      res = (unsigned long long)((unsigned __int128)res * b % u);
+    }
     b = (unsigned long long)((unsigned __int128)b * b % u);
     e >>= 1;
   }
@@ -98,7 +100,9 @@ void verify_primitive_root(long long p) {
     return true;
   };
   assert(is_prim(g));
-  for (long long x = 2; x < g; ++x) assert(!is_prim(x));
+  for (long long x = 2; x < g; ++x) {
+    assert(!is_prim(x));
+  }
 }
 
 void test_small_exhaustive() {
@@ -151,7 +155,9 @@ void test_special_cases() {
 void test_random(std::mt19937_64& rng) {
   auto next_prime = [&](long long x, long long max_val) {
     x |= 1LL;
-    while (x <= max_val && !is_prime(x)) x += 2;
+    while (x <= max_val && !is_prime(x)) {
+      x += 2;
+    }
     return x <= max_val ? x : -1;
   };
 

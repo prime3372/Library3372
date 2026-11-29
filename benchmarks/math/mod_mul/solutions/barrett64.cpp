@@ -29,7 +29,9 @@ class Barrett64 {
         (unsigned long long)(((unsigned __int128)z_hi * im_lo_) >> 64) +
         (unsigned long long)(((unsigned __int128)z_lo * im_hi_) >> 64);
     unsigned __int128 res = z - (unsigned __int128)q * mod_;
-    while (res >= mod_) res -= mod_;
+    while (res >= mod_) {
+      res -= mod_;
+    }
     return (unsigned long long)res;
   }
 
@@ -39,8 +41,6 @@ class Barrett64 {
   unsigned long long im_lo_;
 };
 
-}  // namespace
-
 struct Query {
   unsigned long long m;
   unsigned long long x;
@@ -48,11 +48,13 @@ struct Query {
   int k;
 };
 
+}  // namespace
+
 int main() {
   std::ios::sync_with_stdio(false);
   std::cin.tie(nullptr);
 
-  int q;
+  int q = 0;
   std::cin >> q;
   std::vector<Query> queries(q);
   for (int i = 0; i < q; ++i) {

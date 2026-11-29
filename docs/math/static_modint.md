@@ -15,30 +15,10 @@ class StaticModInt;
 
 - $m \geq 1$
 
-## コンストラクタ
-
-```cpp
-StaticModInt::StaticModInt();  // (1)
-
-template <typename T>
-StaticModInt::StaticModInt(T v);  // (2)
-```
-
-- (1): 値 $0$ で初期化します。
-- (2): 整数 $v$ を $m$ で割った余りで初期化します。
-
-### 制約
-
-- (2): `T` は整数型
-
-### 計算量
-
-- $O(1)$
-
 ## mod
 
 ```cpp
-static int StaticModInt::mod();
+static constexpr int StaticModInt::mod();
 ```
 
 法 $m$ を返します。
@@ -51,7 +31,7 @@ static int StaticModInt::mod();
 
 ```cpp
 template <typename T>
-static StaticModInt StaticModInt::raw(T v);
+static constexpr StaticModInt StaticModInt::raw(T v);
 ```
 
 剰余を取らずに値 $v$ で初期化した `StaticModInt` を返します。
@@ -65,10 +45,30 @@ static StaticModInt StaticModInt::raw(T v);
 
 - $O(1)$
 
+## コンストラクタ
+
+```cpp
+constexpr StaticModInt::StaticModInt();  // (1)
+
+template <typename T>
+constexpr StaticModInt::StaticModInt(T v);  // (2)
+```
+
+- (1): 値 $0$ で初期化します。
+- (2): 整数 $v$ を $m$ で割った余りで初期化します。
+
+### 制約
+
+- (2): `T` は整数型
+
+### 計算量
+
+- $O(1)$
+
 ## val
 
 ```cpp
-int StaticModInt::val() const;
+constexpr int StaticModInt::val() const;
 ```
 
 保持している値を $0$ 以上 $m$ 未満の整数として返します。
@@ -80,7 +80,7 @@ int StaticModInt::val() const;
 ## pow
 
 ```cpp
-StaticModInt StaticModInt::pow(long long n) const;
+constexpr StaticModInt StaticModInt::pow(long long n) const;
 ```
 
 自身の $n$ 乗を返します。
@@ -96,7 +96,7 @@ StaticModInt StaticModInt::pow(long long n) const;
 ## inv
 
 ```cpp
-StaticModInt StaticModInt::inv() const;
+constexpr StaticModInt StaticModInt::inv() const;
 ```
 
 $m$ を法とする乗法逆元を返します。
@@ -112,8 +112,8 @@ $m$ を法とする乗法逆元を返します。
 ## operator++
 
 ```cpp
-StaticModInt& StaticModInt::operator++();    // (1)
-StaticModInt StaticModInt::operator++(int);  // (2)
+constexpr StaticModInt& StaticModInt::operator++();    // (1)
+constexpr StaticModInt StaticModInt::operator++(int);  // (2)
 ```
 
 値に $1$ を加算します。
@@ -128,8 +128,8 @@ StaticModInt StaticModInt::operator++(int);  // (2)
 ## operator--
 
 ```cpp
-StaticModInt& StaticModInt::operator--();    // (1)
-StaticModInt StaticModInt::operator--(int);  // (2)
+constexpr StaticModInt& StaticModInt::operator--();    // (1)
+constexpr StaticModInt StaticModInt::operator--(int);  // (2)
 ```
 
 値から $1$ を減算します。
@@ -144,7 +144,7 @@ StaticModInt StaticModInt::operator--(int);  // (2)
 ## operator+=
 
 ```cpp
-StaticModInt& StaticModInt::operator+=(StaticModInt rhs);
+constexpr StaticModInt& StaticModInt::operator+=(StaticModInt rhs);
 ```
 
 `rhs` を加算します。
@@ -156,7 +156,7 @@ StaticModInt& StaticModInt::operator+=(StaticModInt rhs);
 ## operator-=
 
 ```cpp
-StaticModInt& StaticModInt::operator-=(StaticModInt rhs);
+constexpr StaticModInt& StaticModInt::operator-=(StaticModInt rhs);
 ```
 
 `rhs` を減算します。
@@ -168,7 +168,7 @@ StaticModInt& StaticModInt::operator-=(StaticModInt rhs);
 ## operator\*=
 
 ```cpp
-StaticModInt& StaticModInt::operator*=(StaticModInt rhs);
+constexpr StaticModInt& StaticModInt::operator*=(StaticModInt rhs);
 ```
 
 `rhs` を乗算します。
@@ -180,7 +180,7 @@ StaticModInt& StaticModInt::operator*=(StaticModInt rhs);
 ## operator/=
 
 ```cpp
-StaticModInt& StaticModInt::operator/=(StaticModInt rhs);
+constexpr StaticModInt& StaticModInt::operator/=(StaticModInt rhs);
 ```
 
 `rhs` で除算します。
@@ -196,9 +196,9 @@ StaticModInt& StaticModInt::operator/=(StaticModInt rhs);
 ## operator+
 
 ```cpp
-StaticModInt StaticModInt::operator+() const;  // (1)
+constexpr StaticModInt StaticModInt::operator+() const;  // (1)
 
-StaticModInt operator+(StaticModInt lhs, StaticModInt rhs);  // (2)
+constexpr StaticModInt operator+(StaticModInt lhs, StaticModInt rhs);  // (2)
 ```
 
 - (1): 自身の値をそのまま返します。
@@ -211,9 +211,9 @@ StaticModInt operator+(StaticModInt lhs, StaticModInt rhs);  // (2)
 ## operator-
 
 ```cpp
-StaticModInt StaticModInt::operator-() const;  // (1)
+constexpr StaticModInt StaticModInt::operator-() const;  // (1)
 
-StaticModInt operator-(StaticModInt lhs, StaticModInt rhs);  // (2)
+constexpr StaticModInt operator-(StaticModInt lhs, StaticModInt rhs);  // (2)
 ```
 
 - (1): 加法逆元を返します。
@@ -226,7 +226,7 @@ StaticModInt operator-(StaticModInt lhs, StaticModInt rhs);  // (2)
 ## operator\*
 
 ```cpp
-StaticModInt operator*(StaticModInt lhs, StaticModInt rhs);
+constexpr StaticModInt operator*(StaticModInt lhs, StaticModInt rhs);
 ```
 
 `lhs` と `rhs` の積を返します。
@@ -238,7 +238,7 @@ StaticModInt operator*(StaticModInt lhs, StaticModInt rhs);
 ## operator/
 
 ```cpp
-StaticModInt operator/(StaticModInt lhs, StaticModInt rhs);
+constexpr StaticModInt operator/(StaticModInt lhs, StaticModInt rhs);
 ```
 
 `lhs` を `rhs` で割った商を返します。
@@ -254,7 +254,7 @@ StaticModInt operator/(StaticModInt lhs, StaticModInt rhs);
 ## operator==
 
 ```cpp
-bool operator==(StaticModInt lhs, StaticModInt rhs);
+constexpr bool operator==(StaticModInt lhs, StaticModInt rhs);
 ```
 
 `lhs` と `rhs` が法 $m$ の下で合同であれば `true` を、そうでなければ `false` を返します。
@@ -266,7 +266,7 @@ bool operator==(StaticModInt lhs, StaticModInt rhs);
 ## operator!=
 
 ```cpp
-bool operator!=(StaticModInt lhs, StaticModInt rhs);
+constexpr bool operator!=(StaticModInt lhs, StaticModInt rhs);
 ```
 
 `lhs` と `rhs` が法 $m$ の下で合同でなければ `true` を、そうでなければ `false` を返します。

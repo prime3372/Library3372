@@ -10,6 +10,7 @@
 #include <bit>
 #include <cassert>
 #include <cmath>
+#include <concepts>
 #include <limits>
 #include <type_traits>
 
@@ -22,8 +23,12 @@ constexpr unsigned int isqrt32(unsigned int u) {
   if (u <= 1) return u;
   if (!std::is_constant_evaluated()) {
     unsigned long long s = (unsigned long long)std::sqrt((double)u);
-    while (s * s > u) --s;
-    while ((s + 1) * (s + 1) <= u) ++s;
+    while (s * s > u) {
+      --s;
+    }
+    while ((s + 1) * (s + 1) <= u) {
+      ++s;
+    }
     return (unsigned int)s;
   }
   unsigned int x = 1U << ((std::bit_width(u) + 1) >> 1);
@@ -43,7 +48,9 @@ constexpr unsigned long long isqrt64(unsigned long long u) {
     if (s > std::numeric_limits<unsigned int>::max()) {
       s = std::numeric_limits<unsigned int>::max();
     }
-    while (s * s > u) --s;
+    while (s * s > u) {
+      --s;
+    }
     while (s < std::numeric_limits<unsigned int>::max() &&
            (s + 1) * (s + 1) <= u) {
       ++s;
@@ -85,7 +92,7 @@ constexpr unsigned __int128 isqrt128(unsigned __int128 u) {
 template <typename T>
   requires internal::is_integer_v<T>
 constexpr T isqrt(T n) {
-  if constexpr (std::is_same_v<std::remove_cv_t<T>, bool>) {
+  if constexpr (std::same_as<std::remove_cv_t<T>, bool>) {
     return n;
   } else {
     if constexpr (internal::is_signed_integer_v<T>) assert(n >= 0);
