@@ -91,12 +91,12 @@ void test_incremental_and_copy_move() {
   ts.add_clause(1, false, 2, true);
   assert(ts.satisfiable());
   assert(ts.satisfiable());
-  std::vector<Clause> clauses = {
-      {0, true, 1, true},
-      {0, false, 1, false},
-      {1, true, 2, false},
-      {1, false, 2, true},
-  };
+  std::vector<Clause> clauses;
+  clauses.reserve(4);
+  clauses.push_back({0, true, 1, true});
+  clauses.push_back({0, false, 1, false});
+  clauses.push_back({1, true, 2, false});
+  clauses.push_back({1, false, 2, true});
   assert(satisfies_all(ts.answer(), clauses));
 
   // Copy before adding more clauses
