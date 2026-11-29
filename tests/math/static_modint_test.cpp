@@ -179,9 +179,11 @@ template <int m> void test_modulus_boundaries() {
   std::istringstream iss(
       "0 1 -1 +42 -0 +0 000123 -000123 "
       "-9223372036854775808 9223372036854775807 "
-      "18446744073709551615 +18446744073709551615");
-  Mint in[12];
-  for (int i = 0; i < 12; ++i) {
+      "18446744073709551615 +18446744073709551615 "
+      "-9223372036854775809 -18446744073709551615 "
+      "-00018446744073709551615");
+  Mint in[15];
+  for (int i = 0; i < 15; ++i) {
     iss >> in[i];
   }
   assert(in[0] == Mint(0));
@@ -196,6 +198,9 @@ template <int m> void test_modulus_boundaries() {
   assert(in[9] == Mint(LLONG_MAX));
   assert(in[10] == Mint(ULLONG_MAX));
   assert(in[11] == Mint(ULLONG_MAX));
+  assert(in[12] == -Mint(9223372036854775809ULL));
+  assert(in[13] == -Mint(ULLONG_MAX));
+  assert(in[14] == -Mint(ULLONG_MAX));
 
   Mint extra;
   assert(!(iss >> extra));
