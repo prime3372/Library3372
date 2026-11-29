@@ -28,12 +28,12 @@
 namespace library3372 {
 namespace internal_suffix_array {
 
-using u8 = unsigned char;
-using u16 = unsigned short;
-using u32 = unsigned int;
-using u64 = unsigned long long;
-using i64 = long long;
-using u128 = unsigned __int128;
+using U8 = unsigned char;
+using U16 = unsigned short;
+using U32 = unsigned int;
+using U64 = unsigned long long;
+using I64 = long long;
+using U128 = unsigned __int128;
 template <typename T> using Vec = std::vector<T>;
 using Vi = Vec<int>;
 
@@ -72,16 +72,16 @@ using V128 = __m128i;
 
 inline V256 loadu(const void* p) { return _mm256_loadu_si256((const V256*)p); }
 inline void storeu(void* p, V256 v) { _mm256_storeu_si256((V256*)p, v); }
-inline u32 mask32(V256 v) { return (u32)_mm256_movemask_ps((__m256)v); }
+inline U32 mask32(V256 v) { return (U32)_mm256_movemask_ps((__m256)v); }
 inline V256 perm8(V256 v, V256 p) { return _mm256_permutevar8x32_epi32(v, p); }
 
 struct CompressTable {
-  u8 idx[256][8];
+  U8 idx[256][8];
   constexpr CompressTable() : idx{} {
     for (int mask = 0; mask < 256; ++mask) {
       int k = 0;
       for (int b = 0; b < 8; ++b) {
-        if ((mask >> b) & 1) idx[mask][k++] = (u8)b;
+        if ((mask >> b) & 1) idx[mask][k++] = (U8)b;
       }
     }
   }
@@ -89,7 +89,7 @@ struct CompressTable {
 
 inline constexpr CompressTable compress_table{};
 
-inline V256 pack8(V256 v, u32 mask) {
+inline V256 pack8(V256 v, U32 mask) {
   V128 bytes = _mm_loadl_epi64((const V128*)compress_table.idx[mask]);
   return perm8(v, _mm256_cvtepu8_epi32(bytes));
 }
@@ -143,7 +143,7 @@ template <typename CharT, typename FBlock, typename FTail>
 inline void scan_lms_blocks_avx2(const CharT* s, int n, FBlock&& fn_block,
                                  FTail&& fn_tail) {
   int i = n - 2;
-  u32 prev_s = 0;
+  U32 prev_s = 0;
   if constexpr (sizeof(CharT) == 1) {
     if (i >= 31) {
       const V256 bias = _mm256_set1_epi8((char)0x80);
@@ -161,12 +161,12 @@ inline void scan_lms_blocks_avx2(const CharT* s, int n, FBlock&& fn_block,
         V256 v_eq = _mm256_cmpeq_epi8(v_cur, v_next);
         V256 v_gt = _mm256_cmpgt_epi8(_mm256_xor_si256(v_next, bias),
                                       _mm256_xor_si256(v_cur, bias));
-        u32 eq = (u32)_mm256_movemask_epi8(rev32(v_eq));
-        u32 gt = (u32)_mm256_movemask_epi8(rev32(v_gt));
+        U32 eq = (U32)_mm256_movemask_epi8(rev32(v_eq));
+        U32 gt = (U32)_mm256_movemask_epi8(rev32(v_gt));
         // Carry propagation propagates S-type from right (LSB) to left (MSB).
-        u32 sum = eq + ((gt << 1) | prev_s);
-        u32 s_mask = ((~sum) & eq) | gt;
-        u32 lms_mask = (~s_mask) & ((s_mask << 1) | prev_s);
+        U32 sum = eq + ((gt << 1) | prev_s);
+        U32 s_mask = ((~sum) & eq) | gt;
+        U32 lms_mask = (~s_mask) & ((s_mask << 1) | prev_s);
         prev_s = s_mask >> 31;
         fn_block(base + 32, lms_mask);
       }
@@ -178,11 +178,11 @@ inline void scan_lms_blocks_avx2(const CharT* s, int n, FBlock&& fn_block,
         int base = i - 7;
         V256 v_cur = loadu(s + base);
         V256 v_next = loadu(s + base + 1);
-        u32 eq = mask32(perm8(_mm256_cmpeq_epi32(v_cur, v_next), rev8));
-        u32 gt = mask32(perm8(_mm256_cmpgt_epi32(v_next, v_cur), rev8));
-        u32 sum = eq + ((gt << 1) | prev_s);
-        u32 s_mask = (((~sum) & eq) | gt) & 0xFFU;
-        u32 lms_mask = ((~s_mask) & ((s_mask << 1) | prev_s)) & 0xFFU;
+        U32 eq = mask32(perm8(_mm256_cmpeq_epi32(v_cur, v_next), rev8));
+        U32 gt = mask32(perm8(_mm256_cmpgt_epi32(v_next, v_cur), rev8));
+        U32 sum = eq + ((gt << 1) | prev_s);
+        U32 s_mask = (((~sum) & eq) | gt) & 0xFFU;
+        U32 lms_mask = ((~s_mask) & ((s_mask << 1) | prev_s)) & 0xFFU;
         prev_s = s_mask >> 7;
         fn_block(base + 8, lms_mask);
       }
@@ -227,7 +227,7 @@ inline void count_symbols_and_lms(const CharT* s, int n, int upper, int* cnt,
   last_lms = -1;
   scan_lms_blocks_avx2(
       s, n,
-      [&](int end_pos, u32 lms_mask) {
+      [&](int end_pos, U32 lms_mask) {
         if (lms_mask != 0U) {
           m += std::popcount(lms_mask);
           last_lms = end_pos - (31 - std::countl_zero(lms_mask));
@@ -243,7 +243,7 @@ template <typename CharT, typename F>
 inline void for_each_lms_pos(const CharT* s, int n, F&& fn) {
   scan_lms_blocks_avx2(
       s, n,
-      [&](int end_pos, u32 lms_mask) {
+      [&](int end_pos, U32 lms_mask) {
         while (lms_mask != 0U) {
           fn(end_pos - std::countr_zero(lms_mask));
           lms_mask &= lms_mask - 1;
@@ -260,7 +260,7 @@ inline void compact_lms(int* sa, int n) {
   const V256 clear_lms = _mm256_set1_epi32(~lms_bit);
   for (; i + 8 <= n && k + 8 <= n; i += 8) {
     V256 v = loadu(sa + i);
-    u32 mask = mask32(_mm256_slli_epi32(v, 1));
+    U32 mask = mask32(_mm256_slli_epi32(v, 1));
     storeu(sa + k, pack8(_mm256_and_si256(v, clear_lms), mask));
     k += std::popcount(mask);
   }
@@ -277,7 +277,7 @@ inline void compact_rec_s(int* sa, int m, int n) {
   int i = m;
   for (; i + 8 <= n; i += 8) {
     V256 v = loadu(sa + i);
-    u32 mask = (~mask32(v)) & 0xFFU;
+    U32 mask = (~mask32(v)) & 0xFFU;
     storeu(rec_s + j, pack8(v, mask));
     j += std::popcount(mask);
   }
@@ -294,16 +294,16 @@ inline bool lms_substr_diff(const CharT* s, int n, int a, int b, int len) {
     if (len <= 16 && a + 16 <= n && b + 16 <= n) {
       V128 va = _mm_loadu_si128((const V128*)(s + a));
       V128 vb = _mm_loadu_si128((const V128*)(s + b));
-      u32 eq = (u32)_mm_movemask_epi8(_mm_cmpeq_epi8(va, vb));
+      U32 eq = (U32)_mm_movemask_epi8(_mm_cmpeq_epi8(va, vb));
       return ((~eq) & ((1U << len) - 1U)) != 0;
     }
-    if (len > 16) return std::memcmp(s + a, s + b, (u64)len) != 0;
+    if (len > 16) return std::memcmp(s + a, s + b, (U64)len) != 0;
   } else {
     if (len <= 8 && a + 8 <= n && b + 8 <= n) {
-      u32 eq = mask32(_mm256_cmpeq_epi32(loadu(s + a), loadu(s + b)));
+      U32 eq = mask32(_mm256_cmpeq_epi32(loadu(s + a), loadu(s + b)));
       return ((~eq) & ((1U << len) - 1U)) != 0;
     }
-    if (len > 8) return std::memcmp(s + a, s + b, (u64)len * sizeof(int)) != 0;
+    if (len > 8) return std::memcmp(s + a, s + b, (U64)len * sizeof(int)) != 0;
   }
   for (int d = 0; d < len; ++d) {
     if (s[a + d] != s[b + d]) return true;
@@ -382,7 +382,7 @@ inline void compact_rec_s(int* sa, int m, int n) {
 template <typename CharT>
 inline bool lms_substr_diff(const CharT* s, int, int a, int b, int len) {
   if constexpr (sizeof(CharT) == 1) {
-    if (len > 16) return std::memcmp(s + a, s + b, (u64)len) != 0;
+    if (len > 16) return std::memcmp(s + a, s + b, (U64)len) != 0;
   }
   for (int d = 0; d < len; ++d) {
     if (s[a + d] != s[b + d]) return true;
@@ -477,7 +477,7 @@ void sa_is_core(const CharT* s, int n, int upper, int* sa, Vi& cnt_pool,
   count_symbols_and_lms(s, n, upper, cnt, m, last_lms);
   assert(0 <= m && m <= n);
 
-  std::memset(sa, 0xff, (u64)n * sizeof(int));
+  std::memset(sa, 0xff, (U64)n * sizeof(int));
 
   if (m >= 1) {
     set_buckets(cnt, bkt, upper, true);
@@ -500,7 +500,7 @@ void sa_is_core(const CharT* s, int n, int upper, int* sa, Vi& cnt_pool,
 
   // No two adjacent indices can be LMS, so (p >> 1) uniquely maps every LMS
   // position into sa[m .. n - 1] without an external lms_map array.
-  std::memset(sa + m, 0xff, (u64)(n - m) * sizeof(int));
+  std::memset(sa + m, 0xff, (U64)(n - m) * sizeof(int));
   {
     int prev_lms = n;
     for_each_lms_pos(s, n, [&](int p) {
@@ -542,7 +542,7 @@ void sa_is_core(const CharT* s, int n, int upper, int* sa, Vi& cnt_pool,
     bkt = bkt_vec.data();
   }
 
-  std::memset(sa + m, 0xff, (u64)(n - m) * sizeof(int));
+  std::memset(sa + m, 0xff, (U64)(n - m) * sizeof(int));
   set_buckets(cnt, bkt, upper, true);
   for (int i = m - 1; i >= 0; --i) {
     int p = sa[i];
@@ -567,12 +567,12 @@ inline Vi run_sa_is(const CharT* s, int n, int upper, int cnt_cap,
 }
 
 template <typename U> inline int bit_width_u(U x) {
-  if constexpr (sizeof(U) <= sizeof(u64)) {
+  if constexpr (sizeof(U) <= sizeof(U64)) {
     return std::bit_width(x);
   } else {
-    u64 hi = (u64)(x >> 64);
+    U64 hi = (U64)(x >> 64);
     if (hi != 0) return 64 + std::bit_width(hi);
-    return std::bit_width((u64)x);
+    return std::bit_width((U64)x);
   }
 }
 
@@ -581,7 +581,7 @@ Vi suffix_array_radix(const Vec<T>& s, T min_v, U range) {
   int n = (int)s.size();
   constexpr int bits = 10;
   constexpr int radix = 1 << bits;
-  constexpr u32 mask = radix - 1;
+  constexpr U32 mask = radix - 1;
   int total_bits = bit_width_u(range);
   int passes = (total_bits + bits - 1) / bits;
 
@@ -597,7 +597,7 @@ Vi suffix_array_radix(const Vec<T>& s, T min_v, U range) {
     U k = (U)s[i] - (U)min_v;
     buf_a[i] = {k, i};
     for (int p = 0; p < passes; ++p) {
-      ++counts[p * radix + (int)((u32)(k >> (p * bits)) & mask)];
+      ++counts[p * radix + (int)((U32)(k >> (p * bits)) & mask)];
     }
   }
   for (int p = 0; p < passes; ++p) {
@@ -616,7 +616,7 @@ Vi suffix_array_radix(const Vec<T>& s, T min_v, U range) {
     int* c = counts.data() + p * radix;
     int shift = p * bits;
     for (int i = 0; i < n; ++i) {
-      u32 d = (u32)(src[i].key >> shift) & mask;
+      U32 d = (U32)(src[i].key >> shift) & mask;
       dst[c[d]++] = src[i];
     }
     std::swap(src, dst);
@@ -697,9 +697,9 @@ Vi suffix_array_impl(const Vec<T>& s, Compare compare) {
       return sa;
     }
     if constexpr (is_default_less) {
-      Vec<u8> s2(n);
+      Vec<U8> s2(n);
       for (int i = 0; i < n; ++i) {
-        s2[i] = (u8)s[i];
+        s2[i] = (U8)s[i];
       }
       return run_sa_is(s2.data(), n, 1, 2 + n, n);
     } else {
@@ -714,19 +714,19 @@ Vi suffix_array_impl(const Vec<T>& s, Compare compare) {
     if constexpr (is_default_less && internal::is_integer_v<T>) {
       if constexpr (sizeof(T) == 1) {
         if constexpr (std::unsigned_integral<T>) {
-          return run_sa_is((const u8*)s.data(), n, 255, 256 + n, n);
+          return run_sa_is((const U8*)s.data(), n, 255, 256 + n, n);
         } else {
-          Vec<u8> s2(n);
+          Vec<U8> s2(n);
           for (int i = 0; i < n; ++i) {
-            s2[i] = (u8)((int)s[i] + 128);
+            s2[i] = (U8)((int)s[i] + 128);
           }
           return run_sa_is(s2.data(), n, 255, 256 + n, n);
         }
       } else {
         using U = std::conditional_t<
-            sizeof(T) == 2, u16,
-            std::conditional_t<sizeof(T) == 4, u32,
-                               std::conditional_t<sizeof(T) == 8, u64, u128>>>;
+            sizeof(T) == 2, U16,
+            std::conditional_t<sizeof(T) == 4, U32,
+                               std::conditional_t<sizeof(T) == 8, U64, U128>>>;
         T min_v = s[0];
         T max_v = s[0];
         for (int i = 1; i < n; ++i) {
@@ -741,14 +741,14 @@ Vi suffix_array_impl(const Vec<T>& s, Compare compare) {
           }
           return sa;
         }
-        if (range <= (U)std::max((i64)n * 2, 4096LL)) {
+        if (range <= (U)std::max((I64)n * 2, 4096LL)) {
           int upper = (int)range;
           int cnt_cap = upper + 1 + n / 2;
           int bkt_cap = upper + 1;
           if (range <= 255) {
-            Vec<u8> s2(n);
+            Vec<U8> s2(n);
             for (int i = 0; i < n; ++i) {
-              s2[i] = (u8)((U)s[i] - (U)min_v);
+              s2[i] = (U8)((U)s[i] - (U)min_v);
             }
             return run_sa_is(s2.data(), n, upper, cnt_cap, bkt_cap);
           }
@@ -778,7 +778,7 @@ inline std::vector<int> suffix_array(const std::vector<int>& s, int upper) {
   namespace isa = internal_suffix_array;
   assert(upper >= 0);
   for (int d : s) {
-    assert((isa::u32)d <= (isa::u32)upper);
+    assert((isa::U32)d <= (isa::U32)upper);
   }
   int n = (int)s.size();
   assert(n < (1 << 30));
@@ -788,15 +788,15 @@ inline std::vector<int> suffix_array(const std::vector<int>& s, int upper) {
     isa::sa_naive(s.data(), n, sa.data());
     return sa;
   }
-  if (upper > 4096 && upper > (isa::i64)n * 8) {
-    return isa::suffix_array_radix(s, 0, (isa::u32)upper);
+  if (upper > 4096 && upper > (isa::I64)n * 8) {
+    return isa::suffix_array_radix(s, 0, (isa::U32)upper);
   }
   int cnt_cap = upper + 1 + n / 2;
   int bkt_cap = upper + 1;
   if (upper <= 255 && n >= 4096) {
-    isa::Vec<isa::u8> s2(n);
+    isa::Vec<isa::U8> s2(n);
     for (int i = 0; i < n; ++i) {
-      s2[i] = (isa::u8)s[i];
+      s2[i] = (isa::U8)s[i];
     }
     return isa::run_sa_is(s2.data(), n, upper, cnt_cap, bkt_cap);
   }
@@ -808,7 +808,7 @@ inline std::vector<int> suffix_array(std::string_view s) {
   int n = (int)s.size();
   assert(n < (1 << 30));
   if (n == 0) return {};
-  const isa::u8* p = (const isa::u8*)s.data();
+  const isa::U8* p = (const isa::U8*)s.data();
   if (n <= isa::threshold_naive) {
     isa::Vi sa(n);
     isa::sa_naive(p, n, sa.data());

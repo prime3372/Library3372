@@ -77,7 +77,7 @@ constexpr bool test_constexpr() {
   if (floor_sum(1, 1, LLONG_MIN, LLONG_MIN) != LLONG_MIN) return false;
   if (floor_sum(1, 1, LLONG_MAX, LLONG_MAX) != LLONG_MAX) return false;
   // Overflow mod 2^64: sum_{i=0}^{2^32-1} i = 2^32 * (2^32 - 1) / 2
-  // = 2^63 - 2^31 (fits in u64, overflows long long)
+  // = 2^63 - 2^31 (fits in unsigned long long, overflows long long)
   if ((unsigned long long)floor_sum(1LL << 32, 1, 1, 0) !=
       ((1ULL << 63) - (1ULL << 31))) {
     return false;
