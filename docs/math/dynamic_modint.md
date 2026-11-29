@@ -11,22 +11,6 @@ class DynamicModInt;
 
 法を識別するための整数 `id` を指定します。同じ `id` を指定した `DynamicModInt` 型同士は同じ法を共有します。
 
-### 補足
-
-初期状態では法は `998244353` に設定されています。
-
-## mod
-
-```cpp
-static int DynamicModInt::mod();
-```
-
-現在の法 $m$ を返します。
-
-### 計算量
-
-- $O(1)$
-
 ## set_mod
 
 ```cpp
@@ -38,14 +22,27 @@ static void DynamicModInt::set_mod(int m);
 ### 制約
 
 - $m \geq 1$
+- 法が未設定である
 
 ### 計算量
 
 - $O(1)$
 
-### 補足
+## mod
 
-`set_mod` を呼び出す前に生成したオブジェクトの値が新しい法以上である場合の動作は保証されません。
+```cpp
+static int DynamicModInt::mod();
+```
+
+法 $m$ を返します。
+
+### 制約
+
+- 法が設定済みである
+
+### 計算量
+
+- $O(1)$
 
 ## raw
 
@@ -58,6 +55,7 @@ static DynamicModInt DynamicModInt::raw(T v);
 
 ### 制約
 
+- 法が設定済みである
 - `T` は整数型
 - $0 \leq v < m$
 
@@ -75,10 +73,11 @@ DynamicModInt::DynamicModInt(T v);  // (2)
 ```
 
 - (1): 値 $0$ で初期化します。
-- (2): 整数 $v$ を現在の法 $m$ で割った余りで初期化します。
+- (2): 整数 $v$ を法 $m$ で割った余りで初期化します。
 
 ### 制約
 
+- 法が設定済みである
 - (2): `T` は整数型
 
 ### 計算量
@@ -313,7 +312,7 @@ std::ostream& operator<<(std::ostream& os, DynamicModInt x);
 std::istream& operator>>(std::istream& is, DynamicModInt& x);
 ```
 
-入力ストリーム `is` から空白区切りで文字列を 1 つ読み込み、10 進表記の整数として解釈した値を現在の法 $m$ で割った余りで `x` を更新します。EOF を読み取った場合は、`x` を更新せずに `is` をそのまま返します。
+入力ストリーム `is` から空白区切りで文字列を 1 つ読み込み、10 進表記の整数として解釈した値を法 $m$ で割った余りで `x` を更新します。EOF を読み取った場合は、`x` を更新せずに `is` をそのまま返します。
 
 ### 制約
 
