@@ -12,6 +12,6 @@
 #include "tests/math/convolution_arbitrary_mod_test_common.hpp"
 
 int main() {
-  library3372_test::run_convolution_arbitrary_mod_tests();
+  library3372_test::run_convolution_arbitrary_mod_static_tests();
   return 0;
 }
