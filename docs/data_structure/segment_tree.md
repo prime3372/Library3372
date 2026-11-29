@@ -18,6 +18,10 @@ class SegmentTree;
 - `op` は `op(const S&, const S&)` の形で呼び出し可能であり、`S` に変換可能な値を返す
 - `e` は `e()` の形で呼び出し可能であり、`S` に変換可能な値を返す
 
+### 補足
+
+簡略化のため、`S` のコピー、`op`、`e` を $O(1)$ と仮定して各関数の計算量を記述します。これらの計算量が $O(T)$ であるときは `size` を除く各関数の計算量が $T$ 倍になります。
+
 ## コンストラクタ
 
 ```cpp
@@ -123,6 +127,10 @@ int SegmentTree::max_right(int l, F f) const;
 
 - $O(\log n)$
 
+### 補足
+
+`f` は $O(\log n)$ 回呼び出されるため、`f` の計算量が $O(T_f)$ であるときはさらに $O(T_f \log n)$ の計算時間が掛かります。
+
 ## min_left
 
 ```cpp
@@ -146,6 +154,10 @@ int SegmentTree::min_left(int r, F f) const;
 ### 計算量
 
 - $O(\log n)$
+
+### 補足
+
+`f` は $O(\log n)$ 回呼び出されるため、`f` の計算量が $O(T_f)$ であるときはさらに $O(T_f \log n)$ の計算時間が掛かります。
 
 ## size
 

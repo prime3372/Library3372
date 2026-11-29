@@ -34,6 +34,10 @@ class LazySegmentTree;
 - `composition` は `composition(const F&, const F&)` の形で呼び出し可能であり、`F` に変換可能な値を返す
 - `id` は `id()` の形で呼び出し可能であり、`F` に変換可能な値を返す
 
+### 補足
+
+簡略化のため、`S` および `F` のコピー、`op`、`e`、`mapping`、`composition`、`id` の計算量を $O(1)$ と仮定して各関数の計算量を記述します。これらの計算量が $O(T)$ であるときは `size` を除く各関数の計算量が $T$ 倍になります。
+
 ## コンストラクタ
 
 ```cpp
@@ -158,6 +162,10 @@ int LazySegmentTree::max_right(int l, Pred pred);
 
 - $O(\log n)$
 
+### 補足
+
+`pred` は $O(\log n)$ 回呼び出されるため、`pred` の計算量が $O(T_{\mathrm{pred}})$ であるときはさらに $O(T_{\mathrm{pred}} \log n)$ の計算時間が掛かります。
+
 ## min_left
 
 ```cpp
@@ -181,6 +189,10 @@ int LazySegmentTree::min_left(int r, Pred pred);
 ### 計算量
 
 - $O(\log n)$
+
+### 補足
+
+`pred` は $O(\log n)$ 回呼び出されるため、`pred` の計算量が $O(T_{\mathrm{pred}})$ であるときはさらに $O(T_{\mathrm{pred}} \log n)$ の計算時間が掛かります。
 
 ## size
 
