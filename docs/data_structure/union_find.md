@@ -131,14 +131,17 @@ int main() {
 
   std::cout << uf.count_groups() << "\n";  // 5
 
-  auto merged = uf.unite(0, 1);
-  std::cout << merged.has_value() << "\n";  // 1
-  std::cout << uf.same(0, 1) << "\n";       // 1
-  std::cout << uf.size(0) << "\n";          // 2
-  std::cout << uf.count_groups() << "\n";   // 4
+  if (auto merged = uf.unite(0, 1)) {
+    auto [leader, absorbed] = *merged;
+    std::cout << leader << " " << absorbed << "\n";  // 0 1
+  }
+  std::cout << uf.same(0, 1) << "\n";      // 1
+  std::cout << uf.size(0) << "\n";         // 2
+  std::cout << uf.count_groups() << "\n";  // 4
 
-  auto redundant = uf.unite(0, 1);
-  std::cout << redundant.has_value() << "\n";  // 0
+  if (!uf.unite(0, 1)) {
+    std::cout << "already connected\n";  // already connected
+  }
   return 0;
 }
 ```
