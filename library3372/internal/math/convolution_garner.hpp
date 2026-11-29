@@ -153,7 +153,9 @@ unsigned int normalize_elem32(T v, const Barrett32& barrett) {
 template <typename T> unsigned long long normalize_elem64(T v, long long mod) {
   if constexpr (is_signed_integer_v<T>) {
     if constexpr (sizeof(T) <= sizeof(long long)) {
-      long long x = (long long)v % mod;
+      long long x = (long long)v;
+      if (x >= 0 && x < mod) return (unsigned long long)x;
+      x %= mod;
       if (x < 0) x += mod;
       return (unsigned long long)x;
     } else {
@@ -163,7 +165,8 @@ template <typename T> unsigned long long normalize_elem64(T v, long long mod) {
     }
   } else {
     if constexpr (sizeof(T) <= sizeof(unsigned long long)) {
-      return (unsigned long long)v % (unsigned long long)mod;
+      unsigned long long x = (unsigned long long)v;
+      return x < (unsigned long long)mod ? x : x % (unsigned long long)mod;
     } else {
       return (unsigned long long)(v % (unsigned __int128)mod);
     }
@@ -172,7 +175,8 @@ template <typename T> unsigned long long normalize_elem64(T v, long long mod) {
 
 template <typename OutT, typename ElemT, typename ToOut>
 std::vector<OutT> convolution_naive32(const ElemT* pa, int n, const ElemT* pb,
-                                      int k, unsigned int mod, ToOut to_out) {
+                                      int k, const Barrett32& barrett,
+                                      ToOut to_out) {
   if (n < k) {
     std::swap(pa, pb);
     std::swap(n, k);
@@ -182,7 +186,8 @@ std::vector<OutT> convolution_naive32(const ElemT* pa, int n, const ElemT* pb,
   for (int idx = 0; idx < len; ++idx) {
     int lo = idx >= k - 1 ? idx - k + 1 : 0;
     int hi = idx < n ? idx : n - 1;
-    unsigned __int128 sum = 0;
+    unsigned long long sum = 0;
+    int cnt = 0;
     for (int i = lo; i <= hi; ++i) {
       if constexpr (std::same_as<std::remove_cv_t<ElemT>, unsigned int>) {
         sum += (unsigned long long)pa[i] * pb[idx - i];
@@ -190,8 +195,12 @@ std::vector<OutT> convolution_naive32(const ElemT* pa, int n, const ElemT* pb,
         sum += (unsigned long long)(unsigned int)pa[i].val() *
                (unsigned int)pb[idx - i].val();
       }
+      if (++cnt == 4) {
+        sum = barrett.reduce(sum);
+        cnt = 0;
+      }
     }
-    ans[idx] = to_out((unsigned int)(sum % mod));
+    ans[idx] = to_out(cnt == 0 ? (unsigned int)sum : barrett.reduce(sum));
   }
   return ans;
 }
@@ -278,7 +287,7 @@ std::vector<OutT> convolution_arbitrary_mod32(const std::vector<InT>& a,
 
   if (std::min(n, k) <= ntt_naive_threshold) {
     return internal_convolution_garner::convolution_naive32<OutT>(
-        get_src_a(), n, get_src_b(), k, (unsigned int)mod, to_out);
+        get_src_a(), n, get_src_b(), k, barrett, to_out);
   }
 
   unsigned int m0_mod = barrett.reduce((unsigned long long)P0);
@@ -317,6 +326,22 @@ std::vector<T> convolution_arbitrary_mod64(const std::vector<T>& a,
   assert(s <= (1LL << MaxLog));
   if (mod == 1) return std::vector<T>((int)s, (T)0);
 
+  unsigned long long um = (unsigned long long)mod;
+  if (n == 1 || k == 1) {
+    auto scale_vec = [&](const std::vector<T>& v, T scalar) {
+      unsigned long long s_val =
+          internal_convolution_garner::normalize_elem64(scalar, mod);
+      std::vector<T> ans(v.size());
+      for (int i = 0; i < (int)v.size(); ++i) {
+        unsigned long long vi =
+            internal_convolution_garner::normalize_elem64(v[i], mod);
+        ans[i] = (T)(unsigned long long)((unsigned __int128)vi * s_val % um);
+      }
+      return ans;
+    };
+    return k == 1 ? scale_vec(a, b[0]) : scale_vec(b, a[0]);
+  }
+
   bool same_input = (&a == &b);
   NttAlignedBuffer64 norm_a(n);
   for (int i = 0; i < n; ++i) {
@@ -329,7 +354,6 @@ std::vector<T> convolution_arbitrary_mod64(const std::vector<T>& a,
     }
   }
 
-  unsigned long long um = (unsigned long long)mod;
   if (std::min(n, k) <= ntt_naive_threshold) {
     return internal_convolution_garner::convolution_naive64<T>(
         norm_a.data, n, same_input ? norm_a.data : norm_b.data, k, um);
