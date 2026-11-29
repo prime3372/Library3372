@@ -70,7 +70,7 @@ const std::vector<bool>& TwoSat::answer() const;
 
 ### 補足
 
-`add_clause()` や `satisfiable()` を呼び出すと、以前に取得した `answer()` の参照は無効になります。
+- `add_clause()` や `satisfiable()` を呼び出すと、以前に取得した `answer()` の参照は無効になります。
 
 ## 使用例
 
