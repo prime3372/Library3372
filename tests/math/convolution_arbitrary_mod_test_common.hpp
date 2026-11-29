@@ -81,9 +81,8 @@ template <int m> void test_static_pair(std::mt19937_64& rng, int n, int k) {
   }
 }
 
-template <int id>
-void test_dynamic_pair(std::mt19937_64& rng, int mod, int n, int k) {
-  DynamicModInt<id>::set_mod(mod);
+template <int id> void test_dynamic_pair(std::mt19937_64& rng, int n, int k) {
+  int mod = DynamicModInt<id>::mod();
   std::uniform_int_distribution<int> dist(0, mod - 1);
   std::vector<DynamicModInt<id>> a(n), b(k);
   for (int i = 0; i < n; ++i) {
@@ -97,6 +96,15 @@ void test_dynamic_pair(std::mt19937_64& rng, int mod, int n, int k) {
   if (n <= 1024) {
     assert(convolution_arbitrary_mod(a, a) ==
            naive_convolution_arbitrary_mod(a, a, mod));
+  }
+}
+
+template <int id> void test_dynamic_mod(std::mt19937_64& rng, int mod) {
+  DynamicModInt<id>::set_mod(mod);
+  for (int n : {1, 8, 60, 61, 130, 300}) {
+    for (int k : {1, 8, 60, 61, 130, 300}) {
+      test_dynamic_pair<id>(rng, n, k);
+    }
   }
 }
 
@@ -236,13 +244,11 @@ inline void run_convolution_arbitrary_mod_tests() {
     }
   }
 
-  for (int mod : {2, 12, 1000000007, 1000000000, INT_MAX}) {
-    for (int n : {1, 8, 60, 61, 130, 300}) {
-      for (int k : {1, 8, 60, 61, 130, 300}) {
-        test_dynamic_pair<1>(rng, mod, n, k);
-      }
-    }
-  }
+  test_dynamic_mod<1>(rng, 2);
+  test_dynamic_mod<2>(rng, 12);
+  test_dynamic_mod<3>(rng, 1000000007);
+  test_dynamic_mod<4>(rng, 1000000000);
+  test_dynamic_mod<5>(rng, INT_MAX);
 
   for (int n : {1, 16, 60, 61, 130}) {
     for (int k : {1, 16, 60, 61, 130}) {
@@ -262,7 +268,8 @@ inline void run_convolution_arbitrary_mod_tests() {
 
   // Larger randomized size sanity checks (> 4096)
   test_static_pair<1000000007>(rng, 4096, 4096);
-  test_dynamic_pair<2>(rng, 1000000000, 4096, 4097);
+  DynamicModInt<6>::set_mod(1000000000);
+  test_dynamic_pair<6>(rng, 4096, 4097);
 
   // 64-bit arbitrary mod (> INT_MAX, up to LLONG_MAX)
   constexpr long long mods64[] = {2147483648LL, (1LL << 40) + 7LL,

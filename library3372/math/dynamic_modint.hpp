@@ -19,26 +19,33 @@ namespace library3372 {
 
 template <int id> class DynamicModInt {
  public:
-  static int mod() { return (int)barrett_.mod(); }
-
   static void set_mod(int m) {
+    assert(!is_mod_set_);
     assert(m >= 1);
     barrett_ = internal::Barrett32((unsigned int)m);
+    is_mod_set_ = true;
+  }
+
+  static int mod() {
+    assert(is_mod_set_);
+    return (int)barrett_.mod();
   }
 
   template <typename T>
     requires internal::is_integer_v<T>
   static DynamicModInt raw(T v) {
+    assert(is_mod_set_);
     DynamicModInt res;
     res.val_ = (unsigned int)v;
     return res;
   }
 
-  DynamicModInt() : val_(0) {}
+  DynamicModInt() : val_(0) { assert(is_mod_set_); }
 
   template <typename T>
     requires internal::is_signed_integer_v<T>
   DynamicModInt(T v) {
+    assert(is_mod_set_);
     if constexpr (sizeof(T) <= sizeof(long long)) {
       long long x = (long long)v;
       if (x >= 0) {
@@ -48,8 +55,9 @@ template <int id> class DynamicModInt {
         val_ = (r == 0 ? 0U : barrett_.mod() - r);
       }
     } else {
-      int x = (int)(v % (__int128)mod());
-      if (x < 0) x += mod();
+      int m = (int)barrett_.mod();
+      int x = (int)(v % (__int128)m);
+      if (x < 0) x += m;
       val_ = (unsigned int)x;
     }
   }
@@ -57,6 +65,7 @@ template <int id> class DynamicModInt {
   template <typename T>
     requires internal::is_unsigned_integer_v<T>
   DynamicModInt(T v) {
+    assert(is_mod_set_);
     if constexpr (sizeof(T) <= sizeof(unsigned long long)) {
       val_ = barrett_.reduce((unsigned long long)v);
     } else {
@@ -71,7 +80,7 @@ template <int id> class DynamicModInt {
   }
 
   DynamicModInt inv() const {
-    return internal::modint_inv<DynamicModInt>((int)val_, mod());
+    return internal::modint_inv<DynamicModInt>((int)val_, (int)barrett_.mod());
   }
 
   DynamicModInt operator+() const { return *this; }
@@ -154,7 +163,8 @@ template <int id> class DynamicModInt {
   }
 
  private:
-  static inline internal::Barrett32 barrett_{998244353U};
+  static inline internal::Barrett32 barrett_{1U};
+  static inline bool is_mod_set_ = false;
 
   unsigned int val_;
 };

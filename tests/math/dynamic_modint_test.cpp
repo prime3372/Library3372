@@ -64,8 +64,7 @@ template <typename Mint, typename T> void check_integer_type() {
   assert((x != Mint(x) + 1) == (m != 1));
 }
 
-template <typename Mint> void test_all_integer_types(int m) {
-  Mint::set_mod(m);
+template <typename Mint> void test_all_integer_types() {
   check_integer_type<Mint, bool>();
   check_integer_type<Mint, char>();
   check_integer_type<Mint, signed char>();
@@ -87,7 +86,6 @@ template <typename Mint> void test_all_integer_types(int m) {
 }
 
 template <typename Mint> void test_modulus_boundaries(int m) {
-  Mint::set_mod(m);
   assert(Mint::mod() == m);
 
   Mint z;
@@ -194,7 +192,6 @@ template <typename Mint> void test_modulus_boundaries(int m) {
 
 template <typename Mint>
 void test_random(int m, std::mt19937_64& rng, int iterations) {
-  Mint::set_mod(m);
   std::uniform_int_distribution<long long> dist(-2LL * m, 2LL * m);
   std::uniform_int_distribution<long long> exp_dist(0, 60);
 
@@ -240,14 +237,10 @@ void test_random(int m, std::mt19937_64& rng, int iterations) {
   }
 }
 
-void test_multiple_ids_and_reset() {
+void test_multiple_ids() {
   using MintA = DynamicModInt<0>;
   using MintB = DynamicModInt<1>;
   using MintNeg = DynamicModInt<-1>;
-
-  assert(MintA::mod() == 998244353);
-  assert(MintB::mod() == 998244353);
-  assert(MintNeg::mod() == 998244353);
 
   MintA::set_mod(1000000007);
   MintB::set_mod(998244353);
@@ -264,12 +257,15 @@ void test_multiple_ids_and_reset() {
   assert((a1 + a2).val() == 3);
   assert((b1 + b2).val() == 7);
   assert((n1 * n2).val() == 7);
+}
 
-  MintA::set_mod(13);
-  assert(MintA::mod() == 13);
-  assert(MintB::mod() == 998244353);
-  assert(MintNeg::mod() == 17);
-  assert((MintA(10) * MintA(10)).val() == 9);
+template <int id>
+void test_for_modulus(int m, std::mt19937_64& rng, int iterations) {
+  using Mint = DynamicModInt<id>;
+  Mint::set_mod(m);
+  test_all_integer_types<Mint>();
+  test_modulus_boundaries<Mint>(m);
+  test_random<Mint>(m, rng, iterations);
 }
 
 void test_type_constraints() {
@@ -297,28 +293,15 @@ void test_type_constraints() {
 
 int main() {
   test_type_constraints();
-  test_multiple_ids_and_reset();
-
-  using Mint = DynamicModInt<42>;
-  test_all_integer_types<Mint>(1);
-  test_all_integer_types<Mint>(12);
-  test_all_integer_types<Mint>(998244353);
-  test_all_integer_types<Mint>(INT_MAX);
-
-  test_modulus_boundaries<Mint>(1);
-  test_modulus_boundaries<Mint>(2);
-  test_modulus_boundaries<Mint>(12);
-  test_modulus_boundaries<Mint>(998244353);
-  test_modulus_boundaries<Mint>(1000000007);
-  test_modulus_boundaries<Mint>(INT_MAX);
+  test_multiple_ids();
 
   std::mt19937_64 rng(0x5f3759df12345678ULL);
-  test_random<Mint>(1, rng, 200);
-  test_random<Mint>(2, rng, 200);
-  test_random<Mint>(12, rng, 500);
-  test_random<Mint>(998244353, rng, 1000);
-  test_random<Mint>(1000000007, rng, 1000);
-  test_random<Mint>(INT_MAX, rng, 1000);
+  test_for_modulus<100>(1, rng, 200);
+  test_for_modulus<101>(2, rng, 200);
+  test_for_modulus<102>(12, rng, 500);
+  test_for_modulus<103>(998244353, rng, 1000);
+  test_for_modulus<104>(1000000007, rng, 1000);
+  test_for_modulus<105>(INT_MAX, rng, 1000);
 
   return 0;
 }

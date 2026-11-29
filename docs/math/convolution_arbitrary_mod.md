@@ -30,6 +30,7 @@ std::vector<T> convolution_arbitrary_mod(const std::vector<T>& a,
 ### 制約
 
 - (1), (3), (4): $m \geq 1$
+- (2): `DynamicModInt<id>` の法が設定済みである
 - $\lvert a \rvert + \lvert b \rvert - 1 \leq 2^{25}$
 - (3), (4): `T` は整数型
 
