@@ -36,7 +36,7 @@ class LazySegmentTree;
 
 ### 補足
 
-簡略化のため、`S` および `F` のコピー、`op`、`e`、`mapping`、`composition`、`id` の計算量を $O(1)$ と仮定して各関数の計算量を記述します。これらの計算量が $O(T)$ であるときは `size` を除く各関数の計算量が $T$ 倍になります。
+- 簡略化のため、`S` および `F` のコピー、`op`、`e`、`mapping`、`composition`、`id` の計算量を $O(1)$ と仮定して各関数の計算量を記述します。これらの計算量が $O(T)$ であるときは `size` を除く各関数の計算量が $T$ 倍になります。
 
 ## コンストラクタ
 
@@ -164,7 +164,7 @@ int LazySegmentTree::max_right(int l, Pred pred);
 
 ### 補足
 
-`pred` は $O(\log n)$ 回呼び出されるため、`pred` の計算量が $O(T_{\mathrm{pred}})$ であるときはさらに $O(T_{\mathrm{pred}} \log n)$ の計算時間が掛かります。
+- `pred` は $O(\log n)$ 回呼び出されるため、`pred` の計算量が $O(T_{\mathrm{pred}})$ であるときはさらに $O(T_{\mathrm{pred}} \log n)$ の計算時間が掛かります。
 
 ## min_left
 
@@ -192,7 +192,7 @@ int LazySegmentTree::min_left(int r, Pred pred);
 
 ### 補足
 
-`pred` は $O(\log n)$ 回呼び出されるため、`pred` の計算量が $O(T_{\mathrm{pred}})$ であるときはさらに $O(T_{\mathrm{pred}} \log n)$ の計算時間が掛かります。
+- `pred` は $O(\log n)$ 回呼び出されるため、`pred` の計算量が $O(T_{\mathrm{pred}})$ であるときはさらに $O(T_{\mathrm{pred}} \log n)$ の計算時間が掛かります。
 
 ## size
 
