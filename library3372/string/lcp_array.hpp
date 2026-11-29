@@ -30,31 +30,40 @@ std::vector<int> lcp_array_impl(const Seq& s, const std::vector<int>& sa,
     return {};
   }
 
-  std::vector<int> rank(n, -1);
-  for (int i = 0; i < n; ++i) {
+  std::vector<int> phi(n, -1);
+  for (int i = 0; i < n - 1; ++i) {
     int p = sa[i];
     assert(0 <= p && p < n);
-    assert(rank[p] == -1);
-    rank[p] = i;
+    assert(phi[p] == -1);
+    phi[p] = sa[i + 1];
+  }
+  {
+    int p = sa[n - 1];
+    assert(0 <= p && p < n);
+    assert(phi[p] == -1);
+    phi[p] = n;
   }
 
-  // Kasai's Algorithm
+  // Phi Algorithm (PLCP)
   // https://en.wikipedia.org/wiki/LCP_array
-  std::vector<int> lcp(n - 1);
   int h = 0;
   for (int i = 0; i < n; ++i) {
-    int r = rank[i];
-    if (r == n - 1) {
+    int j = phi[i];
+    if (j == n) {
       h = 0;
       continue;
     }
-    int j = sa[r + 1];
     int limit = n - (i > j ? i : j);
     while (h < limit && eq(s[i + h], s[j + h])) {
       ++h;
     }
-    lcp[r] = h;
+    phi[i] = h;
     if (h > 0) --h;
+  }
+
+  std::vector<int> lcp(n - 1);
+  for (int i = 0; i < n - 1; ++i) {
+    lcp[i] = phi[sa[i]];
   }
   return lcp;
 }

@@ -62,7 +62,7 @@ std::vector<int> lcp_array_from_sa(const std::vector<T>& s,
 
 ### 補足
 
-- 接尾辞配列の構築を含まないため、定数倍が `lcp_array` より約 1.5 ～ 2.5 倍高速になります。
+- 接尾辞配列の構築を含まないため、定数倍が `lcp_array` より約 2 ～ 3 倍高速になります。
 
 ## 使用例
 
