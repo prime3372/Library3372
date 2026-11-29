@@ -17,13 +17,12 @@ namespace {
 
 using library3372::SccGraph;
 
-void verify_ids_only(int n, const std::vector<std::pair<int, int>>& edges,
-                     const SccGraph& g) {
-  int k = g.count_groups();
-  const auto& ids = g.ids();
-
+void verify_ids(int n, const std::vector<std::pair<int, int>>& edges,
+                const std::vector<int>& ids, int expected_k = -1) {
   assert((int)ids.size() == n);
+  int k = ids.empty() ? 0 : *std::max_element(ids.begin(), ids.end()) + 1;
   assert(n == 0 ? k == 0 : k >= 1);
+  if (expected_k != -1) assert(k == expected_k);
 
   for (int v = 0; v < n; ++v) {
     assert(0 <= ids[v] && ids[v] < k);
@@ -67,14 +66,19 @@ void verify_ids_only(int n, const std::vector<std::pair<int, int>>& edges,
 }
 
 void verify_scc(int n, const std::vector<std::pair<int, int>>& edges,
-                const SccGraph& g) {
-  verify_ids_only(n, edges, g);
+                const SccGraph& g, int expected_k = -1) {
+  auto res = g.build();
+  auto ids = g.build_ids();
+  auto groups = g.build_groups();
+  assert(res.ids == ids);
+  assert(res.groups == groups);
 
-  int k = g.count_groups();
-  const auto& ids = g.ids();
-  const auto& groups = g.groups();
+  int k = (int)groups.size();
+  assert(n == 0 ? k == 0 : k >= 1);
+  if (expected_k != -1) assert(k == expected_k);
 
-  assert((int)groups.size() == k);
+  verify_ids(n, edges, ids, k);
+
   std::vector<int> seen(n, 0);
   for (int id = 0; id < k; ++id) {
     const auto& comp = groups[id];
@@ -95,33 +99,18 @@ void verify_scc(int n, const std::vector<std::pair<int, int>>& edges,
 
 void test_empty_and_single() {
   SccGraph g_default;
-  g_default.build_ids();
-  verify_ids_only(0, {}, g_default);
-  g_default.build();
-  verify_scc(0, {}, g_default);
-  assert(g_default.count_groups() == 0);
-  assert(g_default.ids().empty());
-  assert(g_default.groups().empty());
+  verify_scc(0, {}, g_default, 0);
 
   SccGraph g0(0);
-  g0.build();
-  assert(g0.count_groups() == 0);
-  assert(g0.ids().empty());
-  assert(g0.groups().empty());
+  verify_scc(0, {}, g0, 0);
 
   SccGraph g1(1);
-  g1.build_ids();
-  verify_ids_only(1, {}, g1);
-  g1.build();
-  verify_scc(1, {}, g1);
-  assert(g1.count_groups() == 1);
-  assert((g1.ids() == std::vector<int>{0}));
-  assert((g1.groups() == std::vector<std::vector<int>>{{0}}));
+  verify_scc(1, {}, g1, 1);
+  assert((g1.build_ids() == std::vector<int>{0}));
+  assert((g1.build_groups() == std::vector<std::vector<int>>{{0}}));
 
   g1.add_edge(0, 0);
-  g1.build();
-  verify_scc(1, {{0, 0}}, g1);
-  assert(g1.count_groups() == 1);
+  verify_scc(1, {{0, 0}}, g1, 1);
 }
 
 void test_incremental_and_copy_move() {
@@ -130,14 +119,7 @@ void test_incremental_and_copy_move() {
   for (const auto& [u, v] : edges) {
     g.add_edge(u, v);
   }
-  g.build_ids();
-  verify_ids_only(4, edges, g);
-  g.build();
-  // Repeated build() / build_ids() calls are idempotent.
-  g.build();
-  g.build_ids();
-  verify_scc(4, edges, g);
-  assert(g.count_groups() == 4);
+  verify_scc(4, edges, g, 4);
 
   // Copy before modifying further so original remains unchanged.
   SccGraph copy_g(g);
@@ -145,51 +127,41 @@ void test_incremental_and_copy_move() {
   assign_g = g;
   SccGraph& self_ref = assign_g;
   assign_g = self_ref;
-  verify_scc(4, edges, copy_g);
-  verify_scc(4, edges, assign_g);
+  verify_scc(4, edges, copy_g, 4);
+  verify_scc(4, edges, assign_g, 4);
 
   // Add edges to merge components into {0, 1} -> {2, 3}, then one big SCC.
   g.add_edge(1, 0);
   edges.emplace_back(1, 0);
-  g.build_ids();
-  verify_ids_only(4, edges, g);
-  assert(g.count_groups() == 3);
-  g.build();
-  verify_scc(4, edges, g);
-  verify_scc(4, {{0, 1}, {2, 3}}, copy_g);
-  assert(copy_g.count_groups() == 4);
+  verify_scc(4, edges, g, 3);
+  verify_scc(4, {{0, 1}, {2, 3}}, copy_g, 4);
 
   g.add_edge(1, 2);
   g.add_edge(3, 2);
   edges.emplace_back(1, 2);
   edges.emplace_back(3, 2);
-  g.build();
-  verify_scc(4, edges, g);
-  assert(g.count_groups() == 2);
+  verify_scc(4, edges, g, 2);
 
   g.add_edge(3, 0);
   edges.emplace_back(3, 0);
-  g.build();
-  verify_scc(4, edges, g);
-  assert(g.count_groups() == 1);
+  verify_scc(4, edges, g, 1);
 
   SccGraph moved_g(std::move(g));
-  verify_scc(4, edges, moved_g);
+  verify_scc(4, edges, moved_g, 1);
   SccGraph move_assign_g;
   move_assign_g = std::move(moved_g);
-  verify_scc(4, edges, move_assign_g);
+  verify_scc(4, edges, move_assign_g, 1);
 
   // Self-move-assignment leaves the object in a valid state for reassignment.
   SccGraph& move_self_ref = move_assign_g;
   move_assign_g = std::move(move_self_ref);
   move_assign_g = copy_g;
-  verify_scc(4, {{0, 1}, {2, 3}}, move_assign_g);
+  verify_scc(4, {{0, 1}, {2, 3}}, move_assign_g, 4);
 
   // Moved-from object can also be safely reassigned and reused.
   moved_g = SccGraph(2);
   moved_g.add_edge(0, 1);
-  moved_g.build();
-  verify_scc(2, {{0, 1}}, moved_g);
+  verify_scc(2, {{0, 1}}, moved_g, 2);
 }
 
 void test_special_shapes() {
@@ -197,11 +169,9 @@ void test_special_shapes() {
   {
     constexpr int n = 20;
     SccGraph g(n);
-    g.build();
-    verify_scc(n, {}, g);
-    assert(g.count_groups() == n);
+    verify_scc(n, {}, g, n);
   }
-  // Forward and reverse chains (also tests non-recursive DFS depth)
+  // Forward and reverse chains
   {
     constexpr int n = 20000;
     SccGraph g(n);
@@ -211,11 +181,10 @@ void test_special_shapes() {
       g.add_edge(i, i + 1);
       edges.emplace_back(i, i + 1);
     }
-    g.build();
-    verify_scc(n, edges, g);
-    assert(g.count_groups() == n);
+    verify_scc(n, edges, g, n);
+    auto ids = g.build_ids();
     for (int i = 0; i < n; ++i) {
-      assert(g.ids()[i] == i);
+      assert(ids[i] == i);
     }
   }
   {
@@ -227,11 +196,10 @@ void test_special_shapes() {
       g.add_edge(i, i - 1);
       edges.emplace_back(i, i - 1);
     }
-    g.build();
-    verify_scc(n, edges, g);
-    assert(g.count_groups() == n);
+    verify_scc(n, edges, g, n);
+    auto ids = g.build_ids();
     for (int i = 0; i < n; ++i) {
-      assert(g.ids()[i] == n - 1 - i);
+      assert(ids[i] == n - 1 - i);
     }
   }
   // Single large cycle
@@ -245,9 +213,7 @@ void test_special_shapes() {
       g.add_edge(i, to);
       edges.emplace_back(i, to);
     }
-    g.build();
-    verify_scc(n, edges, g);
-    assert(g.count_groups() == 1);
+    verify_scc(n, edges, g, 1);
   }
   // Complete graph with self-loops and parallel edges
   {
@@ -262,13 +228,11 @@ void test_special_shapes() {
         edges.emplace_back(u, v);
       }
     }
-    g.build();
-    verify_scc(n, edges, g);
-    assert(g.count_groups() == 1);
+    verify_scc(n, edges, g, 1);
   }
 }
 
-void test_random(std::mt19937_64& rng, int n, int m, bool ids_first) {
+void test_random(std::mt19937_64& rng, int n, int m) {
   SccGraph g(n);
   std::vector<std::pair<int, int>> edges;
   edges.reserve(m);
@@ -279,11 +243,6 @@ void test_random(std::mt19937_64& rng, int n, int m, bool ids_first) {
     g.add_edge(u, v);
     edges.emplace_back(u, v);
   }
-  if (ids_first) {
-    g.build_ids();
-    verify_ids_only(n, edges, g);
-  }
-  g.build();
   verify_scc(n, edges, g);
 }
 
@@ -298,7 +257,7 @@ int main() {
   for (int n : {1, 2, 5, 10, 30, 80, 150}) {
     for (int m_mult : {0, 1, 2, 4, 8}) {
       for (int trial = 0; trial < 4; ++trial) {
-        test_random(rng, n, n * m_mult, (trial % 2) == 0);
+        test_random(rng, n, n * m_mult);
       }
     }
   }

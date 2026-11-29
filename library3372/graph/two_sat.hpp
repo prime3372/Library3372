@@ -40,8 +40,7 @@ class TwoSat {
   bool satisfiable() {
     if (built_) return satisfiable_;
     built_ = true;
-    scc_.build_ids();
-    const auto& ids = scc_.ids();
+    std::vector<int> ids = scc_.build_ids();
     answer_.resize(n_);
     for (int i = 0; i < n_; ++i) {
       if (ids[2 * i] == ids[2 * i + 1]) {

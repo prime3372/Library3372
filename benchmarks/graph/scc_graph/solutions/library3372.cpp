@@ -32,16 +32,8 @@ int main() {
   double add_sec = timer.elapsed();
 
   timer.reset();
-  g.build_ids();
+  auto [ids, gs] = g.build();
   double build_sec = timer.elapsed();
-
-  timer.reset();
-  g.build();
-  double groups_sec = timer.elapsed();
-
-  const auto& ids = g.ids();
-  int k = g.count_groups();
-  const auto& gs = g.groups();
 
   for (const auto& e : edges) {
     if (ids[e.first] > ids[e.second]) return 1;
@@ -56,12 +48,11 @@ int main() {
     groups_hash += gh;
   }
   unsigned long long ans_hash =
-      library3372::internal::hash_combine(0ULL, (unsigned long long)k);
+      library3372::internal::hash_combine(0ULL, (unsigned long long)gs.size());
   ans_hash = library3372::internal::hash_combine(ans_hash, groups_hash);
 
   std::cout << "hash " << ans_hash << "\n";
   std::cout << "time add " << add_sec << "\n";
   std::cout << "time build " << build_sec << "\n";
-  std::cout << "time groups " << groups_sec << "\n";
   return 0;
 }
