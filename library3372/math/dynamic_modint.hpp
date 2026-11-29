@@ -19,16 +19,16 @@ namespace library3372 {
 
 template <int id> class DynamicModInt {
  public:
-  static int mod() {
-    assert(is_mod_set_);
-    return (int)barrett_.mod();
-  }
-
   static void set_mod(int m) {
     assert(!is_mod_set_);
     assert(m >= 1);
     barrett_ = internal::Barrett32((unsigned int)m);
     is_mod_set_ = true;
+  }
+
+  static int mod() {
+    assert(is_mod_set_);
+    return (int)barrett_.mod();
   }
 
   template <typename T>
