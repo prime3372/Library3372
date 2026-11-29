@@ -5,7 +5,7 @@
 ## is_prime
 
 ```cpp
-bool is_prime(long long n);
+constexpr bool is_prime(long long n);
 ```
 
 整数 $n$ が素数であれば `true` を、そうでなければ `false` を返します。

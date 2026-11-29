@@ -44,7 +44,9 @@ int main() {
   std::string s = "mississippi";
   std::vector<int> sa = library3372::suffix_array(s);
 
-  for (int i : sa) std::cout << i << " ";
+  for (int i : sa) {
+    std::cout << i << " ";
+  }
   std::cout << "\n";
   // 10 7 4 1 0 9 8 6 3 5 2
   return 0;

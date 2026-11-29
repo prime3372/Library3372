@@ -5,7 +5,8 @@ $1$ 次式の床関数に関する総和 $\sum_{i = 0}^{n - 1} \lfloor (a i + b)
 ## floor_sum
 
 ```cpp
-long long floor_sum(long long n, long long m, long long a, long long b);
+constexpr long long floor_sum(long long n, long long m, long long a,
+                              long long b);
 ```
 
 $\sum_{i = 0}^{n - 1} \lfloor (a i + b) / m \rfloor$ を返します。計算結果が `long long` の範囲を超える場合は $2^{64}$ を法として合同な値を返します。

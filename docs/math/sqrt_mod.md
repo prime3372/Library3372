@@ -5,7 +5,7 @@
 ## sqrt_mod
 
 ```cpp
-std::optional<long long> sqrt_mod(long long a, long long p);
+constexpr std::optional<long long> sqrt_mod(long long a, long long p);
 ```
 
 $x^2 \equiv a \pmod p$ を満たす最小の非負整数 $x$ が存在する場合はその値を返し、存在しない場合は `std::nullopt` を返します。

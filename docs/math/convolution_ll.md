@@ -32,7 +32,9 @@ int main() {
   std::vector<long long> a = {1000000000LL, 1000000000LL};
   std::vector<long long> b = {1000000000LL, 1000000000LL};
   std::vector<long long> c = library3372::convolution_ll(a, b);
-  for (long long x : c) std::cout << x << " ";
+  for (long long x : c) {
+    std::cout << x << " ";
+  }
   std::cout << "\n";
   // 1000000000000000000 2000000000000000000 1000000000000000000
 

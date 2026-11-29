@@ -15,26 +15,6 @@ class DynamicModInt;
 
 初期状態では法は `998244353` に設定されています。
 
-## コンストラクタ
-
-```cpp
-DynamicModInt::DynamicModInt();  // (1)
-
-template <typename T>
-DynamicModInt::DynamicModInt(T v);  // (2)
-```
-
-- (1): 値 $0$ で初期化します。
-- (2): 整数 $v$ を現在の法 $m$ で割った余りで初期化します。
-
-### 制約
-
-- (2): `T` は整数型
-
-### 計算量
-
-- $O(1)$
-
 ## mod
 
 ```cpp
@@ -80,6 +60,26 @@ static DynamicModInt DynamicModInt::raw(T v);
 
 - `T` は整数型
 - $0 \leq v < m$
+
+### 計算量
+
+- $O(1)$
+
+## コンストラクタ
+
+```cpp
+DynamicModInt::DynamicModInt();  // (1)
+
+template <typename T>
+DynamicModInt::DynamicModInt(T v);  // (2)
+```
+
+- (1): 値 $0$ で初期化します。
+- (2): 整数 $v$ を現在の法 $m$ で割った余りで初期化します。
+
+### 制約
+
+- (2): `T` は整数型
 
 ### 計算量
 

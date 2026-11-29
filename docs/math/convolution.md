@@ -48,7 +48,9 @@ int main() {
   std::vector<Mint> a = {1, 2, 3, 4};
   std::vector<Mint> b = {1, 2, 4};
   std::vector<Mint> c = library3372::convolution(a, b);
-  for (Mint x : c) std::cout << x << " ";
+  for (Mint x : c) {
+    std::cout << x << " ";
+  }
   std::cout << "\n";
   // 1 4 11 18 20 16
 

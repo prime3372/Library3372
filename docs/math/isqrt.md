@@ -6,7 +6,7 @@
 
 ```cpp
 template <typename T>
-T isqrt(T n);
+constexpr T isqrt(T n);
 ```
 
 非負整数 $n$ に対して $\lfloor \sqrt{n} \rfloor$ を返します。
