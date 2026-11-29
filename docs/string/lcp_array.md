@@ -1,0 +1,93 @@
+# LCP Array
+
+文字列や配列の LCP Array を計算する関数です。長さ $n$ の列に対し、接尾辞配列上で隣接する接尾辞の最長共通接頭辞の長さを $O(n)$ または $O(n \log n)$ で計算します。
+
+## lcp_array
+
+```cpp
+std::vector<int> lcp_array(std::string_view s);                    // (1)
+std::vector<int> lcp_array(const std::vector<int>& s, int upper);  // (2)
+
+template <typename T>
+std::vector<int> lcp_array(const std::vector<T>& s);  // (3)
+
+template <typename T, typename Compare>
+std::vector<int> lcp_array(const std::vector<T>& s, Compare compare);  // (4)
+```
+
+長さ $n$ の列 `s` に対する LCP Array を `std::vector<int>` として返します。 $n \leq 1$ のときは空の配列を返し、 $n \geq 2$ のときは長さ $n - 1$ の配列を返します。 `s` の接尾辞配列を `sa` とするとき、戻り値 `lcp` の各要素 `lcp[i]` は `s[sa[i]..]` と `s[sa[i + 1]..]` の最長共通接頭辞の長さです。(4) では比較関数として `compare` を指定します。
+
+### 制約
+
+- $n < 2^{30}$
+- (2): $0 \leq s_i \leq \mathrm{upper}$
+- (3): `operator<` は要素間の狭義弱順序を定める二項述語
+- (4): `compare` は要素間の狭義弱順序を定める二項述語
+
+### 計算量
+
+- (1): $O(n)$
+- (2): $O(n + \mathrm{upper})$
+- (3): `T` が整数型の場合は $O(n)$、そうでない場合は $O(n \log n)$
+- (4): $O(n \log n)$
+
+## lcp_array_from_sa
+
+```cpp
+std::vector<int> lcp_array_from_sa(std::string_view s,
+                                   const std::vector<int>& sa);  // (1)
+
+template <typename T>
+std::vector<int> lcp_array_from_sa(const std::vector<T>& s,
+                                   const std::vector<int>& sa);  // (2)
+
+template <typename T, typename Compare>
+std::vector<int> lcp_array_from_sa(const std::vector<T>& s,
+                                   const std::vector<int>& sa,
+                                   Compare compare);  // (3)
+```
+
+長さ $n$ の列 `s` とその接尾辞配列 `sa` から LCP Array を `std::vector<int>` として構築します。 $n \leq 1$ のときは空の配列を返し、 $n \geq 2$ のときは長さ $n - 1$ の配列を返します。(3) では比較関数として `compare` を指定します。
+
+### 制約
+
+- $n < 2^{30}$
+- `sa` は `s` の接尾辞配列
+- (2): `operator==` または `operator<` により要素間の等価性を判定可能
+- (3): `compare` は要素間の狭義弱順序を定める二項述語
+
+### 計算量
+
+- $O(n)$
+
+### 補足
+
+- 接尾辞配列の構築を含まないため、定数倍が `lcp_array` より約 1.5 ～ 2.5 倍高速になります。
+
+## 使用例
+
+```cpp
+#include <iostream>
+#include <string>
+#include <vector>
+
+#include "library3372/string/lcp_array.hpp"
+#include "library3372/string/suffix_array.hpp"
+
+int main() {
+  std::string s = "mississippi";
+  for (int x : library3372::lcp_array(s)) {
+    std::cout << x << " ";
+  }
+  std::cout << "\n";
+  // 1 1 4 0 0 1 0 2 1 3
+
+  std::vector<int> sa = library3372::suffix_array(s);
+  for (int x : library3372::lcp_array_from_sa(s, sa)) {
+    std::cout << x << " ";
+  }
+  std::cout << "\n";
+  // 1 1 4 0 0 1 0 2 1 3
+  return 0;
+}
+```
