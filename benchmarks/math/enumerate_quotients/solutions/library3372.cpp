@@ -16,7 +16,7 @@ int main() {
   std::ios::sync_with_stdio(false);
   std::cin.tie(nullptr);
 
-  int q_cnt = 0;
+  int q_cnt;
   std::cin >> q_cnt;
   std::vector<long long> a(q_cnt);
   for (int i = 0; i < q_cnt; ++i) {

@@ -71,8 +71,7 @@ int main() {
   std::ios::sync_with_stdio(false);
   std::cin.tie(nullptr);
 
-  int n = 0;
-  int m = 0;
+  int n, m;
   std::cin >> n >> m;
   int s = n + m - 1;
   int z = (int)std::bit_ceil((unsigned int)s);

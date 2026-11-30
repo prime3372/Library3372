@@ -17,7 +17,7 @@ int main() {
   std::ios::sync_with_stdio(false);
   std::cin.tie(nullptr);
 
-  int n = 0;
+  int n;
   std::cin >> n;
   std::vector<int> a(n);
   int max_v = 0;

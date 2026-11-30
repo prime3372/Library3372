@@ -29,8 +29,7 @@ int main() {
   std::ios::sync_with_stdio(false);
   std::cin.tie(nullptr);
 
-  int n = 0;
-  int q = 0;
+  int n, q;
   std::cin >> n >> q;
   std::vector<int> init(n);
   for (int i = 0; i < n; ++i) {
