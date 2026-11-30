@@ -214,7 +214,7 @@ void test_special_patterns() {
     int n = 400;
     std::string tm(n, 'a');
     for (int i = 0; i < n; ++i) {
-      tm[i] = (std::popcount((unsigned int)i) & 1) != 0 ? 'b' : 'a';
+      tm[i] = std::popcount((unsigned int)i) & 1 ? 'b' : 'a';
     }
     assert(library3372::z_algorithm(tm) == naive_z(tm));
   }
@@ -367,7 +367,7 @@ void test_custom_eq() {
   for (int n : {0, 1, 2, 10, 50, 120}) {
     std::vector<bool> vb(n);
     for (int i = 0; i < n; ++i) {
-      vb[i] = ((rng() & 1) != 0);
+      vb[i] = rng() & 1;
     }
     auto eq_bool = [](bool a, bool b) { return a == b; };
     assert(library3372::z_algorithm(vb, eq_bool) == naive_z_eq(vb, eq_bool));

@@ -20,7 +20,7 @@ constexpr bool pow_le_u128(unsigned __int128 x, unsigned __int128 k,
   if (x <= 1) return x <= u;
   unsigned __int128 res = 1;
   while (k > 0) {
-    if ((k & 1) != 0) {
+    if (k & 1) {
       if (__builtin_mul_overflow(res, x, &res) || res > u) return false;
     }
     k >>= 1;

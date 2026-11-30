@@ -26,7 +26,7 @@ constexpr long long mod_pow_128(long long base, long long exp, long long mod) {
   unsigned long long u = (unsigned long long)mod;
   unsigned long long e = (unsigned long long)exp;
   while (e > 0) {
-    if ((e & 1ULL) != 0ULL) {
+    if (e & 1ULL) {
       res = (unsigned long long)((unsigned __int128)res * b % u);
     }
     b = (unsigned long long)((unsigned __int128)b * b % u);

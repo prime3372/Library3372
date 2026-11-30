@@ -222,7 +222,7 @@ void test_special_patterns() {
     int n = 400;
     std::string tm(n, 'a');
     for (int i = 0; i < n; ++i) {
-      tm[i] = (std::popcount((unsigned int)i) & 1) != 0 ? 'b' : 'a';
+      tm[i] = std::popcount((unsigned int)i) & 1 ? 'b' : 'a';
     }
     auto sa = library3372::suffix_array(tm);
     auto expected = naive_lcp(tm, sa);
@@ -439,7 +439,7 @@ void test_custom_compare() {
   for (int n : {0, 1, 2, 10, 32, 33, 80}) {
     std::vector<bool> vb(n);
     for (int i = 0; i < n; ++i) {
-      vb[i] = ((rng() & 1) != 0);
+      vb[i] = rng() & 1;
     }
     auto sa = library3372::suffix_array(vb, std::greater<>{});
     auto expected = naive_lcp_cmp(vb, sa, std::greater<>{});

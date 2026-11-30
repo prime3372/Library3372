@@ -17,7 +17,7 @@ namespace {
 bool pow_le(unsigned long long x, int k, unsigned long long u) {
   unsigned long long res = 1;
   while (true) {
-    if ((k & 1) != 0) {
+    if (k & 1) {
       unsigned __int128 p = (unsigned __int128)res * x;
       if (p > u) return false;
       res = (unsigned long long)p;

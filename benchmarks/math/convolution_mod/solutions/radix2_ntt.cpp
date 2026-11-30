@@ -21,7 +21,7 @@ unsigned int mod_pow(unsigned int base, unsigned int exp) {
   unsigned long long res = 1;
   unsigned long long b = base;
   while (exp > 0) {
-    if ((exp & 1U) != 0U) res = res * b % mod;
+    if (exp & 1U) res = res * b % mod;
     b = b * b % mod;
     exp >>= 1;
   }

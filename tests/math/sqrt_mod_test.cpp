@@ -31,7 +31,7 @@ constexpr long long pow_mod_128(long long a, long long e, long long p) {
   unsigned long long exp = (unsigned long long)e;
   unsigned long long mod = (unsigned long long)p;
   while (exp > 0) {
-    if ((exp & 1ULL) != 0ULL) res = (res * base) % mod;
+    if (exp & 1ULL) res = (res * base) % mod;
     base = (base * base) % mod;
     exp >>= 1;
   }
