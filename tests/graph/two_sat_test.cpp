@@ -34,8 +34,8 @@ bool brute_force_sat(int n, const std::vector<Clause>& clauses) {
   for (int mask = 0; mask < (1 << n); ++mask) {
     bool ok = true;
     for (const auto& c : clauses) {
-      bool vi = ((mask >> c.i) & 1) != 0;
-      bool vj = ((mask >> c.j) & 1) != 0;
+      bool vi = (mask >> c.i) & 1;
+      bool vj = (mask >> c.j) & 1;
       if (vi != c.f && vj != c.g) {
         ok = false;
         break;

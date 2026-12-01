@@ -128,10 +128,7 @@ int main() {
   std::ios::sync_with_stdio(false);
   std::cin.tie(nullptr);
 
-  int n = 0;
-  int m = 0;
-  int s = 0;
-  int t = 0;
+  int n, m, s, t;
   std::cin >> n >> m >> s >> t;
   std::vector<RawEdge> raw_edges(m);
   for (int i = 0; i < m; ++i) {

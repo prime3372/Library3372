@@ -17,7 +17,7 @@ namespace {
 bool pow_le(unsigned long long x, int k, unsigned long long u) {
   unsigned long long res = 1;
   while (true) {
-    if ((k & 1) != 0) {
+    if (k & 1) {
       unsigned __int128 p = (unsigned __int128)res * x;
       if (p > u) return false;
       res = (unsigned long long)p;
@@ -56,7 +56,7 @@ int main() {
   std::ios::sync_with_stdio(false);
   std::cin.tie(nullptr);
 
-  int q = 0;
+  int q;
   std::cin >> q;
   std::vector<std::pair<long long, long long>> qs(q);
   for (int i = 0; i < q; ++i) {

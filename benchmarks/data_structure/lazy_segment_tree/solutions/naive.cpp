@@ -28,8 +28,7 @@ int main() {
   std::ios::sync_with_stdio(false);
   std::cin.tie(nullptr);
 
-  int n = 0;
-  int q = 0;
+  int n, q;
   std::cin >> n >> q;
   if ((long long)n * q > 100000000LL) {
     std::cout << "skip N * Q > 10^8\n";

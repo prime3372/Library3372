@@ -21,7 +21,7 @@ unsigned int mod_pow(unsigned int base, unsigned int exp) {
   unsigned long long res = 1;
   unsigned long long b = base;
   while (exp > 0) {
-    if ((exp & 1U) != 0U) res = res * b % mod;
+    if (exp & 1U) res = res * b % mod;
     b = b * b % mod;
     exp >>= 1;
   }
@@ -71,8 +71,7 @@ int main() {
   std::ios::sync_with_stdio(false);
   std::cin.tie(nullptr);
 
-  int n = 0;
-  int m = 0;
+  int n, m;
   std::cin >> n >> m;
   int s = n + m - 1;
   int z = (int)std::bit_ceil((unsigned int)s);

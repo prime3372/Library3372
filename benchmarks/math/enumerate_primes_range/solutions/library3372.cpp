@@ -15,8 +15,7 @@ int main() {
   std::ios::sync_with_stdio(false);
   std::cin.tie(nullptr);
 
-  long long l = 0;
-  long long r = 0;
+  long long l, r;
   std::cin >> l >> r;
 
   library3372::internal::Timer timer;
