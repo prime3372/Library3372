@@ -31,9 +31,9 @@
 
 ## 通常実行
 
-- テストの一括実行には `scripts/run_all_tests.py` を使ってください。
+- テストの一括実行には `scripts/run_tests.py` を使ってください。
   ```sh
-  python3 scripts/run_all_tests.py
+  python3 scripts/run_tests.py
   ```
 - 通常実行時は以下のコマンドでコンパイルされます。
   ```sh
@@ -50,7 +50,7 @@
 
 - 通常ビルドでのテストに加え、`--sanitize` オプションを付けてサニタイザを有効にした状態でもテストを実行し、メモリ不正・メモリリーク・未定義動作が検出されないことを確認してください。
   ```sh
-  python3 scripts/run_all_tests.py --sanitize
+  python3 scripts/run_tests.py --sanitize
   ```
   - 特定のファイルやディレクトリだけを対象にする場合は引数にパスを指定してください。
 - `--sanitize` 指定時は以下のフラグでコンパイルされます。
