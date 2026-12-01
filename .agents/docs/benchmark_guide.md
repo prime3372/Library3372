@@ -139,14 +139,14 @@ int main() {
   library3372::internal::Timer timer;
 
   // 構築処理の実装
-  
+
   double build_sec = timer.elapsed();
 
   timer.reset();
   unsigned long long ans_hash = 0;
 
   // クエリ処理の実装とハッシュ値の計算
-  
+
   double query_sec = timer.elapsed();
 
   std::cout << "hash " << ans_hash << "\n";
