@@ -11,6 +11,7 @@
 #include <climits>
 #include <cmath>
 #include <concepts>
+#include <limits>
 #include <random>
 #include <type_traits>
 #include <utility>
@@ -297,6 +298,40 @@ void test_binary_search_edges() {
     assert(fwb.min_left(6, 0LL) == 6);
     assert(fwb.min_left(7, 0LL) == 6);
   }
+  // l = 0 / r = n boundaries and large 64/128-bit values in binary search.
+  {
+    std::vector<int> z = {0, 0, 1, 0, 2};
+    FenwickTree<int> fwz(z);
+    assert(fwz.max_right(0, 0) == 2);
+    assert(fwz.max_right(0, 1) == 4);
+    assert(fwz.max_right(0, 3) == 5);
+    assert(fwz.min_left(5, 0) == 5);
+    assert(fwz.min_left(5, 2) == 3);
+    assert(fwz.min_left(5, 3) == 0);
+    assert(fwz.min_left(4, 0) == 3);
+  }
+  {
+    std::vector<unsigned long long> vu = {1ULL << 61, 1ULL << 61, 1ULL << 61};
+    FenwickTree<unsigned long long> fwu(vu);
+    assert(fwu.max_right(0, (1ULL << 62) - 1ULL) == 1);
+    assert(fwu.max_right(0, 1ULL << 62) == 2);
+    assert(fwu.max_right(0, ULLONG_MAX) == 3);
+    assert(fwu.min_left(3, (1ULL << 62) - 1ULL) == 2);
+    assert(fwu.min_left(3, 1ULL << 62) == 1);
+    assert(fwu.min_left(3, ULLONG_MAX) == 0);
+
+    __int128 big = (__int128)1 << 100;
+    FenwickTree<__int128> fw128(std::vector<__int128>{big, big, big});
+    assert(fw128.max_right(0, big * 2 - 1) == 1);
+    assert(fw128.max_right(0, big * 2) == 2);
+    assert(fw128.min_left(3, big * 2) == 1);
+
+    unsigned __int128 ubig = (unsigned __int128)1 << 120;
+    FenwickTree<unsigned __int128> fwu128(
+        std::vector<unsigned __int128>{ubig, ubig, ubig});
+    assert(fwu128.max_right(0, ubig * 2) == 2);
+    assert(fwu128.min_left(3, ubig * 2) == 1);
+  }
 }
 
 template <typename T> void test_integer_type(std::mt19937_64& rng) {
@@ -458,7 +493,8 @@ void test_random_comprehensive(std::mt19937_64& rng, int n, int ops) {
 
 template <typename T>
 void test_random_binary_search(std::mt19937_64& rng, int n, int ops) {
-  std::uniform_int_distribution<long long> val_dist(0, 20);
+  constexpr long long max_elem = sizeof(T) == 1 ? 4 : 20;
+  std::uniform_int_distribution<long long> val_dist(0, max_elem);
   std::vector<T> init(n);
   for (int i = 0; i < n; ++i) {
     init[i] = (T)val_dist(rng);
@@ -476,24 +512,44 @@ void test_random_binary_search(std::mt19937_64& rng, int n, int ops) {
     if (op == 0) {
       int p = pos_dist(rng);
       T x = (T)val_dist(rng);
+      if constexpr (sizeof(T) == 1) {
+        if ((long long)naive.sum(0, n) + (long long)x >
+            (long long)std::numeric_limits<T>::max()) {
+          continue;
+        }
+      }
       fw.add(p, x);
       naive.add(p, x);
     } else if (op == 1) {
       int p = pos_dist(rng);
       T x = (T)val_dist(rng);
+      if constexpr (sizeof(T) == 1) {
+        long long total =
+            (long long)naive.sum(0, n) - (long long)naive.sum(p, p + 1);
+        if (total + (long long)x > (long long)std::numeric_limits<T>::max()) {
+          continue;
+        }
+      }
       fw.set(p, x);
       naive.set(p, x);
     } else if (op == 2) {
       int l = bound_dist(rng);
       T rem = naive.sum(l, n);
-      std::uniform_int_distribution<long long> lim_dist(0, (long long)rem + 10);
+      long long max_lim = (long long)rem + 10;
+      if constexpr (sizeof(T) == 1) {
+        max_lim = std::min(max_lim, (long long)std::numeric_limits<T>::max());
+      }
+      std::uniform_int_distribution<long long> lim_dist(0, max_lim);
       T lim = (T)lim_dist(rng);
       assert(fw.max_right(l, lim) == naive.max_right(l, lim));
     } else {
       int r = bound_dist(rng);
       T pref = naive.sum(r);
-      std::uniform_int_distribution<long long> lim_dist(0,
-                                                        (long long)pref + 10);
+      long long max_lim = (long long)pref + 10;
+      if constexpr (sizeof(T) == 1) {
+        max_lim = std::min(max_lim, (long long)std::numeric_limits<T>::max());
+      }
+      std::uniform_int_distribution<long long> lim_dist(0, max_lim);
       T lim = (T)lim_dist(rng);
       assert(fw.min_left(r, lim) == naive.min_left(r, lim));
     }
@@ -547,9 +603,16 @@ int main() {
 
   for (int n : {1, 2, 3, 4, 7, 8, 15, 16, 17, 32, 64, 127, 128}) {
     for (int trial = 0; trial < 3; ++trial) {
+      test_random_binary_search<char>(rng, std::min(n, 5), 20);
       test_random_binary_search<signed char>(rng, std::min(n, 5), 20);
+      test_random_binary_search<unsigned char>(rng, std::min(n, 10), 25);
       test_random_binary_search<short>(rng, n, std::min(n * 3, 200));
+      test_random_binary_search<unsigned short>(rng, n, std::min(n * 3, 200));
+      test_random_binary_search<long>(rng, n, std::min(n * 3, 200));
+      test_random_binary_search<unsigned long>(rng, n, std::min(n * 3, 200));
       test_random_binary_search<__int128>(rng, n, std::min(n * 3, 200));
+      test_random_binary_search<unsigned __int128>(rng, n,
+                                                   std::min(n * 3, 200));
     }
   }
 
