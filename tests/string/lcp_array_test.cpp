@@ -98,6 +98,17 @@ concept HasLcpFromSa =
       library3372::lcp_array_from_sa(v, sa);
     };
 
+template <typename T, typename Cmp>
+concept HasLcpCmp = requires(const std::vector<T>& v, Cmp cmp) {
+  library3372::lcp_array(v, cmp);
+};
+
+template <typename T, typename Cmp>
+concept HasLcpFromSaCmp =
+    requires(const std::vector<T>& v, const std::vector<int>& sa, Cmp cmp) {
+      library3372::lcp_array_from_sa(v, sa, cmp);
+    };
+
 static_assert(HasLcp<int>);
 static_assert(HasLcpFromSa<int>);
 static_assert(HasLcp<LessOnly>);
@@ -106,6 +117,12 @@ static_assert(!HasLcp<EqOnly>);
 static_assert(HasLcpFromSa<EqOnly>);
 static_assert(!HasLcp<NoOrder>);
 static_assert(!HasLcpFromSa<NoOrder>);
+static_assert(HasLcpCmp<NoOrder, bool (*)(const NoOrder&, const NoOrder&)>);
+static_assert(
+    HasLcpFromSaCmp<NoOrder, bool (*)(const NoOrder&, const NoOrder&)>);
+static_assert(!HasLcpCmp<NoOrder, void (*)(const NoOrder&, const NoOrder&)>);
+static_assert(
+    !HasLcpFromSaCmp<NoOrder, void (*)(const NoOrder&, const NoOrder&)>);
 
 void test_empty_and_tiny() {
   assert(library3372::lcp_array(std::string_view("")).empty());
@@ -304,6 +321,28 @@ void test_types_and_upper() {
     assert(library3372::lcp_array(vs) == expected);
     assert(library3372::lcp_array_from_sa(vs, sa) == expected);
 
+    std::vector<unsigned short> vus(200);
+    for (unsigned short& x : vus) {
+      x = (unsigned short)(rng() % 5);
+    }
+    vus[0] = 0;
+    vus[1] = std::numeric_limits<unsigned short>::max();
+    sa = library3372::suffix_array(vus);
+    expected = naive_lcp(vus, sa);
+    assert(library3372::lcp_array(vus) == expected);
+    assert(library3372::lcp_array_from_sa(vus, sa) == expected);
+
+    std::vector<unsigned int> vui(200);
+    for (unsigned int& x : vui) {
+      x = (unsigned int)(rng() % 5);
+    }
+    vui[0] = 0;
+    vui[1] = std::numeric_limits<unsigned int>::max();
+    sa = library3372::suffix_array(vui);
+    expected = naive_lcp(vui, sa);
+    assert(library3372::lcp_array(vui) == expected);
+    assert(library3372::lcp_array_from_sa(vui, sa) == expected);
+
     std::vector<long long> vll(200);
     for (long long& x : vll) {
       x = (long long)(rng() % 4);
@@ -330,10 +369,24 @@ void test_types_and_upper() {
     for (__int128& x : vi128) {
       x = (__int128)(rng() % 4) - 2;
     }
+    const __int128 i128_min = (__int128)((unsigned __int128)1 << 127);
+    vi128[0] = i128_min;
+    vi128[1] = ~i128_min;
     sa = library3372::suffix_array(vi128);
     expected = naive_lcp(vi128, sa);
     assert(library3372::lcp_array(vi128) == expected);
     assert(library3372::lcp_array_from_sa(vi128, sa) == expected);
+
+    std::vector<unsigned __int128> vu128(150);
+    for (unsigned __int128& x : vu128) {
+      x = (unsigned __int128)(rng() % 4);
+    }
+    vu128[0] = 0;
+    vu128[1] = ~(unsigned __int128)0;
+    sa = library3372::suffix_array(vu128);
+    expected = naive_lcp(vu128, sa);
+    assert(library3372::lcp_array(vu128) == expected);
+    assert(library3372::lcp_array_from_sa(vu128, sa) == expected);
   }
 
   // Non-integer types
