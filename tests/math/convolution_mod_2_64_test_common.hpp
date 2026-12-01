@@ -48,6 +48,9 @@ void test_mod_2_64_pair(std::mt19937_64& rng, int n, int k) {
   assert(convolution_mod_2_64(a, b) == naive_convolution_mod_2_64(a, b));
   if (n <= 256) {
     assert(convolution_mod_2_64(a, a) == naive_convolution_mod_2_64(a, a));
+  } else {
+    std::vector<T> a_copy = a;
+    assert(convolution_mod_2_64(a, a) == convolution_mod_2_64(a, a_copy));
   }
 }
 
@@ -96,7 +99,9 @@ inline void run_convolution_mod_2_64_tests() {
                                                       {65, 130},
                                                       {128, 128},
                                                       {256, 257},
-                                                      {512, 513}}) {
+                                                      {512, 513},
+                                                      {8200, 61},
+                                                      {16400, 61}}) {
     test_mod_2_64_pair<unsigned long long>(rng, n, k);
     test_mod_2_64_pair<long long>(rng, n, k);
   }

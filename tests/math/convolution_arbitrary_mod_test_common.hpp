@@ -25,6 +25,27 @@ using library3372::convolution_arbitrary_mod;
 using library3372::DynamicModInt;
 using library3372::StaticModInt;
 
+template <typename T>
+concept CanCallArbitraryModRuntime =
+    requires(const std::vector<T>& a, const std::vector<T>& b, long long m) {
+      convolution_arbitrary_mod(a, b, m);
+    };
+
+template <long long m, typename T>
+concept CanCallArbitraryModTemplate =
+    requires(const std::vector<T>& a, const std::vector<T>& b) {
+      convolution_arbitrary_mod<m>(a, b);
+    };
+
+static_assert(CanCallArbitraryModRuntime<int>);
+static_assert(CanCallArbitraryModRuntime<long long>);
+static_assert(CanCallArbitraryModRuntime<__int128>);
+static_assert(CanCallArbitraryModRuntime<unsigned __int128>);
+static_assert(CanCallArbitraryModTemplate<1000000007, bool>);
+static_assert(!CanCallArbitraryModRuntime<double>);
+static_assert(!CanCallArbitraryModRuntime<float>);
+static_assert(!CanCallArbitraryModTemplate<1000000007, double>);
+
 template <typename T> unsigned long long ref_normalize(T v, long long mod) {
   if constexpr (library3372::internal::is_signed_integer_v<T>) {
     long long r = (long long)(v % (__int128)mod);
@@ -255,8 +276,22 @@ inline void run_convolution_arbitrary_mod_static_tests() {
     }
   }
 
-  // Larger randomized size sanity check (> 4096)
+  // Larger randomized size sanity check (> 4096) and cache-blocked NTT
+  // (z = 16384, 32768)
   test_static_pair<1000000007>(rng, 4096, 4096);
+  test_static_pair<1000000007>(rng, 8200, 61);
+  test_static_pair<1000000007>(rng, 16400, 61);
+  {
+    using Mint = StaticModInt<1000000007>;
+    std::uniform_int_distribution<int> dist(0, 1000000006);
+    std::vector<Mint> a_large(8200);
+    for (int i = 0; i < 8200; ++i) {
+      a_large[i] = Mint::raw(dist(rng));
+    }
+    std::vector<Mint> a_copy = a_large;
+    assert(convolution_arbitrary_mod(a_large, a_large) ==
+           convolution_arbitrary_mod(a_large, a_copy));
+  }
 }
 
 inline void run_convolution_arbitrary_mod_dynamic_and_int_tests() {
@@ -278,6 +313,8 @@ inline void run_convolution_arbitrary_mod_dynamic_and_int_tests() {
       test_integer_pair<10000, unsigned short>(rng, n, k);
       test_integer_pair<1000000007, int>(rng, n, k);
       test_integer_pair<1000000007, unsigned int>(rng, n, k);
+      test_integer_pair<1000000007, long>(rng, n, k);
+      test_integer_pair<1000000007, unsigned long>(rng, n, k);
       test_integer_pair<1000000007, long long>(rng, n, k);
       test_integer_pair<1000000007, unsigned long long>(rng, n, k);
       test_integer_pair<INT_MAX, __int128>(rng, n, k);
@@ -285,16 +322,22 @@ inline void run_convolution_arbitrary_mod_dynamic_and_int_tests() {
     }
   }
 
-  // Larger randomized size sanity check (> 4096)
+  // Larger randomized size sanity check (> 4096) and z = 16384 blocking
   DynamicModInt<6>::set_mod(1000000000);
   test_dynamic_pair<6>(rng, 4096, 4097);
+  test_dynamic_pair<6>(rng, 8200, 61);
 
   // 64-bit arbitrary mod (> INT_MAX, up to LLONG_MAX)
   constexpr long long mods64[] = {2147483648LL, (1LL << 40) + 7LL,
                                   1000000000000000000LL, LLONG_MAX};
   for (long long mod : mods64) {
-    for (auto [n, k] : std::vector<std::pair<int, int>>{
-             {1, 1}, {1, 70}, {60, 60}, {61, 61}, {129, 130}, {256, 257}}) {
+    for (auto [n, k] : std::vector<std::pair<int, int>>{{1, 1},
+                                                        {1, 70},
+                                                        {60, 60},
+                                                        {61, 61},
+                                                        {129, 130},
+                                                        {256, 257},
+                                                        {8200, 61}}) {
       std::vector<long long> a(n), b(k);
       for (int i = 0; i < n; ++i) {
         a[i] = (long long)rng();
@@ -304,8 +347,14 @@ inline void run_convolution_arbitrary_mod_dynamic_and_int_tests() {
       }
       assert(convolution_arbitrary_mod(a, b, mod) ==
              naive_convolution_arbitrary_mod(a, b, mod));
-      assert(convolution_arbitrary_mod(a, a, mod) ==
-             naive_convolution_arbitrary_mod(a, a, mod));
+      if (n <= 1024) {
+        assert(convolution_arbitrary_mod(a, a, mod) ==
+               naive_convolution_arbitrary_mod(a, a, mod));
+      } else {
+        std::vector<long long> a_copy = a;
+        assert(convolution_arbitrary_mod(a, a, mod) ==
+               convolution_arbitrary_mod(a, a_copy, mod));
+      }
     }
   }
   {
@@ -318,6 +367,42 @@ inline void run_convolution_arbitrary_mod_dynamic_and_int_tests() {
     assert(convolution_arbitrary_mod(a, a, LLONG_MAX) == expected);
     assert(convolution_arbitrary_mod<1000000000000000007LL>(a, b) ==
            naive_convolution_arbitrary_mod(a, b, 1000000000000000007LL));
+  }
+  // 64-bit mod with bool, 8/16/32-bit integers, and extreme 128-bit values
+  {
+    constexpr long long mod64 = (1LL << 40) + 7LL;
+    std::vector<bool> ba(70), bb(70);
+    std::vector<signed char> sca(70), scb(70);
+    std::vector<short> sa(70), sb(70);
+    std::vector<int> ia32(70), ib32(70);
+    for (int i = 0; i < 70; ++i) {
+      ba[i] = (rng() & 1ULL) != 0;
+      bb[i] = (rng() & 1ULL) != 0;
+      sca[i] = (signed char)rng();
+      scb[i] = (signed char)rng();
+      sa[i] = (short)rng();
+      sb[i] = (short)rng();
+      ia32[i] = (int)rng();
+      ib32[i] = (int)rng();
+    }
+    assert(convolution_arbitrary_mod(ba, bb, mod64) ==
+           naive_convolution_arbitrary_mod(ba, bb, mod64));
+    assert(convolution_arbitrary_mod(sca, scb, mod64) ==
+           naive_convolution_arbitrary_mod(sca, scb, mod64));
+    assert(convolution_arbitrary_mod(sa, sb, mod64) ==
+           naive_convolution_arbitrary_mod(sa, sb, mod64));
+    assert(convolution_arbitrary_mod(ia32, ib32, mod64) ==
+           naive_convolution_arbitrary_mod(ia32, ib32, mod64));
+
+    const __int128 i128_min = (__int128)((unsigned __int128)1 << 127);
+    const unsigned __int128 u128_max = ~(unsigned __int128)0;
+    std::vector<__int128> ext_ia(70, i128_min), ext_ib(70, ~i128_min);
+    assert(convolution_arbitrary_mod(ext_ia, ext_ib, LLONG_MAX) ==
+           naive_convolution_arbitrary_mod(ext_ia, ext_ib, LLONG_MAX));
+    std::vector<unsigned __int128> ext_ua(70, u128_max),
+        ext_ub(70, u128_max - 1);
+    assert(convolution_arbitrary_mod(ext_ua, ext_ub, LLONG_MAX) ==
+           naive_convolution_arbitrary_mod(ext_ua, ext_ub, LLONG_MAX));
   }
   // Unsigned 64-bit and 128-bit integers with 64-bit mod (> INT_MAX)
   for (auto [n, k] :

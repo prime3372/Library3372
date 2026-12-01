@@ -48,6 +48,9 @@ void test_mod_2_32_pair(std::mt19937_64& rng, int n, int k) {
   assert(convolution_mod_2_32(a, b) == naive_convolution_mod_2_32(a, b));
   if (n <= 256) {
     assert(convolution_mod_2_32(a, a) == naive_convolution_mod_2_32(a, a));
+  } else {
+    std::vector<T> a_copy = a;
+    assert(convolution_mod_2_32(a, a) == convolution_mod_2_32(a, a_copy));
   }
 }
 
@@ -97,7 +100,9 @@ inline void run_convolution_mod_2_32_tests() {
                                                       {128, 128},
                                                       {256, 257},
                                                       {512, 513},
-                                                      {1024, 1024}}) {
+                                                      {1024, 1024},
+                                                      {8200, 61},
+                                                      {16400, 61}}) {
     test_mod_2_32_pair<unsigned int>(rng, n, k);
     test_mod_2_32_pair<int>(rng, n, k);
   }
