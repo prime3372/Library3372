@@ -32,6 +32,11 @@ template <int m, typename T> void check_integer_type() {
   assert(c == Mint(x));
   c = (T)3;
   assert(c == Mint((T)3));
+  if (m > 1) {
+    assert(Mint::raw((T)1) == Mint(1));
+  } else {
+    assert(Mint::raw((T)0) == Mint(0));
+  }
 
   assert((a + x) == (a + Mint(x)));
   assert((x + a) == (Mint(x) + a));
@@ -99,7 +104,10 @@ constexpr bool test_constexpr() {
   if (d.val() != 998244353 - 421) return false;
   Mint e = 2 * Mint(3) + 4;
   if (e != 10) return false;
+  if (e.pow(0) != 1) return false;
   if (e.pow(3) != 1000) return false;
+  if (Mint(1).pow(LLONG_MAX) != 1) return false;
+  if (Mint(0).pow(LLONG_MAX) != 0) return false;
   if ((e / 2) * 2 != e) return false;
   if (e.inv() * e != 1) return false;
   if (+e != e) return false;
@@ -110,6 +118,13 @@ constexpr bool test_constexpr() {
   --e;
   if (e != 11) return false;
   if (e-- != 11 || e != 10) return false;
+
+  using Mint1 = StaticModInt<1>;
+  static_assert(Mint1::mod() == 1);
+  Mint1 u1(42);
+  if (u1.val() != 0 || Mint1::raw(0).val() != 0) return false;
+  if (u1.pow(0).val() != 0 || u1.inv().val() != 0) return false;
+  if ((++u1).val() != 0 || (--u1).val() != 0 || (-u1).val() != 0) return false;
   return true;
 }
 
@@ -163,7 +178,11 @@ template <int m> void test_modulus_boundaries() {
   assert(Mint(0).pow(0).val() == (m == 1 ? 0 : 1));
   assert(Mint(0).pow(1).val() == 0);
   assert(Mint(0).pow(100).val() == 0);
+  assert(Mint(0).pow(LLONG_MAX).val() == 0);
+  assert(Mint(1).pow(LLONG_MAX).val() == (m == 1 ? 0 : 1));
   if (m >= 2) {
+    assert(Mint(m - 1).pow(LLONG_MAX).val() == m - 1);
+    assert(Mint(m - 1).pow(LLONG_MAX - 1).val() == 1);
     assert(Mint::raw(1).inv().val() == 1);
     assert(Mint::raw(m - 1).inv().val() == m - 1);
   } else {
@@ -262,6 +281,9 @@ template <int m> void test_random(std::mt19937_64& rng, int iterations) {
   }
 }
 
+template <typename Mint, typename T>
+concept CanMintRaw = requires(T v) { Mint::raw(v); };
+
 void test_type_constraints() {
   using Mint = StaticModInt<998244353>;
 
@@ -273,9 +295,18 @@ void test_type_constraints() {
 
   static_assert(std::is_constructible_v<Mint, bool>);
   static_assert(std::is_constructible_v<Mint, char>);
+  static_assert(!std::is_constructible_v<Mint, float>);
   static_assert(!std::is_constructible_v<Mint, double>);
+  static_assert(!std::is_constructible_v<Mint, __float128>);
+  static_assert(!std::is_constructible_v<Mint, StaticModInt<1000000007>>);
   static_assert(!std::is_convertible_v<double, Mint>);
+  static_assert(!std::is_assignable_v<Mint&, float>);
   static_assert(!std::is_assignable_v<Mint&, double>);
+  static_assert(!std::is_assignable_v<Mint&, __float128>);
+  static_assert(CanMintRaw<Mint, int>);
+  static_assert(CanMintRaw<Mint, __int128>);
+  static_assert(!CanMintRaw<Mint, double>);
+  static_assert(!CanMintRaw<Mint, float>);
   static_assert(std::is_convertible_v<int, Mint>);
   static_assert(std::is_convertible_v<long long, Mint>);
   static_assert(std::is_assignable_v<Mint&, int>);

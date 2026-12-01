@@ -44,6 +44,10 @@ constexpr bool test_constexpr() {
   if (!eq_factors(factorize(4611686014132420609LL), {{2147483647LL, 2}})) {
     return false;
   }
+  if (!eq_factors(factorize(4611686039902224373LL),
+                  {{2147483647LL, 1}, {2147483659LL, 1}})) {
+    return false;
+  }
   return true;
 }
 
