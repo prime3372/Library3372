@@ -1,0 +1,232 @@
+# Lowest Common Ancestor
+
+森の指定した連結成分に対して前処理を行い、最小共通祖先およびパスに関するクエリを処理するクラスです。
+
+## コンストラクタ
+
+```cpp
+LowestCommonAncestor::LowestCommonAncestor();       // (1)
+LowestCommonAncestor::LowestCommonAncestor(int n);  // (2)
+```
+
+- (1): $0$ 頂点 $0$ 辺のグラフで初期化します。
+- (2): $n$ 頂点 $0$ 辺のグラフで初期化します。
+
+### 制約
+
+- (2): $n \geq 0$
+
+### 計算量
+
+- (1): $O(1)$
+- (2): $O(n)$
+
+## add_edge
+
+```cpp
+void LowestCommonAncestor::add_edge(int u, int v);
+```
+
+頂点 `u` と頂点 `v` を結ぶ無向辺を追加します。
+
+### 制約
+
+- $0 \leq u < n$
+- $0 \leq v < n$
+- 辺を追加した後のグラフに閉路はない
+
+### 計算量
+
+- 償却 $O(1)$
+
+## build
+
+```cpp
+void LowestCommonAncestor::build(int root);
+```
+
+頂点 `root` を含む連結成分を訪問し、`root` を根とする根付き木として前処理します。
+
+### 制約
+
+- $0 \leq \mathrm{root} < n$
+
+### 計算量
+
+- 頂点 `root` を含む連結成分の頂点数を $k$ として $O(k)$
+
+### 補足
+
+- すでに構築済みの連結成分に対して `add_edge` で辺を追加した場合、その連結成分に対して再度 `build` を呼ぶまでは、直前の `build` 時点の木構造に対する結果が得られます。
+- ある連結成分に対して `build` を呼んでも、別の連結成分に対する `build` の結果が破棄されることはありません。
+
+## lca
+
+```cpp
+int LowestCommonAncestor::lca(int u, int v) const;            // (1)
+int LowestCommonAncestor::lca(int u, int v, int root) const;  // (2)
+```
+
+- (1): 頂点 `u` と頂点 `v` の最小共通祖先を返します。
+- (2): 頂点 `root` を根とみなしたときの、頂点 `u` と頂点 `v` の最小共通祖先を返します。
+
+### 制約
+
+- $0 \leq u < n$
+- $0 \leq v < n$
+- (2): $0 \leq \mathrm{root} < n$
+- 引数の頂点は `build` で構築済みであり、同じ連結成分に属する
+
+### 計算量
+
+- $O(1)$
+
+## depth
+
+```cpp
+int LowestCommonAncestor::depth(int v) const;
+```
+
+連結成分の根から頂点 `v` までの辺数を返します。
+
+### 制約
+
+- $0 \leq v < n$
+- 頂点 `v` は `build` で構築済み
+
+### 計算量
+
+- $O(1)$
+
+## dist
+
+```cpp
+int LowestCommonAncestor::dist(int u, int v) const;
+```
+
+頂点 `u` と頂点 `v` を結ぶ単純パスに含まれる辺数を返します。
+
+### 制約
+
+- $0 \leq u < n$
+- $0 \leq v < n$
+- 頂点 `u` と頂点 `v` は `build` で構築済みであり、同じ連結成分に属する
+
+### 計算量
+
+- $O(1)$
+
+## parent
+
+```cpp
+int LowestCommonAncestor::parent(int v) const;
+```
+
+頂点 `v` の親を返します。`v` が連結成分の根である場合は `-1` を返します。
+
+### 制約
+
+- $0 \leq v < n$
+- 頂点 `v` は `build` で構築済み
+
+### 計算量
+
+- $O(1)$
+
+## up
+
+```cpp
+int LowestCommonAncestor::up(int v, int k) const;
+```
+
+頂点 `v` から根に向かって親を $k$ 回辿った頂点を返します。$k = 0$ のときは `v` を返し、$k$ が `depth(v)` より大きい場合は `-1` を返します。
+
+### 制約
+
+- $0 \leq v < n$
+- $k \geq 0$
+- 頂点 `v` は `build` で構築済み
+
+### 計算量
+
+- $O(\log n)$
+
+## jump
+
+```cpp
+int LowestCommonAncestor::jump(int u, int v, int k) const;
+```
+
+頂点 `u` から頂点 `v` へ向かう単純パス上で、`u` から $k$ 辺進んだ頂点を返します。$k = 0$ のときは `u` を返し、$k$ が `dist(u, v)` より大きい場合は `-1` を返します。
+
+### 制約
+
+- $0 \leq u < n$
+- $0 \leq v < n$
+- $k \geq 0$
+- 頂点 `u` と頂点 `v` は `build` で構築済みであり、同じ連結成分に属する
+
+### 計算量
+
+- $O(\log n)$
+
+## is_ancestor
+
+```cpp
+bool LowestCommonAncestor::is_ancestor(int u, int v) const;
+```
+
+頂点 `u` が頂点 `v` の祖先（`v` 自身を含む）であるかを返します。
+
+### 制約
+
+- $0 \leq u < n$
+- $0 \leq v < n$
+- 頂点 `u` と頂点 `v` は `build` で構築済みであり、同じ連結成分に属する
+
+### 計算量
+
+- $O(1)$
+
+## on_path
+
+```cpp
+bool LowestCommonAncestor::on_path(int u, int v, int w) const;
+```
+
+頂点 `u` が頂点 `v` と頂点 `w` を結ぶ単純パス上（端点を含む）にあるかを返します。
+
+### 制約
+
+- $0 \leq u < n$
+- $0 \leq v < n$
+- $0 \leq w < n$
+- 引数の頂点は `build` で構築済みであり、同じ連結成分に属する
+
+### 計算量
+
+- $O(1)$
+
+## 使用例
+
+```cpp
+#include <iostream>
+
+#include "library3372/tree/lowest_common_ancestor.hpp"
+
+int main() {
+  library3372::LowestCommonAncestor lca(5);
+  lca.add_edge(0, 1);
+  lca.add_edge(0, 2);
+  lca.add_edge(1, 3);
+  lca.add_edge(1, 4);
+  lca.build(0);
+
+  std::cout << lca.lca(3, 4) << "\n";      // 1
+  std::cout << lca.lca(3, 4, 3) << "\n";   // 3
+  std::cout << lca.dist(3, 2) << "\n";     // 3
+  std::cout << lca.jump(3, 2, 2) << "\n";  // 0
+  std::cout << lca.up(3, 2) << "\n";       // 0
+  return 0;
+}
+```
