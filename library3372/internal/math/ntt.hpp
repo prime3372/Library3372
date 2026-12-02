@@ -62,66 +62,73 @@ constexpr int ntt_primitive_root(int m) {
   }
 }
 
+template <typename UInt, typename Mont, int MaxRank>
+constexpr void init_ntt_tables(const Mont& mont, UInt mod, UInt g,
+                               UInt (&root)[MaxRank], UInt (&iroot)[MaxRank],
+                               UInt& imag, UInt& iimag,
+                               UInt (&step)[13][MaxRank],
+                               UInt (&istep)[13][MaxRank]) {
+  int rank2 = std::countr_zero(mod - 1);
+  UInt g_mont = mont.to_mont(g);
+  root[rank2] = mont.pow(g_mont, (mod - 1) >> rank2);
+  iroot[rank2] = mont.pow(root[rank2], mod - 2);
+  for (int i = rank2 - 1; i >= 0; --i) {
+    root[i] = mont.mul(root[i + 1], root[i + 1]);
+    iroot[i] = mont.mul(iroot[i + 1], iroot[i + 1]);
+  }
+  if (rank2 >= 2) {
+    imag = root[2];
+    iimag = iroot[2];
+  }
+  for (int d = 0; d < 13; ++d) {
+    UInt prod = mont.one();
+    UInt iprod = mont.one();
+    for (int k = 0; k + d <= rank2 - 2; ++k) {
+      step[d][k] = mont.mul(root[k + d + 2], prod);
+      istep[d][k] = mont.mul(iroot[k + d + 2], iprod);
+      prod = mont.mul(prod, iroot[k + d + 2]);
+      iprod = mont.mul(iprod, root[k + d + 2]);
+    }
+  }
+}
+
 }  // namespace internal_ntt
 
 template <int m> struct NttInfo {
-  using U32 = internal_ntt::U32;
+  using UInt = internal_ntt::U32;
   static constexpr bool valid = (m >= 2 && internal_ntt::is_prime32(m));
-  static constexpr U32 mod = (U32)(valid ? m : 3);
+  static constexpr UInt mod = (UInt)(valid ? m : 3);
   static constexpr bool lazy = (mod < (1U << 30));
   static constexpr int rank2 = std::countr_zero(mod - 1);
   static constexpr Montgomery32 mont{mod == 2 ? 3U : mod};
 
-  U32 imag = 0;
-  U32 iimag = 0;
-  U32 step[13][32] = {};
-  U32 istep[13][32] = {};
-  alignas(32) U32 w4_init[8] = {};
-  alignas(32) U32 w2_init[8] = {};
-  alignas(32) U32 w1_init[8] = {};
-  alignas(32) U32 iw4_init[8] = {};
-  alignas(32) U32 iw2_init[8] = {};
-  alignas(32) U32 iw1_init[8] = {};
+  UInt imag = 0;
+  UInt iimag = 0;
+  UInt step[13][32] = {};
+  UInt istep[13][32] = {};
+  alignas(32) UInt w4_init[8] = {};
+  alignas(32) UInt w2_init[8] = {};
+  alignas(32) UInt w1_init[8] = {};
+  alignas(32) UInt iw4_init[8] = {};
+  alignas(32) UInt iw2_init[8] = {};
+  alignas(32) UInt iw1_init[8] = {};
 
   constexpr NttInfo() {
     if constexpr (!valid || mod == 2) return;
-    int g = internal_ntt::ntt_primitive_root((int)mod);
-    U32 g_mont = mont.to_mont((U32)g);
-
-    U32 root[32] = {};
-    U32 iroot[32] = {};
-    root[rank2] = mont.pow(g_mont, (mod - 1) >> rank2);
-    iroot[rank2] = mont.pow(root[rank2], mod - 2);
-    for (int i = rank2 - 1; i >= 0; --i) {
-      root[i] = mont.mul(root[i + 1], root[i + 1]);
-      iroot[i] = mont.mul(iroot[i + 1], iroot[i + 1]);
-    }
-
-    if (rank2 >= 2) {
-      imag = root[2];
-      iimag = iroot[2];
-    }
-
-    for (int d = 0; d < 13; ++d) {
-      U32 prod = mont.one();
-      U32 iprod = mont.one();
-      for (int k = 0; k + d <= rank2 - 2; ++k) {
-        step[d][k] = mont.mul(root[k + d + 2], prod);
-        istep[d][k] = mont.mul(iroot[k + d + 2], iprod);
-        prod = mont.mul(prod, iroot[k + d + 2]);
-        iprod = mont.mul(iprod, root[k + d + 2]);
-      }
-    }
-
+    UInt root[32] = {};
+    UInt iroot[32] = {};
+    UInt g = (UInt)internal_ntt::ntt_primitive_root((int)mod);
+    internal_ntt::init_ntt_tables(mont, mod, g, root, iroot, imag, iimag, step,
+                                  istep);
     if (rank2 >= 4) {
-      auto fill_init = [&](const U32* r, U32* w4, U32* w2, U32* w1) {
-        U32 e0 = r[2], e1 = r[3], e2 = r[4];
-        U32 e01 = mont.mul(e0, e1), e02 = mont.mul(e0, e2);
-        U32 e12 = mont.mul(e1, e2), e012 = mont.mul(e01, e2);
-        U32 t4[8] = {mont.one(), mont.one(), mont.one(), mont.one(),
-                     e0,         e0,         e0,         e0};
-        U32 t2[8] = {mont.one(), mont.one(), e0, e0, e1, e1, e01, e01};
-        U32 t1[8] = {mont.one(), e1, e0, e01, e2, e12, e02, e012};
+      auto fill_init = [&](const UInt* r, UInt* w4, UInt* w2, UInt* w1) {
+        UInt e0 = r[2], e1 = r[3], e2 = r[4];
+        UInt e01 = mont.mul(e0, e1), e02 = mont.mul(e0, e2);
+        UInt e12 = mont.mul(e1, e2), e012 = mont.mul(e01, e2);
+        UInt t4[8] = {mont.one(), mont.one(), mont.one(), mont.one(),
+                      e0,         e0,         e0,         e0};
+        UInt t2[8] = {mont.one(), mont.one(), e0, e0, e1, e1, e01, e01};
+        UInt t1[8] = {mont.one(), e1, e0, e01, e2, e12, e02, e012};
         for (int i = 0; i < 8; ++i) {
           w4[i] = t4[i];
           w2[i] = t2[i];
@@ -151,11 +158,7 @@ template <typename T> struct NttAlignedBufferBase {
   NttAlignedBufferBase& operator=(const NttAlignedBufferBase&) = delete;
 
   NttAlignedBufferBase& operator=(NttAlignedBufferBase&& other) noexcept {
-    if (this != &other) {
-      if (data != nullptr) ::operator delete[](data, std::align_val_t(32));
-      data = other.data;
-      other.data = nullptr;
-    }
+    std::swap(data, other.data);
     return *this;
   }
 
@@ -171,18 +174,286 @@ using NttAlignedBuffer64 = NttAlignedBufferBase<unsigned long long>;
 
 namespace internal_ntt {
 
-inline U32 add_lim(U32 a, U32 b, U32 lim) {
-  U32 s = a + b;
+template <const auto& info>
+using InfoUInt = typename std::remove_cvref_t<decltype(info)>::UInt;
+
+template <typename UInt> inline UInt add_lim(UInt a, UInt b, UInt lim) {
+  UInt s = a + b;
   return s >= lim ? s - lim : s;
 }
 
-inline U32 sub_lim(U32 a, U32 b, U32 lim) {
+template <typename UInt> inline UInt sub_lim(UInt a, UInt b, UInt lim) {
   return a >= b ? a - b : a + lim - b;
 }
 
-template <bool Lazy> inline U32 mmul(U32 a, U32 b, const Montgomery32& mont) {
+template <bool Lazy, typename UInt, typename Mont>
+inline UInt mmul(UInt a, UInt b, const Mont& mont) {
   if constexpr (Lazy) return mont.mul_2m(a, b);
   return mont.mul(a, b);
+}
+
+template <typename UInt> inline void scalar_r2_step(UInt* a, int p, UInt lim) {
+  for (int i = 0; i < p; ++i) {
+    UInt x = a[i], y = a[i + p];
+    a[i] = add_lim(x, y, lim);
+    a[i + p] = sub_lim(x, y, lim);
+  }
+}
+
+template <const auto& info, int fixed_q = 0>
+inline void scalar_r4_fwd(InfoUInt<info>* a, int n, int h, InfoUInt<info> w1) {
+  using Info = std::remove_cvref_t<decltype(info)>;
+  using UInt = typename Info::UInt;
+  constexpr bool lazy = Info::lazy;
+  constexpr UInt lim = lazy ? Info::mod * 2 : Info::mod;
+  auto bfly4 = [&](UInt* p0, UInt* p1, UInt* p2, UInt* p3, int i, UInt w1_s,
+                   UInt w2_s, UInt w3_s) {
+    UInt a0 = p0[i];
+    UInt x1 = mmul<lazy>(p1[i], w1_s, info.mont);
+    UInt x2 = mmul<lazy>(p2[i], w2_s, info.mont);
+    UInt x3 = mmul<lazy>(p3[i], w3_s, info.mont);
+    UInt u0 = add_lim(a0, x2, lim), u2 = sub_lim(a0, x2, lim);
+    UInt u1 = add_lim(x1, x3, lim);
+    UInt u3 = mmul<lazy>(x1 + lim - x3, info.imag, info.mont);
+    p0[i] = add_lim(u0, u1, lim);
+    p1[i] = sub_lim(u0, u1, lim);
+    p2[i] = add_lim(u2, u3, lim);
+    p3[i] = sub_lim(u2, u3, lim);
+  };
+  if constexpr (fixed_q == 1) {
+    int blocks = n >> 2;
+    auto step4 = [&](UInt* p, UInt w1_s) {
+      UInt w2_s = mmul<lazy>(w1_s, w1_s, info.mont);
+      UInt w3_s = mmul<lazy>(w1_s, w2_s, info.mont);
+      bfly4(p, p + 1, p + 2, p + 3, 0, w1_s, w2_s, w3_s);
+    };
+    if (blocks == 1) {
+      step4(a, w1);
+      return;
+    }
+    UInt w1_0 = w1, w1_1 = mmul<lazy>(w1, info.step[1][0], info.mont);
+    int u_end = blocks >> 1;
+    for (int u = 0; u < u_end; ++u) {
+      UInt* p = a + (u << 3);
+      step4(p, w1_0);
+      step4(p + 4, w1_1);
+      if (u + 1 < u_end) {
+        UInt st = info.step[2][std::countr_one((U32)u)];
+        w1_0 = mmul<lazy>(w1_0, st, info.mont);
+        w1_1 = mmul<lazy>(w1_1, st, info.mont);
+      }
+    }
+    return;
+  }
+  int q = fixed_q > 0 ? fixed_q : (1 << (h - 2));
+  int blocks = fixed_q > 0 ? (n / (fixed_q << 2)) : (n >> h);
+  for (int s = 0; s < blocks; ++s) {
+    UInt w2 = mmul<lazy>(w1, w1, info.mont);
+    UInt w3 = mmul<lazy>(w1, w2, info.mont);
+    UInt* p0 = a + (fixed_q > 0 ? s * (fixed_q << 2) : (s << h));
+    UInt *p1 = p0 + q, *p2 = p1 + q, *p3 = p2 + q;
+    for (int i = 0; i < q; ++i) {
+      bfly4(p0, p1, p2, p3, i, w1, w2, w3);
+    }
+    if (s + 1 < blocks) {
+      w1 = mmul<lazy>(w1, info.step[1][std::countr_one((U32)s)], info.mont);
+    }
+  }
+}
+
+template <const auto& info, int fixed_q = 0>
+inline void scalar_r4_inv(InfoUInt<info>* a, int n, int h, InfoUInt<info> iw1) {
+  using Info = std::remove_cvref_t<decltype(info)>;
+  using UInt = typename Info::UInt;
+  constexpr bool lazy = Info::lazy;
+  constexpr UInt lim = lazy ? Info::mod * 2 : Info::mod;
+  auto bfly4_inv = [&](UInt* p0, UInt* p1, UInt* p2, UInt* p3, int i,
+                       UInt iw1_s, UInt iw2_s, UInt iw3_s) {
+    UInt c0 = p0[i], c1 = p1[i], c2 = p2[i], c3 = p3[i];
+    UInt u0 = add_lim(c0, c1, lim), u1 = sub_lim(c0, c1, lim);
+    UInt u2 = add_lim(c2, c3, lim);
+    UInt u3 = mmul<lazy>(c2 + lim - c3, info.iimag, info.mont);
+    p0[i] = add_lim(u0, u2, lim);
+    p2[i] = mmul<lazy>(u0 + lim - u2, iw2_s, info.mont);
+    p1[i] = mmul<lazy>(u1 + u3, iw1_s, info.mont);
+    p3[i] = mmul<lazy>(u1 + lim - u3, iw3_s, info.mont);
+  };
+  if constexpr (fixed_q == 1) {
+    int blocks = n >> 2;
+    auto step4_inv = [&](UInt* p, UInt iw1_s) {
+      UInt iw2_s = mmul<lazy>(iw1_s, iw1_s, info.mont);
+      UInt iw3_s = mmul<lazy>(iw1_s, iw2_s, info.mont);
+      bfly4_inv(p, p + 1, p + 2, p + 3, 0, iw1_s, iw2_s, iw3_s);
+    };
+    if (blocks == 1) {
+      step4_inv(a, iw1);
+      return;
+    }
+    UInt iw1_0 = iw1, iw1_1 = mmul<lazy>(iw1, info.istep[1][0], info.mont);
+    int u_end = blocks >> 1;
+    for (int u = 0; u < u_end; ++u) {
+      UInt* p = a + (u << 3);
+      step4_inv(p, iw1_0);
+      step4_inv(p + 4, iw1_1);
+      if (u + 1 < u_end) {
+        UInt st = info.istep[2][std::countr_one((U32)u)];
+        iw1_0 = mmul<lazy>(iw1_0, st, info.mont);
+        iw1_1 = mmul<lazy>(iw1_1, st, info.mont);
+      }
+    }
+    return;
+  }
+  int q = fixed_q > 0 ? fixed_q : (1 << (h - 2));
+  int blocks = fixed_q > 0 ? (n / (fixed_q << 2)) : (n >> h);
+  for (int s = 0; s < blocks; ++s) {
+    UInt iw2 = mmul<lazy>(iw1, iw1, info.mont);
+    UInt iw3 = mmul<lazy>(iw1, iw2, info.mont);
+    UInt* p0 = a + (fixed_q > 0 ? s * (fixed_q << 2) : (s << h));
+    UInt *p1 = p0 + q, *p2 = p1 + q, *p3 = p2 + q;
+    for (int i = 0; i < q; ++i) {
+      bfly4_inv(p0, p1, p2, p3, i, iw1, iw2, iw3);
+    }
+    if (s + 1 < blocks) {
+      iw1 = mmul<lazy>(iw1, info.istep[1][std::countr_one((U32)s)], info.mont);
+    }
+  }
+}
+
+template <const auto& info, bool half_zero = false>
+void scalar_butterfly(InfoUInt<info>* a, int n) {
+  using Info = std::remove_cvref_t<decltype(info)>;
+  using UInt = typename Info::UInt;
+  constexpr bool lazy = Info::lazy;
+  constexpr UInt lim = lazy ? Info::mod * 2 : Info::mod;
+  int h = std::countr_zero((U32)n);
+
+  if ((h & 1) != 0) {
+    int p = n >> 1;
+    if constexpr (half_zero) {
+      std::memcpy(a + p, a, sizeof(UInt) * (U32)p);
+    } else {
+      scalar_r2_step(a, p, lim);
+    }
+    --h;
+  } else if constexpr (half_zero) {
+    if (n >= 4) {
+      int q = n >> 2;
+      UInt *p0 = a, *p1 = a + q, *p2 = p1 + q, *p3 = p2 + q;
+      for (int i = 0; i < q; ++i) {
+        UInt a0 = p0[i], a1 = p1[i];
+        UInt u3 = mmul<lazy>(a1, info.imag, info.mont);
+        p0[i] = add_lim(a0, a1, lim);
+        p1[i] = sub_lim(a0, a1, lim);
+        p2[i] = add_lim(a0, u3, lim);
+        p3[i] = sub_lim(a0, u3, lim);
+      }
+      h -= 2;
+    }
+  }
+
+  if (h <= 12) {
+    for (; h >= 6; h -= 2) {
+      scalar_r4_fwd<info>(a, n, h, info.mont.one());
+    }
+    if (h >= 4) scalar_r4_fwd<info, 4>(a, n, 4, info.mont.one());
+    if (h >= 2) scalar_r4_fwd<info, 1>(a, n, 2, info.mont.one());
+    return;
+  }
+
+  for (; h > 12; h -= 2) {
+    scalar_r4_fwd<info>(a, n, h, info.mont.one());
+  }
+
+  UInt one = info.mont.one();
+  UInt w_init[6] = {one, one, one, one, one, one};
+  int s_end = n >> 12;
+  for (int s = 0; s < s_end; ++s) {
+    UInt* blk = a + (s << 12);
+    scalar_r4_fwd<info>(blk, 1 << 12, 12, w_init[0]);
+    scalar_r4_fwd<info>(blk, 1 << 12, 10, w_init[1]);
+    scalar_r4_fwd<info>(blk, 1 << 12, 8, w_init[2]);
+    scalar_r4_fwd<info>(blk, 1 << 12, 6, w_init[3]);
+    scalar_r4_fwd<info, 4>(blk, 1 << 12, 4, w_init[4]);
+    scalar_r4_fwd<info, 1>(blk, 1 << 12, 2, w_init[5]);
+    if (s + 1 < s_end) {
+      int k = std::countr_one((U32)s);
+      for (int j = 0; j < 6; ++j) {
+        w_init[j] = mmul<lazy>(w_init[j], info.step[2 * j + 1][k], info.mont);
+      }
+    }
+  }
+}
+
+template <const auto& info, bool same_input>
+inline void scalar_pw_mul(InfoUInt<info>* a, const InfoUInt<info>* b, int n) {
+  constexpr bool lazy = std::remove_cvref_t<decltype(info)>::lazy;
+  for (int i = 0; i < n; ++i) {
+    a[i] = mmul<lazy>(a[i], same_input ? a[i] : b[i], info.mont);
+  }
+}
+
+template <const auto& info, bool same_input>
+void scalar_butterfly_inv(InfoUInt<info>* a, const InfoUInt<info>* b, int n) {
+  using Info = std::remove_cvref_t<decltype(info)>;
+  using UInt = typename Info::UInt;
+  constexpr bool lazy = Info::lazy;
+  constexpr UInt lim = lazy ? Info::mod * 2 : Info::mod;
+  int log_n = std::countr_zero((U32)n);
+  int h;
+
+  if (log_n <= 12) {
+    scalar_pw_mul<info, same_input>(a, b, n);
+    if (2 <= log_n) scalar_r4_inv<info, 1>(a, n, 2, info.mont.one());
+    if (4 <= log_n) scalar_r4_inv<info, 4>(a, n, 4, info.mont.one());
+    h = 6;
+  } else {
+    UInt one = info.mont.one();
+    UInt iw_init[6] = {one, one, one, one, one, one};
+    int s_end = n >> 12;
+    for (int s = 0; s < s_end; ++s) {
+      int blk_off = s << 12;
+      UInt* blk = a + blk_off;
+      scalar_pw_mul<info, same_input>(blk, same_input ? nullptr : b + blk_off,
+                                      1 << 12);
+      scalar_r4_inv<info, 1>(blk, 1 << 12, 2, iw_init[5]);
+      scalar_r4_inv<info, 4>(blk, 1 << 12, 4, iw_init[4]);
+      scalar_r4_inv<info>(blk, 1 << 12, 6, iw_init[3]);
+      scalar_r4_inv<info>(blk, 1 << 12, 8, iw_init[2]);
+      scalar_r4_inv<info>(blk, 1 << 12, 10, iw_init[1]);
+      scalar_r4_inv<info>(blk, 1 << 12, 12, iw_init[0]);
+      if (s + 1 < s_end) {
+        int k = std::countr_one((U32)s);
+        for (int j = 0; j < 6; ++j) {
+          iw_init[j] =
+              mmul<lazy>(iw_init[j], info.istep[2 * j + 1][k], info.mont);
+        }
+      }
+    }
+    h = 14;
+  }
+
+  for (; h <= log_n; h += 2) {
+    scalar_r4_inv<info>(a, n, h, info.mont.one());
+  }
+  if ((log_n & 1) != 0) scalar_r2_step(a, n >> 1, lim);
+}
+
+template <const auto& info> inline InfoUInt<info> finish_ntt_factor(int z) {
+  using UInt = InfoUInt<info>;
+  UInt iz_mont =
+      info.mont.pow(info.mont.to_mont((UInt)z % info.mod), info.mod - 2);
+  return info.mont.mul(iz_mont, info.mont.r2());
+}
+
+template <const auto& info, typename PrepareFn>
+void prepare_and_forward(InfoUInt<info>* dst, int n, int z, PrepareFn&& run) {
+  int half = z >> 1;
+  bool half_zero = (z >= 4 && n <= half);
+  int fill_to = half_zero ? half : z;
+  if (n < fill_to) {
+    std::memset(dst + n, 0, sizeof(InfoUInt<info>) * (U32)(fill_to - n));
+  }
+  run(half_zero);
 }
 
 #ifdef __AVX2__
@@ -213,40 +484,39 @@ inline Vec sub_lim(Vec a, Vec b, Vec lim) {
   return _mm256_min_epu32(d, vadd(d, lim));
 }
 
-template <bool Lazy> inline Vec mmul(Vec a, Vec b, const MontConsts& c) {
-  Vec a_odd = _mm256_srli_epi64(a, 32);
-  Vec b_odd = _mm256_srli_epi64(b, 32);
-  Vec t_e = _mm256_mul_epu32(a, b);
-  Vec t_o = _mm256_mul_epu32(a_odd, b_odd);
+template <bool Lazy>
+inline Vec mmul_eo(Vec a, Vec b_e, Vec b_o, const MontConsts& c) {
+  Vec a_o = _mm256_srli_epi64(a, 32);
+  Vec t_e = _mm256_mul_epu32(a, b_e);
+  Vec t_o = _mm256_mul_epu32(a_o, b_o);
   Vec q_e = _mm256_mul_epu32(t_e, c.inv);
   Vec q_o = _mm256_mul_epu32(t_o, c.inv);
-  Vec qm_e = _mm256_mul_epu32(q_e, c.mod);
-  Vec qm_o = _mm256_mul_epu32(q_o, c.mod);
-  Vec s_e = _mm256_add_epi64(t_e, qm_e);
-  Vec s_o = _mm256_add_epi64(t_o, qm_o);
+  Vec s_e = _mm256_add_epi64(t_e, _mm256_mul_epu32(q_e, c.mod));
+  Vec s_o = _mm256_add_epi64(t_o, _mm256_mul_epu32(q_o, c.mod));
   Vec u = _mm256_blend_epi32(_mm256_srli_epi64(s_e, 32), s_o, 0xAA);
   if constexpr (!Lazy) u = _mm256_min_epu32(u, vsub(u, c.mod));
   return u;
+}
+
+template <bool Lazy> inline Vec mmul(Vec a, Vec b, const MontConsts& c) {
+  return mmul_eo<Lazy>(a, b, _mm256_srli_epi64(b, 32), c);
 }
 
 template <bool Lazy>
 inline Vec mmul_b(Vec a, Vec b_bcast, const MontConsts& c) {
-  Vec a_odd = _mm256_srli_epi64(a, 32);
-  Vec t_e = _mm256_mul_epu32(a, b_bcast);
-  Vec t_o = _mm256_mul_epu32(a_odd, b_bcast);
-  Vec q_e = _mm256_mul_epu32(t_e, c.inv);
-  Vec q_o = _mm256_mul_epu32(t_o, c.inv);
-  Vec qm_e = _mm256_mul_epu32(q_e, c.mod);
-  Vec qm_o = _mm256_mul_epu32(q_o, c.mod);
-  Vec s_e = _mm256_add_epi64(t_e, qm_e);
-  Vec s_o = _mm256_add_epi64(t_o, qm_o);
-  Vec u = _mm256_blend_epi32(_mm256_srli_epi64(s_e, 32), s_o, 0xAA);
-  if constexpr (!Lazy) u = _mm256_min_epu32(u, vsub(u, c.mod));
-  return u;
+  return mmul_eo<Lazy>(a, b_bcast, b_bcast, c);
 }
 
 template <bool Lazy> inline Vec mmul_b(Vec a, U32 b, const MontConsts& c) {
   return mmul_b<Lazy>(a, vbcast(b), c);
+}
+
+inline void r2_step(U32* a, int p, Vec lim) {
+  for (int i = 0; i < p; i += 8) {
+    Vec x = vload(a + i), y = vload(a + i + p);
+    vstore(a + i, add_lim(x, y, lim));
+    vstore(a + i + p, sub_lim(x, y, lim));
+  }
 }
 
 template <int m, int FixedQ = 0>
@@ -453,49 +723,24 @@ inline void last3_inv(U32* a, const U32* b, int t_end, Vec iw4_0, Vec iw2_0,
 }
 
 template <int m, bool HalfZero = false> void butterfly(U32* a, int n) {
+  if (n < 16) {
+    scalar_butterfly<ntt_info<m>, HalfZero>(a, n);
+    return;
+  }
   const auto& info = ntt_info<m>;
   constexpr U32 mod = NttInfo<m>::mod;
   constexpr bool lazy = NttInfo<m>::lazy;
   constexpr U32 lim = lazy ? mod * 2U : mod;
   const MontConsts c = MontConsts::create(mod, lim);
-  int log_n = std::countr_zero((U32)n);
-
-  if (n < 16) {
-    int start_len = n >> 1;
-    if constexpr (HalfZero) {
-      std::memcpy(a + start_len, a, sizeof(U32) * (U32)start_len);
-      start_len >>= 1;
-    }
-    for (int len = start_len; len >= 1; len >>= 1) {
-      int blocks = n / (len << 1);
-      U32 rot = info.mont.one();
-      for (int s = 0; s < blocks; ++s) {
-        int off = s * (len << 1);
-        for (int i = 0; i < len; ++i) {
-          U32 l = a[off + i], r = info.mont.mul(a[off + i + len], rot);
-          a[off + i] = add_lim(l, r, mod);
-          a[off + i + len] = sub_lim(l, r, mod);
-        }
-        if (s + 1 < blocks) {
-          rot = info.mont.mul(rot, info.step[0][std::countr_one((U32)s)]);
-        }
-      }
-    }
-    return;
-  }
+  int h = std::countr_zero((U32)n);
 
   const Vec vimag = vbcast(info.imag);
-  int h = log_n;
   if (((h - 3) & 1) != 0) {
     int p = n >> 1;
     if constexpr (HalfZero) {
       std::memcpy(a + p, a, sizeof(U32) * (U32)p);
     } else {
-      for (int i = 0; i < p; i += 8) {
-        Vec x = vload(a + i), y = vload(a + i + p);
-        vstore(a + i, add_lim(x, y, c.lim));
-        vstore(a + i + p, sub_lim(x, y, c.lim));
-      }
+      r2_step(a, p, c.lim);
     }
     --h;
   } else if constexpr (HalfZero) {
@@ -553,6 +798,10 @@ template <int m, bool HalfZero = false> void butterfly(U32* a, int n) {
 
 template <int m, bool SameInput>
 void butterfly_inv(U32* a, const U32* b, int n) {
+  if (n < 16) {
+    scalar_butterfly_inv<ntt_info<m>, SameInput>(a, b, n);
+    return;
+  }
   const auto& info = ntt_info<m>;
   constexpr U32 mod = NttInfo<m>::mod;
   constexpr bool lazy = NttInfo<m>::lazy;
@@ -560,90 +809,50 @@ void butterfly_inv(U32* a, const U32* b, int n) {
   const MontConsts c = MontConsts::create(mod, lim);
   int log_n = std::countr_zero((U32)n);
 
-  if (n < 16) {
-    for (int i = 0; i < n; ++i) {
-      a[i] = info.mont.mul(a[i], SameInput ? a[i] : b[i]);
-    }
-    for (int len = 1; len < n; len <<= 1) {
-      int blocks = n / (len << 1);
-      U32 irot = info.mont.one();
-      for (int s = 0; s < blocks; ++s) {
-        int off = s * (len << 1);
-        for (int i = 0; i < len; ++i) {
-          U32 l = a[off + i], r = a[off + i + len];
-          a[off + i] = add_lim(l, r, mod);
-          a[off + i + len] = info.mont.mul(sub_lim(l, r, mod), irot);
-        }
-        if (s + 1 < blocks) {
-          irot = info.mont.mul(irot, info.istep[0][std::countr_one((U32)s)]);
-        }
-      }
-    }
-    return;
-  }
-
   const Vec viimag = vbcast(info.iimag);
   Vec iw4 = vload(info.iw4_init), iw2 = vload(info.iw2_init),
       iw1 = vload(info.iw1_init);
+  int h;
 
   if (log_n <= 13) {
     last3_inv<m, SameInput>(a, b, n >> 4, iw4, iw2, iw1, c);
-    int h = 5;
+    h = 5;
     if (h <= log_n) {
       r4_inv<m, 8>(a, n, 5, info.mont.one(), c, viimag);
       h = 7;
     }
-    for (; h <= log_n; h += 2) {
-      r4_inv<m>(a, n, h, info.mont.one(), c, viimag);
-    }
-    if (h - 1 == log_n) {
-      int p = n >> 1;
-      for (int i = 0; i < p; i += 8) {
-        Vec x = vload(a + i), y = vload(a + i + p);
-        vstore(a + i, add_lim(x, y, c.lim));
-        vstore(a + i + p, sub_lim(x, y, c.lim));
+  } else {
+    U32 one = info.mont.one();
+    U32 iw_init[5] = {one, one, one, one, one};
+    int s_end = n >> 13;
+    for (int s = 0; s < s_end; ++s) {
+      int blk_off = s << 13;
+      U32* blk = a + blk_off;
+      last3_inv<m, SameInput>(blk, SameInput ? nullptr : b + blk_off, 1 << 9,
+                              iw4, iw2, iw1, c);
+      r4_inv<m, 8>(blk, 1 << 13, 5, iw_init[4], c, viimag);
+      r4_inv<m>(blk, 1 << 13, 7, iw_init[3], c, viimag);
+      r4_inv<m>(blk, 1 << 13, 9, iw_init[2], c, viimag);
+      r4_inv<m>(blk, 1 << 13, 11, iw_init[1], c, viimag);
+      r4_inv<m>(blk, 1 << 13, 13, iw_init[0], c, viimag);
+      if (s + 1 < s_end) {
+        int k = std::countr_one((U32)s);
+        for (int j = 0; j < 5; ++j) {
+          iw_init[j] =
+              mmul<lazy>(iw_init[j], info.istep[2 * j + 1][k], info.mont);
+        }
+        iw4 = mmul_b<lazy>(iw4, info.istep[10][k], c);
+        iw2 = mmul_b<lazy>(iw2, info.istep[11][k], c);
+        iw1 = mmul_b<lazy>(iw1, info.istep[12][k], c);
       }
     }
-    return;
+    h = 15;
   }
 
-  U32 one = info.mont.one();
-  U32 iw_init[5] = {one, one, one, one, one};
-  int s_end = n >> 13;
-  for (int s = 0; s < s_end; ++s) {
-    int blk_off = s << 13;
-    U32* blk = a + blk_off;
-    last3_inv<m, SameInput>(blk, SameInput ? nullptr : b + blk_off, 1 << 9, iw4,
-                            iw2, iw1, c);
-    r4_inv<m, 8>(blk, 1 << 13, 5, iw_init[4], c, viimag);
-    r4_inv<m>(blk, 1 << 13, 7, iw_init[3], c, viimag);
-    r4_inv<m>(blk, 1 << 13, 9, iw_init[2], c, viimag);
-    r4_inv<m>(blk, 1 << 13, 11, iw_init[1], c, viimag);
-    r4_inv<m>(blk, 1 << 13, 13, iw_init[0], c, viimag);
-    if (s + 1 < s_end) {
-      int k = std::countr_one((U32)s);
-      for (int j = 0; j < 5; ++j) {
-        iw_init[j] =
-            mmul<lazy>(iw_init[j], info.istep[2 * j + 1][k], info.mont);
-      }
-      iw4 = mmul_b<lazy>(iw4, info.istep[10][k], c);
-      iw2 = mmul_b<lazy>(iw2, info.istep[11][k], c);
-      iw1 = mmul_b<lazy>(iw1, info.istep[12][k], c);
-    }
-  }
-
-  int h = 15;
   for (; h <= log_n; h += 2) {
     r4_inv<m>(a, n, h, info.mont.one(), c, viimag);
   }
-  if (h - 1 == log_n) {
-    int p = n >> 1;
-    for (int i = 0; i < p; i += 8) {
-      Vec x = vload(a + i), y = vload(a + i + p);
-      vstore(a + i, add_lim(x, y, c.lim));
-      vstore(a + i + p, sub_lim(x, y, c.lim));
-    }
-  }
+  if (h - 1 == log_n) r2_step(a, n >> 1, c.lim);
 }
 
 template <int m, typename OutPtr, typename Transform>
@@ -672,268 +881,13 @@ void scale_out_impl(const U32* src, OutPtr dst, int n, U32 factor,
 
 #else
 
-template <int m, int FixedQ = 0>
-inline void r4_fwd(U32* a, int n, int h, U32 w1) {
-  const auto& info = ntt_info<m>;
-  constexpr bool lazy = NttInfo<m>::lazy;
-  constexpr U32 lim = lazy ? NttInfo<m>::mod * 2U : NttInfo<m>::mod;
-  if constexpr (FixedQ == 1) {
-    int blocks = n >> 2;
-    auto bfly4 = [&](U32* p, U32 w1_s) {
-      U32 w2_s = mmul<lazy>(w1_s, w1_s, info.mont);
-      U32 w3_s = mmul<lazy>(w1_s, w2_s, info.mont);
-      U32 a0 = p[0];
-      U32 x1 = mmul<lazy>(p[1], w1_s, info.mont);
-      U32 x2 = mmul<lazy>(p[2], w2_s, info.mont);
-      U32 x3 = mmul<lazy>(p[3], w3_s, info.mont);
-      U32 u0 = add_lim(a0, x2, lim), u2 = sub_lim(a0, x2, lim);
-      U32 u1 = add_lim(x1, x3, lim);
-      U32 u3 = mmul<lazy>(x1 + lim - x3, info.imag, info.mont);
-      p[0] = add_lim(u0, u1, lim);
-      p[1] = sub_lim(u0, u1, lim);
-      p[2] = add_lim(u2, u3, lim);
-      p[3] = sub_lim(u2, u3, lim);
-    };
-    if (blocks == 1) {
-      bfly4(a, w1);
-      return;
-    }
-    U32 w1_0 = w1, w1_1 = mmul<lazy>(w1, info.step[1][0], info.mont);
-    int u_end = blocks >> 1;
-    for (int u = 0; u < u_end; ++u) {
-      U32* p = a + (u << 3);
-      bfly4(p, w1_0);
-      bfly4(p + 4, w1_1);
-      if (u + 1 < u_end) {
-        U32 st = info.step[2][std::countr_one((U32)u)];
-        w1_0 = mmul<lazy>(w1_0, st, info.mont);
-        w1_1 = mmul<lazy>(w1_1, st, info.mont);
-      }
-    }
-    return;
-  }
-  int q = FixedQ > 0 ? FixedQ : (1 << (h - 2));
-  int blocks = FixedQ > 0 ? (n / (FixedQ << 2)) : (n >> h);
-  for (int s = 0; s < blocks; ++s) {
-    U32 w2 = mmul<lazy>(w1, w1, info.mont);
-    U32 w3 = mmul<lazy>(w1, w2, info.mont);
-    U32* p0 = a + (FixedQ > 0 ? s * (FixedQ << 2) : (s << h));
-    U32 *p1 = p0 + q, *p2 = p1 + q, *p3 = p2 + q;
-    for (int i = 0; i < q; ++i) {
-      U32 a0 = p0[i];
-      U32 x1 = mmul<lazy>(p1[i], w1, info.mont);
-      U32 x2 = mmul<lazy>(p2[i], w2, info.mont);
-      U32 x3 = mmul<lazy>(p3[i], w3, info.mont);
-      U32 u0 = add_lim(a0, x2, lim), u2 = sub_lim(a0, x2, lim);
-      U32 u1 = add_lim(x1, x3, lim);
-      U32 u3 = mmul<lazy>(x1 + lim - x3, info.imag, info.mont);
-      p0[i] = add_lim(u0, u1, lim);
-      p1[i] = sub_lim(u0, u1, lim);
-      p2[i] = add_lim(u2, u3, lim);
-      p3[i] = sub_lim(u2, u3, lim);
-    }
-    if (s + 1 < blocks) {
-      w1 = mmul<lazy>(w1, info.step[1][std::countr_one((U32)s)], info.mont);
-    }
-  }
-}
-
-template <int m, int FixedQ = 0>
-inline void r4_inv(U32* a, int n, int h, U32 iw1) {
-  const auto& info = ntt_info<m>;
-  constexpr bool lazy = NttInfo<m>::lazy;
-  constexpr U32 lim = lazy ? NttInfo<m>::mod * 2U : NttInfo<m>::mod;
-  if constexpr (FixedQ == 1) {
-    int blocks = n >> 2;
-    auto bfly4_inv = [&](U32* p, U32 iw1_s) {
-      U32 iw2_s = mmul<lazy>(iw1_s, iw1_s, info.mont);
-      U32 iw3_s = mmul<lazy>(iw1_s, iw2_s, info.mont);
-      U32 c0 = p[0], c1 = p[1], c2 = p[2], c3 = p[3];
-      U32 u0 = add_lim(c0, c1, lim), u1 = sub_lim(c0, c1, lim);
-      U32 u2 = add_lim(c2, c3, lim);
-      U32 u3 = mmul<lazy>(c2 + lim - c3, info.iimag, info.mont);
-      p[0] = add_lim(u0, u2, lim);
-      p[2] = mmul<lazy>(u0 + lim - u2, iw2_s, info.mont);
-      p[1] = mmul<lazy>(u1 + u3, iw1_s, info.mont);
-      p[3] = mmul<lazy>(u1 + lim - u3, iw3_s, info.mont);
-    };
-    if (blocks == 1) {
-      bfly4_inv(a, iw1);
-      return;
-    }
-    U32 iw1_0 = iw1, iw1_1 = mmul<lazy>(iw1, info.istep[1][0], info.mont);
-    int u_end = blocks >> 1;
-    for (int u = 0; u < u_end; ++u) {
-      U32* p = a + (u << 3);
-      bfly4_inv(p, iw1_0);
-      bfly4_inv(p + 4, iw1_1);
-      if (u + 1 < u_end) {
-        U32 st = info.istep[2][std::countr_one((U32)u)];
-        iw1_0 = mmul<lazy>(iw1_0, st, info.mont);
-        iw1_1 = mmul<lazy>(iw1_1, st, info.mont);
-      }
-    }
-    return;
-  }
-  int q = FixedQ > 0 ? FixedQ : (1 << (h - 2));
-  int blocks = FixedQ > 0 ? (n / (FixedQ << 2)) : (n >> h);
-  for (int s = 0; s < blocks; ++s) {
-    U32 iw2 = mmul<lazy>(iw1, iw1, info.mont);
-    U32 iw3 = mmul<lazy>(iw1, iw2, info.mont);
-    U32* p0 = a + (FixedQ > 0 ? s * (FixedQ << 2) : (s << h));
-    U32 *p1 = p0 + q, *p2 = p1 + q, *p3 = p2 + q;
-    for (int i = 0; i < q; ++i) {
-      U32 c0 = p0[i], c1 = p1[i], c2 = p2[i], c3 = p3[i];
-      U32 u0 = add_lim(c0, c1, lim), u1 = sub_lim(c0, c1, lim);
-      U32 u2 = add_lim(c2, c3, lim);
-      U32 u3 = mmul<lazy>(c2 + lim - c3, info.iimag, info.mont);
-      p0[i] = add_lim(u0, u2, lim);
-      p2[i] = mmul<lazy>(u0 + lim - u2, iw2, info.mont);
-      p1[i] = mmul<lazy>(u1 + u3, iw1, info.mont);
-      p3[i] = mmul<lazy>(u1 + lim - u3, iw3, info.mont);
-    }
-    if (s + 1 < blocks) {
-      iw1 = mmul<lazy>(iw1, info.istep[1][std::countr_one((U32)s)], info.mont);
-    }
-  }
-}
-
-template <int m, bool HalfZero = false> void butterfly(U32* a, int n) {
-  const auto& info = ntt_info<m>;
-  constexpr U32 mod = NttInfo<m>::mod;
-  constexpr bool lazy = NttInfo<m>::lazy;
-  constexpr U32 lim = lazy ? mod * 2U : mod;
-  int h = std::countr_zero((U32)n);
-
-  if ((h & 1) != 0) {
-    int p = n >> 1;
-    if constexpr (HalfZero) {
-      std::memcpy(a + p, a, sizeof(U32) * (U32)p);
-    } else {
-      for (int i = 0; i < p; ++i) {
-        U32 x = a[i], y = a[i + p];
-        a[i] = add_lim(x, y, lim);
-        a[i + p] = sub_lim(x, y, lim);
-      }
-    }
-    --h;
-  } else if constexpr (HalfZero) {
-    if (n >= 4) {
-      int q = n >> 2;
-      U32 *p0 = a, *p1 = a + q, *p2 = p1 + q, *p3 = p2 + q;
-      for (int i = 0; i < q; ++i) {
-        U32 a0 = p0[i], a1 = p1[i];
-        U32 u3 = mmul<lazy>(a1, info.imag, info.mont);
-        p0[i] = add_lim(a0, a1, lim);
-        p1[i] = sub_lim(a0, a1, lim);
-        p2[i] = add_lim(a0, u3, lim);
-        p3[i] = sub_lim(a0, u3, lim);
-      }
-      h -= 2;
-    }
-  }
-
-  if (h <= 12) {
-    for (; h >= 6; h -= 2) {
-      r4_fwd<m>(a, n, h, info.mont.one());
-    }
-    if (h >= 4) r4_fwd<m, 4>(a, n, 4, info.mont.one());
-    if (h >= 2) r4_fwd<m, 1>(a, n, 2, info.mont.one());
-    return;
-  }
-
-  for (; h > 12; h -= 2) {
-    r4_fwd<m>(a, n, h, info.mont.one());
-  }
-
-  U32 one = info.mont.one();
-  U32 w_init[6] = {one, one, one, one, one, one};
-  int s_end = n >> 12;
-  for (int s = 0; s < s_end; ++s) {
-    U32* blk = a + (s << 12);
-    r4_fwd<m>(blk, 1 << 12, 12, w_init[0]);
-    r4_fwd<m>(blk, 1 << 12, 10, w_init[1]);
-    r4_fwd<m>(blk, 1 << 12, 8, w_init[2]);
-    r4_fwd<m>(blk, 1 << 12, 6, w_init[3]);
-    r4_fwd<m, 4>(blk, 1 << 12, 4, w_init[4]);
-    r4_fwd<m, 1>(blk, 1 << 12, 2, w_init[5]);
-    if (s + 1 < s_end) {
-      int k = std::countr_one((U32)s);
-      for (int j = 0; j < 6; ++j) {
-        w_init[j] = mmul<lazy>(w_init[j], info.step[2 * j + 1][k], info.mont);
-      }
-    }
-  }
+template <int m, bool HalfZero = false> inline void butterfly(U32* a, int n) {
+  scalar_butterfly<ntt_info<m>, HalfZero>(a, n);
 }
 
 template <int m, bool SameInput>
-inline void pw_mul(U32* a, const U32* b, int n) {
-  for (int i = 0; i < n; ++i) {
-    a[i] =
-        mmul<NttInfo<m>::lazy>(a[i], SameInput ? a[i] : b[i], ntt_info<m>.mont);
-  }
-}
-
-template <int m, bool SameInput>
-void butterfly_inv(U32* a, const U32* b, int n) {
-  const auto& info = ntt_info<m>;
-  constexpr U32 mod = NttInfo<m>::mod;
-  constexpr bool lazy = NttInfo<m>::lazy;
-  constexpr U32 lim = lazy ? mod * 2U : mod;
-  int log_n = std::countr_zero((U32)n);
-
-  int h = 2;
-  if (log_n <= 12) {
-    pw_mul<m, SameInput>(a, b, n);
-    if (2 <= log_n) r4_inv<m, 1>(a, n, 2, info.mont.one());
-    if (4 <= log_n) r4_inv<m, 4>(a, n, 4, info.mont.one());
-    for (h = 6; h <= log_n; h += 2) {
-      r4_inv<m>(a, n, h, info.mont.one());
-    }
-    if ((log_n & 1) != 0) {
-      int p = n >> 1;
-      for (int i = 0; i < p; ++i) {
-        U32 x = a[i], y = a[i + p];
-        a[i] = add_lim(x, y, lim);
-        a[i + p] = sub_lim(x, y, lim);
-      }
-    }
-    return;
-  }
-
-  U32 one = info.mont.one();
-  U32 iw_init[6] = {one, one, one, one, one, one};
-  int s_end = n >> 12;
-  for (int s = 0; s < s_end; ++s) {
-    int blk_off = s << 12;
-    U32* blk = a + blk_off;
-    pw_mul<m, SameInput>(blk, SameInput ? nullptr : b + blk_off, 1 << 12);
-    r4_inv<m, 1>(blk, 1 << 12, 2, iw_init[5]);
-    r4_inv<m, 4>(blk, 1 << 12, 4, iw_init[4]);
-    r4_inv<m>(blk, 1 << 12, 6, iw_init[3]);
-    r4_inv<m>(blk, 1 << 12, 8, iw_init[2]);
-    r4_inv<m>(blk, 1 << 12, 10, iw_init[1]);
-    r4_inv<m>(blk, 1 << 12, 12, iw_init[0]);
-    if (s + 1 < s_end) {
-      int k = std::countr_one((U32)s);
-      for (int j = 0; j < 6; ++j) {
-        iw_init[j] =
-            mmul<lazy>(iw_init[j], info.istep[2 * j + 1][k], info.mont);
-      }
-    }
-  }
-
-  for (h = 14; h <= log_n; h += 2) {
-    r4_inv<m>(a, n, h, info.mont.one());
-  }
-  if ((log_n & 1) != 0) {
-    int p = n >> 1;
-    for (int i = 0; i < p; ++i) {
-      U32 x = a[i], y = a[i + p];
-      a[i] = add_lim(x, y, lim);
-      a[i + p] = sub_lim(x, y, lim);
-    }
-  }
+inline void butterfly_inv(U32* a, const U32* b, int n) {
+  scalar_butterfly_inv<ntt_info<m>, SameInput>(a, b, n);
 }
 
 template <int m, typename OutPtr, typename Transform>
@@ -949,18 +903,14 @@ void scale_out_impl(const U32* src, OutPtr dst, int n, U32 factor,
 }  // namespace internal_ntt
 
 template <int m> void ntt_forward_prepared(unsigned int* dst, int n, int z) {
-  int half = z >> 1;
-  if (z >= 4 && n <= half) {
-    if (n < half) {
-      std::memset(dst + n, 0, sizeof(unsigned int) * (unsigned int)(half - n));
-    }
-    internal_ntt::butterfly<m, true>(dst, z);
-  } else {
-    if (n < z) {
-      std::memset(dst + n, 0, sizeof(unsigned int) * (unsigned int)(z - n));
-    }
-    internal_ntt::butterfly<m, false>(dst, z);
-  }
+  internal_ntt::prepare_and_forward<ntt_info<m>>(
+      dst, n, z, [&](bool half_zero) {
+        if (half_zero) {
+          internal_ntt::butterfly<m, true>(dst, z);
+        } else {
+          internal_ntt::butterfly<m, false>(dst, z);
+        }
+      });
 }
 
 template <int m>
@@ -971,11 +921,7 @@ unsigned int finish_ntt_convolution(unsigned int* a, unsigned int* b, int z,
   } else {
     internal_ntt::butterfly_inv<m, false>(a, b, z);
   }
-
-  const auto& info = ntt_info<m>;
-  unsigned int iz_mont =
-      info.mont.pow(info.mont.to_mont((unsigned int)z), info.mod - 2);
-  return info.mont.mul(iz_mont, info.mont.r2());
+  return internal_ntt::finish_ntt_factor<ntt_info<m>>(z);
 }
 
 template <int m, typename OutPtr, typename Transform>
