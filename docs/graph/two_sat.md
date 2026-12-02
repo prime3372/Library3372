@@ -18,8 +18,7 @@ TwoSat::TwoSat(int n);  // (2)
 
 ### 計算量
 
-- (1): $O(1)$
-- (2): $O(n)$
+- $O(1)$
 
 ## add_clause
 
