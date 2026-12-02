@@ -46,3 +46,15 @@ jobs:
         run: |
           clang-format --version
           find library3372 tests benchmarks -type f \( -name '*.hpp' -o -name '*.cpp' \) -exec clang-format --dry-run --Werror {} +
+
+  benchmark-compile:
+    name: Benchmark Compile
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check compiler version
+        run: g++ --version
+
+      - name: Check benchmark compilation
+        run: python3 scripts/run_benchmarks.py --compile-only
