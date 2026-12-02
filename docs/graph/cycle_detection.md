@@ -71,7 +71,7 @@ int CycleDetection::add_edge(int u, int v);
 std::optional<Cycle> CycleDetection::find() const;
 ```
 
-グラフ内の任意の単純閉路を $1$ つ検出して返します。閉路が存在しない場合は `std::nullopt` を返します。
+グラフ内の任意の単純閉路を一つ検出して返します。閉路が存在しない場合は `std::nullopt` を返します。
 
 閉路が見つかった場合、閉路の長さ $k \geq 1$ について以下が成り立ちます。
 
