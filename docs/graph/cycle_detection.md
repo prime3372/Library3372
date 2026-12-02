@@ -1,6 +1,6 @@
 # Cycle Detection
 
-有向グラフでは $O(n + m)$、無向グラフでは $O(n + m \alpha(n))$ で閉路検出を行うクラスです。
+閉路検出を行うクラスです。有向グラフでは $O(n + m)$、無向グラフでは $O(n + m \alpha(n))$ で閉路を検出します。
 
 ## テンプレート引数
 
@@ -54,7 +54,7 @@ CycleDetection::CycleDetection(int n);  // (2)
 int CycleDetection::add_edge(int u, int v);
 ```
 
-`is_directed` が `true` の場合は頂点 `u` から頂点 `v` への有向辺、`false` の場合は頂点 `u` と頂点 `v` を結ぶ無向辺を追加し、その辺の番号を返します。辺の番号は追加順に $0$ から割り当てられます。
+頂点 `u` から頂点 `v` への辺を追加し、その辺の番号を返します。`is_directed` が `true` の場合は有向辺、`false` の場合は無向辺を追加します。辺の番号は追加順に $0$ から割り当てられます。
 
 ### 制約
 
@@ -73,12 +73,13 @@ std::optional<Cycle> CycleDetection::find() const;
 
 グラフ内の任意の単純閉路を $1$ つ検出して返します。閉路が存在しない場合は `std::nullopt` を返します。
 
-閉路が見つかった場合、長さ $k = \mathrm{len} \geq 1$ について以下が成り立ちます。
+閉路が見つかった場合、閉路の長さ $k \geq 1$ について以下が成り立ちます。
 
 - `vertices` と `edges` の要素数はともに $k$ である
 - `vertices` に含まれる頂点番号は互いに異なる
 - `edges` に含まれる辺番号は互いに異なる
-- すべての $0 \leq i < k$ について、`edges[i]` は頂点 `vertices[i]` と頂点 `vertices[(i + 1) % k]` を結ぶ辺である。`is_directed` が `true` の場合は `vertices[i]` から `vertices[(i + 1) % k]` へ向かう有向辺である
+- すべての $0 \leq i < k$ について、`edges[i]` は頂点 `vertices[i]` と頂点 `vertices[(i + 1) % k]` を結ぶ辺である
+  - `is_directed` が `true` の場合は `vertices[i]` から `vertices[(i + 1) % k]` へ向かう有向辺である
 
 ### 計算量
 
@@ -88,7 +89,7 @@ std::optional<Cycle> CycleDetection::find() const;
 ### 補足
 
 - 自己辺は長さ $1$ の閉路として検出されます。
-- 無向グラフにおける多重辺や、有向グラフにおける互いに逆向きの辺の対は、長さ $2$ の閉路として検出されます。
+- 無向グラフにおける多重辺や、有向グラフにおける互いに逆向きの辺は、長さ $2$ の閉路として検出されます。
 
 ## 使用例
 
