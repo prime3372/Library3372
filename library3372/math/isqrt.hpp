@@ -23,12 +23,8 @@ constexpr unsigned int isqrt32(unsigned int u) {
   if (u <= 1) return u;
   if (!std::is_constant_evaluated()) {
     unsigned long long s = (unsigned long long)std::sqrt((double)u);
-    while (s * s > u) {
-      --s;
-    }
-    while ((s + 1) * (s + 1) <= u) {
-      ++s;
-    }
+    while (s * s > u) --s;
+    while ((s + 1) * (s + 1) <= u) ++s;
     return (unsigned int)s;
   }
   unsigned int x = 1U << ((std::bit_width(u) + 1) >> 1);
@@ -48,9 +44,7 @@ constexpr unsigned long long isqrt64(unsigned long long u) {
     if (s > std::numeric_limits<unsigned int>::max()) {
       s = std::numeric_limits<unsigned int>::max();
     }
-    while (s * s > u) {
-      --s;
-    }
+    while (s * s > u) --s;
     while (s < std::numeric_limits<unsigned int>::max() &&
            (s + 1) * (s + 1) <= u) {
       ++s;

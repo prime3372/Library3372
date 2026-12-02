@@ -42,9 +42,7 @@ std::vector<int> z_algorithm_impl(const Seq& s, Eq eq) {
     } else {
       k = 1;
     }
-    while (i + k < n && eq(s[k], s[i + k])) {
-      ++k;
-    }
+    while (i + k < n && eq(s[k], s[i + k])) ++k;
     z[i] = k;
     if (i + k > r) {
       l = i;

@@ -62,7 +62,9 @@ class Dijkstra {
   }
 
   Result solve(const std::vector<int>& sources) {
-    for (int s : sources) assert(0 <= s && s < n_);
+    for (int s : sources) {
+      assert(0 <= s && s < n_);
+    }
     return solve_impl(sources.data(), (int)sources.size(), -1);
   }
 
@@ -107,9 +109,13 @@ class Dijkstra {
   static std::vector<int> reconstruct_path(const std::vector<int>& prev,
                                            int t) {
     int len = 0;
-    for (int v = t; v != -1; v = prev[v]) ++len;
+    for (int v = t; v != -1; v = prev[v]) {
+      ++len;
+    }
     std::vector<int> path(len);
-    for (int v = t, i = len - 1; v != -1; v = prev[v], --i) path[i] = v;
+    for (int v = t, i = len - 1; v != -1; v = prev[v], --i) {
+      path[i] = v;
+    }
     return path;
   }
 
@@ -151,7 +157,9 @@ class Dijkstra {
       if constexpr (!is_directed) ++start_[e.to + 1];
       if (e.cost > max_cost_) max_cost_ = e.cost;
     }
-    for (int i = 0; i < n_; ++i) start_[i + 1] += start_[i];
+    for (int i = 0; i < n_; ++i) {
+      start_[i + 1] += start_[i];
+    }
     elist_.resize(start_[n_]);
     std::vector<int> cur = start_;
     for (const RawEdge& e : edges_) {

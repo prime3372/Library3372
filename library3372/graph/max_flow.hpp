@@ -371,9 +371,7 @@ class MaxFlow {
     auto run_phase = [&](bool phase2) {
       int relabels = 0;
       while (max_h >= 0) {
-        while (max_h >= 0 && buckets[max_h].empty()) {
-          --max_h;
-        }
+        while (max_h >= 0 && buckets[max_h].empty()) --max_h;
         if (max_h < 0) break;
         int u = buckets[max_h].back();
         buckets[max_h].pop_back();
