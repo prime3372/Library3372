@@ -5,11 +5,13 @@ import argparse
 import fnmatch
 import json
 import math
+import os
 import resource
 import statistics
 import subprocess
 import sys
 import tempfile
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from dataclasses import dataclass
 from decimal import Decimal
 from pathlib import Path
@@ -553,6 +555,125 @@ def dumps_json(value: Any, level: int = 0) -> str:
     return json.dumps(value)
 
 
+def format_filter_mismatch_error(
+    filters: FilterSpec,
+    any_case_matched: bool,
+    any_sol_matched: bool,
+) -> str:
+    """Describe why active case/solution filters matched no tasks."""
+    if not any_case_matched:
+        if filters.case_includes:
+            return f"No cases matched filter {sorted(set(filters.case_includes))}"
+        return "All cases were excluded by --exclude-case"
+    if not any_sol_matched:
+        if filters.sol_includes:
+            return f"No solutions matched filter {sorted(set(filters.sol_includes))}"
+        return "All solutions were excluded by --exclude-solution"
+    return "No tasks matched both case and solution filters"
+
+
+def compile_check_one(idx: int, source: Path, bin_dir: Path) -> tuple[Path, str | None]:
+    """Compile one C++ file into bin_dir and return (source, error_message_or_none)."""
+    exe_path = bin_dir / f"check_{idx}_{source.stem}.out"
+    try:
+        compile_cpp(source, exe_path)
+    except RuntimeError as exc:
+        return source, str(exc)
+    return source, None
+
+
+def run_compile_only(
+    tasks: list[Path],
+    runs_override: int | None,
+    timeout_override: float | None,
+    filters: FilterSpec,
+) -> int:
+    """Validate task configs and compile all selected generators and solutions."""
+    config_errors: list[tuple[str, str]] = []
+    sources: list[Path] = []
+    seen_sources: set[Path] = set()
+    any_case_matched = False
+    any_sol_matched = False
+    matched_tasks = 0
+
+    for task_dir in tasks:
+        try:
+            _, _, _, cases, solutions = prepare_task(
+                task_dir, runs_override, timeout_override, filters
+            )
+        except Exception as exc:
+            config_errors.append((format_task_path(task_dir), str(exc)))
+            continue
+
+        if cases:
+            any_case_matched = True
+        if solutions:
+            any_sol_matched = True
+        if not cases or not solutions:
+            continue
+
+        matched_tasks += 1
+        task_sources: list[Path] = [c.generator for c in cases]
+        if not filters.case_includes and not filters.case_excludes:
+            task_sources.extend(sorted((task_dir / "generators").rglob("*.cpp")))
+        task_sources.extend(src for _, src in solutions)
+
+        for src in task_sources:
+            resolved = src.resolve()
+            if resolved not in seen_sources:
+                seen_sources.add(resolved)
+                sources.append(src)
+
+    if filters.active and matched_tasks == 0 and not config_errors:
+        msg = format_filter_mismatch_error(filters, any_case_matched, any_sol_matched)
+        print(f"Error: {msg}", file=sys.stderr)
+        return 1
+
+    compile_errors: list[tuple[Path, str]] = []
+    if sources:
+        workers = max(1, min(16, os.cpu_count() or 4))
+        print(
+            f"Found {len(sources)} .cpp files across {matched_tasks} tasks. "
+            "Starting compilation..."
+        )
+        with tempfile.TemporaryDirectory(prefix="library3372_bench_compile_") as tmp:
+            bin_dir = Path(tmp)
+            with ThreadPoolExecutor(max_workers=workers) as executor:
+                futures = [
+                    executor.submit(compile_check_one, idx, src, bin_dir)
+                    for idx, src in enumerate(sources)
+                ]
+                for future in as_completed(futures):
+                    src, err = future.result()
+                    if err is not None:
+                        compile_errors.append((src, err))
+
+    for task_name, err in config_errors:
+        print(f"Task: {task_name}", file=sys.stderr)
+        print(f"Error: {err}", file=sys.stderr)
+        print("-" * 40, file=sys.stderr)
+
+    for src, err in sorted(compile_errors, key=lambda item: item[0]):
+        print(f"File: {format_task_path(src)}", file=sys.stderr)
+        print(err, file=sys.stderr)
+        print("-" * 40, file=sys.stderr)
+
+    if config_errors or compile_errors:
+        print(
+            f"\n[FATAL] {len(config_errors)} task error(s) and "
+            f"{len(compile_errors)} compilation error(s) occurred.",
+            file=sys.stderr,
+        )
+        return 1
+
+    if not sources:
+        print("No .cpp files found.")
+        return 0
+
+    print(f"\n[SUCCESS] All {len(sources)} files compiled successfully.")
+    return 0
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Run competitive-programming style benchmarks.")
     parser.add_argument(
@@ -588,6 +709,11 @@ def main() -> int:
         default=[],
         help="Exclude solutions matching name, relative path, or glob pattern.",
     )
+    parser.add_argument(
+        "--compile-only",
+        action="store_true",
+        help="Validate task configs and compile generators and solutions without running them.",
+    )
     args = parser.parse_args()
 
     if args.runs is not None and args.runs < 1:
@@ -607,6 +733,9 @@ def main() -> int:
         if args.targets:
             print("Error: No task.json found under specified target(s).", file=sys.stderr)
             return 1
+        if args.compile_only:
+            print("No benchmarks found.")
+            return 0
         print(dumps_json({"ok": True, "tasks": []}))
         return 0
 
@@ -616,6 +745,9 @@ def main() -> int:
         sol_includes=tuple(args.solution),
         sol_excludes=tuple(args.exclude_solution),
     )
+
+    if args.compile_only:
+        return run_compile_only(tasks, args.runs, args.timeout, filters)
 
     all_ok = True
     any_case_matched = False
@@ -647,18 +779,7 @@ def main() -> int:
             all_ok = False
 
     if filters.active and not any_task_ran:
-        if not any_case_matched:
-            if filters.case_includes:
-                msg = f"No cases matched filter {sorted(set(filters.case_includes))}"
-            else:
-                msg = "All cases were excluded by --exclude-case"
-        elif not any_sol_matched:
-            if filters.sol_includes:
-                msg = f"No solutions matched filter {sorted(set(filters.sol_includes))}"
-            else:
-                msg = "All solutions were excluded by --exclude-solution"
-        else:
-            msg = "No tasks matched both case and solution filters"
+        msg = format_filter_mismatch_error(filters, any_case_matched, any_sol_matched)
         print(f"Error: {msg}", file=sys.stderr)
         if task_reports:
             print(dumps_json({"ok": False, "tasks": task_reports}))

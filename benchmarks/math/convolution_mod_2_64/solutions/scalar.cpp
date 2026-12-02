@@ -6,6 +6,7 @@
 
 #pragma GCC push_options
 #pragma GCC target("no-avx2")
+#undef __AVX2__
 
 #include <iostream>
 #include <vector>
