@@ -13,6 +13,7 @@
 
 #include "library3372/internal/math/modint_common.hpp"
 #include "library3372/internal/type_traits/is_integer.hpp"
+#include "library3372/internal/type_traits/is_modint.hpp"
 
 namespace library3372 {
 
@@ -157,6 +158,12 @@ template <int m> class StaticModInt {
  private:
   unsigned int val_;
 };
+
+namespace internal {
+
+template <int m> struct is_modint_impl<StaticModInt<m>> : std::true_type {};
+
+}  // namespace internal
 
 }  // namespace library3372
 

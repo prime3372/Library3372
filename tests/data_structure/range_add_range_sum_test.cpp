@@ -6,11 +6,14 @@
 
 #include "library3372/data_structure/range_add_range_sum.hpp"
 
+#include <array>
 #include <cassert>
+#include <climits>
 #include <cmath>
 #include <concepts>
 #include <limits>
 #include <random>
+#include <tuple>
 #include <type_traits>
 #include <utility>
 #include <vector>
@@ -24,68 +27,58 @@ using library3372::DynamicModInt;
 using library3372::RangeAddRangeSum;
 using library3372::StaticModInt;
 
-struct MissingSub {
-  MissingSub& operator+=(const MissingSub&) { return *this; }
-};
-
-struct NoDefaultGroup {
-  explicit NoDefaultGroup(int) {}
-  NoDefaultGroup& operator+=(const NoDefaultGroup&) { return *this; }
-  NoDefaultGroup& operator-=(const NoDefaultGroup&) { return *this; }
-};
-
-struct MissingMul {
-  MissingMul& operator+=(const MissingMul&) { return *this; }
-  MissingMul& operator-=(const MissingMul&) { return *this; }
-};
-
-struct OnlyBinaryMul {
-  OnlyBinaryMul& operator+=(const OnlyBinaryMul&) { return *this; }
-  OnlyBinaryMul& operator-=(const OnlyBinaryMul&) { return *this; }
-  friend OnlyBinaryMul operator*(int, const OnlyBinaryMul& v) { return v; }
-};
-
-struct Vec2 {
+struct CustomGroup {
   long long x = 0;
   long long y = 0;
 
-  Vec2& operator+=(const Vec2& rhs) {
+  CustomGroup& operator+=(const CustomGroup& rhs) {
     x += rhs.x;
     y += rhs.y;
     return *this;
   }
 
-  Vec2& operator-=(const Vec2& rhs) {
+  CustomGroup& operator-=(const CustomGroup& rhs) {
     x -= rhs.x;
     y -= rhs.y;
     return *this;
   }
 
-  Vec2& operator*=(int k) {
+  CustomGroup& operator*=(int k) {
     x *= k;
     y *= k;
     return *this;
   }
 
-  friend bool operator==(const Vec2&, const Vec2&) = default;
+  friend bool operator==(const CustomGroup&, const CustomGroup&) = default;
 };
 
 template <typename T>
 concept CanInstantiate = requires { typename RangeAddRangeSum<T>; };
 
 static_assert(CanInstantiate<int>);
+static_assert(CanInstantiate<char>);
 static_assert(CanInstantiate<long long>);
 static_assert(CanInstantiate<float>);
 static_assert(CanInstantiate<double>);
 static_assert(CanInstantiate<__float128>);
-static_assert(CanInstantiate<Vec2>);
+static_assert(CanInstantiate<StaticModInt<998244353>>);
+static_assert(CanInstantiate<DynamicModInt<1>>);
+static_assert(CanInstantiate<std::pair<int, long long>>);
+static_assert(CanInstantiate<std::tuple<int, double, StaticModInt<998244353>>>);
+static_assert(CanInstantiate<std::array<long long, 3>>);
+static_assert(CanInstantiate<std::pair<std::array<signed char, 2>,
+                                       std::tuple<int, DynamicModInt<1>>>>);
+static_assert(CanInstantiate<std::tuple<>>);
+static_assert(CanInstantiate<std::array<int, 0>>);
 static_assert(!CanInstantiate<bool>);
 static_assert(!CanInstantiate<const int>);
 static_assert(!CanInstantiate<volatile int>);
 static_assert(!CanInstantiate<int&>);
-static_assert(!CanInstantiate<MissingSub>);
-static_assert(!CanInstantiate<MissingMul>);
-static_assert(!CanInstantiate<OnlyBinaryMul>);
+static_assert(!CanInstantiate<CustomGroup>);
+static_assert(!CanInstantiate<std::pair<int, bool>>);
+static_assert(!CanInstantiate<std::tuple<int, CustomGroup>>);
+static_assert(!CanInstantiate<std::array<bool, 2>>);
+static_assert(!CanInstantiate<std::array<const int, 2>>);
 
 template <typename T>
 concept HasBinarySearch = requires(const RangeAddRangeSum<T>& fw, const T& x) {
@@ -94,12 +87,14 @@ concept HasBinarySearch = requires(const RangeAddRangeSum<T>& fw, const T& x) {
 };
 
 static_assert(HasBinarySearch<int>);
+static_assert(HasBinarySearch<char>);
 static_assert(HasBinarySearch<long long>);
 static_assert(HasBinarySearch<__int128>);
 static_assert(!HasBinarySearch<double>);
 static_assert(!HasBinarySearch<StaticModInt<998244353>>);
-static_assert(!HasBinarySearch<Vec2>);
-static_assert(!CanInstantiate<NoDefaultGroup>);
+static_assert(!HasBinarySearch<std::pair<int, int>>);
+static_assert(!HasBinarySearch<std::tuple<int>>);
+static_assert(!HasBinarySearch<std::array<int, 2>>);
 
 template <typename T> T wrap_add(T a, T b) {
   if constexpr (std::same_as<T, __int128>) {
@@ -107,6 +102,11 @@ template <typename T> T wrap_add(T a, T b) {
   } else if constexpr (std::signed_integral<T>) {
     using U = std::make_unsigned_t<T>;
     return (T)(U)((U)a + (U)b);
+  } else if constexpr (requires {
+                         a.first;
+                         a.second;
+                       }) {
+    return T{wrap_add(a.first, b.first), wrap_add(a.second, b.second)};
   } else {
     a += b;
     return a;
@@ -211,7 +211,7 @@ void test_wraparound_ub_free() {
   assert(fw.sum(0, 10) == (int)expected_sum);
 }
 
-void test_modint_and_custom_ring(std::mt19937_64& rng) {
+void test_modint_and_tuple_like(std::mt19937_64& rng) {
   using Mint = StaticModInt<998244353>;
   {
     int n = 25;
@@ -252,19 +252,48 @@ void test_modint_and_custom_ring(std::mt19937_64& rng) {
     verify_state(fw, a);
   }
   {
+    using P = std::pair<long long, Mint>;
     int n = 15;
-    std::vector<Vec2> a(n);
+    std::vector<P> a(n);
     for (int i = 0; i < n; ++i) {
-      a[i] = {i + 1, -(i + 2)};
+      a[i] = P{i + 1, Mint(-(i + 2))};
     }
-    RangeAddRangeSum<Vec2> fw(a);
-    fw.add(2, 11, Vec2{3, -5});
+    RangeAddRangeSum<P> fw(a);
+    fw.add(2, 11, P{3, Mint(-5)});
     for (int i = 2; i < 11; ++i) {
-      a[i] += Vec2{3, -5};
+      a[i].first += 3;
+      a[i].second += Mint(-5);
     }
-    fw.set(4, Vec2{100, 200});
-    a[4] = Vec2{100, 200};
+    fw.set(4, P{100, Mint(200)});
+    a[4] = P{100, Mint(200)};
     verify_state(fw, a);
+  }
+  {
+    using Arr = std::array<int, 2>;
+    using Tup = std::tuple<signed char, Arr, double>;
+    std::vector<Tup> a = {
+        {(signed char)100, Arr{INT_MAX, 3}, 1.5},
+        {(signed char)100, Arr{INT_MAX, -2}, 0.25},
+        {(signed char)-30, Arr{5, 7}, 2.0},
+        {(signed char)10, Arr{1, 2}, 0.5},
+    };
+    RangeAddRangeSum<Tup> fw(a);
+    fw.add(0, 3, Tup{(signed char)80, Arr{10, -4}, 1.25});
+    fw.set(2, Tup{(signed char)20, Arr{0, 1}, -0.5});
+    Tup s = fw.sum(0, 4);
+    assert(std::get<0>(s) == (signed char)(unsigned char)134);
+    assert(std::get<1>(s)[0] ==
+           (int)((unsigned int)INT_MAX + (unsigned int)INT_MAX + 21U));
+    assert(std::get<1>(s)[1] == -4);
+    assert(std::fabs(std::get<2>(s) - 4.25) < 1e-9);
+
+    RangeAddRangeSum<std::tuple<>> fw_empty_tup(4);
+    fw_empty_tup.add(1, 3, std::tuple<>{});
+    assert(fw_empty_tup.sum(0, 4) == std::tuple<>{});
+
+    RangeAddRangeSum<std::array<int, 0>> fw_empty_arr(4);
+    fw_empty_arr.add(1, 3, std::array<int, 0>{});
+    assert(fw_empty_arr.sum(0, 4) == (std::array<int, 0>{}));
   }
 }
 
@@ -488,7 +517,7 @@ int main() {
   test_float_type<double>();
   test_float_type<long double>();
   test_float_type<__float128>();
-  test_modint_and_custom_ring(rng);
+  test_modint_and_tuple_like(rng);
   test_random_large(rng);
 
   for (int n : {1, 2, 3, 7, 8, 9, 15, 16, 17, 32, 64, 128, 257}) {

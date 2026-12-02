@@ -14,6 +14,7 @@
 #include "library3372/internal/math/barrett.hpp"
 #include "library3372/internal/math/modint_common.hpp"
 #include "library3372/internal/type_traits/is_integer.hpp"
+#include "library3372/internal/type_traits/is_modint.hpp"
 
 namespace library3372 {
 
@@ -168,6 +169,12 @@ template <int id> class DynamicModInt {
 
   unsigned int val_;
 };
+
+namespace internal {
+
+template <int id> struct is_modint_impl<DynamicModInt<id>> : std::true_type {};
+
+}  // namespace internal
 
 }  // namespace library3372
 

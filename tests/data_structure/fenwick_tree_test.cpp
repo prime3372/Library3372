@@ -7,40 +7,44 @@
 #include "library3372/data_structure/fenwick_tree.hpp"
 
 #include <algorithm>
+#include <array>
 #include <cassert>
 #include <climits>
 #include <cmath>
 #include <concepts>
 #include <limits>
 #include <random>
+#include <tuple>
 #include <type_traits>
 #include <utility>
 #include <vector>
 
+#include "library3372/math/dynamic_modint.hpp"
 #include "library3372/math/static_modint.hpp"
 
 namespace {
 
+using library3372::DynamicModInt;
 using library3372::FenwickTree;
 using library3372::StaticModInt;
 
-struct Vec2 {
+struct CustomGroup {
   long long x = 0;
   long long y = 0;
 
-  Vec2& operator+=(const Vec2& rhs) {
+  CustomGroup& operator+=(const CustomGroup& rhs) {
     x += rhs.x;
     y += rhs.y;
     return *this;
   }
 
-  Vec2& operator-=(const Vec2& rhs) {
+  CustomGroup& operator-=(const CustomGroup& rhs) {
     x -= rhs.x;
     y -= rhs.y;
     return *this;
   }
 
-  friend bool operator==(const Vec2&, const Vec2&) = default;
+  friend bool operator==(const CustomGroup&, const CustomGroup&) = default;
 };
 
 template <typename T>
@@ -50,32 +54,41 @@ concept HasBinarySearch = requires(const FenwickTree<T>& fw, const T& x) {
 };
 
 static_assert(HasBinarySearch<int>);
+static_assert(HasBinarySearch<char>);
 static_assert(HasBinarySearch<long long>);
 static_assert(HasBinarySearch<__int128>);
 static_assert(!HasBinarySearch<double>);
 static_assert(!HasBinarySearch<StaticModInt<998244353>>);
-static_assert(!HasBinarySearch<Vec2>);
-
-struct MissingSub {
-  MissingSub& operator+=(const MissingSub&) { return *this; }
-};
-
-struct NoDefaultGroup {
-  explicit NoDefaultGroup(int) {}
-  NoDefaultGroup& operator+=(const NoDefaultGroup&) { return *this; }
-  NoDefaultGroup& operator-=(const NoDefaultGroup&) { return *this; }
-};
+static_assert(!HasBinarySearch<std::pair<int, int>>);
+static_assert(!HasBinarySearch<std::tuple<int>>);
+static_assert(!HasBinarySearch<std::array<int, 2>>);
 
 template <typename T>
 concept CanInstantiateFw = requires { typename FenwickTree<T>; };
 
 static_assert(CanInstantiateFw<int>);
-static_assert(CanInstantiateFw<Vec2>);
+static_assert(CanInstantiateFw<char>);
+static_assert(CanInstantiateFw<double>);
+static_assert(CanInstantiateFw<__float128>);
+static_assert(CanInstantiateFw<StaticModInt<998244353>>);
+static_assert(CanInstantiateFw<DynamicModInt<0>>);
+static_assert(CanInstantiateFw<std::pair<int, long long>>);
+static_assert(
+    CanInstantiateFw<std::tuple<int, double, StaticModInt<998244353>>>);
+static_assert(CanInstantiateFw<std::array<long long, 3>>);
+static_assert(CanInstantiateFw<std::pair<std::array<signed char, 2>,
+                                         std::tuple<int, DynamicModInt<0>>>>);
+static_assert(CanInstantiateFw<std::tuple<>>);
+static_assert(CanInstantiateFw<std::array<int, 0>>);
 static_assert(!CanInstantiateFw<bool>);
 static_assert(!CanInstantiateFw<const int>);
+static_assert(!CanInstantiateFw<volatile int>);
 static_assert(!CanInstantiateFw<int&>);
-static_assert(!CanInstantiateFw<MissingSub>);
-static_assert(!CanInstantiateFw<NoDefaultGroup>);
+static_assert(!CanInstantiateFw<CustomGroup>);
+static_assert(!CanInstantiateFw<std::pair<int, bool>>);
+static_assert(!CanInstantiateFw<std::tuple<int, CustomGroup>>);
+static_assert(!CanInstantiateFw<std::array<bool, 2>>);
+static_assert(!CanInstantiateFw<std::array<const int, 2>>);
 
 template <typename T> class NaiveFenwickTree {
  public:
@@ -374,7 +387,7 @@ template <typename T> void test_float_type() {
   assert(std::fabs((double)(fw.sum(0, 5) - (T)6.125)) < 1e-6);
 }
 
-void test_modint_and_custom_struct(std::mt19937_64& rng) {
+void test_modint_and_tuple_like(std::mt19937_64& rng) {
   {
     using Mint = StaticModInt<998244353>;
     std::vector<Mint> vm = {-1, 998244353LL + 7, 1000000000000LL};
@@ -412,43 +425,99 @@ void test_modint_and_custom_struct(std::mt19937_64& rng) {
     assert(fw.sum(0, 5) == 0);
   }
   {
-    FenwickTree<Vec2> fw0(0);
+    using DMint = DynamicModInt<0>;
+    DMint::set_mod(1000000007);
+    std::vector<DMint> init = {1000000000, 10, 5};
+    FenwickTree<DMint> fw(init);
+    fw.add(1, 1000000000);
+    fw.set(2, 7);
+    assert(fw.sum(0, 3) == DMint(3));
+  }
+  {
+    using P = std::pair<long long, StaticModInt<998244353>>;
+    FenwickTree<P> fw0(0);
     assert(fw0.size() == 0);
-    assert(fw0.sum(0, 0) == (Vec2{0, 0}));
+    assert(fw0.sum(0, 0) == (P{0, 0}));
 
     std::uniform_int_distribution<long long> val_dist(-1000, 1000);
     for (int n : {1, 8, 25, 64}) {
-      std::vector<Vec2> init(n);
+      std::vector<P> init(n);
+      std::vector<long long> exp_first(n, 0);
+      std::vector<StaticModInt<998244353>> exp_second(n, 0);
       for (int i = 0; i < n; ++i) {
-        init[i] = Vec2{val_dist(rng), val_dist(rng)};
+        long long a = val_dist(rng);
+        StaticModInt<998244353> b(val_dist(rng));
+        init[i] = P{a, b};
+        if (n % 2 == 0) {
+          exp_first[i] = a;
+          exp_second[i] = b;
+        }
       }
-      FenwickTree<Vec2> fw =
-          (n % 2 == 0) ? FenwickTree<Vec2>(init) : FenwickTree<Vec2>(n);
-      NaiveFenwickTree<Vec2> naive = (n % 2 == 0) ? NaiveFenwickTree<Vec2>(init)
-                                                  : NaiveFenwickTree<Vec2>(n);
+      FenwickTree<P> fw =
+          (n % 2 == 0) ? FenwickTree<P>(init) : FenwickTree<P>(n);
       std::uniform_int_distribution<int> pos_dist(0, n - 1);
       std::uniform_int_distribution<int> bound_dist(0, n);
       for (int step = 0; step < n * 4; ++step) {
         int op = (int)(rng() % 3);
         if (op == 0) {
           int p = pos_dist(rng);
-          Vec2 v{val_dist(rng), val_dist(rng)};
-          fw.add(p, v);
-          naive.add(p, v);
+          long long a = val_dist(rng);
+          StaticModInt<998244353> b(val_dist(rng));
+          fw.add(p, P{a, b});
+          exp_first[p] += a;
+          exp_second[p] += b;
         } else if (op == 1) {
           int p = pos_dist(rng);
-          Vec2 v{val_dist(rng), val_dist(rng)};
-          fw.set(p, v);
-          naive.set(p, v);
+          long long a = val_dist(rng);
+          StaticModInt<998244353> b(val_dist(rng));
+          fw.set(p, P{a, b});
+          exp_first[p] = a;
+          exp_second[p] = b;
         } else {
           int l = bound_dist(rng);
           int r = bound_dist(rng);
           if (l > r) std::swap(l, r);
-          assert(fw.sum(l, r) == naive.sum(l, r));
+          long long sf = 0;
+          StaticModInt<998244353> ss = 0;
+          for (int i = l; i < r; ++i) {
+            sf += exp_first[i];
+            ss += exp_second[i];
+          }
+          assert(fw.sum(l, r) == (P{sf, ss}));
         }
       }
-      assert_all_match(fw, naive);
+      for (int i = 0; i < n; ++i) {
+        assert(fw.get(i) == (P{exp_first[i], exp_second[i]}));
+      }
     }
+  }
+  {
+    using Arr = std::array<int, 3>;
+    using Tup = std::tuple<signed char, Arr, double>;
+    std::vector<Tup> init = {
+        {(signed char)100, Arr{INT_MAX, -5, 2}, 1.5},
+        {(signed char)100, Arr{INT_MAX, 10, -3}, 0.25},
+        {(signed char)-50, Arr{1, 2, 3}, 2.0},
+    };
+    FenwickTree<Tup> fw(init);
+    fw.add(0, Tup{(signed char)100, Arr{10, 0, -1}, 0.75});
+    fw.set(2, Tup{(signed char)10, Arr{0, 1, 2}, 0.5});
+    Tup s = fw.sum(0, 3);
+    assert(std::get<0>(s) == (signed char)(unsigned char)54);
+    assert(std::get<1>(s)[0] ==
+           (int)((unsigned int)INT_MAX + (unsigned int)INT_MAX + 10U));
+    assert(std::get<1>(s)[1] == 6);
+    assert(std::get<1>(s)[2] == 0);
+    assert(std::fabs(std::get<2>(s) - 3.0) < 1e-9);
+
+    FenwickTree<std::tuple<>> fw_empty_tup(4);
+    fw_empty_tup.add(1, std::tuple<>{});
+    fw_empty_tup.set(2, std::tuple<>{});
+    assert(fw_empty_tup.sum(0, 4) == std::tuple<>{});
+
+    FenwickTree<std::array<int, 0>> fw_empty_arr(4);
+    fw_empty_arr.add(1, std::array<int, 0>{});
+    assert(fw_empty_arr.sum(0, 4) == (std::array<int, 0>{}));
   }
 }
 
@@ -586,7 +655,7 @@ int main() {
   test_float_type<long double>();
   test_float_type<__float128>();
 
-  test_modint_and_custom_struct(rng);
+  test_modint_and_tuple_like(rng);
 
   for (int n :
        {1, 2, 3, 4, 7, 8, 15, 16, 17, 32, 64, 127, 128, 511, 512, 513}) {

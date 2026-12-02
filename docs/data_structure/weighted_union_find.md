@@ -15,8 +15,15 @@ class WeightedUnionFind;
 
 ### 制約
 
-- `T` は `bool` を除く cv 修飾のないオブジェクト型
-- `T{}` によって加法の単位元が得られ、`+=` および `-=` によって可換群をなし、`==` によって等値比較ができる
+- `T` は以下のいずれかの型である
+  - `bool` を除く cv 修飾のない整数型
+  - cv 修飾のない `StaticModInt` または `DynamicModInt`
+  - この制約を再帰的に満たす型を要素とする `std::pair`、`std::tuple`、`std::array`
+
+### 補足
+
+- `std::pair`、`std::tuple`、`std::array` は入れ子にできます。たとえば `std::pair<int, std::pair<int, int>>` も指定できます。
+- `std::pair`、`std::tuple`、`std::array` を指定した場合、ポテンシャルとその差は各要素ごとに独立に管理されます。
 
 ## メンバ型
 
