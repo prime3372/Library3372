@@ -48,7 +48,9 @@ int main() {
 
   library3372::internal::Timer timer;
   std::vector<RawEdge> edges;
-  for (const auto& e : raw_edges) edges.push_back(e);
+  for (const auto& e : raw_edges) {
+    edges.push_back(e);
+  }
   double build_sec = timer.elapsed();
 
   timer.reset();
@@ -56,7 +58,9 @@ int main() {
   for (const auto& e : edges) {
     if (e.u != e.v) ++start[e.u + 1];
   }
-  for (int i = 0; i < n; ++i) start[i + 1] += start[i];
+  for (int i = 0; i < n; ++i) {
+    start[i + 1] += start[i];
+  }
   std::vector<Edge> elist(start[n]);
   std::vector<int> cur = start;
   for (const auto& e : edges) {

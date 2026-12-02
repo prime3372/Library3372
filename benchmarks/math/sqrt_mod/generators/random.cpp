@@ -31,9 +31,7 @@ int main(int argc, char* argv[]) {
   while ((int)pool.size() < pool_size) {
     long long p = p_dist(rng);
     if (p > 2) p |= 1LL;
-    while (p <= max_p && !library3372::is_prime(p)) {
-      p += (p == 2 ? 1 : 2);
-    }
+    while (p <= max_p && !library3372::is_prime(p)) p += (p == 2 ? 1 : 2);
     if (p <= max_p) pool.push_back(p);
   }
 

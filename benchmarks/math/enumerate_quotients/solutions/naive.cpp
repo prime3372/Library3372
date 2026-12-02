@@ -19,9 +19,7 @@ std::vector<std::array<long long, 3>> naive_enumerate(long long n) {
     long long x = r - 1;
     long long q = n / x;
     long long l = x;
-    while (l > 1 && n / (l - 1) == q) {
-      --l;
-    }
+    while (l > 1 && n / (l - 1) == q) --l;
     res.push_back({q, l, r});
     r = l;
   }

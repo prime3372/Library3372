@@ -26,7 +26,9 @@ int main(int argc, char* argv[]) {
                       ((unsigned long long)q << 1) ^ (unsigned long long)mode);
 
   std::vector<int> perm(n);
-  for (int i = 0; i < n; ++i) perm[i] = i;
+  for (int i = 0; i < n; ++i) {
+    perm[i] = i;
+  }
   std::shuffle(perm.begin(), perm.end(), rng);
 
   int m = n - 1;
@@ -40,11 +42,15 @@ int main(int argc, char* argv[]) {
 
   int root = perm[0];
   std::cout << n << " " << m << " " << q << " " << root << "\n";
-  for (const auto& [u, v] : edges) std::cout << u << " " << v << "\n";
+  for (const auto& [u, v] : edges) {
+    std::cout << u << " " << v << "\n";
+  }
 
   int leaf_l = n / 2;
   int max_h = 0;
-  for (int x = n; x > 1; x >>= 1) ++max_h;
+  for (int x = n; x > 1; x >>= 1) {
+    ++max_h;
+  }
   int k_lim = 2 * max_h + 2;
 
   for (int i = 0; i < q; ++i) {

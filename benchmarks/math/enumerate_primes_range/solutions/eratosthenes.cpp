@@ -25,12 +25,8 @@ int main() {
 
   library3372::internal::Timer timer;
   long long limit = r > 0 ? (long long)std::sqrt((double)(r - 1)) : 0;
-  while ((limit + 1) * (limit + 1) <= r - 1) {
-    ++limit;
-  }
-  while (limit * limit > r - 1) {
-    --limit;
-  }
+  while ((limit + 1) * (limit + 1) <= r - 1) ++limit;
+  while (limit * limit > r - 1) --limit;
   std::vector<unsigned char> small_p(limit + 1, 1);
   if (limit >= 0) small_p[0] = 0;
   if (limit >= 1) small_p[1] = 0;

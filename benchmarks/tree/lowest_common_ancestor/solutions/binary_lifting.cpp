@@ -70,7 +70,9 @@ class BinaryLiftingLca {
 
     lg_ = (max_d <= 0) ? 1 : std::bit_width((unsigned int)max_d);
     up_.assign((long long)lg_ * n_, -1);
-    for (int i = 0; i < n_; ++i) up_[i] = parent[i];
+    for (int i = 0; i < n_; ++i) {
+      up_[i] = parent[i];
+    }
     for (int k = 1; k < lg_; ++k) {
       const int* prev = up_.data() + (long long)(k - 1) * n_;
       int* cur = up_.data() + (long long)k * n_;
@@ -170,7 +172,9 @@ int main() {
 
   library3372::internal::Timer timer;
   BinaryLiftingLca solver(n);
-  for (const auto& [u, v] : edges) solver.add_edge(u, v);
+  for (const auto& [u, v] : edges) {
+    solver.add_edge(u, v);
+  }
   solver.build(root);
   double build_sec = timer.elapsed();
 

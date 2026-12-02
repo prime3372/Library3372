@@ -79,7 +79,9 @@ int main() {
 
   library3372::internal::Timer timer;
   library3372::HeavyLightDecomposition hld(n);
-  for (const auto& [u, v] : edges) hld.add_edge(u, v);
+  for (const auto& [u, v] : edges) {
+    hld.add_edge(u, v);
+  }
   if (root == -1) {
     hld.build();
   } else {
@@ -91,7 +93,9 @@ int main() {
   int built_cnt = (root == -1) ? n : hld.subtree(root).second;
   std::vector<signed char> in_comp(n, (root == -1) ? 1 : 0);
   if (root != -1) {
-    for (int i = 0; i < built_cnt; ++i) in_comp[hld.vertex(i)] = 1;
+    for (int i = 0; i < built_cnt; ++i) {
+      in_comp[hld.vertex(i)] = 1;
+    }
   }
   std::vector<BiAffine> seg_v_init(built_cnt);
   std::vector<BiAffine> seg_e_init(built_cnt, e_bi());
