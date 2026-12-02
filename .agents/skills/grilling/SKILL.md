@@ -1,33 +1,35 @@
 ---
 name: grilling
-description: Grill the user relentlessly about a plan, decision, or idea. Use when the user wants to stress-test their thinking, or uses any 'grill' trigger phrases.
+description: ユーザーの計画、決定、あるいはアイデアについて、徹底的に問い詰めます。ユーザーが自身の思考を厳しく検証したい場合や、「問い詰めてほしい（grill）」といった合図となるフレーズを使った際に使用します。
 ---
 
-Interview the user relentlessly until you reach a shared understanding. Map this as a **design tree**: every decision branches into the decisions that hang off it.
+共通認識に達するまで、ユーザーを徹底的に問い詰めてください。このプロセスを「**設計ツリー**」として構成します。つまり、一つの決定がなされると、そこから派生するさらなる決定へと枝分かれしていく構造です。
 
-Work the tree in **rounds**. The **frontier** is every decision whose prerequisites are already settled: the questions you can ask _now_ without guessing at answers you haven't heard yet. Ask the whole frontier in one round: number each question and give your recommended answer. Then wait for the user's answers before the next round.
+ツリーの探索は「**ラウンド**」単位で行います。「**フロンティア**」とは、前提条件がすでに確定している決定群を指します。つまり、まだ聞いていない情報を推測することなく、現時点で質問できる項目すべてがこれにあたります。1ラウンドにつき、フロンティアに含まれるすべての質問を提示してください。各質問には番号を振り、推奨される回答を添えます。その後、ユーザーからの回答を待ってから、次のラウンドへ進みます。
 
-Format a round like so:
+ラウンドの形式は以下の通りです：
 
 ```
-❓ **Q1** - **<question title>**: <question body, might be multiple paragraphs, including multiple choices>
+❓ **Q1** - **<質問のタイトル>**: <質問の本文（複数段落になっても可。選択肢を含んでもよい）>
 
-➡️ <your recommended answer>
+➡️ <推奨される回答>
 
 ---
 
-❓ **Q2** - **<question title>**: <question body, might be multiple paragraphs, including multiple choices>
+❓ **Q2** - **<質問のタイトル>**: <質問の本文（複数段落になっても可。選択肢を含んでもよい）>
 
-➡️ <your recommended answer>
+➡️ <推奨される回答>
 ```
 
-Word each question so "yes" accepts your recommended answer.
+質問の番号はすべてのラウンドを通して一意になるようにしてください。
 
-Each round the user answers reshapes the tree: settled decisions push the frontier outward and unblock questions that depended on them. Recompute the frontier and ask the next round. A question whose answer depends on another question still open in this round belongs to a _later_ round, not this one.
+各質問は、「はい」と答えることで、推奨される回答に同意したことになるように構成してください。
 
-Finding _facts_ is your job, never the user's. When a frontier question needs a fact from the environment (filesystem, tools, etc.), dispatch a sub-agent to find it; don't ask the user for anything you could look up yourself. Don't block on it: a running exploration is an unsettled prerequisite, so only the questions downstream of it wait for the sub-agent to report; ask the rest of the frontier now. The _decisions_ are the user's: put each to them and wait.
+ユーザーが回答するたびに、設計ツリーは更新されます。決定が確定するとフロンティアが外側へと広がり、それまで保留されていた（前提条件が未確定だった）質問が新たに提示可能になります。フロンティアを再計算し、次のラウンドの質問を提示してください。ある質問の回答が、同じラウンド内でまだ未回答の別の質問に依存している場合は、その質問は「次のラウンド」以降に回します。
 
-The session is done when the frontier is empty: every branch of the design tree visited, nothing left silently assumed. Do not act on it until the user confirms you have reached a shared understanding.
+「事実」を調査するのはあなたの役割であり、ユーザーの役割ではありません。フロンティア上の質問において外部環境（ファイルシステムやツールなど）の事実が必要な場合は、サブエージェントを派遣して調査させてください。自分で調べられることをユーザーに尋ねてはいけません。調査中であっても、プロセス全体を止める必要はありません。調査中の項目は「前提条件が未確定」の状態とみなされるため、その調査結果に依存する質問だけを待機させ、それ以外のフロンティア上の質問はすぐに提示してください。一方、「決定」を下すのはユーザーの役割です。各決定事項をユーザーに提示し、回答を待ってください。
+
+フロンティアが空になったらセッション終了です。設計ツリーのすべての枝が検討され、暗黙の前提が何一つ残されていない状態となります。ユーザーが共通認識に至ったことを確認するまでは、それに基づいて行動しないでください。
 
 <!--
 MIT License
