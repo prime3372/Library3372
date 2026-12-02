@@ -1,6 +1,6 @@
 // Repository: Library3372
-// File: benchmarks/graph/cycle_detection/solutions/naive.cpp
-// URL: https://github.com/prime3372/Library3372/blob/main/benchmarks/graph/cycle_detection/solutions/naive.cpp
+// File: benchmarks/graph/cycle_detection/solutions/recursive_dfs.cpp
+// URL: https://github.com/prime3372/Library3372/blob/main/benchmarks/graph/cycle_detection/solutions/recursive_dfs.cpp
 // Author: prime3372
 // License: CC0 1.0 Universal
 

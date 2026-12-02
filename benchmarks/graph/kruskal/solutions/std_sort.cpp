@@ -1,6 +1,6 @@
 // Repository: Library3372
-// File: benchmarks/graph/kruskal/solutions/naive.cpp
-// URL: https://github.com/prime3372/Library3372/blob/main/benchmarks/graph/kruskal/solutions/naive.cpp
+// File: benchmarks/graph/kruskal/solutions/std_sort.cpp
+// URL: https://github.com/prime3372/Library3372/blob/main/benchmarks/graph/kruskal/solutions/std_sort.cpp
 // Author: prime3372
 // License: CC0 1.0 Universal
 

@@ -1,6 +1,6 @@
 // Repository: Library3372
-// File: benchmarks/graph/dijkstra/solutions/naive.cpp
-// URL: https://github.com/prime3372/Library3372/blob/main/benchmarks/graph/dijkstra/solutions/naive.cpp
+// File: benchmarks/graph/dijkstra/solutions/linear_scan.cpp
+// URL: https://github.com/prime3372/Library3372/blob/main/benchmarks/graph/dijkstra/solutions/linear_scan.cpp
 // Author: prime3372
 // License: CC0 1.0 Universal
 
