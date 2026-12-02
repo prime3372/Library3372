@@ -2,7 +2,7 @@
 
 ## 問題文
 
-長さ $N$ の非負整数列 $A = (A_0, A_1, \dots, A_{N - 1})$ が与えられます。この列の接尾辞配列 $\mathrm{sa} = (\mathrm{sa}_0, \mathrm{sa}_1, \dots, \mathrm{sa}_{N - 1})$ を求めてください。
+長さ $N$ の非負整数列 $A = (A_0, A_1, \dots, A_{N - 1})$ が与えられます。この列の Suffix Array $\mathrm{sa} = (\mathrm{sa}_0, \mathrm{sa}_1, \dots, \mathrm{sa}_{N - 1})$ を求めてください。
 
 すなわち、 $0, 1, \dots, N - 1$ の順列であって、すべての $0 \leq i < N - 1$ について $(A_{\mathrm{sa}_i}, A_{\mathrm{sa}_i + 1}, \dots, A_{N - 1}) < (A_{\mathrm{sa}_{i + 1}}, A_{\mathrm{sa}_{i + 1} + 1}, \dots, A_{N - 1})$ を辞書順で満たすものを求めてください。
 

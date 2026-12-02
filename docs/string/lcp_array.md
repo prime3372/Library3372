@@ -1,6 +1,6 @@
 # LCP Array
 
-文字列や配列の LCP Array を計算する関数です。長さ $n$ の列に対し、接尾辞配列上で隣接する接尾辞の最長共通接頭辞の長さを $O(n)$ または $O(n \log n)$ で計算します。
+文字列や配列の LCP Array を計算する関数です。長さ $n$ の列に対し、Suffix Array 上で隣接する接尾辞の最長共通接頭辞の長さを $O(n)$ または $O(n \log n)$ で計算します。
 
 ## lcp_array
 
@@ -15,7 +15,7 @@ template <typename T, typename Compare>
 std::vector<int> lcp_array(const std::vector<T>& s, Compare compare);  // (4)
 ```
 
-長さ $n$ の列 `s` に対する LCP Array を `std::vector<int>` として返します。 $n \leq 1$ のときは空の配列を返し、 $n \geq 2$ のときは長さ $n - 1$ の配列を返します。 `s` の接尾辞配列を `sa` とするとき、戻り値 `lcp` の各要素 `lcp[i]` は `s[sa[i]..]` と `s[sa[i + 1]..]` の最長共通接頭辞の長さです。(4) では比較関数として `compare` を指定します。
+長さ $n$ の列 `s` に対する LCP Array を `std::vector<int>` として返します。 $n \leq 1$ のときは空の配列を返し、 $n \geq 2$ のときは長さ $n - 1$ の配列を返します。 `s` の Suffix Array を `sa` とするとき、戻り値 `lcp` の各要素 `lcp[i]` は `s[sa[i]..]` と `s[sa[i + 1]..]` の最長共通接頭辞の長さです。(4) では比較関数として `compare` を指定します。
 
 ### 制約
 
@@ -47,12 +47,12 @@ std::vector<int> lcp_array_from_sa(const std::vector<T>& s,
                                    Compare compare);  // (3)
 ```
 
-長さ $n$ の列 `s` とその接尾辞配列 `sa` から LCP Array を `std::vector<int>` として構築します。 $n \leq 1$ のときは空の配列を返し、 $n \geq 2$ のときは長さ $n - 1$ の配列を返します。(3) では比較関数として `compare` を指定します。
+長さ $n$ の列 `s` とその Suffix Array `sa` から LCP Array を `std::vector<int>` として構築します。 $n \leq 1$ のときは空の配列を返し、 $n \geq 2$ のときは長さ $n - 1$ の配列を返します。(3) では比較関数として `compare` を指定します。
 
 ### 制約
 
 - $n < 2^{30}$
-- `sa` は `s` の接尾辞配列
+- `sa` は `s` の Suffix Array
 - (2): `operator==` または `operator<` により要素間の等価性を判定可能
 - (3): `compare` は要素間の狭義弱順序を定める二項述語
 
@@ -62,7 +62,7 @@ std::vector<int> lcp_array_from_sa(const std::vector<T>& s,
 
 ### 補足
 
-- 接尾辞配列の構築を含まないため、定数倍が `lcp_array` より約 2 ～ 3 倍高速になります。
+- Suffix Array の構築を含まないため、定数倍が `lcp_array` より約 2 ～ 3 倍高速になります。
 
 ## 使用例
 

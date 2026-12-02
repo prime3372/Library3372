@@ -2,7 +2,7 @@
 
 ## 問題文
 
-長さ $N$ の非負整数列 $A = (A_0, A_1, \dots, A_{N - 1})$ が与えられます。この列の接尾辞配列を $\mathrm{sa} = (\mathrm{sa}_0, \mathrm{sa}_1, \dots, \mathrm{sa}_{N - 1})$ とするとき、長さ $N - 1$ の LCP Array $\mathrm{lcp} = (\mathrm{lcp}_0, \mathrm{lcp}_1, \dots, \mathrm{lcp}_{N - 2})$ を求めてください。
+長さ $N$ の非負整数列 $A = (A_0, A_1, \dots, A_{N - 1})$ が与えられます。この列の Suffix Array を $\mathrm{sa} = (\mathrm{sa}_0, \mathrm{sa}_1, \dots, \mathrm{sa}_{N - 1})$ とするとき、長さ $N - 1$ の LCP Array $\mathrm{lcp} = (\mathrm{lcp}_0, \mathrm{lcp}_1, \dots, \mathrm{lcp}_{N - 2})$ を求めてください。
 
 すなわち、すべての $0 \leq i < N - 1$ について $(A_{\mathrm{sa}_i}, \dots, A_{N - 1})$ と $(A_{\mathrm{sa}_{i + 1}}, \dots, A_{N - 1})$ の最長共通接頭辞の長さ $\mathrm{lcp}_i$ を求めてください。
 

@@ -1,6 +1,6 @@
 # Suffix Array
 
-文字列や配列の接尾辞配列を計算する関数です。長さ $n$ の列に対し、 $n$ 個のすべての接尾辞を辞書順に並べ替えた開始位置の配列を返します。
+文字列や配列の Suffix Array を計算する関数です。長さ $n$ の列に対し、 $n$ 個のすべての接尾辞を辞書順に並べ替えた開始位置の配列を返します。
 
 ## suffix_array
 
@@ -15,7 +15,7 @@ template <typename T, typename Compare>
 std::vector<int> suffix_array(const std::vector<T>& s, Compare compare);  // (4)
 ```
 
-長さ $n$ の列 `s` に対する接尾辞配列を長さ $n$ の `std::vector<int>` として返します。戻り値 `sa` は $0, 1, \dots, n - 1$ の順列であり、`s[sa[i]..]` が辞書順で $i$ 番目の接尾辞になります。(4) では比較関数として `compare` を指定します。
+長さ $n$ の列 `s` に対する Suffix Array を長さ $n$ の `std::vector<int>` として返します。戻り値 `sa` は $0, 1, \dots, n - 1$ の順列であり、`s[sa[i]..]` が辞書順で $i$ 番目の接尾辞になります。(4) では比較関数として `compare` を指定します。
 
 ### 制約
 
