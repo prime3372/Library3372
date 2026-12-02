@@ -45,8 +45,7 @@ CycleDetection::CycleDetection(int n);  // (2)
 
 ### 計算量
 
-- (1): $O(1)$
-- (2): $O(1)$
+- $O(1)$
 
 ## add_edge
 
