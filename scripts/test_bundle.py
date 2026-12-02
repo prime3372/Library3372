@@ -173,6 +173,160 @@ class BundlePragmaAndDeduplicationTest(BundleTestCase):
             '#pragma GCC optimize("O3")\nint x;\n',
         )
 
+    def test_system_include_deduplicated(self) -> None:
+        self.write_files(
+            {
+                "main.cpp": (
+                    "#include <iostream>\n"
+                    '#include "a.hpp"\n'
+                    "#  include  <vector> // duplicate with whitespace\n"
+                    "#include <iostream>\n"
+                    "#include <algorithm>\n"
+                    "int main() {}\n"
+                ),
+                "a.hpp": (
+                    "#include <vector>\n"
+                    '#include "b.hpp"\n'
+                    "#include <iostream>\n"
+                    "int a();\n"
+                ),
+                "b.hpp": (
+                    "#include <vector>\n"
+                    "#include <utility>\n"
+                    "int b();\n"
+                ),
+            }
+        )
+        expected = (
+            "#include <iostream>\n"
+            "#include <vector>\n"
+            "#include <utility>\n"
+            "int b();\n"
+            "int a();\n"
+            "#include <algorithm>\n"
+            "int main() {}\n"
+        )
+        self.assertEqual(bundle.bundle(self.root / "main.cpp"), expected)
+
+    def test_library_include_guard_stripped_only_in_included_files(self) -> None:
+        self.write_files(
+            {
+                "main.cpp": (
+                    "#ifndef LIBRARY3372_MAIN_HPP_\n"
+                    "#define LIBRARY3372_MAIN_HPP_\n"
+                    '#include "lib.hpp"\n'
+                    '#include "other.hpp"\n'
+                    "int main() {}\n"
+                    "#endif  // LIBRARY3372_MAIN_HPP_\n"
+                ),
+                "lib.hpp": (
+                    "// License\n"
+                    "#ifndef LIBRARY3372_LIB_HPP_\n"
+                    "#define LIBRARY3372_LIB_HPP_\n"
+                    "int lib_fn();\n"
+                    "#endif  // LIBRARY3372_LIB_HPP_\n"
+                ),
+                "other.hpp": (
+                    "#ifndef OTHER_LIB_HPP_\n"
+                    "#define OTHER_LIB_HPP_\n"
+                    "int other_fn();\n"
+                    "#endif\n"
+                ),
+            }
+        )
+        expected = (
+            "#ifndef LIBRARY3372_MAIN_HPP_\n"
+            "#define LIBRARY3372_MAIN_HPP_\n"
+            "// License\n"
+            "int lib_fn();\n"
+            "#ifndef OTHER_LIB_HPP_\n"
+            "#define OTHER_LIB_HPP_\n"
+            "int other_fn();\n"
+            "#endif\n"
+            "int main() {}\n"
+            "#endif  // LIBRARY3372_MAIN_HPP_\n"
+        )
+        self.assertEqual(bundle.bundle(self.root / "main.cpp"), expected)
+
+    def test_library_include_guard_with_nested_directives_and_non_guards_preserved(
+        self,
+    ) -> None:
+        self.write_files(
+            {
+                "main.cpp": (
+                    '#include "nested.hpp"\n'
+                    '#include "mismatch.hpp"\n'
+                    '#include "valued.hpp"\n'
+                    '#include "with_else.hpp"\n'
+                    '#include "trailing_code.hpp"\n'
+                ),
+                "nested.hpp": (
+                    "#ifndef LIBRARY3372_NESTED_HPP_\n"
+                    "#define LIBRARY3372_NESTED_HPP_\n"
+                    "#ifdef __AVX2__\n"
+                    "int fast();\n"
+                    "#else\n"
+                    "int slow();\n"
+                    "#endif\n"
+                    "#endif  // LIBRARY3372_NESTED_HPP_\n"
+                ),
+                "mismatch.hpp": (
+                    "#ifndef LIBRARY3372_A_\n"
+                    "#define LIBRARY3372_B_\n"
+                    "int mismatch;\n"
+                    "#endif\n"
+                ),
+                "valued.hpp": (
+                    "#ifndef LIBRARY3372_VAL_\n"
+                    "#define LIBRARY3372_VAL_ 1\n"
+                    "int valued;\n"
+                    "#endif\n"
+                ),
+                "with_else.hpp": (
+                    "#ifndef LIBRARY3372_BRANCH_\n"
+                    "#define LIBRARY3372_BRANCH_\n"
+                    "int a;\n"
+                    "#else\n"
+                    "int b;\n"
+                    "#endif\n"
+                ),
+                "trailing_code.hpp": (
+                    "#ifndef LIBRARY3372_PARTIAL_\n"
+                    "#define LIBRARY3372_PARTIAL_\n"
+                    "int inside;\n"
+                    "#endif\n"
+                    "int outside;\n"
+                ),
+            }
+        )
+        expected = (
+            "#ifdef __AVX2__\n"
+            "int fast();\n"
+            "#else\n"
+            "int slow();\n"
+            "#endif\n"
+            "#ifndef LIBRARY3372_A_\n"
+            "#define LIBRARY3372_B_\n"
+            "int mismatch;\n"
+            "#endif\n"
+            "#ifndef LIBRARY3372_VAL_\n"
+            "#define LIBRARY3372_VAL_ 1\n"
+            "int valued;\n"
+            "#endif\n"
+            "#ifndef LIBRARY3372_BRANCH_\n"
+            "#define LIBRARY3372_BRANCH_\n"
+            "int a;\n"
+            "#else\n"
+            "int b;\n"
+            "#endif\n"
+            "#ifndef LIBRARY3372_PARTIAL_\n"
+            "#define LIBRARY3372_PARTIAL_\n"
+            "int inside;\n"
+            "#endif\n"
+            "int outside;\n"
+        )
+        self.assertEqual(bundle.bundle(self.root / "main.cpp"), expected)
+
 
 class BundleLexerAndCommentsTest(BundleTestCase):
     def test_directive_with_surrounding_comments_and_trailing_tokens(self) -> None:
@@ -321,6 +475,77 @@ class BundleLexerAndCommentsTest(BundleTestCase):
         result = bundle.bundle(self.root / "main.cpp")
         self.assertIn("int ok;\n", result)
         self.assertNotIn('#include "ok.hpp"', result)
+
+    def test_system_include_with_comments_and_literals(self) -> None:
+        self.write_files(
+            {
+                "main.cpp": (
+                    'const char* r = R"(\n'
+                    "#include <vector>\n"
+                    ')";\n'
+                    "// continued \\\n"
+                    "#include <vector>\n"
+                    "#include <vector> int not_a_directive;\n"
+                    "#include <vector> /* first_comment\n"
+                    "#include <vector>\n"
+                    "*/\n"
+                    "/* c1 */ #include <vector> /* c2 */\n"
+                    "/* before\n"
+                    "*/ #include <vector> /* after\n"
+                    "#include <iostream>\n"
+                    "*/\n"
+                    "#include <iostream>\n"
+                ),
+            }
+        )
+        expected = (
+            'const char* r = R"(\n'
+            "#include <vector>\n"
+            ')";\n'
+            "// continued \\\n"
+            "#include <vector>\n"
+            "#include <vector> int not_a_directive;\n"
+            "#include <vector> /* first_comment\n"
+            "#include <vector>\n"
+            "*/\n"
+            "/* before\n"
+            "*/\n"
+            "/* after\n"
+            "#include <iostream>\n"
+            "*/\n"
+            "#include <iostream>\n"
+        )
+        self.assertEqual(bundle.bundle(self.root / "main.cpp"), expected)
+
+    def test_library_include_guard_with_comments_and_raw_strings(self) -> None:
+        self.write_files(
+            {
+                "main.cpp": '#include "guarded.hpp"\n',
+                "guarded.hpp": (
+                    "/* header\n"
+                    "*/ #ifndef LIBRARY3372_GUARDED_HPP_ /* c1\n"
+                    "*/\n"
+                    "#define LIBRARY3372_GUARDED_HPP_ // macro\n"
+                    'const char* s = R"(\n'
+                    "#endif\n"
+                    ')";\n'
+                    "#endif /* trailing\n"
+                    "*/\n"
+                ),
+            }
+        )
+        expected = (
+            "/* header\n"
+            "*/\n"
+            "/* c1\n"
+            "*/\n"
+            'const char* s = R"(\n'
+            "#endif\n"
+            ')";\n'
+            "/* trailing\n"
+            "*/\n"
+        )
+        self.assertEqual(bundle.bundle(self.root / "main.cpp"), expected)
 
 
 class BundleCliTest(BundleTestCase):
