@@ -1,0 +1,31 @@
+{
+  "runs": 5,
+  "timeout_sec": 10.0,
+  "cases": [
+    {
+      "name": "random_sparse",
+      "generator": "random.cpp",
+      "args": ["500000", "500000", "1000000000"]
+    },
+    {
+      "name": "random_dense",
+      "generator": "random.cpp",
+      "args": ["500000", "2000000", "1000000000"]
+    },
+    {
+      "name": "small_weight_dense",
+      "generator": "random.cpp",
+      "args": ["500000", "2000000", "1000"]
+    },
+    {
+      "name": "complete_dense",
+      "generator": "complete.cpp",
+      "args": ["1500", "1000000000"]
+    },
+    {
+      "name": "adversarial_heavy_first",
+      "generator": "adversarial.cpp",
+      "args": ["500000", "2000000"]
+    }
+  ]
+}
