@@ -90,6 +90,7 @@ class MaxFlow {
   }
 
   std::vector<bool> min_cut(int s) const {
+    assert(flow_called_);
     assert(0 <= s && s < n_);
     std::vector<int> level(n_, -1);
     std::vector<int> que(n_);

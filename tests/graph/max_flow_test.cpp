@@ -234,7 +234,6 @@ void test_empty_and_single() {
   assert(es.size() == 2);
   assert_edge_eq<int>(es[0], {0, 0, 10, 0});
   assert_edge_eq<int>(es[1], {0, 0, 0, 0});
-  assert((mf1.min_cut(0) == std::vector<bool>{true}));
 }
 
 void test_copy_move_and_incremental() {
@@ -300,6 +299,7 @@ void test_special_and_boundary_cases() {
     MaxFlow<int> mf(4);
     mf.add_edge(0, 1, 100);
     mf.add_edge(2, 3, 100);
+    assert(mf.flow(0, 3, 0) == 0);
     assert((mf.min_cut(0) == std::vector<bool>{true, true, false, false}));
     assert(mf.flow(0, 3) == 0);
     assert((mf.min_cut(0) == std::vector<bool>{true, true, false, false}));
