@@ -112,7 +112,6 @@ struct NaiveGraph {
 void verify_structure(const HeavyLightDecomposition& hld, const NaiveGraph& ng,
                       const std::vector<int>& roots) {
   int n = ng.n;
-  assert(hld.size() == n);
 
   std::vector<int> expected_parent(n, -1);
   std::vector<int> expected_subsize(n, 0);
@@ -224,7 +223,7 @@ void verify_all_paths(const HeavyLightDecomposition& hld, const NaiveGraph& ng,
       std::vector<int> got_vs;
       int seg_cnt = 0;
       hld.path_vertex(u, v, [&](int l, int r, bool rev) {
-        assert(0 <= l && l < r && r <= hld.size());
+        assert(0 <= l && l < r && r <= ng.n);
         ++seg_cnt;
         if (rev) {
           for (int i = r - 1; i >= l; --i) got_vs.push_back(hld.vertex(i));
@@ -237,7 +236,7 @@ void verify_all_paths(const HeavyLightDecomposition& hld, const NaiveGraph& ng,
 
       std::vector<int> got_vs_2arg;
       hld.path_vertex(u, v, [&](int l, int r) {
-        assert(0 <= l && l < r && r <= hld.size());
+        assert(0 <= l && l < r && r <= ng.n);
         for (int i = l; i < r; ++i) got_vs_2arg.push_back(hld.vertex(i));
       });
       std::vector<int> sorted_exp = exp_vs;
@@ -247,7 +246,7 @@ void verify_all_paths(const HeavyLightDecomposition& hld, const NaiveGraph& ng,
 
       std::vector<int> got_edge_idxs;
       hld.path_edge(u, v, [&](int l, int r, bool rev) {
-        assert(0 <= l && l < r && r <= hld.size());
+        assert(0 <= l && l < r && r <= ng.n);
         if (rev) {
           for (int i = r - 1; i >= l; --i) got_edge_idxs.push_back(i);
         } else {
@@ -261,7 +260,7 @@ void verify_all_paths(const HeavyLightDecomposition& hld, const NaiveGraph& ng,
 
       std::vector<int> got_edge_idxs_2arg;
       hld.path_edge(u, v, [&](int l, int r) {
-        assert(0 <= l && l < r && r <= hld.size());
+        assert(0 <= l && l < r && r <= ng.n);
         for (int i = l; i < r; ++i) got_edge_idxs_2arg.push_back(i);
       });
       std::sort(got_edge_idxs_2arg.begin(), got_edge_idxs_2arg.end());
@@ -310,19 +309,14 @@ void fn_ptr_3arg(int l, int r, bool rev) { g_sum += (rev ? -1 : 1) * (r - l); }
 void test_empty_and_single() {
   {
     HeavyLightDecomposition hld_def;
-    assert(hld_def.size() == 0);
     hld_def.build();
-    assert(hld_def.size() == 0);
 
     HeavyLightDecomposition hld0(0);
-    assert(hld0.size() == 0);
     hld0.build();
-    assert(hld0.size() == 0);
   }
 
   for (bool use_root : {false, true}) {
     HeavyLightDecomposition hld(1);
-    assert(hld.size() == 1);
     if (use_root) {
       hld.build(0);
     } else {

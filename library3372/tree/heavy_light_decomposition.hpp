@@ -116,8 +116,6 @@ class HeavyLightDecomposition {
     path_impl<true>(u, v, f);
   }
 
-  int size() const { return n_; }
-
  private:
   template <typename F> static void emit(F& f, int l, int r, bool rev) {
     if constexpr (std::invocable<F&, int, int, bool>) {

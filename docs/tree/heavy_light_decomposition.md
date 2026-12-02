@@ -226,18 +226,6 @@ void HeavyLightDecomposition::path_edge(int u, int v, F f) const;
 
 - $O(\log n)$
 
-## size
-
-```cpp
-int HeavyLightDecomposition::size() const;
-```
-
-頂点数 $n$ を返します。
-
-### 計算量
-
-- $O(1)$
-
 ## 使用例
 
 ```cpp
