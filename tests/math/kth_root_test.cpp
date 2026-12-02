@@ -15,6 +15,20 @@ namespace {
 
 using library3372::kth_root;
 
+template <typename T, typename K>
+concept CanKthRoot = requires(T n, K k) { kth_root(n, k); };
+
+static_assert(CanKthRoot<bool, bool>);
+static_assert(CanKthRoot<char8_t, char16_t>);
+static_assert(CanKthRoot<char32_t, wchar_t>);
+static_assert(CanKthRoot<__int128, unsigned __int128>);
+static_assert(!CanKthRoot<double, int>);
+static_assert(!CanKthRoot<int, double>);
+static_assert(!CanKthRoot<float, int>);
+static_assert(!CanKthRoot<__float128, int>);
+static_assert(!CanKthRoot<int, __float128>);
+static_assert(!CanKthRoot<int*, int>);
+
 constexpr bool pow_le_u128(unsigned __int128 x, unsigned __int128 k,
                            unsigned __int128 u) {
   if (x <= 1) return x <= u;
@@ -55,6 +69,10 @@ constexpr bool test_constexpr() {
   if (kth_root((unsigned char)255, (unsigned char)4) != 3) return false;
   if (kth_root((short)32767, (short)3) != 31) return false;
   if (kth_root((unsigned short)65535, (unsigned short)4) != 15) return false;
+  if (kth_root(u8'\x40', u8'\x03') != u8'\x04') return false;
+  if (kth_root(u'\u2710', u'\x04') != u'\x0a') return false;
+  if (kth_root(U'\x10000', U'\x04') != U'\x10') return false;
+  if (kth_root(L'\x10000', L'\x04') != L'\x10') return false;
 
   if (kth_root(0, 1) != 0 || kth_root(1, 1) != 1 ||
       kth_root(12345, 1) != 12345) {
@@ -97,6 +115,10 @@ constexpr bool test_constexpr() {
       ((unsigned __int128)1 << 30) - 1) {
     return false;
   }
+  if (kth_root(ULLONG_MAX, 2) != 4294967295ULL) return false;
+  if (kth_root(ULLONG_MAX, 4) != 65535ULL) return false;
+  if (kth_root(u128_max, 2) != (unsigned __int128)ULLONG_MAX) return false;
+  if (kth_root(u128_max, 4) != (unsigned __int128)UINT_MAX) return false;
   return true;
 }
 
@@ -122,6 +144,10 @@ void test_all_types_and_boundaries() {
   test_small_type<unsigned char>(255, 10);
   test_small_type<short>(500, 18);
   test_small_type<unsigned short>(500, 18);
+  check_kth_root(u8'\x7f', u8'\x03');
+  check_kth_root(u'\uFFFF', u'\x03');
+  check_kth_root(U'\x123456', U'\x05');
+  check_kth_root(L'\x123456', L'\x05');
 
   for (int v = 0; v <= 200; ++v) {
     for (int k = 1; k <= 12; ++k) {

@@ -15,6 +15,23 @@ namespace {
 
 using library3372::isqrt;
 
+template <typename T>
+concept CanIsqrt = requires(T x) { isqrt(x); };
+
+static_assert(CanIsqrt<bool>);
+static_assert(CanIsqrt<char>);
+static_assert(CanIsqrt<wchar_t>);
+static_assert(CanIsqrt<char8_t>);
+static_assert(CanIsqrt<char16_t>);
+static_assert(CanIsqrt<char32_t>);
+static_assert(CanIsqrt<__int128>);
+static_assert(CanIsqrt<unsigned __int128>);
+static_assert(!CanIsqrt<float>);
+static_assert(!CanIsqrt<double>);
+static_assert(!CanIsqrt<long double>);
+static_assert(!CanIsqrt<__float128>);
+static_assert(!CanIsqrt<int*>);
+
 template <typename T> constexpr void check_isqrt(T n) {
   T s = isqrt(n);
   unsigned __int128 un = (unsigned __int128)n;
@@ -34,6 +51,10 @@ constexpr bool test_constexpr() {
   if (isqrt((unsigned char)255) != 15) return false;
   if (isqrt((short)32767) != 181) return false;
   if (isqrt((unsigned short)65535) != 255) return false;
+  if (isqrt(u8'\x7f') != u8'\x0b') return false;
+  if (isqrt(u'\uFFFF') != u'\u00FF') return false;
+  if (isqrt(U'\x10000') != U'\x100') return false;
+  if (isqrt(L'\x100') != L'\x10') return false;
   if (isqrt(0) != 0 || isqrt(1) != 1 || isqrt(8) != 2 || isqrt(9) != 3) {
     return false;
   }
@@ -81,6 +102,10 @@ void test_all_types_and_boundaries() {
   test_small_type<unsigned char>();
   test_small_type<short>();
   test_small_type<unsigned short>();
+  check_isqrt(u8'\x7f');
+  check_isqrt(u'\uFFFF');
+  check_isqrt(U'\x123456');
+  check_isqrt(L'\x123456');
 
   for (int v = 0; v <= 10000; ++v) {
     check_isqrt(v);

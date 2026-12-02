@@ -64,6 +64,27 @@ struct NoOrder {
 
 inline bool cmp_int_desc(int a, int b) { return a > b; }
 
+template <typename T>
+concept HasSaVec =
+    requires(const std::vector<T>& v) { library3372::suffix_array(v); };
+
+template <typename T, typename Cmp>
+concept HasSaCmp = requires(const std::vector<T>& v, Cmp cmp) {
+  library3372::suffix_array(v, cmp);
+};
+
+static_assert(HasSaVec<int>);
+static_assert(HasSaVec<bool>);
+static_assert(HasSaVec<__int128>);
+static_assert(HasSaVec<unsigned __int128>);
+static_assert(HasSaVec<LessOnly>);
+static_assert(!HasSaVec<NoOrder>);
+static_assert(HasSaCmp<NoOrder, bool (*)(const NoOrder&, const NoOrder&)>);
+static_assert(!HasSaCmp<long long, int>);
+static_assert(!HasSaCmp<int, const char*>);
+static_assert(!HasSaCmp<int, void (*)(int, int)>);
+static_assert(!HasSaCmp<NoOrder, void (*)(const NoOrder&, const NoOrder&)>);
+
 inline void test_empty_and_tiny() {
   assert(library3372::suffix_array(std::string_view("")).empty());
   assert(library3372::suffix_array(std::string("")).empty());
@@ -227,13 +248,62 @@ inline void test_special_patterns() {
 inline void test_integer_types_and_radix_paths() {
   std::mt19937_64 rng(0x9e3779b97f4a7c15ULL);
 
-  // Sparse upper in suffix_array(s, upper).
+  // Sparse upper in suffix_array(s, upper) and threshold boundaries.
   {
     std::vector<int> s(150);
     for (int& x : s) {
       x = (int)(rng() % 50000);
     }
     assert(library3372::suffix_array(s, 50000) == naive_sa_vec(s));
+
+    // upper > 4096 but upper <= n * 8 -> uses int SA-IS instead of radix.
+    std::vector<int> s_mid(1000);
+    for (int& x : s_mid) {
+      x = (int)(rng() % 5001);
+    }
+    assert(library3372::suffix_array(s_mid, 5000) == naive_sa_vec(s_mid));
+  }
+
+  // upper <= 255 vs 256 with n = 4095 vs 4096 boundaries.
+  for (int n : {4095, 4096}) {
+    for (int upper : {255, 256}) {
+      std::vector<int> vec(n);
+      for (int i = 0; i < n; ++i) {
+        vec[i] = (int)(rng() % (unsigned int)(upper + 1));
+      }
+      assert(library3372::suffix_array(vec, upper) ==
+             library3372::suffix_array(vec));
+    }
+  }
+
+  // n = 255 vs 256 radix vs compress_sort threshold (range > max(2n, 4096)).
+  for (int n : {255, 256}) {
+    std::vector<int> s(n);
+    for (int i = 0; i < n; ++i) {
+      s[i] = (int)((rng() % 100U) * 1000000U);
+    }
+    assert(library3372::suffix_array(s) == naive_sa_vec(s));
+  }
+
+  // Narrow-range (<= 255) and medium-range (256..4096) integer paths with
+  // non-zero min_v and negative offsets.
+  {
+    auto test_narrow_and_medium = [&]<typename T>(T base_val) {
+      for (int span : {200, 500}) {
+        std::vector<T> v(120);
+        for (int i = 0; i < 120; ++i) {
+          v[i] = (T)(base_val + (T)(rng() % (unsigned int)span));
+        }
+        assert(library3372::suffix_array(v) == naive_sa_vec(v));
+      }
+    };
+    test_narrow_and_medium((short)-10000);
+    test_narrow_and_medium((unsigned short)40000);
+    test_narrow_and_medium((unsigned int)1000000000U);
+    test_narrow_and_medium(-1000000000000LL);
+    test_narrow_and_medium(1000000000000ULL);
+    test_narrow_and_medium(((__int128)1 << 100) * -1);
+    test_narrow_and_medium(((unsigned __int128)1 << 100));
   }
 
   // upper <= 255 with n >= 4096 fast path and int-only path with upper >= 256.
@@ -321,12 +391,17 @@ inline void test_integer_types_and_radix_paths() {
     for (int i = 0; i < 300; ++i) {
       vi128[i] = (((__int128)(long long)rng()) << 64) | rng();
     }
+    const __int128 i128_min = (__int128)((unsigned __int128)1 << 127);
+    vi128[0] = i128_min;
+    vi128[1] = ~i128_min;
     assert(library3372::suffix_array(vi128) == naive_sa_vec(vi128));
 
     std::vector<unsigned __int128> vu128(300);
     for (int i = 0; i < 300; ++i) {
       vu128[i] = (((unsigned __int128)rng()) << 64) | rng();
     }
+    vu128[0] = 0;
+    vu128[1] = ~(unsigned __int128)0;
     assert(library3372::suffix_array(vu128) == naive_sa_vec(vu128));
   }
 }
@@ -414,14 +489,34 @@ inline void test_custom_compare() {
            naive_sa_vec(v, all_eq_cmp));
   }
 
-  // std::vector<bool> with custom comparator.
-  for (int n : {0, 1, 2, 10, 32, 33, 80}) {
+  // std::vector<bool> with SA-IS (n > 32, default less) and custom comparator.
+  for (int n : {0, 1, 2, 10, 32, 33, 64, 65, 96, 97, 200}) {
     std::vector<bool> vb(n);
     for (int i = 0; i < n; ++i) {
       vb[i] = ((rng() & 1) != 0);
     }
+    assert(library3372::suffix_array(vb) == naive_sa_vec(vb));
+    assert(library3372::suffix_array(vb, std::less<>{}) == naive_sa_vec(vb));
+    assert(library3372::suffix_array(vb, std::less<bool>{}) ==
+           naive_sa_vec(vb));
     assert(library3372::suffix_array(vb, std::greater<>{}) ==
            naive_sa_vec(vb, std::greater<>{}));
+  }
+
+  // All-distinct elements with n > 32 exercising early return in
+  // suffix_array_compress_sort (now == n - 1).
+  for (int n : {33, 64, 150}) {
+    std::vector<int> v_distinct(n);
+    std::iota(v_distinct.begin(), v_distinct.end(), 0);
+    std::shuffle(v_distinct.begin(), v_distinct.end(), rng);
+    assert(library3372::suffix_array(v_distinct, std::greater<>{}) ==
+           naive_sa_vec(v_distinct, std::greater<>{}));
+
+    std::vector<double> d_distinct(n);
+    for (int i = 0; i < n; ++i) {
+      d_distinct[i] = (double)v_distinct[i] * 0.5;
+    }
+    assert(library3372::suffix_array(d_distinct) == naive_sa_vec(d_distinct));
   }
 
   // Type without operator< sorted via custom comparator.

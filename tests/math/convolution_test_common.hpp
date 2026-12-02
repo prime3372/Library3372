@@ -23,6 +23,24 @@ namespace library3372_test {
 using library3372::convolution;
 using library3372::StaticModInt;
 
+template <typename T>
+concept CanCallConvolutionDefault = requires(
+    const std::vector<T>& a, const std::vector<T>& b) { convolution(a, b); };
+
+template <long long m, typename T>
+concept CanCallConvolutionMod = requires(
+    const std::vector<T>& a, const std::vector<T>& b) { convolution<m>(a, b); };
+
+static_assert(CanCallConvolutionDefault<StaticModInt<998244353>>);
+static_assert(CanCallConvolutionDefault<int>);
+static_assert(CanCallConvolutionDefault<long long>);
+static_assert(CanCallConvolutionDefault<__int128>);
+static_assert(CanCallConvolutionDefault<unsigned __int128>);
+static_assert(CanCallConvolutionMod<2, bool>);
+static_assert(!CanCallConvolutionDefault<double>);
+static_assert(!CanCallConvolutionDefault<float>);
+static_assert(!CanCallConvolutionMod<998244353, double>);
+
 template <int m, typename T>
 std::vector<T> naive_convolution_mod(const std::vector<T>& a,
                                      const std::vector<T>& b) {
@@ -133,6 +151,8 @@ inline void test_default_mod_and_types(std::mt19937_64& rng) {
     int k = n == 130 ? 70 : n + 3;
     test_integer_pair<257, int>(rng, n, k);
     test_integer_pair<257, unsigned int>(rng, n, k);
+    test_integer_pair<257, long>(rng, n, k);
+    test_integer_pair<257, unsigned long>(rng, n, k);
     test_integer_pair<257, long long>(rng, n, k);
     test_integer_pair<257, unsigned long long>(rng, n, k);
     test_integer_pair<257, __int128>(rng, n, k);
@@ -141,16 +161,20 @@ inline void test_default_mod_and_types(std::mt19937_64& rng) {
     test_integer_pair<257, unsigned short>(rng, n, k);
   }
 
-  for (int n : {1, 8, 60, 61, 64}) {
-    test_integer_pair<17, signed char>(rng, 8, 8);
-    test_integer_pair<17, unsigned char>(rng, 8, 8);
-    test_integer_pair<17, char>(rng, 8, 8);
-    (void)n;
+  for (int n : {1, 8}) {
+    test_integer_pair<17, signed char>(rng, n, n);
+    test_integer_pair<17, unsigned char>(rng, n, n);
+    test_integer_pair<17, char>(rng, n, n);
   }
+  test_integer_pair<17, signed char>(rng, 1, 16);
+  test_integer_pair<17, unsigned char>(rng, 1, 16);
+  test_integer_pair<17, char>(rng, 1, 16);
 
-  // bool with m = 2
+  // bool with m = 2 (naive) and m = 998244353 (NTT path)
   assert((convolution<2>(std::vector<bool>{false}, std::vector<bool>{true}) ==
           std::vector<bool>{false}));
+  test_integer_pair<998244353, bool>(rng, 61, 61);
+  test_integer_pair<998244353, bool>(rng, 65, 130);
 }
 
 inline void test_various_primes_and_sizes(std::mt19937_64& rng) {
@@ -250,12 +274,50 @@ inline void test_64bit_primes(std::mt19937_64& rng) {
   // 4179340454199820289 = 29 * 2^57 + 1 (rank2 = 57)
   // 1945555039024054273 = 27 * 2^56 + 1 (rank2 = 56)
   // 9223372036737335297 = 549755813881 * 2^24 + 1 (rank2 = 24, near LLONG_MAX)
-  for (auto [n, k] : std::vector<std::pair<int, int>>{
-           {1, 1}, {1, 70}, {60, 60}, {61, 61}, {65, 130}, {256, 257}}) {
+  for (auto [n, k] : std::vector<std::pair<int, int>>{{1, 1},
+                                                      {1, 70},
+                                                      {60, 60},
+                                                      {61, 61},
+                                                      {65, 130},
+                                                      {256, 257},
+                                                      {8200, 61},
+                                                      {16400, 61}}) {
     test_64bit_prime_pair<4179340454199820289LL, long long>(rng, n, k);
     test_64bit_prime_pair<1945555039024054273LL, unsigned long long>(rng, n, k);
     test_64bit_prime_pair<9223372036737335297LL, long long>(rng, n, k);
     test_64bit_prime_pair<4179340454199820289LL, __int128>(rng, n, k);
+    test_64bit_prime_pair<9223372036737335297LL, unsigned __int128>(rng, n, k);
+  }
+  // Large-length self-convolution (z = 16384, exercises same_input + blocking)
+  {
+    constexpr long long m64 = 4179340454199820289LL;
+    std::vector<long long> a_large(8200);
+    for (int i = 0; i < 8200; ++i) {
+      a_large[i] = (long long)(rng() % (unsigned long long)m64);
+    }
+    std::vector<long long> a_copy = a_large;
+    assert(convolution<m64>(a_large, a_large) ==
+           convolution<m64>(a_large, a_copy));
+  }
+  // Extreme signed and unsigned integer bounds for 64-bit prime
+  {
+    constexpr long long m64 = 9223372036737335297LL;
+    std::vector<long long> lla(70, LLONG_MIN), llb(70, LLONG_MAX);
+    assert(convolution<m64>(lla, llb) ==
+           naive_convolution_mod64<m64>(lla, llb));
+
+    std::vector<unsigned long long> ulla(70, ULLONG_MAX), ullb(70, ULLONG_MAX);
+    assert(convolution<m64>(ulla, ullb) ==
+           naive_convolution_mod64<m64>(ulla, ullb));
+
+    const __int128 i128_min = (__int128)((unsigned __int128)1 << 127);
+    const unsigned __int128 u128_max = ~(unsigned __int128)0;
+    std::vector<__int128> ia(70, i128_min), ib(70, ~i128_min);
+    assert(convolution<m64>(ia, ib) == naive_convolution_mod64<m64>(ia, ib));
+
+    std::vector<unsigned __int128> uia(70, u128_max), uib(70, u128_max - 1);
+    assert(convolution<m64>(uia, uib) ==
+           naive_convolution_mod64<m64>(uia, uib));
   }
   std::vector<long long> a(128, 9223372036737335296LL);
   std::vector<long long> b(128, 9223372036737335296LL);

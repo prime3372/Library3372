@@ -8,6 +8,7 @@
 #define LIBRARY3372_TESTS_MATH_CONVOLUTION_LL_TEST_COMMON_HPP_
 
 #include <cassert>
+#include <climits>
 #include <random>
 #include <utility>
 #include <vector>
@@ -61,12 +62,21 @@ inline void test_convolution_ll_random_and_boundary(std::mt19937_64& rng) {
       b[i] = dist(rng);
     }
     assert(convolution_ll(a, b) == naive_convolution_ll(a, b));
-    if (n <= 1024) assert(convolution_ll(a, a) == naive_convolution_ll(a, a));
+    if (n <= 1024) {
+      assert(convolution_ll(a, a) == naive_convolution_ll(a, a));
+    } else {
+      std::vector<long long> a_copy = a;
+      assert(convolution_ll(a, a) == convolution_ll(a, a_copy));
+    }
   }
 
-  // Extreme values within 2-prime CRT range with NTT path (n = k = 64)
+  // Extreme values within 2-prime CRT range with naive and NTT paths
   {
     constexpr long long limit = 2252081290784276480LL;
+    std::vector<long long> s1{limit, -limit, LLONG_MIN, LLONG_MAX};
+    std::vector<long long> s2{1};
+    assert(convolution_ll(s1, s2) == naive_convolution_ll(s1, s2));
+
     std::vector<long long> a(64, 0), b(64, 0);
     a[0] = limit;
     b[0] = 1;
@@ -75,6 +85,11 @@ inline void test_convolution_ll_random_and_boundary(std::mt19937_64& rng) {
     a[31] = -1;
     b[32] = 1;
     assert(convolution_ll(a, b) == naive_convolution_ll(a, b));
+
+    std::vector<long long> neg_a(64, 0), neg_b(64, 0);
+    neg_a[0] = -limit;
+    neg_b[0] = 1;
+    assert(convolution_ll(neg_a, neg_b) == naive_convolution_ll(neg_a, neg_b));
   }
   {
     std::vector<long long> a(65, 100000000LL), b(65, -100000000LL);

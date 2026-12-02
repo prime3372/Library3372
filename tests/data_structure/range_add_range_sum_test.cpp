@@ -180,6 +180,24 @@ template <typename T> void test_integer_type(std::mt19937_64& rng) {
   }
 }
 
+void test_exhaustive_ranges() {
+  for (int n = 1; n <= 17; ++n) {
+    RangeAddRangeSum<long long> fw(n);
+    std::vector<long long> a(n, 0);
+    long long v = 1;
+    for (int l = 0; l <= n; ++l) {
+      for (int r = l; r <= n; ++r) {
+        fw.add(l, r, v);
+        for (int i = l; i < r; ++i) {
+          a[i] += v;
+        }
+        ++v;
+      }
+    }
+    verify_state(fw, a);
+  }
+}
+
 void test_wraparound_ub_free() {
   int n = 10;
   RangeAddRangeSum<int> fw(n);
@@ -350,6 +368,27 @@ void test_binary_search_edges() {
     assert(fw.max_right(2, (signed char)30) == 5);
     assert(fw.max_right(2, (signed char)60) == 6);
   }
+  {
+    std::vector<unsigned long long> vu = {1ULL << 61, 1ULL << 61, 1ULL << 61};
+    RangeAddRangeSum<unsigned long long> fwu(vu);
+    assert(fwu.max_right(0, (1ULL << 62) - 1ULL) == 1);
+    assert(fwu.max_right(0, 1ULL << 62) == 2);
+    assert(fwu.max_right(0, std::numeric_limits<unsigned long long>::max()) ==
+           3);
+    assert(fwu.min_left(3, (1ULL << 62) - 1ULL) == 2);
+    assert(fwu.min_left(3, 1ULL << 62) == 1);
+
+    __int128 big = (__int128)1 << 100;
+    RangeAddRangeSum<__int128> fw128(std::vector<__int128>{big, big, big});
+    assert(fw128.max_right(0, big * 2) == 2);
+    assert(fw128.min_left(3, big * 2) == 1);
+
+    unsigned __int128 ubig = (unsigned __int128)1 << 120;
+    RangeAddRangeSum<unsigned __int128> fwu128(
+        std::vector<unsigned __int128>{ubig, ubig, ubig});
+    assert(fwu128.max_right(0, ubig * 2) == 2);
+    assert(fwu128.min_left(3, ubig * 2) == 1);
+  }
 }
 
 template <typename T>
@@ -388,8 +427,10 @@ void test_random_binary_search(std::mt19937_64& rng, int n, int ops) {
         rem += (long long)a[i];
       }
       long long max_lim = rem + 10;
-      if constexpr (std::same_as<T, signed char>) {
+      if constexpr (std::same_as<T, signed char> || std::same_as<T, char>) {
         if (rem + 10 > 127) continue;
+      } else if constexpr (std::same_as<T, unsigned char>) {
+        if (rem + 10 > 255) continue;
       }
       std::uniform_int_distribution<long long> lim_dist(0, max_lim);
       T lim = (T)lim_dist(rng);
@@ -405,8 +446,10 @@ void test_random_binary_search(std::mt19937_64& rng, int n, int ops) {
       for (int i = 0; i < r; ++i) {
         pref += (long long)a[i];
       }
-      if constexpr (std::same_as<T, signed char>) {
+      if constexpr (std::same_as<T, signed char> || std::same_as<T, char>) {
         if (pref + 10 > 127) continue;
+      } else if constexpr (std::same_as<T, unsigned char>) {
+        if (pref + 10 > 255) continue;
       }
       std::uniform_int_distribution<long long> lim_dist(0, pref + 10);
       T lim = (T)lim_dist(rng);
@@ -425,16 +468,20 @@ void test_random_binary_search(std::mt19937_64& rng, int n, int ops) {
 int main() {
   std::mt19937_64 rng(0x9e3779b97f4a7c15ULL);
 
+  test_integer_type<char>(rng);
   test_integer_type<signed char>(rng);
   test_integer_type<unsigned char>(rng);
   test_integer_type<short>(rng);
   test_integer_type<unsigned short>(rng);
   test_integer_type<int>(rng);
   test_integer_type<unsigned int>(rng);
+  test_integer_type<long>(rng);
+  test_integer_type<unsigned long>(rng);
   test_integer_type<long long>(rng);
   test_integer_type<unsigned long long>(rng);
   test_integer_type<__int128>(rng);
   test_integer_type<unsigned __int128>(rng);
+  test_exhaustive_ranges();
   test_wraparound_ub_free();
   test_binary_search_edges();
   test_float_type<float>();
@@ -447,10 +494,17 @@ int main() {
   for (int n : {1, 2, 3, 7, 8, 9, 15, 16, 17, 32, 64, 128, 257}) {
     test_random_binary_search<int>(rng, n, std::min(n * 3, 300));
     test_random_binary_search<unsigned int>(rng, n, std::min(n * 3, 300));
+    test_random_binary_search<long>(rng, n, std::min(n * 3, 300));
+    test_random_binary_search<unsigned long>(rng, n, std::min(n * 3, 300));
     test_random_binary_search<long long>(rng, n, std::min(n * 3, 300));
     test_random_binary_search<unsigned long long>(rng, n, std::min(n * 3, 300));
+    if (n <= 10) test_random_binary_search<char>(rng, n, 20);
     if (n <= 10) test_random_binary_search<signed char>(rng, n, 20);
+    if (n <= 16) test_random_binary_search<unsigned char>(rng, n, 25);
+    if (n <= 64) test_random_binary_search<short>(rng, n, 120);
+    if (n <= 64) test_random_binary_search<unsigned short>(rng, n, 120);
     if (n <= 64) test_random_binary_search<__int128>(rng, n, 120);
+    if (n <= 64) test_random_binary_search<unsigned __int128>(rng, n, 120);
   }
 
   return 0;

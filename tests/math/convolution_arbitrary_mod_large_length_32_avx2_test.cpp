@@ -9,9 +9,12 @@
     "AVX2 is required for convolution_arbitrary_mod_large_length_32_avx2_test"
 #endif
 
+#include <cassert>
+
 #include "tests/math/convolution_arbitrary_mod_test_common.hpp"
 
 int main() {
+  assert(__builtin_cpu_supports("avx2"));
   library3372_test::run_convolution_arbitrary_mod_large_length_32_tests();
   return 0;
 }
