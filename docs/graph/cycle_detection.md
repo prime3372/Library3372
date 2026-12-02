@@ -1,6 +1,6 @@
 # Cycle Detection
 
-有向グラフおよび無向グラフの閉路検出を計算量 $O(n + m)$ で行うクラスです。
+有向グラフでは $O(n + m)$、無向グラフでは $O(n + m \alpha(n))$ で閉路検出を行うクラスです。
 
 ## テンプレート引数
 
@@ -82,7 +82,8 @@ std::optional<Cycle> CycleDetection::find() const;
 
 ### 計算量
 
-- $O(n + m)$
+- `is_directed` が `true` のときは $O(n + m)$
+- `is_directed` が `false` のときは $O(n + m \alpha(n))$
 
 ### 補足
 
