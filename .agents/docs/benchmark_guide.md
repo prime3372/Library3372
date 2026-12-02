@@ -130,7 +130,9 @@ int main() {
   int n;
   std::cin >> n;
   std::vector<long long> a(n);
-  for (int i = 0; i < n; ++i) std::cin >> a[i];
+  for (int i = 0; i < n; ++i) {
+    std::cin >> a[i];
+  }
 
   // 入力仕様の上限を超える場合は計測対象から外す
   if (n > 100000) {
