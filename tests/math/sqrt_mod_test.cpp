@@ -213,9 +213,7 @@ void test_special_primes(std::mt19937_64& rng) {
 void test_random_primes(std::mt19937_64& rng) {
   auto next_prime = [](long long x) {
     x |= 1LL;
-    while (!is_prime(x)) {
-      x += 2;
-    }
+    while (!is_prime(x)) x += 2;
     return x;
   };
 

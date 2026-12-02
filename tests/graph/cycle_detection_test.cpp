@@ -44,7 +44,9 @@ bool naive_has_directed_cycle(int n,
 bool naive_has_undirected_cycle(int n,
                                 const std::vector<std::pair<int, int>>& edges) {
   std::vector<int> parent(n);
-  for (int i = 0; i < n; ++i) parent[i] = i;
+  for (int i = 0; i < n; ++i) {
+    parent[i] = i;
+  }
   auto find_root = [&](auto& self, int x) -> int {
     return parent[x] == x ? x : parent[x] = self(self, parent[x]);
   };

@@ -205,7 +205,9 @@ void test_edge_cases_and_overflow_guard() {
       {0, 2, 20},
       {2, 3, kMaxLL - 21},  // 20 + (kMaxLL - 21) == kMaxLL - 1 < kMaxLL
   };
-  for (const auto& e : edges) g_max.add_edge(e.from, e.to, e.cost);
+  for (const auto& e : edges) {
+    g_max.add_edge(e.from, e.to, e.cost);
+  }
   verify_all<true, long long, kMaxLL>(4, edges, g_max, {0});
 
   // Parallel edges, self-loops, zero-weight cycle, duplicate sources.
@@ -215,7 +217,9 @@ void test_edge_cases_and_overflow_guard() {
       {0, 0, 0}, {0, 0, 100}, {0, 1, 10}, {0, 1, 3},
       {1, 2, 0}, {2, 1, 0},   {2, 3, 4},  {0, 3, 12},
   };
-  for (const auto& e : p_edges) g_par.add_edge(e.from, e.to, e.cost);
+  for (const auto& e : p_edges) {
+    g_par.add_edge(e.from, e.to, e.cost);
+  }
   verify_all<false, int, kInf>(5, p_edges, g_par, {0, 0});
   verify_all<false, int, kInf>(5, p_edges, g_par, {3, 4, 3});
 }
@@ -224,7 +228,9 @@ void test_incremental_and_copy_move() {
   constexpr int kInf = 1000000000;
   Dijkstra<true, int, kInf> g(4);
   std::vector<TestEdge<int>> edges = {{0, 1, 5}, {1, 2, 6}, {2, 3, 7}};
-  for (const auto& e : edges) g.add_edge(e.from, e.to, e.cost);
+  for (const auto& e : edges) {
+    g.add_edge(e.from, e.to, e.cost);
+  }
   verify_all<true, int, kInf>(4, edges, g, {0});
 
   // Copy construction, copy assignment, self-assignment.
@@ -269,7 +275,9 @@ void test_algorithm_branches() {
   {
     Dijkstra<true, int, kInf> g(5);
     std::vector<TestEdge<int>> es = {{0, 1, 0}, {1, 2, 0}, {2, 3, 0}};
-    for (const auto& e : es) g.add_edge(e.from, e.to, e.cost);
+    for (const auto& e : es) {
+      g.add_edge(e.from, e.to, e.cost);
+    }
     verify_all<true, int, kInf>(5, es, g, {0});
   }
   // 0-1 BFS (max_cost == 1)
@@ -278,7 +286,9 @@ void test_algorithm_branches() {
     std::vector<TestEdge<int>> es = {
         {0, 1, 1}, {1, 2, 0}, {0, 3, 0}, {3, 4, 1}, {4, 2, 0}, {2, 5, 1},
     };
-    for (const auto& e : es) g.add_edge(e.from, e.to, e.cost);
+    for (const auto& e : es) {
+      g.add_edge(e.from, e.to, e.cost);
+    }
     verify_all<false, int, kInf>(6, es, g, {0});
     verify_all<false, int, kInf>(6, es, g, {1, 5});
   }
@@ -352,11 +362,15 @@ template <typename Cost, Cost inf> void test_integer_type() {
       {0, 2, (Cost)10},
       {2, 3, (Cost)2},
   };
-  for (const auto& e : es) gd.add_edge(e.from, e.to, e.cost);
+  for (const auto& e : es) {
+    gd.add_edge(e.from, e.to, e.cost);
+  }
   verify_all<true, Cost, inf>(4, es, gd, {0});
 
   Dijkstra<false, Cost, inf> gu(4);
-  for (const auto& e : es) gu.add_edge(e.from, e.to, e.cost);
+  for (const auto& e : es) {
+    gu.add_edge(e.from, e.to, e.cost);
+  }
   verify_all<false, Cost, inf>(4, es, gu, {3});
 }
 

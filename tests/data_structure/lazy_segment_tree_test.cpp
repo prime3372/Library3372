@@ -612,9 +612,7 @@ void test_random_binary_search_medium(std::mt19937_64& rng) {
         std::uniform_int_distribution<long long> lim_dist(0, max_possible);
         long long limit = lim_dist(rng);
         int r = l;
-        while (r < n && a[r] <= limit) {
-          ++r;
-        }
+        while (r < n && a[r] <= limit) ++r;
         assert(seg.max_right(l, [limit](long long x) { return x <= limit; }) ==
                r);
       } else {
@@ -622,9 +620,7 @@ void test_random_binary_search_medium(std::mt19937_64& rng) {
         std::uniform_int_distribution<long long> lim_dist(0, max_possible);
         long long limit = lim_dist(rng);
         int l = r;
-        while (l > 0 && a[l - 1] <= limit) {
-          --l;
-        }
+        while (l > 0 && a[l - 1] <= limit) --l;
         assert(seg.min_left(r, [limit](long long x) { return x <= limit; }) ==
                l);
       }

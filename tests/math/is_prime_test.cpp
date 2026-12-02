@@ -148,9 +148,7 @@ void test_large_semiprimes(std::mt19937_64& rng) {
   std::uniform_int_distribution<long long> dist(1000000000LL, 3037000499LL);
   auto next_prime = [&](long long x) {
     x |= 1LL;
-    while (!trial_is_prime(x)) {
-      x += 2;
-    }
+    while (!trial_is_prime(x)) x += 2;
     return x;
   };
 
