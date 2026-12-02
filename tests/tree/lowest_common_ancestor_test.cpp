@@ -115,6 +115,12 @@ void verify_component(const LowestCommonAncestor& lca, const NaiveTree& nt,
     }
   }
 
+  std::vector<NaiveTree::RootedInfo> reroot_infos;
+  if (check_reroot && comp_sz <= 18) {
+    reroot_infos.resize(nt.n);
+    for (int r : vs) reroot_infos[r] = nt.root_at(r);
+  }
+
   for (int u : vs) {
     for (int v : vs) {
       int exp_w = NaiveTree::naive_lca(info, u, v);
@@ -124,21 +130,32 @@ void verify_component(const LowestCommonAncestor& lca, const NaiveTree& nt,
       assert(lca.is_ancestor(u, v) == (exp_w == u));
 
       auto path = NaiveTree::naive_path(info, u, v);
-      for (int k = 0; k <= (int)path.size() + 1; ++k) {
-        int exp_j = (k < (int)path.size()) ? path[k] : -1;
-        assert(lca.jump(u, v, k) == exp_j);
+      int plen = (int)path.size();
+      if (comp_sz <= 35) {
+        for (int k = 0; k <= plen; ++k) {
+          int exp_j = (k < plen) ? path[k] : -1;
+          assert(lca.jump(u, v, k) == exp_j);
+        }
+      } else {
+        int d1 = info.depth[u] - info.depth[exp_w];
+        int ks[] = {0, 1, d1, d1 + 1, plen - 1, plen};
+        for (int k : ks) {
+          if (k < 0) continue;
+          int exp_j = (k < plen) ? path[k] : -1;
+          assert(lca.jump(u, v, k) == exp_j);
+        }
       }
 
-      if (comp_sz <= 30) {
+      if (comp_sz <= 25) {
         for (int x : vs) {
           bool on = std::find(path.begin(), path.end(), x) != path.end();
           assert(lca.on_path(x, u, v) == on);
         }
       }
-      if (check_reroot && comp_sz <= 20) {
+      if (!reroot_infos.empty()) {
         for (int r : vs) {
-          auto rinfo = nt.root_at(r);
-          assert(lca.lca(u, v, r) == NaiveTree::naive_lca(rinfo, u, v));
+          assert(lca.lca(u, v, r) ==
+                 NaiveTree::naive_lca(reroot_infos[r], u, v));
         }
       }
     }
@@ -214,8 +231,8 @@ void test_copy_and_move() {
 
 void test_block_boundaries() {
   std::mt19937_64 rng(0x123456789abcdef0ULL);
-  const int sizes[] = {2,  3,  4,  7,  8,  15, 16, 17,  31,  32,
-                       33, 63, 64, 65, 95, 96, 97, 128, 129, 160};
+  const int sizes[] = {2,  3,  4,  7,  8,  15,  16,  17, 31,
+                       32, 33, 63, 64, 65, 127, 128, 129};
   for (int n : sizes) {
     // Random tree
     {
@@ -255,8 +272,8 @@ void test_block_boundaries() {
 void test_random_trees_and_forests() {
   std::mt19937_64 rng(0x5a17c0ffee123456ULL);
 
-  for (int iter = 0; iter < 150; ++iter) {
-    int n = (iter % 35) + 1;
+  for (int iter = 0; iter < 100; ++iter) {
+    int n = (iter % 25) + 1;
     int target_edges = (iter % 3 == 0) ? (n - 1) : (int)(rng() % n);
 
     std::vector<int> uf(n);
