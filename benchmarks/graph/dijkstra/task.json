@@ -1,0 +1,56 @@
+{
+  "runs": 5,
+  "timeout_sec": 10.0,
+  "cases": [
+    {
+      "name": "random_small",
+      "generator": "random.cpp",
+      "args": ["1500", "6000", "1000000000"]
+    },
+    {
+      "name": "random_sparse_large",
+      "generator": "random.cpp",
+      "args": ["300000", "600000", "1000000000"]
+    },
+    {
+      "name": "random_dense_large",
+      "generator": "random.cpp",
+      "args": ["100000", "2000000", "1000000000"]
+    },
+    {
+      "name": "random_zero_one",
+      "generator": "random.cpp",
+      "args": ["300000", "1200000", "1"]
+    },
+    {
+      "name": "random_small_weight_16",
+      "generator": "random.cpp",
+      "args": ["300000", "1200000", "16"]
+    },
+    {
+      "name": "random_small_weight_200",
+      "generator": "random.cpp",
+      "args": ["300000", "1200000", "200"]
+    },
+    {
+      "name": "grid_700x700",
+      "generator": "grid.cpp",
+      "args": ["700", "700", "1000000"]
+    },
+    {
+      "name": "grid_700x700_small_w",
+      "generator": "grid.cpp",
+      "args": ["700", "700", "16"]
+    },
+    {
+      "name": "heap_worst",
+      "generator": "heap_worst.cpp",
+      "args": ["100000", "1500000", "1000000000"]
+    },
+    {
+      "name": "dial_worst",
+      "generator": "dial_worst.cpp",
+      "args": ["300000", "2000"]
+    }
+  ]
+}
