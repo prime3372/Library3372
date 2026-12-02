@@ -18,7 +18,8 @@ HeavyLightDecomposition::HeavyLightDecomposition(int n);  // (2)
 
 ### 計算量
 
-- $O(1)$
+- (1): $O(1)$
+- (2): $O(n)$
 
 ## add_edge
 
@@ -32,7 +33,8 @@ int HeavyLightDecomposition::add_edge(int u, int v);
 
 - $0 \leq u < n$
 - $0 \leq v < n$
-- 辺を追加後のグラフに閉路はない
+- 辺を追加した後のグラフに閉路はない
+- 頂点 `u` と頂点 `v` はこれまでの `build` で訪問されていない
 
 ### 計算量
 
@@ -45,33 +47,32 @@ void HeavyLightDecomposition::build();          // (1)
 void HeavyLightDecomposition::build(int root);  // (2)
 ```
 
-- (1): 森全体の各連結成分を、成分内のいずれかの頂点を根として分解します。
-- (2): 頂点 `root` を含む連結成分のみを、`root` を根として分解します。
+- (1): これまでの `build` で訪問されていない連結成分をすべて訪問し、各頂点に HLD 上の番号を割り当てます。どの頂点が根になるかは未定義です。
+- (2): 頂点 `root` を含む連結成分を訪問し、`root` を根として各頂点に HLD 上の番号を割り当てます。
 
-訪問対象の頂点数を $k$ とすると、訪問された各頂点には $0$ 以上 $k$ 未満の番号が割り当てられます。
+これまでの `build` で訪問された頂点数を $k$、今回の `build` で訪問する頂点数を $k'$ とすると、新たに訪問された各頂点には $k$ 以上 $k + k'$ 未満の番号が割り当てられます。
 
 ### 制約
 
-- 現在のグラフは森
 - (2): $0 \leq \mathrm{root} < n$
+- (2): 頂点 `root` がこれまでの `build` で訪問されていない
 
 ### 計算量
 
-- $O(n)$
+- 訪問される頂点の数を $c$ として償却 $O(c)$
 
-## idx
+## id
 
 ```cpp
-int HeavyLightDecomposition::idx(int v) const;
+int HeavyLightDecomposition::id(int v) const;
 ```
 
 頂点 `v` に割り当てられた HLD 上の番号を返します。
 
 ### 制約
 
-- `build` を 1 回以上呼んでいて、直前に `build` を呼んでから `add_edge` を呼んでいない
 - $0 \leq v < n$
-- 頂点 `v` が直近の `build` で訪問されている
+- 頂点 `v` がこれまでの `build` で訪問されている
 
 ### 計算量
 
@@ -87,26 +88,24 @@ HLD 上で番号 `i` が割り当てられている頂点を返します。
 
 ### 制約
 
-- `build` を 1 回以上呼んでいて、直前に `build` を呼んでから `add_edge` を呼んでいない
-- 直近の `build` で訪問された頂点数を $k$ として $0 \leq i < k$
+- これまでに `build` で訪問された頂点数を $k$ として $0 \leq i < k$
 
 ### 計算量
 
 - $O(1)$
 
-## edge_idx
+## edge_id
 
 ```cpp
-int HeavyLightDecomposition::edge_idx(int i) const;
+int HeavyLightDecomposition::edge_id(int i) const;
 ```
 
 辺 `i` に対応する HLD 上の番号を返します。各辺は根から遠い端点に割り当てられた番号と対応します。
 
 ### 制約
 
-- `build` を 1 回以上呼んでいて、直前に `build` を呼んでから `add_edge` を呼んでいない
 - 辺の数を $m$ として $0 \leq i < m$
-- 辺 `i` の端点が直近の `build` で訪問されている
+- 辺 `i` の端点がこれまでの `build` で訪問されている
 
 ### 計算量
 
@@ -122,9 +121,8 @@ int HeavyLightDecomposition::parent(int v) const;
 
 ### 制約
 
-- `build` を 1 回以上呼んでいて、直前に `build` を呼んでから `add_edge` を呼んでいない
 - $0 \leq v < n$
-- 頂点 `v` が直近の `build` で訪問されている
+- 頂点 `v` がこれまでの `build` で訪問されている
 
 ### 計算量
 
@@ -140,9 +138,8 @@ int HeavyLightDecomposition::head(int v) const;
 
 ### 制約
 
-- `build` を 1 回以上呼んでいて、直前に `build` を呼んでから `add_edge` を呼んでいない
 - $0 \leq v < n$
-- 頂点 `v` が直近の `build` で訪問されている
+- 頂点 `v` がこれまでの `build` で訪問されている
 
 ### 計算量
 
@@ -158,9 +155,8 @@ int HeavyLightDecomposition::head_parent(int v) const;
 
 ### 制約
 
-- `build` を 1 回以上呼んでいて、直前に `build` を呼んでから `add_edge` を呼んでいない
 - $0 \leq v < n$
-- 頂点 `v` が直近の `build` で訪問されている
+- 頂点 `v` がこれまでの `build` で訪問されている
 
 ### 計算量
 
@@ -176,9 +172,8 @@ std::pair<int, int> HeavyLightDecomposition::subtree(int v) const;
 
 ### 制約
 
-- `build` を 1 回以上呼んでいて、直前に `build` を呼んでから `add_edge` を呼んでいない
 - $0 \leq v < n$
-- 頂点 `v` が直近の `build` で訪問されている
+- 頂点 `v` がこれまでの `build` で訪問されている
 
 ### 計算量
 
@@ -193,17 +188,16 @@ void HeavyLightDecomposition::path_vertex(int u, int v, F f) const;
 
 頂点 `u` から頂点 `v` への単純パスに含まれる全頂点を覆う半開区間列に分解し、`u` から `v` へ向かう順にコールバック関数 `f` を呼び出します。`f` が呼び出される回数は $O(\log n)$ 回であり、各回で渡される区間は互いに素です。
 
-`f` は次のいずれかの形式で呼び出し可能である必要があります。なお、$k$ は直近の `build` で訪問された頂点数です。
+`f` は次のいずれかの形式で呼び出し可能である必要があります。なお、$k$ はこれまでの `build` で訪問された頂点数です。
 
 - `f(l, r)`: $0 \leq l < r \leq k$ を満たす半開区間 `[l, r)` を渡します。
 - `f(l, r, rev)`: 半開区間 `[l, r)` に加え、区間を逆向きに辿るかを表す真偽値 `rev` を渡します。`rev` が `true` のときは $r - 1$ から $l$ への順、`false` のときは $l$ から $r - 1$ への順が `u` から `v` へのパス順に対応します。
 
 ### 制約
 
-- `build` を 1 回以上呼んでいて、最後に `build` を呼んでから `add_edge` を呼んでいない
 - $0 \leq u < n$
 - $0 \leq v < n$
-- 頂点 `u` と頂点 `v` が直近の `build` で訪問されており、同じ連結成分に属する
+- 頂点 `u` と頂点 `v` がこれまでの `build` で訪問されており、同じ連結成分に属する
 - `f` は `f(int, int)` または `f(int, int, bool)` の形で呼び出し可能
 
 ### 計算量
@@ -223,27 +217,14 @@ void HeavyLightDecomposition::path_edge(int u, int v, F f) const;
 
 ### 制約
 
-- `build` を 1 回以上呼んでいて、最後に `build` を呼んでから `add_edge` を呼んでいない
 - $0 \leq u < n$
 - $0 \leq v < n$
-- 頂点 `u` と頂点 `v` が直近の `build` で訪問されており、同じ連結成分に属する
+- 頂点 `u` と頂点 `v` がこれまでの `build` で訪問されており、同じ連結成分に属する
 - `f` は `f(int, int)` または `f(int, int, bool)` の形で呼び出し可能
 
 ### 計算量
 
 - $O(\log n)$
-
-## size
-
-```cpp
-int HeavyLightDecomposition::size() const;
-```
-
-頂点数 $n$ を返します。
-
-### 計算量
-
-- $O(1)$
 
 ## 使用例
 
@@ -264,17 +245,17 @@ int main() {
   hld.build(0);
 
   std::vector<long long> a = {10, 20, 30, 40, 50};
-  library3372::FenwickTree<long long> ft(n);
+  library3372::FenwickTree<long long> fw(n);
   for (int v = 0; v < n; ++v) {
-    ft.add(hld.idx(v), a[v]);
+    fw.add(hld.id(v), a[v]);
   }
 
   long long path_sum = 0;
-  hld.path_vertex(3, 2, [&](int l, int r) { path_sum += ft.sum(l, r); });
+  hld.path_vertex(3, 2, [&](int l, int r) { path_sum += fw.sum(l, r); });
   std::cout << path_sum << "\n";  // 100
 
   auto [sl, sr] = hld.subtree(1);
-  std::cout << ft.sum(sl, sr) << "\n";  // 110
+  std::cout << fw.sum(sl, sr) << "\n";  // 110
   return 0;
 }
 ```

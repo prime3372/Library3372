@@ -36,6 +36,16 @@
       "name": "forest_large",
       "generator": "forest.cpp",
       "args": ["500000", "500000"]
+    },
+    {
+      "name": "forest_rooted_small",
+      "generator": "forest.cpp",
+      "args": ["1000", "2000", "1"]
+    },
+    {
+      "name": "forest_rooted_large",
+      "generator": "forest.cpp",
+      "args": ["500000", "500000", "1"]
     }
   ]
 }

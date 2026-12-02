@@ -17,23 +17,34 @@
 
 namespace library3372 {
 
-// Heavy-Light Decomposition via XOR-based leaf peeling
+// Heavy-Light Decomposition via XOR-based leaf peeling and incremental BFS
 // https://en.wikipedia.org/wiki/Heavy_path_decomposition
 // https://cp-algorithms.com/graph/hld.html
 class HeavyLightDecomposition {
  public:
   HeavyLightDecomposition() = default;
 
-  explicit HeavyLightDecomposition(int n) : n_(n) { assert(n >= 0); }
+  explicit HeavyLightDecomposition(int n) : n_(n) {
+    assert(n >= 0);
+    if (n == 0) return;
+    id_.assign(n, -1);
+    out_.assign(n, 0);
+    head_.assign(n, -1);
+    parent_.assign(n, -1);
+    vertex_.reserve(n);
+    adj_head_.assign(n, -1);
+    heavy_.assign(n, -1);
+    next_pos_.resize(n);
+  }
 
   int add_edge(int u, int v) {
     assert(0 <= u && u < n_);
     assert(0 <= v && v < n_);
     assert(u != v);
     assert((int)edges_.size() < n_ - 1);
+    assert(id_[u] == -1 && id_[v] == -1);
     int id = (int)edges_.size();
     edges_.emplace_back(u, v);
-    built_ = false;
     return id;
   }
 
@@ -44,11 +55,11 @@ class HeavyLightDecomposition {
     build_impl(root);
   }
 
-  int idx(int v) const {
+  int id(int v) const {
     assert(built_);
     assert(0 <= v && v < n_);
-    assert(idx_[v] != -1);
-    return idx_[v];
+    assert(id_[v] != -1);
+    return id_[v];
   }
 
   int vertex(int i) const {
@@ -57,40 +68,40 @@ class HeavyLightDecomposition {
     return vertex_[i];
   }
 
-  int edge_idx(int i) const {
+  int edge_id(int i) const {
     assert(built_);
     assert(0 <= i && i < (int)edges_.size());
     auto [u, v] = edges_[i];
-    assert(idx_[u] != -1 && idx_[v] != -1);
-    return std::max(idx_[u], idx_[v]);
+    assert(id_[u] != -1 && id_[v] != -1);
+    return std::max(id_[u], id_[v]);
   }
 
   int parent(int v) const {
     assert(built_);
     assert(0 <= v && v < n_);
-    assert(idx_[v] != -1);
+    assert(id_[v] != -1);
     return parent_[v];
   }
 
   int head(int v) const {
     assert(built_);
     assert(0 <= v && v < n_);
-    assert(idx_[v] != -1);
+    assert(id_[v] != -1);
     return head_[v];
   }
 
   int head_parent(int v) const {
     assert(built_);
     assert(0 <= v && v < n_);
-    assert(idx_[v] != -1);
+    assert(id_[v] != -1);
     return parent_[head_[v]];
   }
 
   std::pair<int, int> subtree(int v) const {
     assert(built_);
     assert(0 <= v && v < n_);
-    assert(idx_[v] != -1);
-    return {idx_[v], out_[v]};
+    assert(id_[v] != -1);
+    return {id_[v], out_[v]};
   }
 
   template <typename F>
@@ -105,8 +116,6 @@ class HeavyLightDecomposition {
     path_impl<true>(u, v, f);
   }
 
-  int size() const { return n_; }
-
  private:
   template <typename F> static void emit(F& f, int l, int r, bool rev) {
     if constexpr (std::invocable<F&, int, int, bool>) {
@@ -116,21 +125,65 @@ class HeavyLightDecomposition {
     }
   }
 
+  int assign_node(int u, int id, int h, const int* heavy, int* next_pos) {
+    int sz = out_[u];
+    int hv = heavy[u];
+    id_[u] = id;
+    head_[u] = h;
+    vertex_[id] = u;
+    next_pos[u] = id + 1 + (hv != -1 ? out_[hv] : 0);
+    out_[u] = id + sz;
+    return sz;
+  }
+
+  void assign_child(int u, int p, const int* heavy, int* next_pos) {
+    if (u == heavy[p]) {
+      assign_node(u, id_[p] + 1, head_[p], heavy, next_pos);
+    } else {
+      next_pos[p] += assign_node(u, next_pos[p], u, heavy, next_pos);
+    }
+  }
+
   void build_impl(int single_root) {
     if (n_ == 0) {
-      idx_.clear();
-      out_.clear();
-      head_.clear();
-      parent_.clear();
-      vertex_.clear();
       built_ = true;
       return;
     }
+    if (single_root != -1) assert(id_[single_root] == -1);
+    if ((int)vertex_.size() == n_) return;
 
-    idx_.assign(n_, -1);
+    if (!built_ && (single_root == -1 || (int)edges_.size() == n_ - 1)) {
+      build_peel(single_root);
+      return;
+    }
+    built_ = true;
+
+    int m = (int)edges_.size();
+    if (synced_edges_ < m) {
+      adj_next_.resize(2 * m);
+      for (int i = synced_edges_; i < m; ++i) {
+        auto [u, v] = edges_[i];
+        adj_next_[2 * i] = adj_head_[u];
+        adj_head_[u] = 2 * i;
+        adj_next_[2 * i + 1] = adj_head_[v];
+        adj_head_[v] = 2 * i + 1;
+      }
+      synced_edges_ = m;
+    }
+
+    std::vector<int> order;
+    if (single_root != -1) {
+      decompose_incremental(single_root, order);
+    } else {
+      while (scan_pos_ < n_ && (int)vertex_.size() < n_) {
+        if (id_[scan_pos_] == -1) decompose_incremental(scan_pos_, order);
+        ++scan_pos_;
+      }
+    }
+  }
+
+  void build_peel(int single_root) {
     out_.assign(n_, 1);
-    head_.assign(n_, -1);
-    parent_.assign(n_, -1);
 
     std::vector<int> deg(n_, 0);
     std::vector<int> xor_adj(n_, 0);
@@ -142,7 +195,6 @@ class HeavyLightDecomposition {
     }
     if (single_root != -1) deg[single_root] = -1;
 
-    std::vector<int> heavy(n_, -1);
     std::vector<int> order;
     order.reserve(n_);
     for (int i = 0; i < n_; ++i) {
@@ -154,77 +206,97 @@ class HeavyLightDecomposition {
         order.push_back(u);
         int sz_u = out_[u];
         out_[p] += sz_u;
-        if (heavy[p] == -1 || sz_u > out_[heavy[p]]) heavy[p] = u;
+        if (heavy_[p] == -1 || sz_u > out_[heavy_[p]]) heavy_[p] = u;
         xor_adj[p] ^= u;
         --deg[p];
         u = p;
       }
     }
 
-    std::vector<int>& next_pos = deg;
-    auto init_node = [&](int u, int id, int h) {
-      int sz = out_[u];
-      int hv = heavy[u];
-      idx_[u] = id;
-      head_[u] = h;
-      vertex_[id] = u;
-      next_pos[u] = id + 1 + (hv != -1 ? out_[hv] : 0);
-      out_[u] = id + sz;
-      return sz;
-    };
-
+    vertex_.resize(n_);
+    int* hv_ptr = heavy_.data();
+    int* np_ptr = deg.data();
     if (single_root != -1) {
-      vertex_.resize(out_[single_root]);
-      init_node(single_root, 0, single_root);
+      assign_node(single_root, 0, single_root, hv_ptr, np_ptr);
     } else {
-      vertex_.resize(n_);
       int timer = 0;
       for (int r = 0; r < n_; ++r) {
-        if (parent_[r] == -1) timer += init_node(r, timer, r);
+        if (parent_[r] == -1) {
+          timer += assign_node(r, timer, r, hv_ptr, np_ptr);
+        }
+      }
+    }
+    for (int i = (int)order.size() - 1; i >= 0; --i) {
+      int u = order[i];
+      assign_child(u, parent_[u], hv_ptr, np_ptr);
+    }
+    built_ = true;
+  }
+
+  void decompose_incremental(int root, std::vector<int>& order) {
+    order.clear();
+    order.push_back(root);
+    out_[root] = 1;
+    parent_[root] = -1;
+    for (int i = 0; i < (int)order.size(); ++i) {
+      int u = order[i];
+      int p = parent_[u];
+      for (int e = adj_head_[u]; e != -1; e = adj_next_[e]) {
+        int v = edges_[e >> 1].first ^ edges_[e >> 1].second ^ u;
+        if (v == p) continue;
+        parent_[v] = u;
+        out_[v] = 1;
+        order.push_back(v);
       }
     }
 
-    for (int i = (int)order.size() - 1; i >= 0; --i) {
+    int comp_sz = (int)order.size();
+    for (int i = comp_sz - 1; i >= 1; --i) {
       int u = order[i];
       int p = parent_[u];
-      if (single_root != -1 && idx_[p] == -1) continue;
-      if (u == heavy[p]) {
-        init_node(u, idx_[p] + 1, head_[p]);
-      } else {
-        next_pos[p] += init_node(u, next_pos[p], u);
-      }
+      out_[p] += out_[u];
+      if (heavy_[p] == -1 || out_[u] > out_[heavy_[p]]) heavy_[p] = u;
     }
-    built_ = true;
+
+    int base = (int)vertex_.size();
+    vertex_.resize(base + comp_sz);
+    int* hv_ptr = heavy_.data();
+    int* np_ptr = next_pos_.data();
+    assign_node(root, base, root, hv_ptr, np_ptr);
+    for (int i = 1; i < comp_sz; ++i) {
+      int u = order[i];
+      assign_child(u, parent_[u], hv_ptr, np_ptr);
+    }
   }
 
   template <bool is_edge, typename F> void path_impl(int u, int v, F& f) const {
     assert(built_);
     assert(0 <= u && u < n_);
     assert(0 <= v && v < n_);
-    assert(idx_[u] != -1 && idx_[v] != -1);
+    assert(id_[u] != -1 && id_[v] != -1);
     if constexpr (std::is_pointer_v<F>) assert(f != nullptr);
 
     std::array<std::pair<int, int>, 32> down;
     int down_cnt = 0;
     while (head_[u] != head_[v]) {
-      if (idx_[head_[u]] > idx_[head_[v]]) {
-        emit(f, idx_[head_[u]], idx_[u] + 1, true);
+      if (id_[head_[u]] > id_[head_[v]]) {
+        emit(f, id_[head_[u]], id_[u] + 1, true);
         u = parent_[head_[u]];
         assert(u != -1);
       } else {
-        down[down_cnt++] = {idx_[head_[v]], idx_[v] + 1};
+        down[down_cnt++] = {id_[head_[v]], id_[v] + 1};
         v = parent_[head_[v]];
         assert(v != -1);
       }
     }
 
-    if (idx_[u] <= idx_[v]) {
-      int l = idx_[u] + (is_edge ? 1 : 0);
-      int r = idx_[v] + 1;
+    if (id_[u] <= id_[v]) {
+      int l = id_[u] + (is_edge ? 1 : 0);
+      int r = id_[v] + 1;
       if (l < r) emit(f, l, r, false);
     } else {
-      int l = idx_[v] + (is_edge ? 1 : 0);
-      int r = idx_[u] + 1;
+      int l = id_[v] + (is_edge ? 1 : 0);
+      int r = id_[u] + 1;
       if (l < r) emit(f, l, r, true);
     }
 
@@ -235,12 +307,18 @@ class HeavyLightDecomposition {
 
   int n_ = 0;
   bool built_ = false;
+  int synced_edges_ = 0;
+  int scan_pos_ = 0;
   std::vector<std::pair<int, int>> edges_;
-  std::vector<int> idx_;
+  std::vector<int> id_;
   std::vector<int> out_;
   std::vector<int> head_;
   std::vector<int> parent_;
   std::vector<int> vertex_;
+  std::vector<int> adj_head_;
+  std::vector<int> adj_next_;
+  std::vector<int> heavy_;
+  std::vector<int> next_pos_;
 };
 
 }  // namespace library3372

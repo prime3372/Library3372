@@ -112,7 +112,6 @@ struct NaiveGraph {
 void verify_structure(const HeavyLightDecomposition& hld, const NaiveGraph& ng,
                       const std::vector<int>& roots) {
   int n = ng.n;
-  assert(hld.size() == n);
 
   std::vector<int> expected_parent(n, -1);
   std::vector<int> expected_subsize(n, 0);
@@ -157,7 +156,7 @@ void verify_structure(const HeavyLightDecomposition& hld, const NaiveGraph& ng,
   int built_size = (int)visited_verts.size();
   std::vector<signed char> seen_idx(built_size, 0);
   for (int v : visited_verts) {
-    int id = hld.idx(v);
+    int id = hld.id(v);
     assert(0 <= id && id < built_size);
     assert(seen_idx[id] == 0);
     seen_idx[id] = 1;
@@ -168,8 +167,8 @@ void verify_structure(const HeavyLightDecomposition& hld, const NaiveGraph& ng,
     assert(0 <= h && h < n);
     assert(hld.head(h) == h);
     assert(hld.head_parent(v) == expected_parent[h]);
-    assert(hld.idx(h) <= id);
-    for (int k = hld.idx(h); k < id; ++k) {
+    assert(hld.id(h) <= id);
+    for (int k = hld.id(h); k < id; ++k) {
       assert(hld.head(hld.vertex(k)) == h);
     }
 
@@ -185,7 +184,7 @@ void verify_structure(const HeavyLightDecomposition& hld, const NaiveGraph& ng,
     for (int k = sl + 1; k < sr; ++k) got_edge_indices.insert(k);
     std::set<int> exp_edge_indices;
     for (int eid : expected_sub_es[v]) {
-      exp_edge_indices.insert(hld.edge_idx(eid));
+      exp_edge_indices.insert(hld.edge_id(eid));
     }
     assert(got_edge_indices == exp_edge_indices);
   }
@@ -208,7 +207,7 @@ void verify_structure(const HeavyLightDecomposition& hld, const NaiveGraph& ng,
     if (max_child_sz > 0) {
       assert(heavy_cnt == 1);
       assert(expected_subsize[heavy_child] == max_child_sz);
-      assert(hld.idx(heavy_child) == hld.idx(v) + 1);
+      assert(hld.id(heavy_child) == hld.id(v) + 1);
     } else {
       assert(heavy_cnt == 0);
     }
@@ -224,7 +223,7 @@ void verify_all_paths(const HeavyLightDecomposition& hld, const NaiveGraph& ng,
       std::vector<int> got_vs;
       int seg_cnt = 0;
       hld.path_vertex(u, v, [&](int l, int r, bool rev) {
-        assert(0 <= l && l < r && r <= hld.size());
+        assert(0 <= l && l < r && r <= ng.n);
         ++seg_cnt;
         if (rev) {
           for (int i = r - 1; i >= l; --i) got_vs.push_back(hld.vertex(i));
@@ -237,7 +236,7 @@ void verify_all_paths(const HeavyLightDecomposition& hld, const NaiveGraph& ng,
 
       std::vector<int> got_vs_2arg;
       hld.path_vertex(u, v, [&](int l, int r) {
-        assert(0 <= l && l < r && r <= hld.size());
+        assert(0 <= l && l < r && r <= ng.n);
         for (int i = l; i < r; ++i) got_vs_2arg.push_back(hld.vertex(i));
       });
       std::vector<int> sorted_exp = exp_vs;
@@ -247,7 +246,7 @@ void verify_all_paths(const HeavyLightDecomposition& hld, const NaiveGraph& ng,
 
       std::vector<int> got_edge_idxs;
       hld.path_edge(u, v, [&](int l, int r, bool rev) {
-        assert(0 <= l && l < r && r <= hld.size());
+        assert(0 <= l && l < r && r <= ng.n);
         if (rev) {
           for (int i = r - 1; i >= l; --i) got_edge_idxs.push_back(i);
         } else {
@@ -256,12 +255,12 @@ void verify_all_paths(const HeavyLightDecomposition& hld, const NaiveGraph& ng,
       });
       std::vector<int> exp_edge_idxs;
       exp_edge_idxs.reserve(exp_es.size());
-      for (int eid : exp_es) exp_edge_idxs.push_back(hld.edge_idx(eid));
+      for (int eid : exp_es) exp_edge_idxs.push_back(hld.edge_id(eid));
       assert(got_edge_idxs == exp_edge_idxs);
 
       std::vector<int> got_edge_idxs_2arg;
       hld.path_edge(u, v, [&](int l, int r) {
-        assert(0 <= l && l < r && r <= hld.size());
+        assert(0 <= l && l < r && r <= ng.n);
         for (int i = l; i < r; ++i) got_edge_idxs_2arg.push_back(i);
       });
       std::sort(got_edge_idxs_2arg.begin(), got_edge_idxs_2arg.end());
@@ -310,25 +309,20 @@ void fn_ptr_3arg(int l, int r, bool rev) { g_sum += (rev ? -1 : 1) * (r - l); }
 void test_empty_and_single() {
   {
     HeavyLightDecomposition hld_def;
-    assert(hld_def.size() == 0);
     hld_def.build();
-    assert(hld_def.size() == 0);
 
     HeavyLightDecomposition hld0(0);
-    assert(hld0.size() == 0);
     hld0.build();
-    assert(hld0.size() == 0);
   }
 
   for (bool use_root : {false, true}) {
     HeavyLightDecomposition hld(1);
-    assert(hld.size() == 1);
     if (use_root) {
       hld.build(0);
     } else {
       hld.build();
     }
-    assert(hld.idx(0) == 0);
+    assert(hld.id(0) == 0);
     assert(hld.vertex(0) == 0);
     assert(hld.parent(0) == -1);
     assert(hld.head(0) == 0);
@@ -380,7 +374,7 @@ void test_callables_and_copy_move() {
   copy3 = copy2 = copy1;
 
   for (int v = 0; v < 5; ++v) {
-    assert(copy3.idx(v) == hld.idx(v));
+    assert(copy3.id(v) == hld.id(v));
     assert(copy3.parent(v) == hld.parent(v));
     assert(copy3.head(v) == hld.head(v));
     assert(copy3.head_parent(v) == hld.head_parent(v));
@@ -393,9 +387,9 @@ void test_callables_and_copy_move() {
   // Reassign moved-from objects
   copy1 = hld;
   moved1 = std::move(copy2);
-  assert(copy1.idx(4) == hld.idx(4));
-  assert(moved1.idx(4) == hld.idx(4));
-  assert(moved2.idx(4) == hld.idx(4));
+  assert(copy1.id(4) == hld.id(4));
+  assert(moved1.id(4) == hld.id(4));
+  assert(moved2.id(4) == hld.id(4));
 }
 
 void test_random_trees_and_forests() {
@@ -432,17 +426,34 @@ void test_random_trees_and_forests() {
       ++added;
     }
 
+    HeavyLightDecomposition hld_inc = hld;
+
     hld.build();
     verify_structure(hld, ng, actual_forest_roots(hld, ng));
     for (const auto& comp : components_of(ng)) {
       verify_all_paths(hld, ng, comp);
     }
+    // Calling build() again when fully built is a no-op
+    hld.build();
+    verify_structure(hld, ng, actual_forest_roots(hld, ng));
 
-    // Re-root to a random vertex
-    int root = (int)(rng() % n);
-    hld.build(root);
-    verify_structure(hld, ng, {root});
-    verify_all_paths(hld, ng, ng.component_of(root));
+    // Incremental build(root) across components with unique indices in [0, n)
+    auto comps = components_of(ng);
+    std::vector<int> chosen_roots;
+    int expected_built = 0;
+    for (const auto& comp : comps) {
+      int r = comp[(int)(rng() % comp.size())];
+      hld_inc.build(r);
+      chosen_roots.push_back(r);
+      expected_built += (int)comp.size();
+      for (int i = 0; i < expected_built; ++i) {
+        assert(hld_inc.id(hld_inc.vertex(i)) == i);
+      }
+    }
+    verify_structure(hld_inc, ng, chosen_roots);
+    for (const auto& comp : comps) {
+      verify_all_paths(hld_inc, ng, comp);
+    }
   }
 }
 
@@ -452,29 +463,45 @@ void test_incremental_build_and_queries() {
   HeavyLightDecomposition hld(n);
   NaiveGraph ng(n);
 
-  for (int i = 1; i < 20; ++i) {
+  for (int i = 1; i < 15; ++i) {
     int p = (int)(rng() % i);
+    hld.add_edge(p, i);
+    ng.add_edge(p, i);
+  }
+  for (int i = 16; i < 30; ++i) {
+    int p = 15 + (int)(rng() % (i - 15));
     hld.add_edge(p, i);
     ng.add_edge(p, i);
   }
   hld.build(5);
   verify_structure(hld, ng, {5});
 
-  for (int i = 20; i < n; ++i) {
-    int p = (int)(rng() % i);
+  // Adding edges between unvisited vertices after build(5) is allowed
+  for (int i = 31; i < n; ++i) {
+    int p = 30 + (int)(rng() % (i - 30));
     hld.add_edge(p, i);
     ng.add_edge(p, i);
   }
+  verify_structure(hld, ng, {5});
+
+  hld.build(20);
+  verify_structure(hld, ng, {5, 20});
+
   hld.build();
-  verify_structure(hld, ng, actual_forest_roots(hld, ng));
+  int root3 = -1;
+  for (int v = 30; v < n; ++v) {
+    if (hld.parent(v) == -1) root3 = v;
+  }
+  assert(root3 != -1);
+  verify_structure(hld, ng, {5, 20, root3});
 
   // Non-commutative path query & subtree query integration
   std::vector<Affine> val_v(n);
-  std::vector<Affine> val_e(n - 1);
+  std::vector<Affine> val_e(ng.edges.size());
   for (int i = 0; i < n; ++i) {
     val_v[i] = {(unsigned int)(rng() | 1ULL), (unsigned int)rng()};
   }
-  for (int i = 0; i < n - 1; ++i) {
+  for (int i = 0; i < (int)ng.edges.size(); ++i) {
     val_e[i] = {(unsigned int)(rng() | 1ULL), (unsigned int)rng()};
   }
 
@@ -483,17 +510,19 @@ void test_incremental_build_and_queries() {
   FenwickTree<unsigned long long> ft_v(n);
   FenwickTree<unsigned long long> ft_e(n);
   for (int i = 0; i < n; ++i) {
-    seg_v.set(hld.idx(i), {val_v[i], val_v[i]});
-    ft_v.add(hld.idx(i), val_v[i].b);
+    seg_v.set(hld.id(i), {val_v[i], val_v[i]});
+    ft_v.add(hld.id(i), val_v[i].b);
   }
-  for (int eid = 0; eid < n - 1; ++eid) {
-    seg_e.set(hld.edge_idx(eid), {val_e[eid], val_e[eid]});
-    ft_e.add(hld.edge_idx(eid), val_e[eid].b);
+  for (int eid = 0; eid < (int)ng.edges.size(); ++eid) {
+    seg_e.set(hld.edge_id(eid), {val_e[eid], val_e[eid]});
+    ft_e.add(hld.edge_id(eid), val_e[eid].b);
   }
 
+  auto comps = components_of(ng);
   for (int q = 0; q < 200; ++q) {
-    int u = (int)(rng() % n);
-    int v = (int)(rng() % n);
+    const auto& comp = comps[(int)(rng() % comps.size())];
+    int u = comp[(int)(rng() % comp.size())];
+    int v = comp[(int)(rng() % comp.size())];
     auto [pvs, pes] = ng.path_between(u, v);
 
     Affine exp_v = e_affine();
@@ -543,7 +572,7 @@ void test_deep_line_and_star() {
     for (int i = 0; i + 1 < n; ++i) hld.add_edge(i, i + 1);
     hld.build(0);
     for (int i = 0; i < n; ++i) {
-      assert(hld.idx(i) == i);
+      assert(hld.id(i) == i);
       assert(hld.vertex(i) == i);
       assert(hld.head(i) == 0);
       assert(hld.head_parent(i) == -1);
@@ -562,7 +591,7 @@ void test_deep_line_and_star() {
     HeavyLightDecomposition hld(n);
     for (int i = 1; i < n; ++i) hld.add_edge(0, i);
     hld.build(0);
-    assert(hld.idx(0) == 0);
+    assert(hld.id(0) == 0);
     assert((hld.subtree(0) == std::pair<int, int>{0, n}));
 
     int seg_cnt = 0;
@@ -573,6 +602,27 @@ void test_deep_line_and_star() {
     });
     assert(total_len == 3);
     assert(seg_cnt <= 3);
+  }
+
+  // Many small components built one-by-one via build(root)
+  {
+    int n = 40000;
+    HeavyLightDecomposition hld(n);
+    for (int i = 0; i < 20000; i += 2) {
+      hld.add_edge(i, i + 1);
+    }
+    for (int i = 0; i < 20000; i += 2) {
+      hld.build(i);
+    }
+    for (int i = 20000; i < n; i += 2) {
+      hld.add_edge(i, i + 1);
+      hld.build(i + 1);
+    }
+    for (int i = 0; i < n; ++i) {
+      assert(hld.vertex(hld.id(i)) == i);
+    }
+    assert(hld.id(20000) == 20001);
+    assert(hld.id(20001) == 20000);
   }
 }
 

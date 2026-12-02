@@ -88,17 +88,23 @@ int main() {
   double build_sec = timer.elapsed();
 
   timer.reset();
-  std::vector<BiAffine> seg_v_init(n);
-  std::vector<BiAffine> seg_e_init(n, e_bi());
-  std::vector<unsigned long long> ft_v_init(n);
-  std::vector<unsigned long long> ft_e_init(n, 0ULL);
-  for (int v = 0; v < n; ++v) {
-    int p = hld.idx(v);
-    seg_v_init[p] = {init_v[v], init_v[v]};
-    ft_v_init[p] = init_v[v].b;
+  int built_cnt = (root == -1) ? n : hld.subtree(root).second;
+  std::vector<signed char> in_comp(n, (root == -1) ? 1 : 0);
+  if (root != -1) {
+    for (int i = 0; i < built_cnt; ++i) in_comp[hld.vertex(i)] = 1;
+  }
+  std::vector<BiAffine> seg_v_init(built_cnt);
+  std::vector<BiAffine> seg_e_init(built_cnt, e_bi());
+  std::vector<unsigned long long> ft_v_init(built_cnt);
+  std::vector<unsigned long long> ft_e_init(built_cnt, 0ULL);
+  for (int i = 0; i < built_cnt; ++i) {
+    int v = hld.vertex(i);
+    seg_v_init[i] = {init_v[v], init_v[v]};
+    ft_v_init[i] = init_v[v].b;
   }
   for (int e = 0; e < m; ++e) {
-    int p = hld.edge_idx(e);
+    if (in_comp[edges[e].first] == 0) continue;
+    int p = hld.edge_id(e);
     seg_e_init[p] = {init_e[e], init_e[e]};
     ft_e_init[p] = init_e[e].b;
   }
@@ -112,13 +118,13 @@ int main() {
   unsigned long long ans_hash = 0;
   for (const Query& qry : queries) {
     if (qry.type == 0) {
-      int p = hld.idx(qry.a);
+      int p = hld.id(qry.a);
       Affine fn{qry.c, qry.d};
       seg_v.set(p, {fn, fn});
       unsigned long long cur_b = ft_v.sum(p, p + 1);
       ft_v.add(p, (unsigned long long)qry.d - cur_b);
     } else if (qry.type == 1) {
-      int p = hld.edge_idx(qry.a);
+      int p = hld.edge_id(qry.a);
       Affine fn{qry.c, qry.d};
       seg_e.set(p, {fn, fn});
       unsigned long long cur_b = ft_e.sum(p, p + 1);
