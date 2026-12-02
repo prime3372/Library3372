@@ -7,7 +7,6 @@
 #ifndef LIBRARY3372_LIBRARY3372_GRAPH_DIJKSTRA_HPP_
 #define LIBRARY3372_LIBRARY3372_GRAPH_DIJKSTRA_HPP_
 
-#include <bit>
 #include <cassert>
 #include <concepts>
 #include <functional>
@@ -16,7 +15,9 @@
 #include <utility>
 #include <vector>
 
+#include "library3372/internal/data_structure/radix_heap.hpp"
 #include "library3372/internal/type_traits/is_integer.hpp"
+#include "library3372/internal/type_traits/to_unsigned.hpp"
 
 namespace library3372 {
 
@@ -121,11 +122,6 @@ class Dijkstra {
     bool operator>(const HeapNode& rhs) const { return dist > rhs.dist; }
   };
 
-  struct RadixNode {
-    unsigned long long d;
-    int v;
-  };
-
   void build_csr() {
     start_.assign(n_ + 1, 0);
     max_cost_ = 0;
@@ -161,9 +157,13 @@ class Dijkstra {
       run_zero_one_bfs(sources, num_sources, target, dist, prev);
     } else if (should_use_dial()) {
       run_dial(sources, num_sources, target, dist, prev);
-    } else if (should_use_radix_heap()) {
-      run_radix_heap(sources, num_sources, target, dist, prev);
     } else {
+      if constexpr (sizeof(Cost) <= 8) {
+        if (should_use_radix_heap()) {
+          run_radix_heap(sources, num_sources, target, dist, prev);
+          return {std::move(dist), std::move(prev)};
+        }
+      }
       run_heap(sources, num_sources, target, dist, prev);
     }
     return {std::move(dist), std::move(prev)};
@@ -178,14 +178,10 @@ class Dijkstra {
   }
 
   bool should_use_radix_heap() const {
-    if constexpr (sizeof(Cost) > 8) {
-      return false;
-    } else {
-      if (n_ == 0) return false;
-      unsigned long long m = (unsigned long long)elist_.size();
-      return m >= (unsigned long long)n_ * 3ULL ||
-             (unsigned long long)max_cost_ <= 65536ULL;
-    }
+    if (n_ == 0) return false;
+    unsigned long long m = (unsigned long long)elist_.size();
+    return m >= (unsigned long long)n_ * 3ULL ||
+           (unsigned long long)max_cost_ <= 65536ULL;
   }
 
   void run_zero_one_bfs(const int* sources, int num_sources, int target,
@@ -286,78 +282,27 @@ class Dijkstra {
 
   void run_radix_heap(const int* sources, int num_sources, int target,
                       std::vector<Cost>& dist, std::vector<int>& prev) const {
+    using UCost = internal::to_unsigned_t<Cost>;
     const int* start = start_.data();
     const Edge* elist = elist_.data();
     Cost* dist_ptr = dist.data();
     int* prev_ptr = prev.data();
 
-    std::vector<RadixNode> buckets[65];
-    unsigned long long non_empty = 0;
-    unsigned long long last = 0;
-    long long pushes = 0;
-    long long prune_threshold = (long long)n_ * 2;
-
-    auto push = [&](unsigned long long d, int v) {
-      ++pushes;
-      int b = std::bit_width(d ^ last);
-      buckets[b].push_back({d, v});
-      if (b > 0) non_empty |= (1ULL << (b - 1));
-    };
-
+    internal::RadixHeap<UCost, int> heap((long long)n_ * 2);
     for (int i = 0; i < num_sources; ++i) {
       int s = sources[i];
       if (dist_ptr[s] != 0) {
         dist_ptr[s] = 0;
-        push(0, s);
+        heap.push(0, s);
       }
     }
 
-    while (true) {
-      if (buckets[0].empty()) {
-        if (non_empty == 0) break;
-        int b = std::countr_zero(non_empty) + 1;
-        non_empty &= ~(1ULL << (b - 1));
-        std::vector<RadixNode>& vec = buckets[b];
-        if (pushes > prune_threshold) {
-          int write = 0;
-          unsigned long long mn = ~0ULL;
-          for (int i = 0; i < (int)vec.size(); ++i) {
-            RadixNode x = vec[i];
-            if (x.d == (unsigned long long)dist_ptr[x.v]) {
-              vec[write++] = x;
-              if (x.d < mn) mn = x.d;
-            }
-          }
-          vec.resize(write);
-          if (write > 0) {
-            last = mn;
-            for (const RadixNode& x : vec) {
-              int nb = std::bit_width(x.d ^ last);
-              buckets[nb].push_back(x);
-              if (nb > 0) non_empty |= (1ULL << (nb - 1));
-            }
-          }
-        } else {
-          unsigned long long mn = vec[0].d;
-          for (int i = 1; i < (int)vec.size(); ++i) {
-            if (vec[i].d < mn) mn = vec[i].d;
-          }
-          last = mn;
-          for (const RadixNode& x : vec) {
-            int nb = std::bit_width(x.d ^ last);
-            buckets[nb].push_back(x);
-            if (nb > 0) non_empty |= (1ULL << (nb - 1));
-          }
-        }
-        vec.clear();
-        continue;
-      }
-
-      RadixNode top = buckets[0].back();
-      buckets[0].pop_back();
-      Cost d = (Cost)top.d;
-      int u = top.v;
-      if (d != dist_ptr[u]) continue;
+    auto is_valid = [dist_ptr](UCost d, int v) {
+      return d == (UCost)dist_ptr[v];
+    };
+    while (auto top = heap.pop(is_valid)) {
+      Cost d = (Cost)top->key;
+      int u = top->val;
       if (u == target) return;
       Cost rem_inf = (Cost)(inf - d);
       for (int i = start[u], end = start[u + 1]; i < end; ++i) {
@@ -367,7 +312,7 @@ class Dijkstra {
           if (nd < dist_ptr[e.to]) {
             dist_ptr[e.to] = nd;
             prev_ptr[e.to] = u;
-            push((unsigned long long)nd, e.to);
+            heap.push((UCost)nd, e.to);
           }
         }
       }
