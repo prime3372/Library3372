@@ -19,7 +19,7 @@ namespace library3372 {
 // Weighted disjoint-set data structure with path compression and union by size
 // https://en.wikipedia.org/wiki/Disjoint-set_data_structure
 template <typename T>
-  requires internal::AbelianGroup<T>
+  requires internal::ExactAbelianGroup<T>
 class WeightedUnionFind {
  public:
   struct UniteResult {
@@ -46,11 +46,11 @@ class WeightedUnionFind {
     int rx = find_internal(x);
     int ry = find_internal(y);
     if (rx == ry) {
-      bool ok =
-          (Adapter::sub_val(diff_weight_[y], diff_weight_[x]) == (Storage)w);
+      bool ok = (Adapter::sub_val(diff_weight_[y], diff_weight_[x]) ==
+                 Adapter::to_storage(w));
       return {ok, std::nullopt};
     }
-    Storage d = Adapter::add_val((Storage)w, diff_weight_[x]);
+    Storage d = Adapter::add_val(Adapter::to_storage(w), diff_weight_[x]);
     Adapter::sub_assign(d, diff_weight_[y]);
     if (parent_or_size_[rx] > parent_or_size_[ry]) {
       std::swap(rx, ry);
@@ -75,7 +75,8 @@ class WeightedUnionFind {
     int rx = find_internal(x);
     int ry = find_internal(y);
     assert(rx == ry);
-    return (T)Adapter::sub_val(diff_weight_[y], diff_weight_[x]);
+    return Adapter::from_storage(
+        Adapter::sub_val(diff_weight_[y], diff_weight_[x]));
   }
 
   int size(int x) {

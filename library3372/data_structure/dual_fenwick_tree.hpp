@@ -33,7 +33,7 @@ class DualFenwickTree {
     data_.resize(n_ + 1);
     Storage prev{};
     for (int i = 0; i < n_; ++i) {
-      Storage cur = (Storage)a[i];
+      Storage cur = Adapter::to_storage(a[i]);
       data_[i + 1] = Adapter::sub_val(cur, prev);
       prev = std::move(cur);
     }
@@ -51,7 +51,7 @@ class DualFenwickTree {
   void add(int l, int r, const T& x) {
     assert(0 <= l && l <= r && r <= n_);
     if (l == r) return;
-    Storage sx = (Storage)x;
+    Storage sx = Adapter::to_storage(x);
     int i = l + 1;
     if (r == n_) {
       for (; i <= n_; i += i & -i) {
@@ -76,12 +76,13 @@ class DualFenwickTree {
 
   void set(int p, const T& x) {
     assert(0 <= p && p < n_);
-    add(p, (T)Adapter::sub_val((Storage)x, get_storage(p)));
+    add(p, Adapter::from_storage(
+               Adapter::sub_val(Adapter::to_storage(x), get_storage(p))));
   }
 
   T get(int p) const {
     assert(0 <= p && p < n_);
-    return (T)get_storage(p);
+    return Adapter::from_storage(get_storage(p));
   }
 
   int size() const { return n_; }

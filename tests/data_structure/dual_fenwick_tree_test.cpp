@@ -6,11 +6,14 @@
 
 #include "library3372/data_structure/dual_fenwick_tree.hpp"
 
+#include <array>
 #include <cassert>
+#include <climits>
 #include <cmath>
 #include <concepts>
 #include <limits>
 #include <random>
+#include <tuple>
 #include <type_traits>
 #include <utility>
 #include <vector>
@@ -24,46 +27,50 @@ using library3372::DualFenwickTree;
 using library3372::DynamicModInt;
 using library3372::StaticModInt;
 
-struct Vec2 {
+struct CustomGroup {
   long long x = 0;
   long long y = 0;
 
-  Vec2& operator+=(const Vec2& rhs) {
+  CustomGroup& operator+=(const CustomGroup& rhs) {
     x += rhs.x;
     y += rhs.y;
     return *this;
   }
 
-  Vec2& operator-=(const Vec2& rhs) {
+  CustomGroup& operator-=(const CustomGroup& rhs) {
     x -= rhs.x;
     y -= rhs.y;
     return *this;
   }
 
-  friend bool operator==(const Vec2&, const Vec2&) = default;
-};
-
-struct MissingSub {
-  MissingSub& operator+=(const MissingSub&) { return *this; }
-};
-
-struct NoDefaultGroup {
-  explicit NoDefaultGroup(int) {}
-  NoDefaultGroup& operator+=(const NoDefaultGroup&) { return *this; }
-  NoDefaultGroup& operator-=(const NoDefaultGroup&) { return *this; }
+  friend bool operator==(const CustomGroup&, const CustomGroup&) = default;
 };
 
 template <typename T>
 concept CanInstantiate = requires { typename DualFenwickTree<T>; };
 
 static_assert(CanInstantiate<int>);
-static_assert(CanInstantiate<Vec2>);
+static_assert(CanInstantiate<char>);
+static_assert(CanInstantiate<double>);
+static_assert(CanInstantiate<__float128>);
+static_assert(CanInstantiate<StaticModInt<998244353>>);
+static_assert(CanInstantiate<DynamicModInt<2>>);
+static_assert(CanInstantiate<std::pair<int, long long>>);
+static_assert(CanInstantiate<std::tuple<int, double, StaticModInt<998244353>>>);
+static_assert(CanInstantiate<std::array<long long, 3>>);
+static_assert(CanInstantiate<std::pair<std::array<signed char, 2>,
+                                       std::tuple<int, DynamicModInt<2>>>>);
+static_assert(CanInstantiate<std::tuple<>>);
+static_assert(CanInstantiate<std::array<int, 0>>);
 static_assert(!CanInstantiate<bool>);
 static_assert(!CanInstantiate<const int>);
 static_assert(!CanInstantiate<volatile int>);
 static_assert(!CanInstantiate<int&>);
-static_assert(!CanInstantiate<MissingSub>);
-static_assert(!CanInstantiate<NoDefaultGroup>);
+static_assert(!CanInstantiate<CustomGroup>);
+static_assert(!CanInstantiate<std::pair<int, bool>>);
+static_assert(!CanInstantiate<std::tuple<int, CustomGroup>>);
+static_assert(!CanInstantiate<std::array<bool, 2>>);
+static_assert(!CanInstantiate<std::array<const int, 2>>);
 
 template <typename T> T wrap_add(T a, T b) {
   if constexpr (std::same_as<T, __int128>) {
@@ -164,7 +171,7 @@ template <typename T> void test_float_type() {
   assert(std::fabs((double)(fw.get(2) - (T)-0.5)) < 1e-6);
 }
 
-void test_modint_and_custom_struct(std::mt19937_64& rng) {
+void test_modint_and_tuple_like(std::mt19937_64& rng) {
   using Mint = StaticModInt<998244353>;
   {
     int n = 25;
@@ -205,18 +212,52 @@ void test_modint_and_custom_struct(std::mt19937_64& rng) {
   }
 
   {
+    using P = std::pair<long long, Mint>;
     int n = 20;
-    std::vector<Vec2> a(n);
+    std::vector<P> a(n);
     for (int i = 0; i < n; ++i) {
-      a[i] = Vec2{(long long)(rng() % 1000), (long long)(rng() % 1000)};
+      a[i] = P{(long long)(rng() % 1000), Mint(rng())};
     }
-    DualFenwickTree<Vec2> fw(a);
-    Vec2 d{123, -456};
+    DualFenwickTree<P> fw(a);
+    P d{123, Mint(456)};
     fw.add(2, 17, d);
     for (int i = 2; i < 17; ++i) {
-      a[i] += d;
+      a[i].first += d.first;
+      a[i].second += d.second;
     }
+    fw.set(5, P{-9, Mint(77)});
+    a[5] = P{-9, Mint(77)};
     verify_state(fw, a);
+  }
+
+  {
+    using Arr = std::array<int, 2>;
+    using Tup = std::tuple<signed char, Arr, DMint>;
+    std::vector<Tup> a = {
+        {(signed char)100, Arr{INT_MAX, -3}, DMint(10)},
+        {(signed char)50, Arr{1, 2}, DMint(20)},
+        {(signed char)-10, Arr{5, 6}, DMint(30)},
+        {(signed char)0, Arr{0, 0}, DMint(0)},
+    };
+    DualFenwickTree<Tup> fw(a);
+    fw.add(0, 3, Tup{(signed char)100, Arr{INT_MAX, 4}, DMint(1000000000)});
+    fw.set(1, Tup{(signed char)-5, Arr{7, 8}, DMint(42)});
+    assert(fw.get(0) ==
+           (Tup{(signed char)(unsigned char)200,
+                Arr{(int)((unsigned int)INT_MAX + (unsigned int)INT_MAX), 1},
+                DMint(3)}));
+    assert(fw.get(1) == (Tup{(signed char)-5, Arr{7, 8}, DMint(42)}));
+    assert(fw.get(2) ==
+           (Tup{(signed char)90, Arr{(int)(5U + (unsigned int)INT_MAX), 10},
+                DMint(23)}));
+
+    DualFenwickTree<std::tuple<>> fw_empty_tup(3);
+    fw_empty_tup.add(0, 2, std::tuple<>{});
+    assert(fw_empty_tup.get(1) == std::tuple<>{});
+
+    DualFenwickTree<std::array<int, 0>> fw_empty_arr(3);
+    fw_empty_arr.add(0, 2, std::array<int, 0>{});
+    assert(fw_empty_arr.get(1) == (std::array<int, 0>{}));
   }
 }
 
@@ -276,7 +317,7 @@ int main() {
   test_float_type<double>();
   test_float_type<long double>();
   test_float_type<__float128>();
-  test_modint_and_custom_struct(rng);
+  test_modint_and_tuple_like(rng);
   test_random_large(rng);
 
   return 0;

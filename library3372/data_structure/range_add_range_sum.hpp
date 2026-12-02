@@ -20,7 +20,7 @@ namespace library3372 {
 // Range-add and range-sum query data structure using two Fenwick trees
 // https://cp-algorithms.com/data_structures/fenwick.html#3-range-update-and-range-query
 template <typename T>
-  requires internal::IntScalableAbelianGroup<T>
+  requires internal::AbelianGroup<T>
 class RangeAddRangeSum {
  public:
   RangeAddRangeSum() = default;
@@ -35,7 +35,7 @@ class RangeAddRangeSum {
     data_.resize(n_ + 1);
     Storage prev{};
     for (int i = 0; i < n_; ++i) {
-      Storage cur = (Storage)a[i];
+      Storage cur = Adapter::to_storage(a[i]);
       Storage diff = Adapter::sub_val(cur, prev);
       data_[i + 1].d0 = diff;
       data_[i + 1].d1 = Adapter::mul_int(i, diff);
@@ -58,7 +58,7 @@ class RangeAddRangeSum {
   void add(int l, int r, const T& x) {
     assert(0 <= l && l <= r && r <= n_);
     if (l == r) return;
-    Storage sx = (Storage)x;
+    Storage sx = Adapter::to_storage(x);
     Storage x1_l = Adapter::mul_int(l, sx);
     int i = l + 1;
     if (r == n_) {
@@ -94,18 +94,20 @@ class RangeAddRangeSum {
 
   void set(int p, const T& x) {
     assert(0 <= p && p < n_);
-    add(p, (T)Adapter::sub_val((Storage)x, get_storage(p)));
+    add(p, Adapter::from_storage(
+               Adapter::sub_val(Adapter::to_storage(x), get_storage(p))));
   }
 
   T get(int p) const {
     assert(0 <= p && p < n_);
-    return (T)get_storage(p);
+    return Adapter::from_storage(get_storage(p));
   }
 
   T sum(int l, int r) const {
     assert(0 <= l && l <= r && r <= n_);
     if (l == r) return T{};
-    return (T)Adapter::sub_val(prefix_sum(r), prefix_sum(l));
+    return Adapter::from_storage(
+        Adapter::sub_val(prefix_sum(r), prefix_sum(l)));
   }
 
   int max_right(int l, const T& x) const
@@ -124,7 +126,8 @@ class RangeAddRangeSum {
         Storage next_s1 = Adapter::add_val(s1, data_[r + d].d1);
         Storage next_pref =
             Adapter::sub_val(Adapter::mul_int(r + d, next_s0), next_s1);
-        if (r + d <= l || (T)Adapter::sub_val(next_pref, base) <= x) {
+        if (r + d <= l ||
+            Adapter::from_storage(Adapter::sub_val(next_pref, base)) <= x) {
           r += d;
           s0 = std::move(next_s0);
           s1 = std::move(next_s1);
@@ -141,7 +144,7 @@ class RangeAddRangeSum {
     assert(T{} <= x);
     if (r == 0) return 0;
     Storage s_r = prefix_sum(r);
-    if ((T)s_r <= x) return 0;
+    if (Adapter::from_storage(s_r) <= x) return 0;
     Storage s0{};
     Storage s1{};
     int l = 0;
@@ -151,7 +154,7 @@ class RangeAddRangeSum {
         Storage next_s1 = Adapter::add_val(s1, data_[l + d].d1);
         Storage next_pref =
             Adapter::sub_val(Adapter::mul_int(l + d, next_s0), next_s1);
-        if (!((T)Adapter::sub_val(s_r, next_pref) <= x)) {
+        if (!(Adapter::from_storage(Adapter::sub_val(s_r, next_pref)) <= x)) {
           l += d;
           s0 = std::move(next_s0);
           s1 = std::move(next_s1);

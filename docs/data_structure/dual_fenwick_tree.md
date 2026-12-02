@@ -13,8 +13,15 @@ class DualFenwickTree;
 
 ### 制約
 
-- `T` は `bool` を除く cv 修飾のないオブジェクト型
-- `T{}` によって加法の単位元が得られ、`+=` および `-=` によって可換群をなす
+- `T` は以下のいずれかの型である
+  - `bool` を除く cv 修飾のない算術型
+  - cv 修飾のない `StaticModInt` または `DynamicModInt`
+  - この制約を再帰的に満たす型を要素とする `std::pair`、`std::tuple`、`std::array`
+
+### 補足
+
+- `std::pair`、`std::tuple`、`std::array` は入れ子にできます。たとえば `std::pair<int, std::pair<int, int>>` も指定できます。
+- `std::pair`、`std::tuple`、`std::array` を指定した場合、加算は各要素ごとに行われます。
 
 ## コンストラクタ
 
@@ -25,7 +32,7 @@ DualFenwickTree::DualFenwickTree(const std::vector<T>& a);  // (3)
 ```
 
 - (1): 長さ $0$ の数列で初期化します。
-- (2): 長さ $n$ の数列をすべて単位元 `T{}` で初期化します。
+- (2): 長さ $n$ の数列をすべて `T{}` で初期化します。
 - (3): 配列 `a` を初期値として長さ $n$ の数列を構築します。
 
 ### 制約

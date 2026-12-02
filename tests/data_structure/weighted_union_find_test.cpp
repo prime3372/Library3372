@@ -7,11 +7,12 @@
 #include "library3372/data_structure/weighted_union_find.hpp"
 
 #include <algorithm>
+#include <array>
 #include <cassert>
 #include <climits>
-#include <cmath>
 #include <optional>
 #include <random>
+#include <tuple>
 #include <type_traits>
 #include <utility>
 #include <vector>
@@ -25,45 +26,56 @@ using library3372::DynamicModInt;
 using library3372::StaticModInt;
 using library3372::WeightedUnionFind;
 
-struct Vec2 {
+struct CustomGroup {
   long long x = 0;
   long long y = 0;
 
-  Vec2& operator+=(const Vec2& rhs) {
+  CustomGroup& operator+=(const CustomGroup& rhs) {
     x += rhs.x;
     y += rhs.y;
     return *this;
   }
 
-  Vec2& operator-=(const Vec2& rhs) {
+  CustomGroup& operator-=(const CustomGroup& rhs) {
     x -= rhs.x;
     y -= rhs.y;
     return *this;
   }
 
-  friend bool operator==(const Vec2&, const Vec2&) = default;
-};
-
-struct MissingSub {
-  MissingSub& operator+=(const MissingSub&) { return *this; }
-};
-
-struct NoDefaultGroup {
-  explicit NoDefaultGroup(int) {}
-  NoDefaultGroup& operator+=(const NoDefaultGroup&) { return *this; }
-  NoDefaultGroup& operator-=(const NoDefaultGroup&) { return *this; }
+  friend bool operator==(const CustomGroup&, const CustomGroup&) = default;
 };
 
 template <typename T>
 concept CanInstantiateWuf = requires { typename WeightedUnionFind<T>; };
 
 static_assert(CanInstantiateWuf<int>);
-static_assert(CanInstantiateWuf<Vec2>);
+static_assert(CanInstantiateWuf<char>);
+static_assert(CanInstantiateWuf<__int128>);
+static_assert(CanInstantiateWuf<StaticModInt<998244353>>);
+static_assert(CanInstantiateWuf<DynamicModInt<0>>);
+static_assert(CanInstantiateWuf<std::pair<int, long long>>);
+static_assert(CanInstantiateWuf<std::tuple<int, StaticModInt<998244353>>>);
+static_assert(CanInstantiateWuf<std::array<long long, 3>>);
+static_assert(CanInstantiateWuf<std::pair<std::array<signed char, 2>,
+                                          std::tuple<int, DynamicModInt<0>>>>);
+static_assert(CanInstantiateWuf<std::tuple<>>);
+static_assert(CanInstantiateWuf<std::array<int, 0>>);
 static_assert(!CanInstantiateWuf<bool>);
+static_assert(!CanInstantiateWuf<float>);
+static_assert(!CanInstantiateWuf<double>);
+static_assert(!CanInstantiateWuf<long double>);
+static_assert(!CanInstantiateWuf<__float128>);
 static_assert(!CanInstantiateWuf<const int>);
+static_assert(!CanInstantiateWuf<volatile int>);
 static_assert(!CanInstantiateWuf<int&>);
-static_assert(!CanInstantiateWuf<MissingSub>);
-static_assert(!CanInstantiateWuf<NoDefaultGroup>);
+static_assert(!CanInstantiateWuf<CustomGroup>);
+static_assert(!CanInstantiateWuf<std::pair<int, bool>>);
+static_assert(!CanInstantiateWuf<std::pair<int, double>>);
+static_assert(!CanInstantiateWuf<std::tuple<float>>);
+static_assert(!CanInstantiateWuf<std::array<double, 2>>);
+static_assert(!CanInstantiateWuf<std::tuple<int, CustomGroup>>);
+static_assert(!CanInstantiateWuf<std::array<bool, 2>>);
+static_assert(!CanInstantiateWuf<std::array<const int, 2>>);
 
 template <typename T> class NaiveWeightedUnionFind {
  public:
@@ -279,23 +291,7 @@ void test_integer_type(std::mt19937_64& rng, int n, int ops) {
   assert_all_queries_match(uf, naive, n);
 }
 
-template <typename T> void test_float_type() {
-  WeightedUnionFind<T> uf(4);
-  auto r1 = uf.unite(0, 1, (T)1.5);
-  assert(r1.consistent && r1.merged.has_value());
-  auto r2 = uf.unite(2, 3, (T)0.25);
-  assert(r2.consistent && r2.merged.has_value());
-  auto r3 = uf.unite(1, 2, (T)-2.0);
-  assert(r3.consistent && r3.merged.has_value());
-  assert(std::fabs((double)(uf.diff(0, 3) - (T)-0.25)) < 1e-6);
-  assert(std::fabs((double)(uf.diff(3, 0) - (T)0.25)) < 1e-6);
-  auto r4 = uf.unite(0, 3, (T)-0.25);
-  assert(r4.consistent && !r4.merged.has_value());
-  auto r5 = uf.unite(0, 3, (T)0.5);
-  assert(!r5.consistent && !r5.merged.has_value());
-}
-
-void test_modint_and_custom_struct(std::mt19937_64& rng) {
+void test_modint_and_tuple_like(std::mt19937_64& rng) {
   {
     using Mint = StaticModInt<998244353>;
     int n = 30;
@@ -329,20 +325,53 @@ void test_modint_and_custom_struct(std::mt19937_64& rng) {
     assert(!uf.unite(0, 2, 4).consistent);
   }
   {
+    using P = std::pair<long long, StaticModInt<998244353>>;
     int n = 25;
-    WeightedUnionFind<Vec2> uf(n);
-    NaiveWeightedUnionFind<Vec2> naive(n);
+    WeightedUnionFind<P> uf(n);
     std::uniform_int_distribution<int> vdist(0, n - 1);
     std::uniform_int_distribution<long long> wdist(-1000, 1000);
+    WeightedUnionFind<long long> uf_x(n);
+    WeightedUnionFind<StaticModInt<998244353>> uf_y(n);
     for (int step = 0; step < 100; ++step) {
       int u = vdist(rng);
       int v = vdist(rng);
-      Vec2 w = (naive.same(u, v) && step % 2 == 0)
-                   ? naive.diff(u, v)
-                   : Vec2{wdist(rng), wdist(rng)};
-      assert_unite_result_eq<Vec2>(uf.unite(u, v, w), naive.unite(u, v, w));
+      long long wx = wdist(rng);
+      StaticModInt<998244353> wy(wdist(rng));
+      if (uf_x.same(u, v) && step % 2 == 0) {
+        wx = uf_x.diff(u, v);
+        wy = uf_y.diff(u, v);
+      }
+      auto res = uf.unite(u, v, P{wx, wy});
+      auto res_x = uf_x.unite(u, v, wx);
+      auto res_y = uf_y.unite(u, v, wy);
+      assert(res.consistent == (res_x.consistent && res_y.consistent));
+      if (res.consistent && uf.same(u, v)) {
+        assert(uf.diff(u, v) == (P{uf_x.diff(u, v), uf_y.diff(u, v)}));
+      }
     }
-    assert_all_queries_match(uf, naive, n);
+  }
+  {
+    using Arr = std::array<int, 2>;
+    using Tup = std::tuple<signed char, Arr, DynamicModInt<0>>;
+    WeightedUnionFind<Tup> uf(4);
+    assert(uf.unite(0, 1, Tup{(signed char)100, Arr{INT_MAX, 5}, 1000000000})
+               .consistent);
+    assert(
+        uf.unite(1, 2, Tup{(signed char)100, Arr{INT_MAX, -8}, 10}).consistent);
+    Tup expected02{
+        (signed char)(unsigned char)200,
+        Arr{(int)((unsigned int)INT_MAX + (unsigned int)INT_MAX), -3}, 3};
+    assert(uf.diff(0, 2) == expected02);
+    assert(uf.unite(0, 2, expected02).consistent);
+    assert(!uf.unite(0, 2, Tup{(signed char)0, Arr{0, 0}, 3}).consistent);
+
+    WeightedUnionFind<std::tuple<>> uf_empty_tup(3);
+    assert(uf_empty_tup.unite(0, 1, std::tuple<>{}).consistent);
+    assert(uf_empty_tup.diff(0, 1) == std::tuple<>{});
+
+    WeightedUnionFind<std::array<int, 0>> uf_empty_arr(3);
+    assert(uf_empty_arr.unite(0, 1, std::array<int, 0>{}).consistent);
+    assert(uf_empty_arr.diff(0, 1) == (std::array<int, 0>{}));
   }
 }
 
@@ -413,12 +442,7 @@ int main() {
   test_integer_type<__int128>(rng, 30, 120);
   test_integer_type<unsigned __int128>(rng, 30, 120);
 
-  test_float_type<float>();
-  test_float_type<double>();
-  test_float_type<long double>();
-  test_float_type<__float128>();
-
-  test_modint_and_custom_struct(rng);
+  test_modint_and_tuple_like(rng);
 
   for (int n : {1, 2, 5, 15, 50, 150}) {
     for (int trial = 0; trial < 4; ++trial) {

@@ -34,7 +34,7 @@ class FenwickTree {
     if (n_ == 0) return;
     data_.resize(n_ + 1);
     for (int i = 0; i < n_; ++i) {
-      data_[i + 1] = (Storage)a[i];
+      data_[i + 1] = Adapter::to_storage(a[i]);
     }
     for (int i = 1; i <= n_; ++i) {
       int j = i + (i & -i);
@@ -44,17 +44,17 @@ class FenwickTree {
 
   void add(int p, const T& x) {
     assert(0 <= p && p < n_);
-    add_storage(p, (Storage)x);
+    add_storage(p, Adapter::to_storage(x));
   }
 
   void set(int p, const T& x) {
     assert(0 <= p && p < n_);
-    add_storage(p, Adapter::sub_val((Storage)x, get_storage(p)));
+    add_storage(p, Adapter::sub_val(Adapter::to_storage(x), get_storage(p)));
   }
 
   T get(int p) const {
     assert(0 <= p && p < n_);
-    return (T)get_storage(p);
+    return Adapter::from_storage(get_storage(p));
   }
 
   T sum(int l, int r) const {
@@ -68,7 +68,7 @@ class FenwickTree {
       Adapter::sub_assign(s, data_[l]);
       l -= l & -l;
     }
-    return (T)s;
+    return Adapter::from_storage(s);
   }
 
   int max_right(int l, const T& x) const
@@ -83,7 +83,8 @@ class FenwickTree {
     for (int d = 1 << (std::bit_width((unsigned int)n_) - 1); d > 0; d >>= 1) {
       if (r + d <= n_) {
         Storage next_s = Adapter::add_val(s, data_[r + d]);
-        if (r + d <= l || (T)Adapter::sub_val(next_s, base) <= x) {
+        if (r + d <= l ||
+            Adapter::from_storage(Adapter::sub_val(next_s, base)) <= x) {
           r += d;
           s = std::move(next_s);
         }
@@ -99,13 +100,13 @@ class FenwickTree {
     assert(T{} <= x);
     if (r == 0) return 0;
     Storage s_r = prefix_sum(r);
-    if ((T)s_r <= x) return 0;
+    if (Adapter::from_storage(s_r) <= x) return 0;
     Storage s{};
     int l = 0;
     for (int d = 1 << (std::bit_width((unsigned int)r) - 1); d > 0; d >>= 1) {
       if (l + d < r) {
         Storage next_s = Adapter::add_val(s, data_[l + d]);
-        if (!((T)Adapter::sub_val(s_r, next_s) <= x)) {
+        if (!(Adapter::from_storage(Adapter::sub_val(s_r, next_s)) <= x)) {
           l += d;
           s = std::move(next_s);
         }
