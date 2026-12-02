@@ -1,0 +1,41 @@
+{
+  "runs": 5,
+  "timeout_sec": 10.0,
+  "cases": [
+    {
+      "name": "random_small",
+      "generator": "random_tree.cpp",
+      "args": ["1000", "2000"]
+    },
+    {
+      "name": "random_large",
+      "generator": "random_tree.cpp",
+      "args": ["500000", "500000"]
+    },
+    {
+      "name": "binary_small",
+      "generator": "binary_tree.cpp",
+      "args": ["1000", "2000"]
+    },
+    {
+      "name": "binary_large",
+      "generator": "binary_tree.cpp",
+      "args": ["500000", "500000"]
+    },
+    {
+      "name": "line_large",
+      "generator": "line.cpp",
+      "args": ["500000", "500000"]
+    },
+    {
+      "name": "forest_small",
+      "generator": "forest.cpp",
+      "args": ["1000", "2000"]
+    },
+    {
+      "name": "forest_large",
+      "generator": "forest.cpp",
+      "args": ["500000", "500000"]
+    }
+  ]
+}
