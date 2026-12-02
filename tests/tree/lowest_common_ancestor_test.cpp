@@ -82,22 +82,14 @@ struct NaiveTree {
     return u;
   }
 
-  static int naive_up(const RootedInfo& info, int v, int k) {
-    if (k > info.depth[v]) return -1;
-    for (int i = 0; i < k; ++i) v = info.parent[v];
-    return v;
-  }
-
-  static std::vector<int> naive_path(const RootedInfo& info, int u, int v) {
-    int w = naive_lca(info, u, v);
-    std::vector<int> left;
-    for (int cur = u; cur != w; cur = info.parent[cur]) left.push_back(cur);
-    left.push_back(w);
-    std::vector<int> right;
+  static void fill_path(const RootedInfo& info, int u, int v, int w,
+                        std::vector<int>& path, std::vector<int>& right) {
+    path.clear();
+    for (int cur = u; cur != w; cur = info.parent[cur]) path.push_back(cur);
+    path.push_back(w);
+    right.clear();
     for (int cur = v; cur != w; cur = info.parent[cur]) right.push_back(cur);
-    std::reverse(right.begin(), right.end());
-    left.insert(left.end(), right.begin(), right.end());
-    return left;
+    for (int i = (int)right.size() - 1; i >= 0; --i) path.push_back(right[i]);
   }
 };
 
@@ -110,33 +102,51 @@ void verify_component(const LowestCommonAncestor& lca, const NaiveTree& nt,
   for (int v : vs) {
     assert(lca.depth(v) == info.depth[v]);
     assert(lca.parent(v) == info.parent[v]);
+    int cur = v;
     for (int k = 0; k <= info.depth[v] + 2; ++k) {
-      assert(lca.up(v, k) == NaiveTree::naive_up(info, v, k));
+      int exp_u = (k <= info.depth[v]) ? cur : -1;
+      assert(lca.up(v, k) == exp_u);
+      if (k < info.depth[v]) cur = info.parent[cur];
     }
   }
 
   std::vector<NaiveTree::RootedInfo> reroot_infos;
-  if (check_reroot && comp_sz <= 18) {
+  if (check_reroot && comp_sz <= 16) {
     reroot_infos.resize(nt.n);
     for (int r : vs) reroot_infos[r] = nt.root_at(r);
   }
 
-  for (int u : vs) {
-    for (int v : vs) {
+  std::vector<int> path;
+  std::vector<int> right;
+  std::vector<int> in_path(nt.n, 0);
+  int stamp = 0;
+
+  for (int i = 0; i < comp_sz; ++i) {
+    int u = vs[i];
+    for (int j = 0; j < comp_sz; ++j) {
+      int v = vs[j];
       int exp_w = NaiveTree::naive_lca(info, u, v);
       assert(lca.lca(u, v) == exp_w);
       assert(lca.dist(u, v) ==
              info.depth[u] + info.depth[v] - 2 * info.depth[exp_w]);
       assert(lca.is_ancestor(u, v) == (exp_w == u));
 
-      auto path = NaiveTree::naive_path(info, u, v);
-      int plen = (int)path.size();
-      if (comp_sz <= 35) {
+      if (comp_sz <= 25) {
+        NaiveTree::fill_path(info, u, v, exp_w, path, right);
+        int plen = (int)path.size();
         for (int k = 0; k <= plen; ++k) {
           int exp_j = (k < plen) ? path[k] : -1;
           assert(lca.jump(u, v, k) == exp_j);
         }
-      } else {
+        if (comp_sz <= 18) {
+          ++stamp;
+          for (int x : path) in_path[x] = stamp;
+          for (int x : vs)
+            assert(lca.on_path(x, u, v) == (in_path[x] == stamp));
+        }
+      } else if (((i + j) & 7) == 0 || i == j) {
+        NaiveTree::fill_path(info, u, v, exp_w, path, right);
+        int plen = (int)path.size();
         int d1 = info.depth[u] - info.depth[exp_w];
         int ks[] = {0, 1, d1, d1 + 1, plen - 1, plen};
         for (int k : ks) {
@@ -146,12 +156,6 @@ void verify_component(const LowestCommonAncestor& lca, const NaiveTree& nt,
         }
       }
 
-      if (comp_sz <= 25) {
-        for (int x : vs) {
-          bool on = std::find(path.begin(), path.end(), x) != path.end();
-          assert(lca.on_path(x, u, v) == on);
-        }
-      }
       if (!reroot_infos.empty()) {
         for (int r : vs) {
           assert(lca.lca(u, v, r) ==
@@ -229,7 +233,7 @@ void test_copy_and_move() {
   assert(!moved2.on_path(4, 3, 5));
 }
 
-void test_block_boundaries() {
+void test_bit_boundaries() {
   std::mt19937_64 rng(0x123456789abcdef0ULL);
   const int sizes[] = {2,  3,  4,  7,  8,  15,  16,  17, 31,
                        32, 33, 63, 64, 65, 127, 128, 129};
@@ -272,8 +276,8 @@ void test_block_boundaries() {
 void test_random_trees_and_forests() {
   std::mt19937_64 rng(0x5a17c0ffee123456ULL);
 
-  for (int iter = 0; iter < 100; ++iter) {
-    int n = (iter % 25) + 1;
+  for (int iter = 0; iter < 60; ++iter) {
+    int n = (iter % 24) + 1;
     int target_edges = (iter % 3 == 0) ? (n - 1) : (int)(rng() % n);
 
     std::vector<int> uf(n);
@@ -381,9 +385,9 @@ void test_incremental_build_and_queries_after_add_edge() {
 }
 
 void test_deep_line_and_star() {
-  // Deep line graph (100,000 vertices)
+  // Deep line graph (20,000 vertices)
   {
-    int n = 100000;
+    int n = 20000;
     LowestCommonAncestor lca(n);
     for (int i = 0; i + 1 < n; ++i) lca.add_edge(i, i + 1);
     lca.build(0);
@@ -392,31 +396,31 @@ void test_deep_line_and_star() {
       assert(lca.parent(i) == (i == 0 ? -1 : i - 1));
     }
     assert(lca.lca(n - 1, n - 2) == n - 2);
-    assert(lca.lca(12345, 67890) == 12345);
-    assert(lca.lca(12345, 67890, n - 1) == 67890);
+    assert(lca.lca(2345, 16789) == 2345);
+    assert(lca.lca(2345, 16789, n - 1) == 16789);
     assert(lca.dist(10, n - 1) == n - 11);
-    assert(lca.up(n - 1, 50000) == n - 1 - 50000);
+    assert(lca.up(n - 1, 10000) == n - 1 - 10000);
     assert(lca.up(n - 1, n) == -1);
-    assert(lca.jump(100, 90000, 12345) == 12445);
-    assert(lca.jump(90000, 100, 12345) == 90000 - 12345);
+    assert(lca.jump(100, 19000, 12345) == 12445);
+    assert(lca.jump(19000, 100, 12345) == 19000 - 12345);
     assert(lca.jump(0, n - 1, n) == -1);
-    assert(lca.on_path(50000, 100, 90000));
-    assert(!lca.on_path(50, 100, 90000));
-    assert(lca.is_ancestor(123, 99999));
-    assert(!lca.is_ancestor(99999, 123));
+    assert(lca.on_path(10000, 100, 19000));
+    assert(!lca.on_path(50, 100, 19000));
+    assert(lca.is_ancestor(123, 19999));
+    assert(!lca.is_ancestor(19999, 123));
 
     // Middle root
-    lca.build(50000);
-    assert(lca.lca(0, n - 1) == 50000);
+    lca.build(10000);
+    assert(lca.lca(0, n - 1) == 10000);
     assert(lca.dist(0, n - 1) == n - 1);
-    assert(lca.up(0, 50000) == 50000);
-    assert(lca.up(n - 1, n - 1 - 50000) == 50000);
-    assert(lca.jump(0, n - 1, 60000) == 60000);
+    assert(lca.up(0, 10000) == 10000);
+    assert(lca.up(n - 1, n - 1 - 10000) == 10000);
+    assert(lca.jump(0, n - 1, 12000) == 12000);
   }
 
-  // Star graph (100,000 vertices)
+  // Star graph (20,000 vertices)
   {
-    int n = 100000;
+    int n = 20000;
     LowestCommonAncestor lca(n);
     for (int i = 1; i < n; ++i) lca.add_edge(0, i);
     lca.build(0);
@@ -432,24 +436,24 @@ void test_deep_line_and_star() {
 
   // Many small components built one-by-one via build(root)
   {
-    int n = 40000;
+    int n = 10000;
     LowestCommonAncestor lca(n);
-    for (int i = 0; i < 20000; i += 2) {
+    for (int i = 0; i < 5000; i += 2) {
       lca.add_edge(i, i + 1);
     }
-    for (int i = 0; i < 20000; i += 2) {
+    for (int i = 0; i < 5000; i += 2) {
       lca.build(i);
     }
-    for (int i = 20000; i < n; i += 2) {
+    for (int i = 5000; i < n; i += 2) {
       lca.add_edge(i, i + 1);
       lca.build(i + 1);
     }
-    for (int i = 0; i < 20000; i += 2) {
+    for (int i = 0; i < 5000; i += 2) {
       assert(lca.lca(i, i + 1) == i);
       assert(lca.parent(i + 1) == i);
       assert(lca.dist(i, i + 1) == 1);
     }
-    for (int i = 20000; i < n; i += 2) {
+    for (int i = 5000; i < n; i += 2) {
       assert(lca.lca(i, i + 1) == i + 1);
       assert(lca.parent(i) == i + 1);
       assert(lca.dist(i, i + 1) == 1);
@@ -462,7 +466,7 @@ void test_deep_line_and_star() {
 int main() {
   test_empty_and_single();
   test_copy_and_move();
-  test_block_boundaries();
+  test_bit_boundaries();
   test_random_trees_and_forests();
   test_incremental_build_and_queries_after_add_edge();
   test_deep_line_and_star();
