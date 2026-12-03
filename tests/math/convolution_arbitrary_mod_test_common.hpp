@@ -265,8 +265,9 @@ inline void run_convolution_arbitrary_mod_static_tests() {
 
   std::mt19937_64 rng(0x13572468abcdef01ULL);
 
-  const int sizes[] = {1,  2,  3,  7,  8,   15,  16,  31,  32,  59,  60,
-                       61, 63, 64, 65, 127, 128, 129, 256, 257, 513, 1024};
+  const int sizes[] = {1,   2,   3,   7,   8,   15,  16,  31,
+                       32,  59,  60,  61,  63,  64,  65,  127,
+                       128, 129, 180, 181, 256, 257, 513, 1024};
   for (int n : sizes) {
     for (int k : sizes) {
       if ((n > 200 && k > 200) && (n != k)) continue;
@@ -335,9 +336,13 @@ inline void run_convolution_arbitrary_mod_dynamic_and_int_tests() {
                                                         {1, 70},
                                                         {60, 60},
                                                         {61, 61},
+                                                        {120, 120},
+                                                        {121, 121},
                                                         {129, 130},
                                                         {256, 257},
-                                                        {8200, 61}}) {
+                                                        {8200, 61},
+                                                        {8200, 120},
+                                                        {8200, 121}}) {
       std::vector<long long> a(n), b(k);
       for (int i = 0; i < n; ++i) {
         a[i] = (long long)rng();

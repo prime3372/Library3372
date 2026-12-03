@@ -49,8 +49,9 @@ inline void test_convolution_ll_empty_and_small() {
 
 inline void test_convolution_ll_random_and_boundary(std::mt19937_64& rng) {
   const std::pair<int, int> sizes[] = {
-      {1, 1},     {1, 80},    {60, 60},   {60, 150},  {61, 61},    {64, 65},
-      {128, 129}, {256, 257}, {400, 450}, {8200, 61}, {16400, 61},
+      {1, 1},     {1, 80},     {60, 60},    {60, 150},   {61, 61},   {64, 65},
+      {120, 120}, {120, 200},  {121, 121},  {128, 129},  {256, 257}, {400, 450},
+      {8200, 61}, {16400, 61}, {8200, 120}, {8200, 121},
   };
   std::uniform_int_distribution<long long> dist(-100000000LL, 100000000LL);
   for (auto [n, k] : sizes) {
