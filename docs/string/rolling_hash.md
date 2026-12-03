@@ -1,0 +1,134 @@
+# Rolling Hash
+
+長さ $n$ の列に対する連続部分列のハッシュ値を構築 $O(n)$ クエリあたり $O(1)$ で求めます。また、2 つの連続部分列の最長共通接頭辞の長さを $O(\log n)$ で求められます。
+
+## hash
+
+```cpp
+static unsigned long long RollingHash::hash(std::string_view s);      // (1)
+
+template <typename T>
+static unsigned long long RollingHash::hash(const std::vector<T>& s); // (2)
+```
+
+列 `s` 全体のハッシュ値を返します。戻り値は $0$ 以上 $2^{61} - 1$ 未満の整数であり、`s` が空のときは $0$ を返します。
+
+### 制約
+
+- (2): `T` は整数型
+
+### 計算量
+
+- 文字列の長さを $k$ として時間 $O(k)$ 空間 $O(1)$
+
+### 補足
+
+- 異なる要素型であっても、数学的な整数値が等しい列からは同じハッシュ値が得られます。
+- 生成されるハッシュ値は実行ごとに異なります。
+- `std::string_view` や `std::vector<char>` の各文字は `unsigned char` に変換されます。
+- $\mathrm{mod} = 2^{61} - 1$ として、長さがそれぞれ $L_1, L_2$ である異なる 2 つの列のハッシュ値が一致する確率は $O(\max(L_1, L_2) / \mathrm{mod})$ です。
+
+## コンストラクタ
+
+```cpp
+RollingHash::RollingHash();                        // (1)
+RollingHash::RollingHash(std::string_view s);      // (2)
+
+template <typename T>
+RollingHash::RollingHash(const std::vector<T>& s); // (3)
+```
+
+- (1): 長さ $0$ の列として初期化します。
+- (2), (3): 列 $s$ の前処理を行い初期化します。
+
+### 制約
+
+- $n < 2^{30}$
+- (3): `T` は整数型
+
+### 計算量
+
+- (1): $O(1)$
+- (2), (3): $O(n)$
+
+### 補足
+
+- 2 回目以降の構築では、これまでに構築した列の最大長以下の長さに対して定数倍が 1.5 ～ 2 倍軽くなります。
+
+## size
+
+```cpp
+int RollingHash::size() const;
+```
+
+列の長さ $n$ を返します。
+
+### 計算量
+
+- $O(1)$
+
+## get
+
+```cpp
+unsigned long long RollingHash::get(int l, int r) const;
+```
+
+部分列 `s[l..r)` のハッシュ値を返します。`hash` と同じハッシュ値が得られます。
+
+### 制約
+
+- $0 \leq l \leq r \leq n$
+
+### 計算量
+
+- $O(1)$
+
+## lcp
+
+```cpp
+int RollingHash::lcp(int l1, int r1, int l2, int r2) const;  // (1)
+int RollingHash::lcp(const RollingHash& other, int l1, int r1, int l2,
+                     int r2) const;                          // (2)
+```
+
+- (1): `s[l1..r1)` と `s[l2..r2)` の最長共通接頭辞の長さを返します。
+- (2): 自身の部分列 `s[l1..r1)` と `other` の部分列 `other[l2..r2)` の最長共通接頭辞の長さを返します。
+
+### 制約
+
+- $0 \leq l_1 \leq r_1 \leq n$
+- (1): $0 \leq l_2 \leq r_2 \leq n$
+- (2): `other` の長さを $m$ として $0 \leq l_2 \leq r_2 \leq m$
+
+### 計算量
+
+- 返される共通接頭辞長の上限を $L$ として $O(\log L)$
+
+### 補足
+
+- $\mathrm{mod} = 2^{61} - 1$ として、ハッシュ衝突によって実際の共通接頭辞より長い値が返る確率は $O(L \log L / \mathrm{mod})$ です。
+
+## 使用例
+
+```cpp
+#include <iostream>
+#include <string>
+
+#include "library3372/string/rolling_hash.hpp"
+
+int main() {
+  std::string s = "abracadabra";
+  std::string t = "cadabraabra";
+  library3372::RollingHash rhs(s);
+  library3372::RollingHash rht(t);
+
+  std::cout << (rhs.get(0, 4) == rht.get(7, 11)) << "\n";  // 1
+  std::cout << (rhs.get(0, 4) == rht.get(0, 4)) << "\n";   // 0
+  std::cout << (rhs.get(4, 11) ==
+                library3372::RollingHash::hash("cadabra"))
+            << "\n";                                       // 1
+  std::cout << rhs.lcp(0, 11, 7, 11) << "\n";              // 4
+  std::cout << rhs.lcp(rht, 4, 11, 0, 7) << "\n";          // 7
+  return 0;
+}
+```
