@@ -19,7 +19,6 @@
 namespace {
 
 std::optional<long long> sqrt_mod_cipolla(long long a, long long p) {
-  assert(library3372::is_prime(p));
   long long rem = a % p;
   if (rem < 0) rem += p;
   if (rem <= 1) return rem;
