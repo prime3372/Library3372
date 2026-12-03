@@ -102,11 +102,11 @@ int RollingHash::lcp(const RollingHash& other, int l1, int r1, int l2,
 
 ### 計算量
 
-- 返される共通接頭辞長の上限を $L$ として $O(\log L)$
+- $L = \min(r_1 - l_1, r_2 - l_2)$ として $O(\log L)$
 
 ### 補足
 
-- $\mathrm{mod} = 2^{61} - 1$ として、ハッシュ衝突によって実際の共通接頭辞より長い値が返る確率は $O(L \log L / \mathrm{mod})$ です。
+- $L = \min(r_1 - l_1, r_2 - l_2),\mathrm{mod} = 2^{61} - 1$ として、ハッシュ衝突によって実際の共通接頭辞より長い値が返る確率は $O(L \log L / \mathrm{mod})$ です。
 
 ## 使用例
 
