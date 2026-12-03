@@ -14,7 +14,6 @@
 #include "library3372/internal/chrono/timer.hpp"
 #include "library3372/internal/hash/hash_combine.hpp"
 #include "library3372/internal/math/montgomery.hpp"
-#include "library3372/math/is_prime.hpp"
 
 namespace {
 
