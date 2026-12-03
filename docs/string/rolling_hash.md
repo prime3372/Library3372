@@ -19,7 +19,7 @@ static unsigned long long RollingHash::hash(const std::vector<T>& s); // (2)
 
 ### 計算量
 
-- 文字列の長さを $k$ として時間 $O(k)$ 空間 $O(1)$
+- `s` の長さを $k$ として時間 $O(k)$ 空間 $O(1)$
 
 ### 補足
 
