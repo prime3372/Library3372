@@ -37,7 +37,7 @@
 
 - 作業領域別のドキュメントは `.agents/docs/` にまとまっています。以下はその一覧です。
   - `project_specific_cpp_rules.md`: プロジェクト固有 C++ コーディング規約
-  - `standard_cpp_rules.md`: 標準的 C++ コーディング規約
+  - `standard_cpp_rules.md`: 標準 C++ コーディング規約
   - `api_design_policy.md`: 公開 API 設計方針
   - `api_documentation_rules.md`: API ドキュメント作成のルール
   - `test_guide.md`: ユニットテスト作成・実行の手引き
