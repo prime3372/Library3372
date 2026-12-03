@@ -61,6 +61,36 @@
       "name": "dial_long_scan",
       "generator": "adversarial.cpp",
       "args": ["30000", "2000000", "1"]
+    },
+    {
+      "name": "stale_pop_killer",
+      "generator": "stale_pop_killer.cpp",
+      "args": ["160000", "4", "200000"]
+    },
+    {
+      "name": "max_heap_killer",
+      "generator": "max_heap_killer.cpp",
+      "args": ["30"]
+    },
+    {
+      "name": "spfa_killer",
+      "generator": "spfa_killer.cpp",
+      "args": ["80000"]
+    },
+    {
+      "name": "large_dist_radix",
+      "generator": "corner_killer.cpp",
+      "args": ["450000", "1400000", "0"]
+    },
+    {
+      "name": "zero_one_corner",
+      "generator": "corner_killer.cpp",
+      "args": ["4000", "10000", "1"]
+    },
+    {
+      "name": "dial_corner",
+      "generator": "corner_killer.cpp",
+      "args": ["4000", "400000", "2"]
     }
   ]
 }
