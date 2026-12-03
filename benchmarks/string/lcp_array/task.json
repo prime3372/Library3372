@@ -18,6 +18,11 @@
       "args": ["1000000", "2"]
     },
     {
+      "name": "medium_sigma_large",
+      "generator": "random.cpp",
+      "args": ["1000000", "1000"]
+    },
+    {
       "name": "random_1e9_large",
       "generator": "random.cpp",
       "args": ["500000", "1000000000"]
@@ -36,6 +41,11 @@
       "name": "periodic_large",
       "generator": "periodic.cpp",
       "args": ["1000000", "7"]
+    },
+    {
+      "name": "all_equal_large",
+      "generator": "periodic.cpp",
+      "args": ["1000000", "1"]
     }
   ]
 }

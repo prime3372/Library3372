@@ -16,13 +16,15 @@ int main(int argc, char* argv[]) {
   assert(argc >= 3);
   int n = std::atoi(argv[1]);
   int q = std::atoi(argv[2]);
-  assert(n >= 1 && q >= 1);
+  int mid_root = argc >= 4 ? std::atoi(argv[3]) : 0;
+  assert(n >= 1 && q >= 1 && (mid_root == 0 || mid_root == 1));
 
   std::ios::sync_with_stdio(false);
   std::cin.tie(nullptr);
 
   std::mt19937_64 rng(0x94d049bb133111ebULL ^ ((unsigned long long)n << 32) ^
-                      (unsigned long long)q);
+                      ((unsigned long long)q << 4) ^
+                      (unsigned long long)mid_root);
 
   std::vector<int> perm(n);
   for (int i = 0; i < n; ++i) {
@@ -38,7 +40,7 @@ int main(int argc, char* argv[]) {
   }
   std::shuffle(edges.begin(), edges.end(), rng);
 
-  int root = perm[0];
+  int root = mid_root ? perm[n / 2] : perm[0];
   std::cout << n << " " << m << " " << q << " " << root << "\n";
   for (const auto& [u, v] : edges) {
     std::cout << u << " " << v << "\n";

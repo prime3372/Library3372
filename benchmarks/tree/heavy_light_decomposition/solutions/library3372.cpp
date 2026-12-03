@@ -125,14 +125,12 @@ int main() {
       int p = hld.id(qry.a);
       Affine fn{qry.c, qry.d};
       seg_v.set(p, {fn, fn});
-      unsigned long long cur_b = ft_v.sum(p, p + 1);
-      ft_v.add(p, (unsigned long long)qry.d - cur_b);
+      ft_v.set(p, (unsigned long long)qry.d);
     } else if (qry.type == 1) {
       int p = hld.edge_id(qry.a);
       Affine fn{qry.c, qry.d};
       seg_e.set(p, {fn, fn});
-      unsigned long long cur_b = ft_e.sum(p, p + 1);
-      ft_e.add(p, (unsigned long long)qry.d - cur_b);
+      ft_e.set(p, (unsigned long long)qry.d);
     } else if (qry.type == 2) {
       Affine comp{1U, 0U};
       hld.path_vertex(qry.a, qry.b, [&](int l, int r, bool rev) {

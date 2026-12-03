@@ -40,12 +40,9 @@ int main() {
     return 0;
   }
 
-  std::vector<std::vector<std::pair<int, int>>> adj(n);
+  std::vector<std::pair<int, int>> raw_edges(m);
   for (int i = 0; i < m; ++i) {
-    int u, v;
-    std::cin >> u >> v;
-    adj[u].emplace_back(v, i);
-    adj[v].emplace_back(u, i);
+    std::cin >> raw_edges[i].first >> raw_edges[i].second;
   }
   std::vector<Affine> val_v(n);
   for (int i = 0; i < n; ++i) {
@@ -70,6 +67,12 @@ int main() {
   }
 
   library3372::internal::Timer timer;
+  std::vector<std::vector<std::pair<int, int>>> adj(n);
+  for (int i = 0; i < m; ++i) {
+    auto [u, v] = raw_edges[i];
+    adj[u].emplace_back(v, i);
+    adj[v].emplace_back(u, i);
+  }
   std::vector<int> parent(n, -1);
   std::vector<int> parent_edge(n, -1);
   std::vector<int> depth(n, -1);
