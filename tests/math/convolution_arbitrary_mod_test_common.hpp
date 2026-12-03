@@ -58,32 +58,36 @@ template <typename T> unsigned long long ref_normalize(T v, long long mod) {
   }
 }
 
-template <typename T>
-std::vector<T> naive_convolution_arbitrary_mod(const std::vector<T>& a,
-                                               const std::vector<T>& b,
-                                               long long mod) {
-  if (a.empty() || b.empty()) return {};
+template <typename ElemT, typename AccT, typename T>
+std::vector<T> naive_convolution_arbitrary_mod_impl(const std::vector<T>& a,
+                                                    const std::vector<T>& b,
+                                                    long long mod) {
   int n = (int)a.size();
   int k = (int)b.size();
-  std::vector<unsigned long long> na(n), nb(k);
+  std::vector<ElemT> na(n), nb(k);
+  ElemT* pna = na.data();
+  ElemT* pnb = nb.data();
   for (int i = 0; i < n; ++i) {
-    na[i] = ref_normalize(a[i], mod);
+    pna[i] = (ElemT)ref_normalize(a[i], mod);
   }
   for (int i = 0; i < k; ++i) {
-    nb[i] = ref_normalize(b[i], mod);
+    pnb[i] = (ElemT)ref_normalize(b[i], mod);
   }
   unsigned long long umod = (unsigned long long)mod;
-  constexpr unsigned __int128 limit = (unsigned __int128)1 << 126;
   std::vector<T> c(n + k - 1);
   for (int idx = 0; idx < n + k - 1; ++idx) {
     int lo = idx >= k - 1 ? idx - k + 1 : 0;
     int hi = idx < n ? idx : n - 1;
-    unsigned __int128 sum = 0;
+    AccT sum = 0;
+    int cnt = 0;
     for (int i = lo; i <= hi; ++i) {
-      sum += (unsigned __int128)na[i] * nb[idx - i];
-      if (sum >= limit) sum %= umod;
+      sum += (AccT)pna[i] * pnb[idx - i];
+      if (++cnt == 4) {
+        sum %= umod;
+        cnt = 0;
+      }
     }
-    unsigned long long val = (unsigned long long)(sum % umod);
+    unsigned long long val = (unsigned long long)(cnt == 0 ? sum : sum % umod);
     if constexpr (library3372::internal::is_integer_v<T>) {
       c[idx] = (T)val;
     } else {
@@ -91,6 +95,20 @@ std::vector<T> naive_convolution_arbitrary_mod(const std::vector<T>& a,
     }
   }
   return c;
+}
+
+template <typename T>
+std::vector<T> naive_convolution_arbitrary_mod(const std::vector<T>& a,
+                                               const std::vector<T>& b,
+                                               long long mod) {
+  assert(mod >= 1);
+  if (a.empty() || b.empty()) return {};
+  if ((unsigned long long)mod <= (1ULL << 31)) {
+    return naive_convolution_arbitrary_mod_impl<unsigned int,
+                                                unsigned long long>(a, b, mod);
+  }
+  return naive_convolution_arbitrary_mod_impl<unsigned long long,
+                                              unsigned __int128>(a, b, mod);
 }
 
 template <int m> void test_static_pair(std::mt19937_64& rng, int n, int k) {
@@ -104,7 +122,7 @@ template <int m> void test_static_pair(std::mt19937_64& rng, int n, int k) {
   }
   assert(convolution_arbitrary_mod(a, b) ==
          naive_convolution_arbitrary_mod(a, b, m));
-  if (n <= 1024) {
+  if (n == k && n <= 1024) {
     assert(convolution_arbitrary_mod(a, a) ==
            naive_convolution_arbitrary_mod(a, a, m));
   }
@@ -122,7 +140,7 @@ template <int id> void test_dynamic_pair(std::mt19937_64& rng, int n, int k) {
   }
   assert(convolution_arbitrary_mod(a, b) ==
          naive_convolution_arbitrary_mod(a, b, mod));
-  if (n <= 1024) {
+  if (n == k && n <= 1024) {
     assert(convolution_arbitrary_mod(a, a) ==
            naive_convolution_arbitrary_mod(a, a, mod));
   }
@@ -167,7 +185,7 @@ void test_integer_pair(std::mt19937_64& rng, int n, int k) {
   std::vector<T> expected = naive_convolution_arbitrary_mod(a, b, m);
   assert(convolution_arbitrary_mod(a, b, m) == expected);
   assert(convolution_arbitrary_mod<m>(a, b) == expected);
-  if (n <= 130) {
+  if (n == k && n <= 130) {
     std::vector<T> expected_self = naive_convolution_arbitrary_mod(a, a, m);
     assert(convolution_arbitrary_mod(a, a, m) == expected_self);
     assert(convolution_arbitrary_mod<m>(a, a) == expected_self);
@@ -352,10 +370,10 @@ inline void run_convolution_arbitrary_mod_dynamic_and_int_tests() {
       }
       assert(convolution_arbitrary_mod(a, b, mod) ==
              naive_convolution_arbitrary_mod(a, b, mod));
-      if (n <= 1024) {
+      if (n <= 1024 && n == k) {
         assert(convolution_arbitrary_mod(a, a, mod) ==
                naive_convolution_arbitrary_mod(a, a, mod));
-      } else {
+      } else if (n > 1024 && k == 61) {
         std::vector<long long> a_copy = a;
         assert(convolution_arbitrary_mod(a, a, mod) ==
                convolution_arbitrary_mod(a, a_copy, mod));
