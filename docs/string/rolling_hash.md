@@ -39,7 +39,7 @@ RollingHash::RollingHash(const std::vector<T>& s); // (3)
 ```
 
 - (1): 長さ $0$ の列として初期化します。
-- (2), (3): 列 $s$ の前処理を行い初期化します。
+- (2), (3): 列 `s` の前処理を行い初期化します。
 
 ### 制約
 
@@ -106,7 +106,7 @@ bool RollingHash::same(const RollingHash& other, int l1, int r1, int l2,
 
 ### 補足
 
-- $L = r_1 - l_1,\mathrm{mod} = 2^{61} - 1$ として、$r_1 - l_1 = r_2 - l_2$ を満たす異なる 2 つの連続部分列に対して誤って `true` が返る確率は $O(L / \mathrm{mod})$ です。
+- $r_1 - l_1 = r_2 - l_2$ のとき、 $L = r_1 - l_1,\mathrm{mod} = 2^{61} - 1$ として、ハッシュ衝突により誤って `true` が返る確率は $O(L / \mathrm{mod})$ です。
 
 ## lcp
 
