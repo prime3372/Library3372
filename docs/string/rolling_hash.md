@@ -83,6 +83,31 @@ unsigned long long RollingHash::get(int l, int r) const;
 
 - $O(1)$
 
+## same
+
+```cpp
+bool RollingHash::same(int l1, int r1, int l2, int r2) const;  // (1)
+bool RollingHash::same(const RollingHash& other, int l1, int r1, int l2,
+                       int r2) const;                          // (2)
+```
+
+- (1): `s[l1..r1)` と `s[l2..r2)` が一致するかを返します。
+- (2): 自身の部分列 `s[l1..r1)` と `other` の部分列 `other[l2..r2)` が一致するかを返します。
+
+### 制約
+
+- $0 \leq l_1 \leq r_1 \leq n$
+- (1): $0 \leq l_2 \leq r_2 \leq n$
+- (2): `other` の長さを $m$ として $0 \leq l_2 \leq r_2 \leq m$
+
+### 計算量
+
+- $O(1)$
+
+### 補足
+
+- $L = r_1 - l_1,\mathrm{mod} = 2^{61} - 1$ として、$r_1 - l_1 = r_2 - l_2$ を満たす異なる 2 つの連続部分列に対して誤って `true` が返る確率は $O(L / \mathrm{mod})$ です。
+
 ## lcp
 
 ```cpp
@@ -127,6 +152,7 @@ int main() {
   std::cout << (rhs.get(4, 11) ==
                 library3372::RollingHash::hash("cadabra"))
             << "\n";                                       // 1
+  std::cout << rhs.same(rht, 0, 4, 7, 11) << "\n";         // 1
   std::cout << rhs.lcp(0, 11, 7, 11) << "\n";              // 4
   std::cout << rhs.lcp(rht, 4, 11, 0, 7) << "\n";          // 7
   return 0;

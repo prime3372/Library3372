@@ -89,16 +89,33 @@ static_assert(!HasLcp2<library3372::RollingHash>);
 static_assert(!HasLcp3Other<library3372::RollingHash>);
 static_assert(!HasLcp5OtherMid<library3372::RollingHash>);
 
+template <typename RH>
+concept HasSame4 = requires(const RH& rh) {
+  { rh.same(0, 0, 0, 0) } -> std::same_as<bool>;
+};
+template <typename RH>
+concept HasSame5 = requires(const RH& rh) {
+  { rh.same(rh, 0, 0, 0, 0) } -> std::same_as<bool>;
+};
+template <typename RH>
+concept HasSame2 = requires(const RH& rh) { rh.same(0, 0); };
+
+static_assert(HasSame4<library3372::RollingHash>);
+static_assert(HasSame5<library3372::RollingHash>);
+static_assert(!HasSame2<library3372::RollingHash>);
+
 void test_empty_and_tiny() {
   library3372::RollingHash empty_def;
   assert(empty_def.size() == 0);
   assert(empty_def.get(0, 0) == 0ULL);
   assert(empty_def.lcp(0, 0, 0, 0) == 0);
+  assert(empty_def.same(0, 0, 0, 0));
 
   library3372::RollingHash empty_sv("");
   assert(empty_sv.size() == 0);
   assert(empty_sv.get(0, 0) == 0ULL);
   assert(empty_def.lcp(empty_sv, 0, 0, 0, 0) == 0);
+  assert(empty_def.same(empty_sv, 0, 0, 0, 0));
 
   library3372::RollingHash empty_vec(std::vector<int>{});
   assert(empty_vec.size() == 0);
@@ -113,6 +130,10 @@ void test_empty_and_tiny() {
   assert(single.lcp(0, 1, 1, 1) == 0);
   assert(single.lcp(empty_def, 0, 1, 0, 0) == 0);
   assert(empty_def.lcp(single, 0, 0, 0, 1) == 0);
+  assert(single.same(0, 1, 0, 1));
+  assert(!single.same(0, 1, 1, 1));
+  assert(!single.same(empty_def, 0, 1, 0, 0));
+  assert(!empty_def.same(single, 0, 0, 0, 1));
 
   // Copy and move operations
   library3372::RollingHash rh1("abacaba");
@@ -149,6 +170,7 @@ void test_substrings_and_lcp_exhaustive() {
           for (int r2 = l2; r2 <= n; ++r2) {
             bool same = (s.substr(l1, r1 - l1) == s.substr(l2, r2 - l2));
             assert((rh.get(l1, r1) == rh.get(l2, r2)) == same);
+            assert(rh.same(l1, r1, l2, r2) == same);
             assert(rh.lcp(l1, r1, l2, r2) == naive_lcp(s, l1, r1, s, l2, r2));
           }
         }
@@ -171,6 +193,7 @@ void test_cross_instance() {
         for (int r2 = l2; r2 <= nt; ++r2) {
           bool same = (s.substr(l1, r1 - l1) == t.substr(l2, r2 - l2));
           assert((rhs.get(l1, r1) == rht.get(l2, r2)) == same);
+          assert(rhs.same(rht, l1, r1, l2, r2) == same);
           assert(rhs.lcp(rht, l1, r1, l2, r2) ==
                  naive_lcp(s, l1, r1, t, l2, r2));
         }
@@ -357,6 +380,7 @@ void test_special_patterns_and_random() {
       assert(rh.lcp(l1, r1, l2, r2) == naive_lcp(s, l1, r1, s, l2, r2));
       bool same = (s.substr(l1, r1 - l1) == s.substr(l2, r2 - l2));
       assert((rh.get(l1, r1) == rh.get(l2, r2)) == same);
+      assert(rh.same(l1, r1, l2, r2) == same);
     }
   }
 }
@@ -370,6 +394,8 @@ void test_large() {
   library3372::RollingHash rh(s);
   assert(rh.size() == n);
   assert(rh.get(0, n - 7) == rh.get(7, n));
+  assert(rh.same(0, n - 7, 7, n));
+  assert(!rh.same(0, n - 7, 6, n));
   assert(rh.lcp(0, n, 7, n) == n - 7);
   assert(rh.lcp(0, n, 1, n) == 0);
 
@@ -387,6 +413,8 @@ void test_large() {
   }
   library3372::RollingHash rh2(s2);
   assert(rh.get(0, n) == rh2.get(0, n));
+  assert(rh.same(rh2, 0, n, 0, n));
+  assert(!rh.same(rh2, 0, n, 0, n * 2));
   assert(rh.lcp(rh2, 0, n, 0, n * 2) == n);
 }
 

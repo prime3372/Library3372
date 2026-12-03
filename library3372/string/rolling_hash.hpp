@@ -253,6 +253,23 @@ class RollingHash {
                         prefix_[l], internal_rolling_hash::pow_table[r - l]));
   }
 
+  bool same(int l1, int r1, int l2, int r2) const {
+    return same(*this, l1, r1, l2, r2);
+  }
+
+  bool same(const RollingHash& other, int l1, int r1, int l2, int r2) const {
+    assert(0 <= l1 && l1 <= r1 && r1 <= n_);
+    assert(0 <= l2 && l2 <= r2 && r2 <= other.n_);
+    int len = r1 - l1;
+    if (len != r2 - l2) return false;
+    if (len == 0) return true;
+    if (this == &other && l1 == l2) return true;
+    const U64* p1 = prefix_.data() + l1;
+    const U64* p2 = other.prefix_.data() + l2;
+    U64 d0 = internal_rolling_hash::sub_mod(p1[0], p2[0]);
+    return eq_prefix(p1, p2, d0, len);
+  }
+
   int lcp(int l1, int r1, int l2, int r2) const {
     return lcp(*this, l1, r1, l2, r2);
   }
@@ -265,20 +282,14 @@ class RollingHash {
     if (this == &other && l1 == l2) return len;
     const U64* p1 = prefix_.data() + l1;
     const U64* p2 = other.prefix_.data() + l2;
-    const U64* pw = internal_rolling_hash::pow_table.data();
     U64 d0 = internal_rolling_hash::sub_mod(p1[0], p2[0]);
-    auto eq_prefix = [&](int m) -> bool {
-      U64 target = internal_rolling_hash::mul_mod(d0, pw[m]);
-      U64 diff = p1[m] - p2[m];
-      return diff == target || diff == target - internal_rolling_hash::mod;
-    };
-    if (!eq_prefix(1)) return 0;
-    if (eq_prefix(len)) return len;
+    if (!eq_prefix(p1, p2, d0, 1)) return 0;
+    if (eq_prefix(p1, p2, d0, len)) return len;
     int ok = 1;
     int ng = len;
     while (ng - ok > 1) {
       int mid = ok + (ng - ok) / 2;
-      if (eq_prefix(mid)) {
+      if (eq_prefix(p1, p2, d0, mid)) {
         ok = mid;
       } else {
         ng = mid;
@@ -289,6 +300,13 @@ class RollingHash {
 
  private:
   using U64 = internal_rolling_hash::U64;
+
+  static bool eq_prefix(const U64* p1, const U64* p2, U64 d0, int m) {
+    U64 target =
+        internal_rolling_hash::mul_mod(d0, internal_rolling_hash::pow_table[m]);
+    U64 diff = p1[m] - p2[m];
+    return diff == target || diff == target - internal_rolling_hash::mod;
+  }
 
   template <typename Seq> void init(const Seq& s) {
     namespace irh = internal_rolling_hash;

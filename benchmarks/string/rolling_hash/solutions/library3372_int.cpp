@@ -61,8 +61,7 @@ int main() {
   for (const Query& qry : queries) {
     int res = 0;
     if (qry.t == 0) {
-      res = (qry.r1 - qry.l1 == qry.r2 - qry.l2) &&
-            (rh.get(qry.l1, qry.r1) == rh.get(qry.l2, qry.r2));
+      res = (int)rh.same(qry.l1, qry.r1, qry.l2, qry.r2);
     } else {
       res = rh.lcp(qry.l1, qry.r1, qry.l2, qry.r2);
     }
