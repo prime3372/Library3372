@@ -22,7 +22,9 @@ int main(int argc, char* argv[]) {
   int n = h * w;
   int m = h * (w - 1) + (h - 1) * w;
 
-  std::mt19937_64 rng(0xa4093822299f31d0ULL);
+  std::mt19937_64 rng(0xa4093822299f31d0ULL ^ ((unsigned long long)h << 32) ^
+                      ((unsigned long long)w << 16) ^
+                      (unsigned long long)max_cap);
   std::uniform_int_distribution<long long> cdist(1, max_cap);
 
   std::cout << n << ' ' << m << " 0 " << (n - 1) << '\n';

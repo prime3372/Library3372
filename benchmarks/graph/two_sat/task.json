@@ -13,6 +13,11 @@
       "args": ["500000", "1500000"]
     },
     {
+      "name": "phase_transition_large",
+      "generator": "random.cpp",
+      "args": ["500000", "500000"]
+    },
+    {
       "name": "planted_small",
       "generator": "planted.cpp",
       "args": ["1500", "3000"]
@@ -23,9 +28,19 @@
       "args": ["500000", "1500000"]
     },
     {
+      "name": "max_large",
+      "generator": "planted.cpp",
+      "args": ["1000000", "2000000"]
+    },
+    {
       "name": "chain_large",
       "generator": "chain.cpp",
-      "args": ["500000"]
+      "args": ["500000", "0"]
+    },
+    {
+      "name": "cross_chain_large",
+      "generator": "chain.cpp",
+      "args": ["500000", "1"]
     }
   ]
 }

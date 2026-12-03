@@ -3,6 +3,11 @@
   "timeout_sec": 10.0,
   "cases": [
     {
+      "name": "random_small",
+      "generator": "random.cpp",
+      "args": ["1500", "6000", "1000000000"]
+    },
+    {
       "name": "random_sparse",
       "generator": "random.cpp",
       "args": ["500000", "500000", "1000000000"]
@@ -21,6 +26,21 @@
       "name": "complete_dense",
       "generator": "complete.cpp",
       "args": ["1500", "1000000000"]
+    },
+    {
+      "name": "dense_filter_large",
+      "generator": "random.cpp",
+      "args": ["50000", "2000000", "1000000000"]
+    },
+    {
+      "name": "all_equal_filter_large",
+      "generator": "filter_adversarial.cpp",
+      "args": ["50000", "2000000", "0"]
+    },
+    {
+      "name": "filter_worst_large",
+      "generator": "filter_adversarial.cpp",
+      "args": ["50000", "2000000", "1"]
     },
     {
       "name": "adversarial_heavy_first",

@@ -19,7 +19,9 @@ int main(int argc, char* argv[]) {
   std::ios::sync_with_stdio(false);
   std::cin.tie(nullptr);
 
-  std::mt19937_64 rng(0x243f6a8885a308d3ULL);
+  std::mt19937_64 rng(0x243f6a8885a308d3ULL ^ ((unsigned long long)n << 32) ^
+                      ((unsigned long long)m << 12) ^
+                      (unsigned long long)max_cap);
   std::uniform_int_distribution<int> vdist(0, n - 1);
   std::uniform_int_distribution<long long> cdist(1, max_cap);
 

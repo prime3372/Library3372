@@ -26,6 +26,21 @@
       "name": "path_cycle_large",
       "generator": "path_cycle.cpp",
       "args": ["500000", "1000"]
+    },
+    {
+      "name": "pure_dag_large",
+      "generator": "dag_and_scc.cpp",
+      "args": ["500000", "2000000", "0"]
+    },
+    {
+      "name": "single_scc_large",
+      "generator": "dag_and_scc.cpp",
+      "args": ["500000", "2000000", "1"]
+    },
+    {
+      "name": "random_1m",
+      "generator": "random.cpp",
+      "args": ["1000000", "2000000"]
     }
   ]
 }

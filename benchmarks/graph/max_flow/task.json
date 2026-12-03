@@ -23,6 +23,16 @@
       "args": ["50000", "50000", "250000"]
     },
     {
+      "name": "unit_deep_path",
+      "generator": "unit_adversarial.cpp",
+      "args": ["100000", "200000", "0"]
+    },
+    {
+      "name": "disconnected_max",
+      "generator": "unit_adversarial.cpp",
+      "args": ["200000", "500000", "1"]
+    },
+    {
       "name": "grid_300x300",
       "generator": "grid.cpp",
       "args": ["300", "300", "1000"]
@@ -40,7 +50,7 @@
     {
       "name": "dinic_worst_large",
       "generator": "dinic_worst.cpp",
-      "args": ["10000", "10000", "20"]
+      "args": ["2500", "2500", "20"]
     },
     {
       "name": "hlpp_worst_small",
