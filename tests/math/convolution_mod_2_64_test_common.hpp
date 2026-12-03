@@ -99,8 +99,13 @@ inline void run_convolution_mod_2_64_tests() {
                                                       {65, 130},
                                                       {128, 128},
                                                       {256, 257},
+                                                      {300, 300},
+                                                      {300, 400},
+                                                      {301, 301},
                                                       {512, 513},
                                                       {8200, 61},
+                                                      {8200, 300},
+                                                      {8200, 301},
                                                       {16400, 61}}) {
     test_mod_2_64_pair<unsigned long long>(rng, n, k);
     test_mod_2_64_pair<long long>(rng, n, k);
