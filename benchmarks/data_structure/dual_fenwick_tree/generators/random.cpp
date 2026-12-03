@@ -16,12 +16,13 @@ int main(int argc, char* argv[]) {
   int n = std::atoi(argv[1]);
   int q = std::atoi(argv[2]);
   int mode = std::atoi(argv[3]);
-  assert(n >= 1 && q >= 1 && (mode == 0 || mode == 1));
+  assert(n >= 1 && q >= 1 && mode >= 0 && mode <= 3);
 
   std::ios::sync_with_stdio(false);
   std::cin.tie(nullptr);
 
-  std::mt19937_64 rng(0x9b05688c2b3e6c1fULL);
+  std::mt19937_64 rng(0x9b05688c2b3e6c1fULL ^ ((unsigned long long)n << 32) ^
+                      ((unsigned long long)q << 8) ^ (unsigned long long)mode);
   std::uniform_int_distribution<long long> val_dist(-1000000000, 1000000000);
   std::uniform_int_distribution<int> pos_dist(0, n - 1);
   std::uniform_int_distribution<int> bound_dist(0, n);
@@ -33,7 +34,29 @@ int main(int argc, char* argv[]) {
 
   for (int i = 0; i < q; ++i) {
     int r = (int)(rng() % 10);
-    if (r < 4) {
+    if (mode == 2) {
+      if ((rng() & 1ULL) == 0ULL) {
+        int ql = bound_dist(rng);
+        int qr = bound_dist(rng);
+        if (ql > qr) std::swap(ql, qr);
+        std::cout << "0 " << ql << ' ' << qr << ' ' << val_dist(rng) << '\n';
+      } else {
+        std::cout << "2 " << pos_dist(rng) << '\n';
+      }
+    } else if (mode == 3) {
+      if (r < 4) {
+        int span = std::min(32, n);
+        int ql = (int)(rng() % (unsigned int)span);
+        int qr = n - 1 - (int)(rng() % (unsigned int)std::min(32, n - ql));
+        if (ql > qr) std::swap(ql, qr);
+        std::cout << "0 " << ql << ' ' << qr << ' ' << val_dist(rng) << '\n';
+      } else if (r < 5) {
+        std::cout << "1 " << pos_dist(rng) << ' ' << val_dist(rng) << '\n';
+      } else {
+        int p = (n >= 2 && (rng() & 1ULL) == 0ULL) ? n - 2 : pos_dist(rng);
+        std::cout << "2 " << p << '\n';
+      }
+    } else if (r < 4) {
       int ql = 0;
       int qr = 0;
       if (mode == 0) {

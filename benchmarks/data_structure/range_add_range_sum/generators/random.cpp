@@ -16,21 +16,23 @@ int main(int argc, char* argv[]) {
   int n = std::atoi(argv[1]);
   int q = std::atoi(argv[2]);
   int mode = std::atoi(argv[3]);
-  assert(n >= 1 && q >= 1 && mode >= 0 && mode <= 2);
+  assert(n >= 1 && q >= 1 && mode >= 0 && mode <= 3);
 
   std::ios::sync_with_stdio(false);
   std::cin.tie(nullptr);
 
-  std::mt19937_64 rng(0x243f6a8885a308d3ULL);
+  std::mt19937_64 rng(0x243f6a8885a308d3ULL ^ ((unsigned long long)n << 32) ^
+                      ((unsigned long long)q << 8) ^ (unsigned long long)mode);
   std::uniform_int_distribution<long long> signed_dist(-1000000, 1000000);
   std::uniform_int_distribution<long long> nonneg_dist(0, 1000000);
   std::uniform_int_distribution<int> bound_dist(0, n);
   std::uniform_int_distribution<int> op_dist(0, 99);
 
+  bool allow_neg = (mode == 1 || mode == 3);
   std::cout << n << ' ' << q << '\n';
   long long total = 0;
   for (int i = 0; i < n; ++i) {
-    long long v = (mode == 1) ? signed_dist(rng) : nonneg_dist(rng);
+    long long v = allow_neg ? signed_dist(rng) : nonneg_dist(rng);
     total += v;
     std::cout << v << (i + 1 == n ? '\n' : ' ');
   }
@@ -48,7 +50,7 @@ int main(int argc, char* argv[]) {
       } else {
         type = 3;
       }
-    } else if (mode == 1) {
+    } else if (mode == 1 || mode == 3) {
       type = (int)(rng() & 1);
     } else {
       int p = op_dist(rng);
@@ -74,7 +76,7 @@ int main(int argc, char* argv[]) {
         if (l > r) std::swap(l, r);
       }
       if (type == 0) {
-        long long x = (mode == 1) ? signed_dist(rng) : nonneg_dist(rng);
+        long long x = allow_neg ? signed_dist(rng) : nonneg_dist(rng);
         total += (long long)(r - l) * x;
         std::cout << "0 " << l << ' ' << r << ' ' << x << '\n';
       } else {
@@ -83,11 +85,13 @@ int main(int argc, char* argv[]) {
     } else if (type == 2) {
       int l = bound_dist(rng);
       long long max_x = (long long)((__int128)total * (n - l) / n) + 1000;
+      if ((rng() & 1ULL) == 0ULL) max_x = std::min(max_x, 5000000LL);
       std::uniform_int_distribution<long long> lim_dist(0, max_x);
       std::cout << "2 " << l << ' ' << lim_dist(rng) << '\n';
     } else {
       int r = bound_dist(rng);
       long long max_x = (long long)((__int128)total * r / n) + 1000;
+      if ((rng() & 1ULL) == 0ULL) max_x = std::min(max_x, 5000000LL);
       std::uniform_int_distribution<long long> lim_dist(0, max_x);
       std::cout << "3 " << r << ' ' << lim_dist(rng) << '\n';
     }

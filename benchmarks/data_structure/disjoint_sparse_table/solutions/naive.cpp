@@ -35,10 +35,6 @@ int main() {
 
   int n, q;
   std::cin >> n >> q;
-  if ((long long)n * q > 100000000LL) {
-    std::cout << "skip N * Q > 10^8\n";
-    return 0;
-  }
 
   std::vector<Affine> a(n);
   for (int i = 0; i < n; ++i) {
@@ -46,8 +42,14 @@ int main() {
   }
 
   std::vector<std::pair<int, int>> queries(q);
+  long long work = 0;
   for (int i = 0; i < q; ++i) {
     std::cin >> queries[i].first >> queries[i].second;
+    work += queries[i].second - queries[i].first + 1;
+  }
+  if (work > 100000000LL) {
+    std::cout << "skip work > 10^8\n";
+    return 0;
   }
 
   library3372::internal::Timer timer;

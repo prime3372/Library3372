@@ -36,6 +36,11 @@
       "name": "path_large",
       "generator": "path.cpp",
       "args": ["500000", "2000000"]
+    },
+    {
+      "name": "adversarial_large",
+      "generator": "adversarial.cpp",
+      "args": ["500000", "2000000"]
     }
   ]
 }

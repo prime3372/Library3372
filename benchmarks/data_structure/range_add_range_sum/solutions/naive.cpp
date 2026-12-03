@@ -27,10 +27,6 @@ int main() {
 
   int n, q;
   std::cin >> n >> q;
-  if ((long long)n * q > 100000000LL) {
-    std::cout << "skip N * Q > 10^8\n";
-    return 0;
-  }
 
   std::vector<long long> a(n);
   for (int i = 0; i < n; ++i) {
@@ -38,14 +34,22 @@ int main() {
   }
 
   std::vector<Query> queries(q);
+  long long work = 0;
   for (int i = 0; i < q; ++i) {
     std::cin >> queries[i].type >> queries[i].a;
     if (queries[i].type <= 1) {
       std::cin >> queries[i].b;
       if (queries[i].type == 0) std::cin >> queries[i].x;
+      work += queries[i].b - queries[i].a + 1;
     } else {
       std::cin >> queries[i].x;
+      work +=
+          (queries[i].type == 2) ? (n - queries[i].a + 1) : (queries[i].a + 1);
     }
+  }
+  if (work > 100000000LL) {
+    std::cout << "skip work > 10^8\n";
+    return 0;
   }
 
   library3372::internal::Timer timer;

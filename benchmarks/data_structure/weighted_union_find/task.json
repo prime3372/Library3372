@@ -36,6 +36,11 @@
       "name": "path_large",
       "generator": "path.cpp",
       "args": ["500000", "2000000"]
+    },
+    {
+      "name": "consistent_64bit_large",
+      "generator": "consistent.cpp",
+      "args": ["500000", "2000000"]
     }
   ]
 }
