@@ -20,7 +20,7 @@ class FenwickTree;
 
 ### 補足
 
-- `std::pair`、`std::tuple`、`std::array` は入れ子にできます。たとえば `std::pair<int, std::pair<int, int>>` も指定できます。
+- `std::pair`、`std::tuple`、`std::array` は入れ子にできます。例えば `std::pair<int, std::pair<int, int>>` も指定できます。
 - `std::pair`、`std::tuple`、`std::array` を指定した場合、加算は各要素ごとに行われます。
 
 ## コンストラクタ
