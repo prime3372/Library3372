@@ -27,7 +27,12 @@ std::vector<T> convolution_exact(const std::vector<T>& a,
   long long s = (long long)n + k - 1;
   assert(s <= (1LL << 24));
 
-  if (std::min(n, k) <= ntt_naive_threshold) {
+  int naive_lim =
+      (int)sizeof...(Primes) >= 5
+          ? (s <= 2048 ? ntt_naive_threshold * 5 : ntt_naive_threshold * 4)
+          : (s <= 2048 ? ntt_naive_threshold * (int)sizeof...(Primes)
+                       : ntt_naive_threshold);
+  if (std::min(n, k) <= naive_lim) {
     const T* pa = a.data();
     const T* pb = b.data();
     if (n < k) {
