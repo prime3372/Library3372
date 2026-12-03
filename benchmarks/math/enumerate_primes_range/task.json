@@ -3,6 +3,11 @@
   "timeout_sec": 10.0,
   "cases": [
     {
+      "name": "from_zero_1e8",
+      "generator": "range.cpp",
+      "args": ["0", "100000000"]
+    },
+    {
       "name": "small_1e9",
       "generator": "range.cpp",
       "args": ["1000000000", "1001000000"]
@@ -18,9 +23,24 @@
       "args": ["99999990000000", "100000000000000"]
     },
     {
+      "name": "crossover_1e16",
+      "generator": "range.cpp",
+      "args": ["10000000000000000", "10000000010000000"]
+    },
+    {
       "name": "huge_small_len_1e18",
       "generator": "range.cpp",
       "args": ["999999999999900000", "1000000000000000000"]
+    },
+    {
+      "name": "tiny_1e18",
+      "generator": "range.cpp",
+      "args": ["999999999999999000", "1000000000000000000"]
+    },
+    {
+      "name": "max_63bit_small_len",
+      "generator": "range.cpp",
+      "args": ["9223372036854675807", "9223372036854775807"]
     }
   ]
 }

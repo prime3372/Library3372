@@ -1,6 +1,6 @@
 {
   "runs": 5,
-  "timeout_sec": 10.0,
+  "timeout_sec": 15.0,
   "cases": [
     {
       "name": "small",
@@ -8,14 +8,44 @@
       "args": ["60", "60"]
     },
     {
+      "name": "crossover_61",
+      "generator": "random.cpp",
+      "args": ["61", "61"]
+    },
+    {
+      "name": "crossover_301",
+      "generator": "random.cpp",
+      "args": ["301", "301"]
+    },
+    {
+      "name": "medium_2048",
+      "generator": "random.cpp",
+      "args": ["2048", "2048"]
+    },
+    {
       "name": "medium",
       "generator": "random.cpp",
       "args": ["16384", "16384"]
     },
     {
+      "name": "pow2_plus1_256k",
+      "generator": "random.cpp",
+      "args": ["262145", "262145"]
+    },
+    {
       "name": "large_500k",
       "generator": "random.cpp",
       "args": ["500000", "500000"]
+    },
+    {
+      "name": "unbalanced_large",
+      "generator": "random.cpp",
+      "args": ["2000000", "200"]
+    },
+    {
+      "name": "unbalanced_301",
+      "generator": "random.cpp",
+      "args": ["2000000", "301"]
     },
     {
       "name": "xlarge_2m",

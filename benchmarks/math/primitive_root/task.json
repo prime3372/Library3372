@@ -16,6 +16,16 @@
       "name": "primes_64",
       "generator": "primes.cpp",
       "args": ["5000", "4611686018427387904", "9223372036854775807"]
+    },
+    {
+      "name": "p_minus_1_semiprime",
+      "generator": "adversarial.cpp",
+      "args": ["5000", "0"]
+    },
+    {
+      "name": "large_g_and_many_factors",
+      "generator": "adversarial.cpp",
+      "args": ["5000", "1"]
     }
   ]
 }

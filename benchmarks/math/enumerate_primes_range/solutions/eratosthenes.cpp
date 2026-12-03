@@ -48,7 +48,12 @@ int main() {
     }
   }
   std::vector<long long> primes;
-  for (long long i = 0; i < r - l; ++i) {
+  long long len = r - l;
+  if (len >= 100) {
+    primes.reserve((unsigned long long)(1.2 * len / std::log((double)r)) +
+                   16ULL);
+  }
+  for (long long i = 0; i < len; ++i) {
     if (seg[i]) primes.push_back(l + i);
   }
   double run_sec = timer.elapsed();

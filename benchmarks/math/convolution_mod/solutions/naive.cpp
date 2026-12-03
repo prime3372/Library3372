@@ -16,17 +16,17 @@ int main() {
 
   int n, m;
   std::cin >> n >> m;
+  if ((long long)n * m > 100000000LL) {
+    std::cout << "skip N * M > 10^8\n";
+    return 0;
+  }
+
   std::vector<unsigned int> a(n), b(m);
   for (int i = 0; i < n; ++i) {
     std::cin >> a[i];
   }
   for (int i = 0; i < m; ++i) {
     std::cin >> b[i];
-  }
-
-  if ((long long)n * m > 100000000LL) {
-    std::cout << "skip N * M > 10^8\n";
-    return 0;
   }
 
   library3372::internal::Timer timer;

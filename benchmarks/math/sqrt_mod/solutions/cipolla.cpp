@@ -5,7 +5,6 @@
 // License: CC0 1.0 Universal
 
 #include <bit>
-#include <cassert>
 #include <iostream>
 #include <optional>
 #include <utility>

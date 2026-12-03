@@ -8,6 +8,11 @@
       "args": ["1000000", "0", "2147483647"]
     },
     {
+      "name": "mixed_32_64",
+      "generator": "random.cpp",
+      "args": ["1000000", "0", "8589934592"]
+    },
+    {
       "name": "random_64bit",
       "generator": "random.cpp",
       "args": ["1000000", "0", "9223372036854775807"]

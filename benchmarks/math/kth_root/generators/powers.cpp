@@ -4,45 +4,75 @@
 // Author: prime3372
 // License: CC0 1.0 Universal
 
-#include <bit>
 #include <cassert>
 #include <cstdlib>
 #include <iostream>
 #include <limits>
 #include <random>
+#include <vector>
+
+namespace {
+
+bool pow_le(unsigned long long base, int k, unsigned long long limit) {
+  unsigned __int128 p = 1;
+  unsigned __int128 b = base;
+  int e = k;
+  while (e > 0) {
+    if ((e & 1) != 0) {
+      p *= b;
+      if (p > limit) return false;
+    }
+    e >>= 1;
+    if (e > 0) {
+      if (b > limit / b) return false;
+      b *= b;
+    }
+  }
+  return true;
+}
+
+long long compute_max_base(int k) {
+  unsigned long long lo = 1;
+  unsigned long long hi = 1ULL << ((63 + k - 1) / k);
+  while (lo < hi) {
+    unsigned long long mid = lo + ((hi - lo + 1) >> 1);
+    if (pow_le(mid, k,
+               (unsigned long long)std::numeric_limits<long long>::max())) {
+      lo = mid;
+    } else {
+      hi = mid - 1;
+    }
+  }
+  return (long long)lo;
+}
+
+}  // namespace
 
 int main(int argc, char* argv[]) {
   assert(argc >= 4);
   int q = std::atoi(argv[1]);
   int min_k = std::atoi(argv[2]);
   int max_k = std::atoi(argv[3]);
+  assert(q >= 1 && min_k >= 1 && min_k <= max_k);
 
   std::ios::sync_with_stdio(false);
   std::cin.tie(nullptr);
 
-  std::mt19937_64 rng(0xa54ff53a5f1d36f1ULL);
+  std::mt19937_64 rng(0xa54ff53a5f1d36f1ULL ^ ((unsigned long long)q << 32) ^
+                      ((unsigned long long)min_k << 8) ^
+                      (unsigned long long)max_k);
   std::uniform_int_distribution<int> k_dist(min_k, max_k);
   std::uniform_int_distribution<int> offset_dist(-1, 1);
+
+  std::vector<long long> max_bases(max_k + 1, 1);
+  for (int k = min_k; k <= max_k; ++k) {
+    max_bases[k] = compute_max_base(k);
+  }
 
   std::cout << q << '\n';
   for (int i = 0; i < q; ++i) {
     int k = k_dist(rng);
-    long long max_base = 1;
-    while (true) {
-      unsigned __int128 p = 1;
-      bool ok = true;
-      long long nb = max_base << 1;
-      for (int j = 0; j < k; ++j) {
-        p *= (unsigned __int128)nb;
-        if (p > (unsigned __int128)std::numeric_limits<long long>::max()) {
-          ok = false;
-          break;
-        }
-      }
-      if (!ok) break;
-      max_base = nb;
-    }
-    std::uniform_int_distribution<long long> base_dist(1, max_base);
+    std::uniform_int_distribution<long long> base_dist(1, max_bases[k]);
     long long m = base_dist(rng);
     unsigned __int128 p = 1;
     for (int j = 0; j < k; ++j) {

@@ -21,6 +21,16 @@
       "name": "xlarge_1e8",
       "generator": "value.cpp",
       "args": ["100000000"]
+    },
+    {
+      "name": "xlarge_5e8",
+      "generator": "value.cpp",
+      "args": ["500000000"]
+    },
+    {
+      "name": "max_1e9",
+      "generator": "value.cpp",
+      "args": ["1000000000"]
     }
   ]
 }

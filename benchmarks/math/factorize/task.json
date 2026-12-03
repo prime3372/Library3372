@@ -36,6 +36,21 @@
       "name": "semiprimes_64",
       "generator": "semiprimes.cpp",
       "args": ["1000", "1000000000", "3037000499"]
+    },
+    {
+      "name": "semiprimes_64_high",
+      "generator": "semiprimes.cpp",
+      "args": ["1000", "2147483648", "3037000499"]
+    },
+    {
+      "name": "smooth_64",
+      "generator": "adversarial.cpp",
+      "args": ["10000", "0"]
+    },
+    {
+      "name": "carmichael_and_powers",
+      "generator": "adversarial.cpp",
+      "args": ["10000", "1"]
     }
   ]
 }

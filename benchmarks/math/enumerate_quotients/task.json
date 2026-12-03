@@ -18,6 +18,11 @@
       "args": ["300", "100000000", "4294967295"]
     },
     {
+      "name": "mixed_32_64",
+      "generator": "random.cpp",
+      "args": ["400", "4294967200", "4294967400"]
+    },
+    {
       "name": "medium_64bit",
       "generator": "random.cpp",
       "args": ["200", "4294967296", "10000000000"]
@@ -26,6 +31,11 @@
       "name": "large_single",
       "generator": "random.cpp",
       "args": ["1", "10000000000000", "10000000000000"]
+    },
+    {
+      "name": "large_single_1e14",
+      "generator": "random.cpp",
+      "args": ["1", "100000000000000", "100000000000000"]
     },
     {
       "name": "squares_and_near",
