@@ -1,6 +1,6 @@
 # Rolling Hash
 
-長さ $n$ の列に対する連続部分列のハッシュ値を構築 $O(n)$ クエリあたり $O(1)$ で求めます。また、2 つの連続部分列の最長共通接頭辞の長さを $O(\log n)$ で求められます。
+長さ $n$ の列に対し、任意の連続部分列のハッシュ値を構築 $O(n)$ クエリあたり $O(1)$ で求めます。ハッシュ値は $\mathrm{mod} = 2^{61} - 1$ を法として計算されます。
 
 ## hash
 
@@ -26,7 +26,7 @@ static unsigned long long RollingHash::hash(const std::vector<T>& s); // (2)
 - 異なる要素型であっても、数学的な整数値が等しい列からは同じハッシュ値が得られます。
 - 生成されるハッシュ値は実行ごとに異なります。
 - `std::string_view` や `std::vector<char>` の各文字は `unsigned char` に変換されます。
-- $\mathrm{mod} = 2^{61} - 1$ として、長さがそれぞれ $L_1, L_2$ である異なる 2 つの列のハッシュ値が一致する確率は $O(\max(L_1, L_2) / \mathrm{mod})$ です。
+- 長さがそれぞれ $L_1, L_2$ である異なる 2 つの列のハッシュ値が一致する確率は $O(\max(L_1, L_2) / \mathrm{mod})$ です。
 
 ## コンストラクタ
 
@@ -106,7 +106,7 @@ bool RollingHash::same(const RollingHash& other, int l1, int r1, int l2,
 
 ### 補足
 
-- $r_1 - l_1 = r_2 - l_2$ のとき、 $L = r_1 - l_1,\mathrm{mod} = 2^{61} - 1$ として、ハッシュ衝突により誤って `true` が返る確率は $O(L / \mathrm{mod})$ です。
+- $r_1 - l_1 = r_2 - l_2$ のとき、ハッシュ衝突により誤って `true` が返る確率は $L = r_1 - l_1$ として $O(L / \mathrm{mod})$ です。
 
 ## lcp
 
@@ -131,7 +131,7 @@ int RollingHash::lcp(const RollingHash& other, int l1, int r1, int l2,
 
 ### 補足
 
-- $L = \min(r_1 - l_1, r_2 - l_2),\mathrm{mod} = 2^{61} - 1$ として、ハッシュ衝突によって実際の共通接頭辞より長い値が返る確率は $O(L \log L / \mathrm{mod})$ です。
+- ハッシュ衝突によって実際の共通接頭辞より長い値が返る確率は $O(L \log L / \mathrm{mod})$ です。
 
 ## 使用例
 
