@@ -635,9 +635,7 @@ Vi suffix_array_radix(const Vec<T>& s, T min_v, U range) {
       int i = 0;
       while (i < n) {
         int j = i + 1;
-        while (j < n && src[j].key == src[i].key) {
-          ++j;
-        }
+        while (j < n && src[j].key == src[i].key) ++j;
         if (j - i > 1) {
           std::sort(sa.data() + i, sa.data() + j, [&](int l, int r) {
             int limit = n - (l > r ? l : r);

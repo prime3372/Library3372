@@ -176,9 +176,7 @@ void test_random_and_semiprimes(std::mt19937_64& rng) {
   primes.reserve(20);
   while ((int)primes.size() < 20) {
     long long p = p_dist(rng) | 1LL;
-    while (p <= 3037000499LL && !is_prime(p)) {
-      p += 2;
-    }
+    while (p <= 3037000499LL && !is_prime(p)) p += 2;
     if (p <= 3037000499LL) primes.push_back(p);
   }
   for (int i = 0; i < (int)primes.size(); ++i) {

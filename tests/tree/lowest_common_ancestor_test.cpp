@@ -85,11 +85,17 @@ struct NaiveTree {
   static void fill_path(const RootedInfo& info, int u, int v, int w,
                         std::vector<int>& path, std::vector<int>& right) {
     path.clear();
-    for (int cur = u; cur != w; cur = info.parent[cur]) path.push_back(cur);
+    for (int cur = u; cur != w; cur = info.parent[cur]) {
+      path.push_back(cur);
+    }
     path.push_back(w);
     right.clear();
-    for (int cur = v; cur != w; cur = info.parent[cur]) right.push_back(cur);
-    for (int i = (int)right.size() - 1; i >= 0; --i) path.push_back(right[i]);
+    for (int cur = v; cur != w; cur = info.parent[cur]) {
+      right.push_back(cur);
+    }
+    for (int i = (int)right.size() - 1; i >= 0; --i) {
+      path.push_back(right[i]);
+    }
   }
 };
 
@@ -113,7 +119,9 @@ void verify_component(const LowestCommonAncestor& lca, const NaiveTree& nt,
   std::vector<NaiveTree::RootedInfo> reroot_infos;
   if (check_reroot && comp_sz <= 16) {
     reroot_infos.resize(nt.n);
-    for (int r : vs) reroot_infos[r] = nt.root_at(r);
+    for (int r : vs) {
+      reroot_infos[r] = nt.root_at(r);
+    }
   }
 
   std::vector<int> path;
@@ -140,9 +148,12 @@ void verify_component(const LowestCommonAncestor& lca, const NaiveTree& nt,
         }
         if (comp_sz <= 18) {
           ++stamp;
-          for (int x : path) in_path[x] = stamp;
-          for (int x : vs)
+          for (int x : path) {
+            in_path[x] = stamp;
+          }
+          for (int x : vs) {
             assert(lca.on_path(x, u, v) == (in_path[x] == stamp));
+          }
         }
       } else if (((i + j) & 7) == 0 || i == j) {
         NaiveTree::fill_path(info, u, v, exp_w, path, right);
@@ -243,7 +254,9 @@ void test_bit_boundaries() {
       LowestCommonAncestor lca(n);
       NaiveTree nt(n);
       std::vector<int> perm(n);
-      for (int i = 0; i < n; ++i) perm[i] = i;
+      for (int i = 0; i < n; ++i) {
+        perm[i] = i;
+      }
       std::shuffle(perm.begin(), perm.end(), rng);
       for (int i = 1; i < n; ++i) {
         int p = perm[(int)(rng() % i)];
@@ -281,7 +294,9 @@ void test_random_trees_and_forests() {
     int target_edges = (iter % 3 == 0) ? (n - 1) : (int)(rng() % n);
 
     std::vector<int> uf(n);
-    for (int i = 0; i < n; ++i) uf[i] = i;
+    for (int i = 0; i < n; ++i) {
+      uf[i] = i;
+    }
     auto find = [&](auto& self, int x) -> int {
       return uf[x] == x ? x : uf[x] = self(self, uf[x]);
     };
@@ -307,7 +322,9 @@ void test_random_trees_and_forests() {
     for (int v = 0; v < n; ++v) {
       if (vis[v] != 0) continue;
       auto comp = nt.component_of(v);
-      for (int x : comp) vis[x] = 1;
+      for (int x : comp) {
+        vis[x] = 1;
+      }
       int r = comp[(int)(rng() % comp.size())];
       roots.push_back(r);
       lca.build(r);
@@ -389,7 +406,9 @@ void test_deep_line_and_star() {
   {
     int n = 20000;
     LowestCommonAncestor lca(n);
-    for (int i = 0; i + 1 < n; ++i) lca.add_edge(i, i + 1);
+    for (int i = 0; i + 1 < n; ++i) {
+      lca.add_edge(i, i + 1);
+    }
     lca.build(0);
     for (int i = 0; i < n; ++i) {
       assert(lca.depth(i) == i);
@@ -422,7 +441,9 @@ void test_deep_line_and_star() {
   {
     int n = 20000;
     LowestCommonAncestor lca(n);
-    for (int i = 1; i < n; ++i) lca.add_edge(0, i);
+    for (int i = 1; i < n; ++i) {
+      lca.add_edge(0, i);
+    }
     lca.build(0);
     for (int i = 1; i < 1000; ++i) {
       assert(lca.lca(i, n - i) == 0);

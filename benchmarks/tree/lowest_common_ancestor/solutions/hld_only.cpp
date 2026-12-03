@@ -116,7 +116,9 @@ int main() {
 
   library3372::internal::Timer timer;
   HldLca solver(n);
-  for (const auto& [u, v] : edges) solver.add_edge(u, v);
+  for (const auto& [u, v] : edges) {
+    solver.add_edge(u, v);
+  }
   solver.build(root);
   double build_sec = timer.elapsed();
 

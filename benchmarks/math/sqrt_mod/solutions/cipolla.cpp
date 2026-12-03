@@ -35,7 +35,7 @@ std::optional<long long> sqrt_mod_cipolla(long long a, long long p) {
 
   unsigned long long tm = 0;
   unsigned long long w = 0;
-  for (;;) {
+  while (true) {
     w = mont.sub(mont.mul(tm, tm), am);
     if (mont.pow(w, half_p) == neg_one) break;
     tm = mont.add(tm, one);

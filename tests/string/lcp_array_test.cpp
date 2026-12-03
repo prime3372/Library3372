@@ -39,9 +39,7 @@ std::vector<int> naive_lcp(const Seq& s, const std::vector<int>& sa) {
     int a = sa[i];
     int b = sa[i + 1];
     int h = 0;
-    while (a + h < n && b + h < n && eq(s[a + h], s[b + h])) {
-      ++h;
-    }
+    while (a + h < n && b + h < n && eq(s[a + h], s[b + h])) ++h;
     lcp[i] = h;
   }
   return lcp;

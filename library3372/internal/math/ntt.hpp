@@ -46,9 +46,7 @@ constexpr int ntt_primitive_root(int m) {
   for (U32 i = 2; i * i <= x; ++i) {
     if (x % i != 0) continue;
     divs[cnt++] = i;
-    while (x % i == 0) {
-      x /= i;
-    }
+    while (x % i == 0) x /= i;
   }
   if (x > 1) divs[cnt++] = x;
   Montgomery32 mont((U32)m);

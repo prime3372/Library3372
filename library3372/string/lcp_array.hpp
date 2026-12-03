@@ -54,9 +54,7 @@ std::vector<int> lcp_array_impl(const Seq& s, const std::vector<int>& sa,
       continue;
     }
     int limit = n - (i > j ? i : j);
-    while (h < limit && eq(s[i + h], s[j + h])) {
-      ++h;
-    }
+    while (h < limit && eq(s[i + h], s[j + h])) ++h;
     phi[i] = h;
     if (h > 0) --h;
   }

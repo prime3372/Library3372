@@ -46,7 +46,9 @@ int main() {
 
   library3372::internal::Timer timer;
   library3372::LowestCommonAncestor lca(n);
-  for (const auto& [u, v] : edges) lca.add_edge(u, v);
+  for (const auto& [u, v] : edges) {
+    lca.add_edge(u, v);
+  }
   lca.build(root);
   double build_sec = timer.elapsed();
 

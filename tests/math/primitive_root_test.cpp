@@ -155,9 +155,7 @@ void test_special_cases() {
 void test_random(std::mt19937_64& rng) {
   auto next_prime = [&](long long x, long long max_val) {
     x |= 1LL;
-    while (x <= max_val && !is_prime(x)) {
-      x += 2;
-    }
+    while (x <= max_val && !is_prime(x)) x += 2;
     return x <= max_val ? x : -1;
   };
 

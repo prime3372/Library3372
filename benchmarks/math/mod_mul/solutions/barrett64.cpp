@@ -29,9 +29,7 @@ class Barrett64 {
         (unsigned long long)(((unsigned __int128)z_hi * im_lo_) >> 64) +
         (unsigned long long)(((unsigned __int128)z_lo * im_hi_) >> 64);
     unsigned __int128 res = z - (unsigned __int128)q * mod_;
-    while (res >= mod_) {
-      res -= mod_;
-    }
+    while (res >= mod_) res -= mod_;
     return (unsigned long long)res;
   }
 

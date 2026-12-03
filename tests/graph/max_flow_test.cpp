@@ -504,9 +504,7 @@ void test_random_against_naive(std::mt19937_64& rng, int n, int m,
 
   int s = vdist(rng);
   int t = vdist(rng);
-  while (t == s) {
-    t = vdist(rng);
-  }
+  while (t == s) t = vdist(rng);
 
   // Test partial limit first, then full flow.
   long long limit1 = cdist(rng);

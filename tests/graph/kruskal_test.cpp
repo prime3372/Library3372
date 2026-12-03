@@ -271,7 +271,9 @@ void test_integer_types() {
         {1, 2, (signed char)-70},
         {0, 2, (signed char)60},
     };
-    for (const auto& e : edges) g.add_edge(e.u, e.v, e.w);
+    for (const auto& e : edges) {
+      g.add_edge(e.u, e.v, e.w);
+    }
     verify_both(3, edges, g);
     assert(g.build_min().cost == (signed char)-120);
     assert(g.build_max().cost == (signed char)10);
@@ -284,7 +286,9 @@ void test_integer_types() {
         {1, 2, (unsigned short)2000},
         {0, 2, (unsigned short)3000},
     };
-    for (const auto& e : edges) g.add_edge(e.u, e.v, e.w);
+    for (const auto& e : edges) {
+      g.add_edge(e.u, e.v, e.w);
+    }
     verify_both(3, edges, g);
   }
   // __int128
@@ -297,7 +301,9 @@ void test_integer_types() {
         {2, 3, big + 123},
         {0, 3, 5},
     };
-    for (const auto& e : edges) g.add_edge(e.u, e.v, e.w);
+    for (const auto& e : edges) {
+      g.add_edge(e.u, e.v, e.w);
+    }
     verify_both(4, edges, g);
     assert(g.build_min().cost == -big + 5 + big);
     assert(g.build_max().cost == big + big + 123 + 5);
@@ -311,7 +317,9 @@ void test_integer_types() {
         {1, 2, big + 10},
         {0, 2, big + 20},
     };
-    for (const auto& e : edges) g.add_edge(e.u, e.v, e.w);
+    for (const auto& e : edges) {
+      g.add_edge(e.u, e.v, e.w);
+    }
     verify_both(3, edges, g);
     assert(g.build_min().cost == big * 2 + 10);
     assert(g.build_max().cost == big * 2 + 30);
@@ -325,7 +333,9 @@ void test_floating_point_types() {
     std::vector<RawEdge<float>> edges = {
         {0, 1, -1.5f}, {1, 2, 0.25f}, {2, 3, 2.5f}, {0, 3, -0.5f}, {1, 3, 0.0f},
     };
-    for (const auto& e : edges) g.add_edge(e.u, e.v, e.w);
+    for (const auto& e : edges) {
+      g.add_edge(e.u, e.v, e.w);
+    }
     verify_both(4, edges, g);
   }
   // double with -0.0, +inf, and -inf (in separate min/max checks)
@@ -357,7 +367,9 @@ void test_floating_point_types() {
         {1, 2, -2.5L},
         {0, 2, 0.75L},
     };
-    for (const auto& e : edges) g.add_edge(e.u, e.v, e.w);
+    for (const auto& e : edges) {
+      g.add_edge(e.u, e.v, e.w);
+    }
     verify_both(3, edges, g);
   }
   // __float128
@@ -368,7 +380,9 @@ void test_floating_point_types() {
         {2, 3, (__float128)0.125}, {0, 2, (__float128)2.0},
         {1, 3, (__float128)-1.0},
     };
-    for (const auto& e : edges) g.add_edge(e.u, e.v, e.w);
+    for (const auto& e : edges) {
+      g.add_edge(e.u, e.v, e.w);
+    }
     auto mn = g.build_min();
     auto mx = g.build_max();
     assert((int)mn.edge_ids.size() == 3);

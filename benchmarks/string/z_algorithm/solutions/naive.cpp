@@ -31,9 +31,7 @@ int main() {
   z[0] = n;
   for (int i = 1; i < n; ++i) {
     int h = 0;
-    while (i + h < n && a[h] == a[i + h]) {
-      ++h;
-    }
+    while (i + h < n && a[h] == a[i + h]) ++h;
     z[i] = h;
   }
   double build_sec = timer.elapsed();

@@ -227,9 +227,7 @@ template <int m> void test_modulus_boundaries() {
   std::istringstream iss_loop("10 20 30");
   int count = 0;
   Mint val;
-  while (iss_loop >> val) {
-    ++count;
-  }
+  while (iss_loop >> val) ++count;
   assert(count == 3);
   assert(val == Mint(30));
 }

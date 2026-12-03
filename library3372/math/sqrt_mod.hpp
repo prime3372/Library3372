@@ -88,7 +88,7 @@ constexpr std::optional<long long> sqrt_mod(long long a, long long p) {
       const unsigned long long ur = (unsigned long long)rem;
       unsigned long long t_int = 1ULL;
       unsigned long long w_int = 0;
-      for (;;) {
+      while (true) {
         const unsigned long long t2 =
             (unsigned long long)(((unsigned __int128)t_int * t_int) % u);
         w_int = t2 >= ur ? t2 - ur : u - ur + t2;
@@ -127,7 +127,7 @@ constexpr std::optional<long long> sqrt_mod(long long a, long long p) {
     unsigned long long c = mont.pow(mont.to_mont(z), q);
 
     int m = s;
-    for (;;) {
+    while (true) {
       unsigned long long b = c;
       for (int j = 0; j < m - i - 1; ++j) {
         b = mont.mul(b, b);

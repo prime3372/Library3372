@@ -34,9 +34,7 @@ template <typename Seq> std::vector<int> naive_z(const Seq& s) {
   z[0] = n;
   for (int i = 1; i < n; ++i) {
     int h = 0;
-    while (i + h < n && eq(s[h], s[i + h])) {
-      ++h;
-    }
+    while (i + h < n && eq(s[h], s[i + h])) ++h;
     z[i] = h;
   }
   return z;
@@ -50,9 +48,7 @@ std::vector<int> naive_z_eq(const Seq& s, Eq eq) {
   z[0] = n;
   for (int i = 1; i < n; ++i) {
     int h = 0;
-    while (i + h < n && eq(s[h], s[i + h])) {
-      ++h;
-    }
+    while (i + h < n && eq(s[h], s[i + h])) ++h;
     z[i] = h;
   }
   return z;
@@ -167,7 +163,9 @@ void test_exhaustive_small() {
   // Ternary strings up to length 6
   for (int n = 1; n <= 6; ++n) {
     int total = 1;
-    for (int i = 0; i < n; ++i) total *= 3;
+    for (int i = 0; i < n; ++i) {
+      total *= 3;
+    }
     for (int code = 0; code < total; ++code) {
       std::string s(n, 'a');
       int cur = code;

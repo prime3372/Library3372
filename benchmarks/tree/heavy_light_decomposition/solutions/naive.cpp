@@ -48,9 +48,13 @@ int main() {
     adj[v].emplace_back(u, i);
   }
   std::vector<Affine> val_v(n);
-  for (int i = 0; i < n; ++i) std::cin >> val_v[i].a >> val_v[i].b;
+  for (int i = 0; i < n; ++i) {
+    std::cin >> val_v[i].a >> val_v[i].b;
+  }
   std::vector<Affine> val_e(m);
-  for (int i = 0; i < m; ++i) std::cin >> val_e[i].a >> val_e[i].b;
+  for (int i = 0; i < m; ++i) {
+    std::cin >> val_e[i].a >> val_e[i].b;
+  }
 
   std::vector<Query> queries(q);
   for (int i = 0; i < q; ++i) {
@@ -124,14 +128,18 @@ int main() {
         v = parent[v];
       }
       if (qry.type == 2) {
-        for (int w : up_vs) x = val_v[w].a * x + val_v[w].b;
+        for (int w : up_vs) {
+          x = val_v[w].a * x + val_v[w].b;
+        }
         x = val_v[u].a * x + val_v[u].b;
         for (int i = (int)down_vs.size() - 1; i >= 0; --i) {
           int w = down_vs[i];
           x = val_v[w].a * x + val_v[w].b;
         }
       } else {
-        for (int eid : up_es) x = val_e[eid].a * x + val_e[eid].b;
+        for (int eid : up_es) {
+          x = val_e[eid].a * x + val_e[eid].b;
+        }
         for (int i = (int)down_es.size() - 1; i >= 0; --i) {
           int eid = down_es[i];
           x = val_e[eid].a * x + val_e[eid].b;

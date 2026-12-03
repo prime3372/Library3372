@@ -44,9 +44,7 @@ int main() {
     int l = sa[i];
     int r = sa[i + 1];
     int h = 0;
-    while (l + h < n && r + h < n && a[l + h] == a[r + h]) {
-      ++h;
-    }
+    while (l + h < n && r + h < n && a[l + h] == a[r + h]) ++h;
     lcp[i] = h;
   }
   double build_sec = timer.elapsed();

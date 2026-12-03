@@ -49,7 +49,7 @@ constexpr U64 pollard_rho_impl(U64 n, U64 c_init, U64 y_init) {
     }
   };
 
-  for (;;) {
+  while (true) {
     U64 y0 = y_init;
     U64 y1 = (Walks == 2) ? mont.add(y0, mont.one()) : 0ULL;
     U64 q = mont.one();
@@ -187,9 +187,7 @@ constexpr std::vector<std::pair<I64, int>> factorize(I64 n) {
   std::sort(factors, factors + cnt);
   for (int i = 0; i < cnt;) {
     int j = i + 1;
-    while (j < cnt && factors[j] == factors[i]) {
-      ++j;
-    }
+    while (j < cnt && factors[j] == factors[i]) ++j;
     res.emplace_back((I64)factors[i], j - i);
     i = j;
   }

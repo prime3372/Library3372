@@ -24,9 +24,7 @@ int main(int argc, char* argv[]) {
   // relaxing nodes in [k, n) with strictly decreasing costs so later pops
   // repeatedly push better distances into the heap.
   int k = 1;
-  while (k < n / 2 && (long long)k * (n - k) < m) {
-    ++k;
-  }
+  while (k < n / 2 && (long long)k * (n - k) < m) ++k;
   if (k > 1 && (long long)k * (n - k) > m) --k;
 
   struct Edge {

@@ -27,7 +27,9 @@ int main(int argc, char* argv[]) {
                       (unsigned long long)single_root);
 
   std::vector<int> perm(n);
-  for (int i = 0; i < n; ++i) perm[i] = i;
+  for (int i = 0; i < n; ++i) {
+    perm[i] = i;
+  }
   std::shuffle(perm.begin(), perm.end(), rng);
 
   // Partition vertices into components of various sizes
@@ -45,7 +47,9 @@ int main(int argc, char* argv[]) {
       sz = std::min(rem, 1 + (int)(rng() % 16));
     }
     int cid = (int)comps.size();
-    for (int k = 0; k < sz; ++k) comp_id[perm[idx + k]] = cid;
+    for (int k = 0; k < sz; ++k) {
+      comp_id[perm[idx + k]] = cid;
+    }
     comps.emplace_back(perm.begin() + idx, perm.begin() + idx + sz);
     idx += sz;
   }

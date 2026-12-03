@@ -35,7 +35,9 @@ int naive_lca(const std::vector<int>& parent, const std::vector<int>& depth,
 int naive_up(const std::vector<int>& parent, const std::vector<int>& depth,
              int v, int k) {
   if (k > depth[v]) return -1;
-  for (int i = 0; i < k; ++i) v = parent[v];
+  for (int i = 0; i < k; ++i) {
+    v = parent[v];
+  }
   return v;
 }
 

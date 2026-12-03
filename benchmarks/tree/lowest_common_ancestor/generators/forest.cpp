@@ -25,7 +25,9 @@ int main(int argc, char* argv[]) {
                       (unsigned long long)q);
 
   std::vector<int> perm(n);
-  for (int i = 0; i < n; ++i) perm[i] = i;
+  for (int i = 0; i < n; ++i) {
+    perm[i] = i;
+  }
   std::shuffle(perm.begin(), perm.end(), rng);
 
   std::vector<std::vector<int>> comps;
@@ -55,7 +57,9 @@ int main(int argc, char* argv[]) {
   int m = (int)edges.size();
   int root = c0[0];
   std::cout << n << " " << m << " " << q << " " << root << "\n";
-  for (const auto& [u, v] : edges) std::cout << u << " " << v << "\n";
+  for (const auto& [u, v] : edges) {
+    std::cout << u << " " << v << "\n";
+  }
 
   for (int i = 0; i < q; ++i) {
     int t = (int)(rng() % 6);

@@ -94,7 +94,9 @@ class EulerSparseTableLca {
     int m = (int)euler_.size();
     int lg = (m <= 1) ? 1 : std::bit_width((unsigned int)m);
     st_.resize((long long)lg * m);
-    for (int i = 0; i < m; ++i) st_[i] = euler_[i];
+    for (int i = 0; i < m; ++i) {
+      st_[i] = euler_[i];
+    }
     for (int k = 1; k < lg; ++k) {
       const int* prev = st_.data() + (long long)(k - 1) * m;
       int* cur = st_.data() + (long long)k * m;
@@ -165,7 +167,9 @@ class EulerSparseTableLca {
   int up(int v, int k) const {
     if (k > depth_[v]) return -1;
     int td = depth_[v] - k;
-    while (depth_[head_[v]] > td) v = parent_[head_[v]];
+    while (depth_[head_[v]] > td) {
+      v = parent_[head_[v]];
+    }
     return vertex_[id_[v] - (depth_[v] - td)];
   }
 
@@ -223,7 +227,9 @@ int main() {
 
   library3372::internal::Timer timer;
   EulerSparseTableLca solver(n);
-  for (const auto& [u, v] : edges) solver.add_edge(u, v);
+  for (const auto& [u, v] : edges) {
+    solver.add_edge(u, v);
+  }
   solver.build(root);
   double build_sec = timer.elapsed();
 
