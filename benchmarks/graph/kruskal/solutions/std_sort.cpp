@@ -55,6 +55,7 @@ int main() {
       parent[y] = x;
       cost += e.w;
       ++count;
+      if (count == n - 1) break;
     }
   }
   double build_sec = timer.elapsed();

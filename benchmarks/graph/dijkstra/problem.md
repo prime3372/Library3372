@@ -2,9 +2,9 @@
 
 ## 問題文
 
-$N$ 頂点 $M$ 辺の非負重み付き有向グラフが与えられます。 $i$ 番目 ($0 \leq i < M$) の辺は頂点 $u_i$ から頂点 $v_i$ へ向かい、重みは $c_i$ です。
+$N$ 頂点 $M$ 辺の非負重み付き有向グラフが与えられます。 $i$ 番目の辺は頂点 $u_i$ から頂点 $v_i$ へ向かい、重みは $c_i$ です。
 
-頂点 $S$ から各頂点 $v$ ($0 \leq v < N$) への最短距離 $d_v$ を求めてください。到達不能な頂点については $d_v = -1$ とします。
+頂点 $S$ から各頂点 $v$ への最短距離 $d_v$ を求めてください。到達不能な頂点については $d_v = -1$ とします。
 
 ## 制約
 
@@ -30,4 +30,4 @@ u_{M-1} v_{M-1} c_{M-1}
 `library3372/internal/hash/hash_combine.hpp` の `hash_combine` を用いて、以下の手順で計算した 64 bit 符号なし整数値 `ans_hash` を出力する。
 
 1. `ans_hash = 0ULL` と初期化する。
-2. $v = 0, 1, \dots, N - 1$ の順に、$d_v = -1$ であれば `~0ULL`、そうでなければ `(unsigned long long)d_v` を `ans_hash = hash_combine(ans_hash, ...)` で結合する。
+2. $v = 0, 1, \dots, N - 1$ の順に、 $d_v = -1$ であれば `~0ULL`、そうでなければ `(unsigned long long)d_v` を `ans_hash = hash_combine(ans_hash, ...)` で結合する。

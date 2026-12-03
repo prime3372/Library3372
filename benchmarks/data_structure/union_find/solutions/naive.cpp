@@ -78,6 +78,11 @@ int main() {
 
   int n, q;
   std::cin >> n >> q;
+  if (n > 10000 || q > 50000) {
+    std::cout << "skip N > 10000 or Q > 50000\n";
+    return 0;
+  }
+
   std::vector<Query> queries(q);
   for (int i = 0; i < q; ++i) {
     int t;
@@ -88,11 +93,6 @@ int main() {
     } else if (t == 2 || t == 3) {
       std::cin >> queries[i].u;
     }
-  }
-
-  if (n > 10000 || q > 50000) {
-    std::cout << "skip N > 10000 or Q > 50000\n";
-    return 0;
   }
 
   library3372::internal::Timer timer;

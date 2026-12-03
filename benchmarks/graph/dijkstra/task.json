@@ -51,6 +51,16 @@
       "name": "dial_worst",
       "generator": "dial_worst.cpp",
       "args": ["300000", "2000"]
+    },
+    {
+      "name": "unreachable_dense",
+      "generator": "adversarial.cpp",
+      "args": ["300000", "2000000", "0"]
+    },
+    {
+      "name": "dial_long_scan",
+      "generator": "adversarial.cpp",
+      "args": ["30000", "2000000", "1"]
     }
   ]
 }

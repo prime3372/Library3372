@@ -73,17 +73,24 @@ int main() {
 
   int n, m;
   std::cin >> n >> m;
+  std::vector<unsigned int> in_a(n), in_b(m);
+  for (int i = 0; i < n; ++i) {
+    std::cin >> in_a[i];
+  }
+  for (int i = 0; i < m; ++i) {
+    std::cin >> in_b[i];
+  }
+
+  library3372::internal::Timer timer;
   int s = n + m - 1;
   int z = (int)std::bit_ceil((unsigned int)s);
   std::vector<unsigned int> a(z, 0), b(z, 0);
   for (int i = 0; i < n; ++i) {
-    std::cin >> a[i];
+    a[i] = in_a[i];
   }
   for (int i = 0; i < m; ++i) {
-    std::cin >> b[i];
+    b[i] = in_b[i];
   }
-
-  library3372::internal::Timer timer;
   ntt_radix2(a, false);
   ntt_radix2(b, false);
   for (int i = 0; i < z; ++i) {

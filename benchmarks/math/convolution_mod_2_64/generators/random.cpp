@@ -17,7 +17,8 @@ int main(int argc, char* argv[]) {
   std::ios::sync_with_stdio(false);
   std::cin.tie(nullptr);
 
-  std::mt19937_64 rng(0x91e10da5c79e7b1dULL);
+  std::mt19937_64 rng(0x91e10da5c79e7b1dULL ^ ((unsigned long long)n << 32) ^
+                      (unsigned long long)m);
 
   std::cout << n << ' ' << m << '\n';
   for (int i = 0; i < n; ++i) {

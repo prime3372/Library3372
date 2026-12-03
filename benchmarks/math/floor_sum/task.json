@@ -18,9 +18,24 @@
       "args": ["500000", "9223372036854775807", "9223372036854775807", "-9223372036854775808", "9223372036854775807"]
     },
     {
+      "name": "fibonacci_32bit",
+      "generator": "fibonacci.cpp",
+      "args": ["1000000", "31"]
+    },
+    {
       "name": "fibonacci_64bit",
       "generator": "fibonacci.cpp",
-      "args": ["500000"]
+      "args": ["500000", "63"]
+    },
+    {
+      "name": "normalized_64bit",
+      "generator": "edge_and_norm.cpp",
+      "args": ["500000", "0"]
+    },
+    {
+      "name": "edge_cases",
+      "generator": "edge_and_norm.cpp",
+      "args": ["100000", "1"]
     }
   ]
 }

@@ -43,8 +43,18 @@
       "args": ["500000", "500000", "0"]
     },
     {
+      "name": "line_lca_large",
+      "generator": "line.cpp",
+      "args": ["500000", "2000000", "1"]
+    },
+    {
       "name": "caterpillar_large",
       "generator": "caterpillar.cpp",
+      "args": ["500000", "500000"]
+    },
+    {
+      "name": "star_large",
+      "generator": "star.cpp",
       "args": ["500000", "500000"]
     },
     {

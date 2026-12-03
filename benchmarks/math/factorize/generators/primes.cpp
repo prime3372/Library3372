@@ -21,15 +21,18 @@ int main(int argc, char* argv[]) {
   std::ios::sync_with_stdio(false);
   std::cin.tie(nullptr);
 
-  std::mt19937_64 rng(0x2468ace013579bdfULL);
+  std::mt19937_64 rng(0x2468ace013579bdfULL ^ ((unsigned long long)q << 32) ^
+                      ((unsigned long long)min_val << 8) ^
+                      (unsigned long long)max_val);
   std::uniform_int_distribution<long long> dist(min_val, max_val);
 
   constexpr int pool_size = 4096;
   std::vector<long long> pool;
   pool.reserve(pool_size);
   while ((int)pool.size() < pool_size) {
-    long long x = dist(rng) | 1LL;
-    while (x <= max_val && !library3372::is_prime(x)) x += 2;
+    long long x = dist(rng);
+    if (x > 2) x |= 1LL;
+    while (x <= max_val && !library3372::is_prime(x)) x += (x == 2 ? 1 : 2);
     if (x <= max_val) pool.push_back(x);
   }
 

@@ -130,14 +130,14 @@ int main() {
 
   int n, m, s, t;
   std::cin >> n >> m >> s >> t;
-  std::vector<RawEdge> raw_edges(m);
-  for (int i = 0; i < m; ++i) {
-    std::cin >> raw_edges[i].u >> raw_edges[i].v >> raw_edges[i].c;
-  }
-
   if (n > 3000 || m > 10000) {
     std::cout << "skip N > 3000 or M > 10000\n";
     return 0;
+  }
+
+  std::vector<RawEdge> raw_edges(m);
+  for (int i = 0; i < m; ++i) {
+    std::cin >> raw_edges[i].u >> raw_edges[i].v >> raw_edges[i].c;
   }
 
   library3372::internal::Timer timer;

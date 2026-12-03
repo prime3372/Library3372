@@ -22,7 +22,9 @@ int main(int argc, char* argv[]) {
   std::ios::sync_with_stdio(false);
   std::cin.tie(nullptr);
 
-  std::mt19937_64 rng(0x7c9d1b3f5a2e8041ULL);
+  std::mt19937_64 rng(0x7c9d1b3f5a2e8041ULL ^ ((unsigned long long)q << 32) ^
+                      ((unsigned long long)min_p << 8) ^
+                      (unsigned long long)qr_only);
   std::uniform_int_distribution<long long> p_dist(min_p, max_p);
 
   constexpr int pool_size = 4096;

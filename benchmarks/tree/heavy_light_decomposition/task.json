@@ -25,6 +25,16 @@
     {
       "name": "line_large",
       "generator": "line.cpp",
+      "args": ["500000", "500000", "0"]
+    },
+    {
+      "name": "line_mid_root_large",
+      "generator": "line.cpp",
+      "args": ["500000", "500000", "1"]
+    },
+    {
+      "name": "caterpillar_large",
+      "generator": "caterpillar.cpp",
       "args": ["500000", "500000"]
     },
     {

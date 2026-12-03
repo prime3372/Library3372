@@ -16,6 +16,11 @@
       "name": "large",
       "generator": "random.cpp",
       "args": ["1000000", "400"]
+    },
+    {
+      "name": "xlarge_bw",
+      "generator": "random.cpp",
+      "args": ["10000000", "40"]
     }
   ]
 }

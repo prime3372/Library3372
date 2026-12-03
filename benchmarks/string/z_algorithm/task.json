@@ -18,6 +18,11 @@
       "args": ["2000000", "2"]
     },
     {
+      "name": "biased_binary_large",
+      "generator": "biased.cpp",
+      "args": ["2000000", "90"]
+    },
+    {
       "name": "random_1e9_large",
       "generator": "random.cpp",
       "args": ["1000000", "1000000000"]

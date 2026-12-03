@@ -27,17 +27,17 @@ int main() {
 
   int n, m;
   std::cin >> n >> m;
+  if (n > 3000) {
+    std::cout << "skip N > 3000\n";
+    return 0;
+  }
+
   std::vector<Clause> clauses(m);
   for (int k = 0; k < m; ++k) {
     int f, g;
     std::cin >> clauses[k].i >> f >> clauses[k].j >> g;
     clauses[k].f = f != 0;
     clauses[k].g = g != 0;
-  }
-
-  if (n > 3000) {
-    std::cout << "skip N > 3000\n";
-    return 0;
   }
 
   library3372::internal::Timer timer;

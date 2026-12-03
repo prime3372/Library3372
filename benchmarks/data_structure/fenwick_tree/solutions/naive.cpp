@@ -26,19 +26,34 @@ int main() {
 
   int n, q;
   std::cin >> n >> q;
+  if (n > 2000000 || q > 2000000) {
+    std::cout << "skip N or Q > 2000000\n";
+    return 0;
+  }
+
   std::vector<long long> init(n);
   for (int i = 0; i < n; ++i) {
     std::cin >> init[i];
   }
 
   std::vector<Query> queries(q);
+  long long work = 0;
   for (int i = 0; i < q; ++i) {
     std::cin >> queries[i].type >> queries[i].a;
     if (queries[i].type != 2) std::cin >> queries[i].b;
+    if (queries[i].type == 3) {
+      work += (int)queries[i].b - queries[i].a + 1;
+    } else if (queries[i].type == 4) {
+      work += n - queries[i].a + 1;
+    } else if (queries[i].type == 5) {
+      work += queries[i].a + 1;
+    } else {
+      work += 1;
+    }
   }
 
-  if ((long long)n * q > 50000000LL) {
-    std::cout << "skip N * Q > 50000000\n";
+  if (work > 50000000LL) {
+    std::cout << "skip work > 50000000\n";
     return 0;
   }
 

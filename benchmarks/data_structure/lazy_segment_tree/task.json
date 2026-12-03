@@ -5,17 +5,37 @@
     {
       "name": "random_small",
       "generator": "random.cpp",
-      "args": ["2000", "8000"]
+      "args": ["2000", "8000", "0"]
     },
     {
       "name": "build_heavy_large",
       "generator": "random.cpp",
-      "args": ["1000000", "10"]
+      "args": ["1000000", "10", "0"]
     },
     {
       "name": "random_large",
       "generator": "random.cpp",
-      "args": ["500000", "1000000"]
+      "args": ["500000", "1000000", "0"]
+    },
+    {
+      "name": "apply_prod_large",
+      "generator": "random.cpp",
+      "args": ["500000", "1000000", "1"]
+    },
+    {
+      "name": "short_range_large",
+      "generator": "random.cpp",
+      "args": ["500000", "1000000", "2"]
+    },
+    {
+      "name": "odd_endpoints_524289",
+      "generator": "random.cpp",
+      "args": ["524289", "1000000", "3"]
+    },
+    {
+      "name": "sparse_apply_large",
+      "generator": "random.cpp",
+      "args": ["524288", "1000000", "4"]
     }
   ]
 }

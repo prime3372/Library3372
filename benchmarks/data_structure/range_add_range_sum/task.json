@@ -26,6 +26,16 @@
       "name": "binary_search_large",
       "generator": "random.cpp",
       "args": ["500000", "1000000", "2"]
+    },
+    {
+      "name": "add_sum_large",
+      "generator": "random.cpp",
+      "args": ["500000", "1000000", "3"]
+    },
+    {
+      "name": "random_524289",
+      "generator": "random.cpp",
+      "args": ["524289", "1000000", "0"]
     }
   ]
 }

@@ -24,7 +24,9 @@ int main(int argc, char* argv[]) {
   int t = n - 1;
   int m = 2 * width + (layers - 1) * width * width;
 
-  std::mt19937_64 rng(0x082efa98ec4e6c89ULL);
+  std::mt19937_64 rng(
+      0x082efa98ec4e6c89ULL ^ ((unsigned long long)layers << 32) ^
+      ((unsigned long long)width << 16) ^ (unsigned long long)max_cap);
   std::uniform_int_distribution<long long> cdist(1, max_cap);
 
   std::cout << n << ' ' << m << ' ' << s << ' ' << t << '\n';

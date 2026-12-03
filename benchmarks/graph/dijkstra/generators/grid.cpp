@@ -19,7 +19,9 @@ int main(int argc, char* argv[]) {
   std::ios::sync_with_stdio(false);
   std::cin.tie(nullptr);
 
-  std::mt19937_64 rng(0x9e3779b97f4a7c15ULL);
+  std::mt19937_64 rng(0x9e3779b97f4a7c15ULL ^ ((unsigned long long)h << 32) ^
+                      ((unsigned long long)w << 16) ^
+                      (unsigned long long)max_cost);
   std::uniform_int_distribution<long long> cdist(0, max_cost);
 
   int n = h * w;

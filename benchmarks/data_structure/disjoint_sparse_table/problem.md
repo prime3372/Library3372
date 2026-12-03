@@ -6,7 +6,7 @@
 
 以下の $Q$ 個のクエリに答えてください。
 
-- $l_j\ r_j$: 合成関数 $g(x) = (f_{r_j - 1} \circ \dots \circ f_{l_j + 1} \circ f_{l_j})(x) = (c_j x + d_j) \bmod 998244353$ の係数 $(c_j, d_j)$ を求める。ただし $l_j = r_j$ のときは $(1, 0)$ とする。
+- `l_j r_j`: 合成関数 $g(x) = (f_{r_j - 1} \circ \dots \circ f_{l_j + 1} \circ f_{l_j})(x) = (c_j x + d_j) \bmod 998244353$ の係数 $(c_j, d_j)$ を求める。ただし $l_j = r_j$ のときは $(1, 0)$ とする。
 
 ## 制約
 

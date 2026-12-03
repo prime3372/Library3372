@@ -21,6 +21,21 @@
       "name": "binary_search_large",
       "generator": "random.cpp",
       "args": ["500000", "1000000", "1"]
+    },
+    {
+      "name": "short_range_large",
+      "generator": "random.cpp",
+      "args": ["500000", "1000000", "2"]
+    },
+    {
+      "name": "point_set_prod_524288",
+      "generator": "random.cpp",
+      "args": ["524288", "1000000", "3"]
+    },
+    {
+      "name": "point_set_prod_524289",
+      "generator": "random.cpp",
+      "args": ["524289", "1000000", "3"]
     }
   ]
 }

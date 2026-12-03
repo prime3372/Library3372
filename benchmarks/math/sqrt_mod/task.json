@@ -23,6 +23,11 @@
       "args": ["100000", "4611686018427387904", "9223372036854775807", "1"]
     },
     {
+      "name": "moderate_v2_64bit",
+      "generator": "moderate_v2.cpp",
+      "args": ["100000", "0"]
+    },
+    {
       "name": "high_v2_32bit",
       "generator": "high_v2.cpp",
       "args": ["200000", "32"]
@@ -31,6 +36,11 @@
       "name": "high_v2_64bit",
       "generator": "high_v2.cpp",
       "args": ["100000", "64"]
+    },
+    {
+      "name": "high_v2_mixed_64bit",
+      "generator": "moderate_v2.cpp",
+      "args": ["100000", "1"]
     }
   ]
 }

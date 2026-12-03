@@ -24,7 +24,8 @@ int main(int argc, char* argv[]) {
   int t = n - 1;
   int total_m = l + r + m;
 
-  std::mt19937_64 rng(0x13198a2e03707344ULL);
+  std::mt19937_64 rng(0x13198a2e03707344ULL ^ ((unsigned long long)l << 32) ^
+                      ((unsigned long long)r << 16) ^ (unsigned long long)m);
   std::uniform_int_distribution<int> ldist(1, l);
   std::uniform_int_distribution<int> rdist(l + 1, l + r);
 

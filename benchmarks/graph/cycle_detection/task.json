@@ -13,6 +13,11 @@
       "args": ["500000", "2000000", "1"]
     },
     {
+      "name": "forest_small",
+      "generator": "acyclic.cpp",
+      "args": ["2000", "1800", "0"]
+    },
+    {
       "name": "forest_large",
       "generator": "acyclic.cpp",
       "args": ["500000", "450000", "0"]
@@ -33,6 +38,11 @@
       "args": ["2000", "8000", "1"]
     },
     {
+      "name": "random_undirected_small",
+      "generator": "random.cpp",
+      "args": ["2000", "8000", "0"]
+    },
+    {
       "name": "random_directed_large",
       "generator": "random.cpp",
       "args": ["500000", "2000000", "1"]
@@ -41,6 +51,21 @@
       "name": "random_undirected_large",
       "generator": "random.cpp",
       "args": ["500000", "2000000", "0"]
+    },
+    {
+      "name": "broom_undirected_large",
+      "generator": "adversarial.cpp",
+      "args": ["500000", "500000", "0"]
+    },
+    {
+      "name": "late_cycle_directed_large",
+      "generator": "adversarial.cpp",
+      "args": ["500000", "2000000", "1"]
+    },
+    {
+      "name": "self_loop_directed_large",
+      "generator": "adversarial.cpp",
+      "args": ["500000", "2000000", "2"]
     }
   ]
 }

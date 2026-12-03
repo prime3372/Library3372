@@ -18,14 +18,14 @@ int main() {
 
   int n, m;
   std::cin >> n >> m;
-  std::vector<std::pair<int, int>> edges(m);
-  for (int i = 0; i < m; ++i) {
-    std::cin >> edges[i].first >> edges[i].second;
-  }
-
   if (n > 3000) {
     std::cout << "skip N > 3000\n";
     return 0;
+  }
+
+  std::vector<std::pair<int, int>> edges(m);
+  for (int i = 0; i < m; ++i) {
+    std::cin >> edges[i].first >> edges[i].second;
   }
 
   library3372::internal::Timer timer;
@@ -53,23 +53,52 @@ int main() {
     }
   }
 
-  std::vector<int> ids(n, -1);
+  std::vector<int> raw_id(n, -1);
   int k = 0;
   for (int i = 0; i < n; ++i) {
-    if (ids[i] != -1) continue;
+    if (raw_id[i] != -1) continue;
     for (int j = i; j < n; ++j) {
-      if (reach[i][j] && reach[j][i]) ids[j] = k;
+      if (reach[i][j] && reach[j][i]) raw_id[j] = k;
     }
     ++k;
   }
-  double build_sec = timer.elapsed();
 
-  timer.reset();
+  std::vector<std::vector<int>> dag(k);
+  std::vector<int> indeg(k, 0);
+  for (const auto& e : edges) {
+    int u = raw_id[e.first];
+    int v = raw_id[e.second];
+    if (u != v) {
+      dag[u].push_back(v);
+      ++indeg[v];
+    }
+  }
+  std::queue<int> tq;
+  for (int i = 0; i < k; ++i) {
+    if (indeg[i] == 0) tq.push(i);
+  }
+  std::vector<int> remap(k, -1);
+  int ord = 0;
+  while (!tq.empty()) {
+    int u = tq.front();
+    tq.pop();
+    remap[u] = ord++;
+    for (int v : dag[u]) {
+      if (--indeg[v] == 0) tq.push(v);
+    }
+  }
+
+  std::vector<int> ids(n);
   std::vector<std::vector<int>> gs(k);
   for (int i = 0; i < n; ++i) {
+    ids[i] = remap[raw_id[i]];
     gs[ids[i]].push_back(i);
   }
-  double groups_sec = timer.elapsed();
+  double build_sec = timer.elapsed();
+
+  for (const auto& e : edges) {
+    if (ids[e.first] > ids[e.second]) return 1;
+  }
 
   unsigned long long groups_hash = 0;
   for (const auto& comp : gs) {
@@ -86,6 +115,5 @@ int main() {
   std::cout << "hash " << ans_hash << "\n";
   std::cout << "time add " << add_sec << "\n";
   std::cout << "time build " << build_sec << "\n";
-  std::cout << "time groups " << groups_sec << "\n";
   return 0;
 }
