@@ -17,25 +17,27 @@
 
 namespace library3372::internal {
 
+using U32 = unsigned int;
+using U64 = unsigned long long;
+
 template <int... Primes> struct CrtInfo {
   static constexpr int num_primes = sizeof...(Primes);
   static_assert(num_primes >= 1 && num_primes <= 5);
   static constexpr int primes[num_primes] = {Primes...};
 
-  unsigned int pref[num_primes][num_primes] = {};
-  unsigned int inv_pref_mont[num_primes] = {};
+  U32 pref[num_primes][num_primes] = {};
+  U32 inv_pref_mont[num_primes] = {};
   Montgomery32 monts[num_primes];
   Barrett32 barretts[num_primes];
 
   constexpr CrtInfo()
-      : monts{Montgomery32((unsigned int)Primes)...},
-        barretts{Barrett32((unsigned int)Primes)...} {
+      : monts{Montgomery32((U32)Primes)...},
+        barretts{Barrett32((U32)Primes)...} {
     for (int j = 0; j < num_primes; ++j) {
-      unsigned int pj = (unsigned int)primes[j];
+      U32 pj = (U32)primes[j];
       pref[0][j] = 1U;
       for (int t = 1; t <= j; ++t) {
-        pref[t][j] = (unsigned int)((unsigned long long)pref[t - 1][j] *
-                                    (unsigned int)primes[t - 1] % pj);
+        pref[t][j] = (U32)((U64)pref[t - 1][j] * (U32)primes[t - 1] % pj);
       }
       if (j >= 1) {
         inv_pref_mont[j] =
@@ -55,7 +57,7 @@ void convolution_garner(SrcA&& get_a, int n, SrcB&& get_b, int k,
   constexpr int num_primes = sizeof...(Primes);
   const auto& meta = crt_info<Primes...>;
   int s = n + k - 1;
-  int z = (int)std::bit_ceil((unsigned int)s);
+  int z = (int)std::bit_ceil((U32)s);
 
   NttAlignedBuffer ra(z);
   NttAlignedBuffer rb(same_input ? 0 : z);
@@ -65,24 +67,23 @@ void convolution_garner(SrcA&& get_a, int n, SrcB&& get_b, int k,
   }
 
   auto fill_prime = []<int prime, typename Getter>(Getter&& getter, int len,
-                                                   unsigned int* dst) {
+                                                   U32* dst) {
     using ValT = std::remove_cvref_t<decltype(getter(0))>;
     for (int i = 0; i < len; ++i) {
       if constexpr (is_signed_integer_v<ValT>) {
         if constexpr (sizeof(ValT) <= sizeof(int)) {
           int r = (int)getter(i) % prime;
           if (r < 0) r += prime;
-          dst[i] = (unsigned int)r;
+          dst[i] = (U32)r;
         } else {
           long long r = (long long)getter(i) % prime;
           if (r < 0) r += prime;
-          dst[i] = (unsigned int)r;
+          dst[i] = (U32)r;
         }
-      } else if constexpr (sizeof(ValT) <= sizeof(unsigned int)) {
-        dst[i] = (unsigned int)getter(i) % (unsigned int)prime;
+      } else if constexpr (sizeof(ValT) <= sizeof(U32)) {
+        dst[i] = (U32)getter(i) % (U32)prime;
       } else {
-        dst[i] = (unsigned int)((unsigned long long)getter(i) %
-                                (unsigned long long)prime);
+        dst[i] = (U32)((U64)getter(i) % (U64)prime);
       }
     }
   };
@@ -95,25 +96,25 @@ void convolution_garner(SrcA&& get_a, int n, SrcB&& get_b, int k,
       fill_prime.template operator()<prime>(get_b, k, rb.data);
       ntt_forward_prepared<prime>(rb.data, k, z);
     }
-    unsigned int factor = finish_ntt_convolution<prime>(
+    U32 factor = finish_ntt_convolution<prime>(
         ra.data, same_input ? nullptr : rb.data, z, same_input);
-    unsigned int* out = (p_idx == num_primes - 1) ? ra.data : bufs[p_idx].data;
+    U32* out = (p_idx == num_primes - 1) ? ra.data : bufs[p_idx].data;
     ntt_scale_out<prime>(ra.data, out, s, factor);
   };
   (run_prime.template operator()<Primes>(idx++), ...);
 
   for (int i = 0; i < s; ++i) {
-    unsigned int x[num_primes] = {};
+    U32 x[num_primes] = {};
     x[0] = (num_primes == 1 ? ra.data[i] : bufs[0].data[i]);
     for (int j = 1; j < num_primes; ++j) {
-      unsigned int rj = (j == num_primes - 1 ? ra.data[i] : bufs[j].data[i]);
-      unsigned long long acc = x[0];
+      U32 rj = (j == num_primes - 1 ? ra.data[i] : bufs[j].data[i]);
+      U64 acc = x[0];
       for (int t = 1; t < j; ++t) {
-        acc += (unsigned long long)meta.pref[t][j] * x[t];
+        acc += (U64)meta.pref[t][j] * x[t];
       }
-      unsigned int cur = meta.barretts[j].reduce(acc);
-      unsigned int pj = (unsigned int)meta.primes[j];
-      unsigned int diff = rj >= cur ? rj - cur : rj + pj - cur;
+      U32 cur = meta.barretts[j].reduce(acc);
+      U32 pj = (U32)meta.primes[j];
+      U32 diff = rj >= cur ? rj - cur : rj + pj - cur;
       x[j] = meta.monts[j].mul(diff, meta.inv_pref_mont[j]);
     }
     reduce_final(i, x);

@@ -24,45 +24,50 @@
 namespace library3372 {
 namespace internal_convolution_arbitrary_mod {
 
+using U32 = unsigned int;
+using I64 = long long;
+using U64 = unsigned long long;
+using U128 = unsigned __int128;
+
 template <typename T>
-unsigned int normalize_elem32(T v, const internal::Barrett32& barrett) {
+U32 normalize_elem32(T v, const internal::Barrett32& barrett) {
   if constexpr (internal::is_signed_integer_v<T>) {
-    if constexpr (sizeof(T) <= sizeof(long long)) {
-      long long x = (long long)v;
-      if (x >= 0) return barrett.reduce((unsigned long long)x);
-      unsigned int r = barrett.reduce(0ULL - (unsigned long long)x);
+    if constexpr (sizeof(T) <= sizeof(I64)) {
+      I64 x = (I64)v;
+      if (x >= 0) return barrett.reduce((U64)x);
+      U32 r = barrett.reduce(0ULL - (U64)x);
       return r == 0 ? 0U : barrett.mod() - r;
     } else {
       int m = (int)barrett.mod();
       int x = (int)(v % (__int128)m);
       if (x < 0) x += m;
-      return (unsigned int)x;
+      return (U32)x;
     }
-  } else if constexpr (sizeof(T) <= sizeof(unsigned long long)) {
-    return barrett.reduce((unsigned long long)v);
+  } else if constexpr (sizeof(T) <= sizeof(U64)) {
+    return barrett.reduce((U64)v);
   } else {
-    return (unsigned int)(v % (unsigned __int128)barrett.mod());
+    return (U32)(v % (U128)barrett.mod());
   }
 }
 
-template <typename T> unsigned long long normalize_elem64(T v, long long mod) {
+template <typename T> U64 normalize_elem64(T v, I64 mod) {
   if constexpr (internal::is_signed_integer_v<T>) {
-    if constexpr (sizeof(T) <= sizeof(long long)) {
-      long long x = (long long)v;
-      if (x >= 0 && x < mod) return (unsigned long long)x;
+    if constexpr (sizeof(T) <= sizeof(I64)) {
+      I64 x = (I64)v;
+      if (x >= 0 && x < mod) return (U64)x;
       x %= mod;
       if (x < 0) x += mod;
-      return (unsigned long long)x;
+      return (U64)x;
     } else {
-      long long x = (long long)(v % (__int128)mod);
+      I64 x = (I64)(v % (__int128)mod);
       if (x < 0) x += mod;
-      return (unsigned long long)x;
+      return (U64)x;
     }
-  } else if constexpr (sizeof(T) <= sizeof(unsigned long long)) {
-    unsigned long long x = (unsigned long long)v;
-    return x < (unsigned long long)mod ? x : x % (unsigned long long)mod;
+  } else if constexpr (sizeof(T) <= sizeof(U64)) {
+    U64 x = (U64)v;
+    return x < (U64)mod ? x : x % (U64)mod;
   } else {
-    return (unsigned long long)(v % (unsigned __int128)mod);
+    return (U64)(v % (U128)mod);
   }
 }
 
@@ -79,45 +84,43 @@ std::vector<OutT> convolution_naive32(const ElemT* pa, int n, const ElemT* pb,
   for (int idx = 0; idx < len; ++idx) {
     int lo = idx >= k - 1 ? idx - k + 1 : 0;
     int hi = idx < n ? idx : n - 1;
-    unsigned long long sum = 0;
+    U64 sum = 0;
     int cnt = 0;
     for (int i = lo; i <= hi; ++i) {
-      if constexpr (std::same_as<std::remove_cv_t<ElemT>, unsigned int>) {
-        sum += (unsigned long long)pa[i] * pb[idx - i];
+      if constexpr (std::same_as<std::remove_cv_t<ElemT>, U32>) {
+        sum += (U64)pa[i] * pb[idx - i];
       } else {
-        sum += (unsigned long long)(unsigned int)pa[i].val() *
-               (unsigned int)pb[idx - i].val();
+        sum += (U64)(U32)pa[i].val() * (U32)pb[idx - i].val();
       }
       if (++cnt == 4) {
         sum = barrett.reduce(sum);
         cnt = 0;
       }
     }
-    ans[idx] = to_out(cnt == 0 ? (unsigned int)sum : barrett.reduce(sum));
+    ans[idx] = to_out(cnt == 0 ? (U32)sum : barrett.reduce(sum));
   }
   return ans;
 }
 
 template <typename T>
-std::vector<T> convolution_naive64(const unsigned long long* pa, int n,
-                                   const unsigned long long* pb, int k,
-                                   unsigned long long mod) {
+std::vector<T> convolution_naive64(const U64* pa, int n, const U64* pb, int k,
+                                   U64 mod) {
   if (n < k) {
     std::swap(pa, pb);
     std::swap(n, k);
   }
   int len = n + k - 1;
   std::vector<T> ans(len);
-  constexpr unsigned __int128 limit = (unsigned __int128)1 << 126;
+  constexpr U128 limit = (U128)1 << 126;
   for (int idx = 0; idx < len; ++idx) {
     int lo = idx >= k - 1 ? idx - k + 1 : 0;
     int hi = idx < n ? idx : n - 1;
-    unsigned __int128 sum = 0;
+    U128 sum = 0;
     for (int i = lo; i <= hi; ++i) {
-      sum += (unsigned __int128)pa[i] * pb[idx - i];
+      sum += (U128)pa[i] * pb[idx - i];
       if (sum >= limit) sum %= mod;
     }
-    ans[idx] = (T)(unsigned long long)(sum % mod);
+    ans[idx] = (T)(U64)(sum % mod);
   }
   return ans;
 }
@@ -129,10 +132,10 @@ std::vector<T> convolution_32_impl(const std::vector<T>& a,
   if (a.empty() || b.empty()) return {};
   int n = (int)a.size();
   int k = (int)b.size();
-  long long s = (long long)n + k - 1;
+  I64 s = (I64)n + k - 1;
   assert(s <= (1LL << MaxLog));
 
-  auto to_out = [](unsigned int v) -> T {
+  auto to_out = [](U32 v) -> T {
     if constexpr (internal::is_integer_v<T>) {
       return (T)v;
     } else {
@@ -142,7 +145,7 @@ std::vector<T> convolution_32_impl(const std::vector<T>& a,
 
   if (mod == 1) return std::vector<T>((int)s, to_out(0));
 
-  internal::Barrett32 barrett((unsigned int)mod);
+  internal::Barrett32 barrett((U32)mod);
   bool same_input = (&a == &b);
   internal::NttAlignedBuffer norm_a, norm_b;
   if constexpr (internal::is_integer_v<T>) {
@@ -159,14 +162,14 @@ std::vector<T> convolution_32_impl(const std::vector<T>& a,
 
   const auto* pa = [&]() {
     if constexpr (internal::is_integer_v<T>) {
-      return (const unsigned int*)norm_a.data;
+      return (const U32*)norm_a.data;
     } else {
       return a.data();
     }
   }();
   const auto* pb = same_input ? pa : [&]() {
     if constexpr (internal::is_integer_v<T>) {
-      return (const unsigned int*)norm_b.data;
+      return (const U32*)norm_b.data;
     } else {
       return b.data();
     }
@@ -178,22 +181,21 @@ std::vector<T> convolution_32_impl(const std::vector<T>& a,
     return convolution_naive32<T>(pa, n, pb, k, barrett, to_out);
   }
 
-  unsigned int m0_mod = barrett.reduce((unsigned long long)P0);
-  unsigned int m01_mod = barrett.reduce((unsigned long long)P0 * P1);
+  U32 m0_mod = barrett.reduce((U64)P0);
+  U32 m01_mod = barrett.reduce((U64)P0 * P1);
   std::vector<T> res((int)s);
-  auto read_elem = [](const auto* ptr, int i) -> unsigned int {
+  auto read_elem = [](const auto* ptr, int i) -> U32 {
     if constexpr (internal::is_integer_v<T>) {
       return ptr[i];
     } else {
-      return (unsigned int)ptr[i].val();
+      return (U32)ptr[i].val();
     }
   };
   internal::convolution_garner<P0, P1, P2>(
       [&](int i) { return read_elem(pa, i); }, n,
       [&](int i) { return read_elem(pb, i); }, k, same_input,
-      [&](int i, const unsigned int* x) {
-        unsigned long long acc = x[0] + (unsigned long long)m0_mod * x[1] +
-                                 (unsigned long long)m01_mod * x[2];
+      [&](int i, const U32* x) {
+        U64 acc = x[0] + (U64)m0_mod * x[1] + (U64)m01_mod * x[2];
         res[i] = to_out(barrett.reduce(acc));
       });
   return res;
@@ -202,7 +204,7 @@ std::vector<T> convolution_32_impl(const std::vector<T>& a,
 template <typename T>
 std::vector<T> convolution_32(const std::vector<T>& a, const std::vector<T>& b,
                               int m) {
-  long long s = (long long)a.size() + (long long)b.size() - 1;
+  I64 s = (I64)a.size() + (I64)b.size() - 1;
   if (s <= (1LL << 24)) {
     return convolution_32_impl<24, 167772161, 469762049, 754974721>(a, b, m);
   }
@@ -211,7 +213,7 @@ std::vector<T> convolution_32(const std::vector<T>& a, const std::vector<T>& b,
 
 template <typename T>
 std::vector<T> convolution_64(const std::vector<T>& a, const std::vector<T>& b,
-                              long long mod) {
+                              I64 mod) {
   constexpr int P0 = 2113929217;
   constexpr int P1 = 2013265921;
   constexpr int P2 = 1811939329;
@@ -221,18 +223,18 @@ std::vector<T> convolution_64(const std::vector<T>& a, const std::vector<T>& b,
   if (a.empty() || b.empty()) return {};
   int n = (int)a.size();
   int k = (int)b.size();
-  long long s = (long long)n + k - 1;
+  I64 s = (I64)n + k - 1;
   assert(s <= (1LL << 25));
   if (mod == 1) return std::vector<T>((int)s, (T)0);
 
-  unsigned long long um = (unsigned long long)mod;
+  U64 um = (U64)mod;
   if (n == 1 || k == 1) {
     auto scale_vec = [&](const std::vector<T>& v, T scalar) {
-      unsigned long long s_val = normalize_elem64(scalar, mod);
+      U64 s_val = normalize_elem64(scalar, mod);
       std::vector<T> ans(v.size());
       for (int i = 0; i < (int)v.size(); ++i) {
-        unsigned long long vi = normalize_elem64(v[i], mod);
-        ans[i] = (T)(unsigned long long)((unsigned __int128)vi * s_val % um);
+        U64 vi = normalize_elem64(v[i], mod);
+        ans[i] = (T)(U64)((U128)vi * s_val % um);
       }
       return ans;
     };
@@ -250,7 +252,7 @@ std::vector<T> convolution_64(const std::vector<T>& a, const std::vector<T>& b,
   internal::NttAlignedBuffer64 norm_a = make_norm(a);
   internal::NttAlignedBuffer64 norm_b =
       same_input ? internal::NttAlignedBuffer64() : make_norm(b);
-  const unsigned long long* pb_ptr = same_input ? norm_a.data : norm_b.data;
+  const U64* pb_ptr = same_input ? norm_a.data : norm_b.data;
 
   int naive_lim = s <= 2048 ? internal::ntt_naive_threshold * 2
                             : internal::ntt_naive_threshold;
@@ -258,23 +260,21 @@ std::vector<T> convolution_64(const std::vector<T>& a, const std::vector<T>& b,
     return convolution_naive64<T>(norm_a.data, n, pb_ptr, k, um);
   }
 
-  unsigned long long m01_mod = (unsigned long long)P0 * P1 % um;
-  unsigned long long m012_mod =
-      (unsigned long long)((unsigned __int128)m01_mod * P2 % um);
-  unsigned long long m0123_mod =
-      (unsigned long long)((unsigned __int128)m012_mod * P3 % um);
+  U64 m01_mod = (U64)P0 * P1 % um;
+  U64 m012_mod = (U64)((U128)m01_mod * P2 % um);
+  U64 m0123_mod = (U64)((U128)m012_mod * P3 % um);
 
   std::vector<T> res((int)s);
   internal::convolution_garner<P0, P1, P2, P3, P4>(
       [&](int i) { return norm_a.data[i]; }, n,
       [&](int i) { return pb_ptr[i]; }, k, same_input,
-      [&](int i, const unsigned int* x) {
-        unsigned __int128 acc = x[0];
-        acc += (unsigned __int128)(unsigned int)P0 * x[1];
-        acc += (unsigned __int128)m01_mod * x[2];
-        acc += (unsigned __int128)m012_mod * x[3];
-        acc += (unsigned __int128)m0123_mod * x[4];
-        res[i] = (T)(unsigned long long)(acc % um);
+      [&](int i, const U32* x) {
+        U128 acc = x[0];
+        acc += (U128)(U32)P0 * x[1];
+        acc += (U128)m01_mod * x[2];
+        acc += (U128)m012_mod * x[3];
+        acc += (U128)m0123_mod * x[4];
+        res[i] = (T)(U64)(acc % um);
       });
   return res;
 }

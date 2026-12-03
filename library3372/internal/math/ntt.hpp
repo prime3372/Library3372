@@ -22,11 +22,11 @@
 
 namespace library3372::internal {
 
+using U32 = unsigned int;
+
 inline constexpr int ntt_naive_threshold = 60;
 
 namespace internal_ntt {
-
-using U32 = unsigned int;
 
 constexpr bool is_prime32(int m) {
   if (m < 2) return false;
@@ -93,40 +93,40 @@ constexpr void init_ntt_tables(const Mont& mont, UInt mod, UInt g,
 }  // namespace internal_ntt
 
 template <int m> struct NttInfo {
-  using UInt = internal_ntt::U32;
+  using UInt = U32;
   static constexpr bool valid = (m >= 2 && internal_ntt::is_prime32(m));
-  static constexpr UInt mod = (UInt)(valid ? m : 3);
+  static constexpr U32 mod = (U32)(valid ? m : 3);
   static constexpr bool lazy = (mod < (1U << 30));
   static constexpr int rank2 = std::countr_zero(mod - 1);
   static constexpr Montgomery32 mont{mod == 2 ? 3U : mod};
 
-  UInt imag = 0;
-  UInt iimag = 0;
-  UInt step[13][32] = {};
-  UInt istep[13][32] = {};
-  alignas(32) UInt w4_init[8] = {};
-  alignas(32) UInt w2_init[8] = {};
-  alignas(32) UInt w1_init[8] = {};
-  alignas(32) UInt iw4_init[8] = {};
-  alignas(32) UInt iw2_init[8] = {};
-  alignas(32) UInt iw1_init[8] = {};
+  U32 imag = 0;
+  U32 iimag = 0;
+  U32 step[13][32] = {};
+  U32 istep[13][32] = {};
+  alignas(32) U32 w4_init[8] = {};
+  alignas(32) U32 w2_init[8] = {};
+  alignas(32) U32 w1_init[8] = {};
+  alignas(32) U32 iw4_init[8] = {};
+  alignas(32) U32 iw2_init[8] = {};
+  alignas(32) U32 iw1_init[8] = {};
 
   constexpr NttInfo() {
     if constexpr (!valid || mod == 2) return;
-    UInt root[32] = {};
-    UInt iroot[32] = {};
-    UInt g = (UInt)internal_ntt::ntt_primitive_root((int)mod);
+    U32 root[32] = {};
+    U32 iroot[32] = {};
+    U32 g = (U32)internal_ntt::ntt_primitive_root((int)mod);
     internal_ntt::init_ntt_tables(mont, mod, g, root, iroot, imag, iimag, step,
                                   istep);
     if (rank2 >= 4) {
-      auto fill_init = [&](const UInt* r, UInt* w4, UInt* w2, UInt* w1) {
-        UInt e0 = r[2], e1 = r[3], e2 = r[4];
-        UInt e01 = mont.mul(e0, e1), e02 = mont.mul(e0, e2);
-        UInt e12 = mont.mul(e1, e2), e012 = mont.mul(e01, e2);
-        UInt t4[8] = {mont.one(), mont.one(), mont.one(), mont.one(),
-                      e0,         e0,         e0,         e0};
-        UInt t2[8] = {mont.one(), mont.one(), e0, e0, e1, e1, e01, e01};
-        UInt t1[8] = {mont.one(), e1, e0, e01, e2, e12, e02, e012};
+      auto fill_init = [&](const U32* r, U32* w4, U32* w2, U32* w1) {
+        U32 e0 = r[2], e1 = r[3], e2 = r[4];
+        U32 e01 = mont.mul(e0, e1), e02 = mont.mul(e0, e2);
+        U32 e12 = mont.mul(e1, e2), e012 = mont.mul(e01, e2);
+        U32 t4[8] = {mont.one(), mont.one(), mont.one(), mont.one(),
+                     e0,         e0,         e0,         e0};
+        U32 t2[8] = {mont.one(), mont.one(), e0, e0, e1, e1, e01, e01};
+        U32 t1[8] = {mont.one(), e1, e0, e01, e2, e12, e02, e012};
         for (int i = 0; i < 8; ++i) {
           w4[i] = t4[i];
           w2[i] = t2[i];
@@ -167,7 +167,7 @@ template <typename T> struct NttAlignedBufferBase {
   T* data = nullptr;
 };
 
-using NttAlignedBuffer = NttAlignedBufferBase<unsigned int>;
+using NttAlignedBuffer = NttAlignedBufferBase<U32>;
 using NttAlignedBuffer64 = NttAlignedBufferBase<unsigned long long>;
 
 namespace internal_ntt {
@@ -900,7 +900,7 @@ void scale_out_impl(const U32* src, OutPtr dst, int n, U32 factor,
 
 }  // namespace internal_ntt
 
-template <int m> void ntt_forward_prepared(unsigned int* dst, int n, int z) {
+template <int m> void ntt_forward_prepared(U32* dst, int n, int z) {
   internal_ntt::prepare_and_forward<ntt_info<m>>(
       dst, n, z, [&](bool half_zero) {
         if (half_zero) {
@@ -912,8 +912,7 @@ template <int m> void ntt_forward_prepared(unsigned int* dst, int n, int z) {
 }
 
 template <int m>
-unsigned int finish_ntt_convolution(unsigned int* a, unsigned int* b, int z,
-                                    bool same_input) {
+U32 finish_ntt_convolution(U32* a, U32* b, int z, bool same_input) {
   if (same_input) {
     internal_ntt::butterfly_inv<m, true>(a, nullptr, z);
   } else {
@@ -923,17 +922,16 @@ unsigned int finish_ntt_convolution(unsigned int* a, unsigned int* b, int z,
 }
 
 template <int m, typename OutPtr, typename Transform>
-void ntt_scale_out(const unsigned int* src, OutPtr dst, int n,
-                   unsigned int factor, Transform&& transform) {
+void ntt_scale_out(const U32* src, OutPtr dst, int n, U32 factor,
+                   Transform&& transform) {
   internal_ntt::scale_out_impl<m>(src, dst, n, factor,
                                   std::forward<Transform>(transform));
 }
 
 template <int m>
-void ntt_scale_out(const unsigned int* src, unsigned int* dst, int n,
-                   unsigned int factor) {
-  internal_ntt::scale_out_impl<m>(
-      src, dst, n, factor, [](unsigned int v) -> unsigned int { return v; });
+void ntt_scale_out(const U32* src, U32* dst, int n, U32 factor) {
+  internal_ntt::scale_out_impl<m>(src, dst, n, factor,
+                                  [](U32 v) -> U32 { return v; });
 }
 
 }  // namespace library3372::internal

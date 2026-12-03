@@ -16,33 +16,35 @@
 
 namespace library3372::internal {
 
-template <long long m> struct NttInfo64 {
-  using UInt = unsigned long long;
+using I64 = long long;
+using U64 = unsigned long long;
+
+template <I64 m> struct NttInfo64 {
+  using UInt = U64;
   static constexpr bool valid = (m >= 2 && is_prime(m));
-  static constexpr UInt mod = (UInt)(valid ? m : 3);
+  static constexpr U64 mod = (U64)(valid ? m : 3);
   static constexpr bool lazy = (mod < (1ULL << 62));
   static constexpr int rank2 = std::countr_zero(mod - 1);
   static constexpr Montgomery64 mont{mod == 2 ? 3ULL : mod};
 
-  UInt imag = 0;
-  UInt iimag = 0;
-  UInt step[13][64] = {};
-  UInt istep[13][64] = {};
+  U64 imag = 0;
+  U64 iimag = 0;
+  U64 step[13][64] = {};
+  U64 istep[13][64] = {};
 
   constexpr NttInfo64() {
     if constexpr (!valid || mod == 2) return;
-    UInt root[64] = {};
-    UInt iroot[64] = {};
-    UInt g = (UInt)primitive_root((long long)mod);
+    U64 root[64] = {};
+    U64 iroot[64] = {};
+    U64 g = (U64)primitive_root((I64)mod);
     internal_ntt::init_ntt_tables(mont, mod, g, root, iroot, imag, iimag, step,
                                   istep);
   }
 };
 
-template <long long m> inline constexpr NttInfo64<m> ntt_info64{};
+template <I64 m> inline constexpr NttInfo64<m> ntt_info64{};
 
-template <long long m>
-void ntt_forward_prepared64(unsigned long long* dst, int n, int z) {
+template <I64 m> void ntt_forward_prepared64(U64* dst, int n, int z) {
   internal_ntt::prepare_and_forward<ntt_info64<m>>(
       dst, n, z, [&](bool half_zero) {
         if (half_zero) {
@@ -53,10 +55,8 @@ void ntt_forward_prepared64(unsigned long long* dst, int n, int z) {
       });
 }
 
-template <long long m>
-unsigned long long finish_ntt_convolution64(unsigned long long* a,
-                                            const unsigned long long* b, int z,
-                                            bool same_input) {
+template <I64 m>
+U64 finish_ntt_convolution64(U64* a, const U64* b, int z, bool same_input) {
   if (same_input) {
     internal_ntt::scalar_butterfly_inv<ntt_info64<m>, true>(a, nullptr, z);
   } else {
@@ -65,9 +65,8 @@ unsigned long long finish_ntt_convolution64(unsigned long long* a,
   return internal_ntt::finish_ntt_factor<ntt_info64<m>>(z);
 }
 
-template <long long m, typename Transform>
-void ntt_scale_out64(const unsigned long long* src, int n,
-                     unsigned long long factor, Transform&& transform) {
+template <I64 m, typename Transform>
+void ntt_scale_out64(const U64* src, int n, U64 factor, Transform&& transform) {
   const auto& mont = ntt_info64<m>.mont;
   for (int i = 0; i < n; ++i) {
     transform(i, mont.mul(src[i], factor));

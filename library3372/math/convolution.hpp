@@ -23,33 +23,38 @@
 namespace library3372 {
 namespace internal_convolution {
 
-template <long long m, typename T> unsigned long long normalize_elem64(T v) {
+using U32 = unsigned int;
+using I64 = long long;
+using U64 = unsigned long long;
+using U128 = unsigned __int128;
+
+template <I64 m, typename T> U64 normalize_elem64(T v) {
   if constexpr (internal::is_signed_integer_v<T>) {
-    if constexpr (sizeof(T) <= sizeof(long long)) {
-      long long x = (long long)v % m;
+    if constexpr (sizeof(T) <= sizeof(I64)) {
+      I64 x = (I64)v % m;
       if (x < 0) x += m;
-      return (unsigned long long)x;
+      return (U64)x;
     } else {
-      long long x = (long long)(v % (__int128)m);
+      I64 x = (I64)(v % (__int128)m);
       if (x < 0) x += m;
-      return (unsigned long long)x;
+      return (U64)x;
     }
-  } else if constexpr (sizeof(T) <= sizeof(unsigned long long)) {
-    return (unsigned long long)v % (unsigned long long)m;
+  } else if constexpr (sizeof(T) <= sizeof(U64)) {
+    return (U64)v % (U64)m;
   } else {
-    return (unsigned long long)(v % (unsigned __int128)m);
+    return (U64)(v % (U128)m);
   }
 }
 
-template <long long m, typename OutT, typename UInt> OutT to_out(UInt v) {
+template <I64 m, typename OutT, typename UInt> OutT to_out(UInt v) {
   if constexpr (internal::is_integer_v<OutT>) {
     return (OutT)v;
   } else {
-    return OutT::raw((unsigned int)v);
+    return OutT::raw((U32)v);
   }
 }
 
-template <long long m, typename OutT, typename UInt>
+template <I64 m, typename OutT, typename UInt>
 std::vector<OutT> convolution_naive(const UInt* a, int n, const UInt* b,
                                     int k) {
   if (n < k) {
@@ -59,16 +64,16 @@ std::vector<OutT> convolution_naive(const UInt* a, int n, const UInt* b,
   int len = n + k - 1;
   std::vector<OutT> ans(len);
   UInt mod = (UInt)m;
-  constexpr unsigned __int128 limit = (unsigned __int128)1 << 126;
+  constexpr U128 limit = (U128)1 << 126;
   for (int idx = 0; idx < len; ++idx) {
     int lo = idx >= k - 1 ? idx - k + 1 : 0;
     int hi = idx < n ? idx : n - 1;
-    unsigned __int128 sum = 0;
+    U128 sum = 0;
     for (int i = lo; i <= hi; ++i) {
       if constexpr (m <= 2000000000LL) {
-        sum += (unsigned long long)a[i] * b[idx - i];
+        sum += (U64)a[i] * b[idx - i];
       } else {
-        sum += (unsigned __int128)a[i] * b[idx - i];
+        sum += (U128)a[i] * b[idx - i];
         if (sum >= limit) sum %= mod;
       }
     }
@@ -77,12 +82,12 @@ std::vector<OutT> convolution_naive(const UInt* a, int n, const UInt* b,
   return ans;
 }
 
-template <long long m, typename OutT, typename InT>
+template <I64 m, typename OutT, typename InT>
 std::vector<OutT> convolution_impl(const std::vector<InT>& a,
                                    const std::vector<InT>& b) {
   constexpr bool is_32 = (m <= 2000000000LL);
   constexpr int m32 = is_32 ? (int)m : 1;
-  using UInt = std::conditional_t<is_32, unsigned int, unsigned long long>;
+  using UInt = std::conditional_t<is_32, U32, U64>;
 
   if constexpr (is_32) {
     assert(internal::NttInfo<m32>::valid);
@@ -92,7 +97,7 @@ std::vector<OutT> convolution_impl(const std::vector<InT>& a,
   if (a.empty() || b.empty()) return {};
   int n = (int)a.size();
   int k = (int)b.size();
-  long long s = (long long)n + k - 1;
+  I64 s = (I64)n + k - 1;
   constexpr int max_rank2 =
       is_32 ? internal::NttInfo<m32>::rank2 : internal::NttInfo64<m>::rank2;
   assert(s <= (1LL << max_rank2));
@@ -101,9 +106,9 @@ std::vector<OutT> convolution_impl(const std::vector<InT>& a,
     int len = (int)v.size();
     for (int i = 0; i < len; ++i) {
       if constexpr (!internal::is_integer_v<InT>) {
-        dst[i] = (unsigned int)v[i].val();
+        dst[i] = (U32)v[i].val();
       } else if constexpr (is_32) {
-        dst[i] = (unsigned int)StaticModInt<m32>(v[i]).val();
+        dst[i] = (U32)StaticModInt<m32>(v[i]).val();
       } else {
         dst[i] = normalize_elem64<m>(v[i]);
       }
@@ -120,7 +125,7 @@ std::vector<OutT> convolution_impl(const std::vector<InT>& a,
                                       same_input ? raw_a.data : raw_b.data, k);
   }
 
-  int z = (int)std::bit_ceil((unsigned int)s);
+  int z = (int)std::bit_ceil((U32)s);
   internal::NttAlignedBufferBase<UInt> raw_a(z);
   internal::NttAlignedBufferBase<UInt> raw_b(same_input ? 0 : z);
   auto forward = [&](const std::vector<InT>& v, UInt* dst) {
@@ -139,7 +144,7 @@ std::vector<OutT> convolution_impl(const std::vector<InT>& a,
   if constexpr (is_32) {
     UInt factor =
         internal::finish_ntt_convolution<m32>(raw_a.data, pb, z, same_input);
-    if constexpr (std::same_as<OutT, unsigned int>) {
+    if constexpr (std::same_as<OutT, U32>) {
       internal::ntt_scale_out<m32>(raw_a.data, res.data(), (int)s, factor);
     } else if constexpr (std::same_as<OutT, bool>) {
       internal::ntt_scale_out<m32>(raw_a.data, res.begin(), (int)s, factor,
