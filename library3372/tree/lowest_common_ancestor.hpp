@@ -78,29 +78,23 @@ class LowestCommonAncestor {
   }
 
   int lca(int u, int v) const {
-    assert(!comps_.empty());
-    assert(0 <= u && u < n_);
+    int cid = checked_comp(u);
     assert(0 <= v && v < n_);
-    int cid = comp_id_[u];
-    assert(cid != -1 && cid == comp_id_[v]);
+    assert(cid == comp_id_[v]);
     return lca_unchecked(u, v, cid);
   }
 
   int lca(int u, int v, int root) const {
-    assert(!comps_.empty());
-    assert(0 <= u && u < n_);
+    int cid = checked_comp(u);
     assert(0 <= v && v < n_);
     assert(0 <= root && root < n_);
-    int cid = comp_id_[u];
-    assert(cid != -1 && cid == comp_id_[v] && cid == comp_id_[root]);
+    assert(cid == comp_id_[v] && cid == comp_id_[root]);
     return lca_unchecked(u, v, cid) ^ lca_unchecked(u, root, cid) ^
            lca_unchecked(v, root, cid);
   }
 
   int depth(int v) const {
-    assert(!comps_.empty());
-    assert(0 <= v && v < n_);
-    assert(comp_id_[v] != -1);
+    checked_comp(v);
     return depth_[v];
   }
 
@@ -110,17 +104,12 @@ class LowestCommonAncestor {
   }
 
   int parent(int v) const {
-    assert(!comps_.empty());
-    assert(0 <= v && v < n_);
-    assert(comp_id_[v] != -1);
+    checked_comp(v);
     return parent_[v];
   }
 
   int up(int v, int k) const {
-    assert(!comps_.empty());
-    assert(0 <= v && v < n_);
-    int cid = comp_id_[v];
-    assert(cid != -1);
+    int cid = checked_comp(v);
     assert(k >= 0);
     if (k > depth_[v]) return -1;
     if (k == 0) return v;
@@ -128,11 +117,9 @@ class LowestCommonAncestor {
   }
 
   int jump(int u, int v, int k) const {
-    assert(!comps_.empty());
-    assert(0 <= u && u < n_);
+    int cid = checked_comp(u);
     assert(0 <= v && v < n_);
-    int cid = comp_id_[u];
-    assert(cid != -1 && cid == comp_id_[v]);
+    assert(cid == comp_id_[v]);
     assert(k >= 0);
     int w = lca_unchecked(u, v, cid);
     int d1 = depth_[u] - depth_[w];
@@ -144,20 +131,17 @@ class LowestCommonAncestor {
   }
 
   bool is_ancestor(int u, int v) const {
-    assert(!comps_.empty());
-    assert(0 <= u && u < n_);
+    int cid = checked_comp(u);
     assert(0 <= v && v < n_);
-    assert(comp_id_[u] != -1 && comp_id_[u] == comp_id_[v]);
+    assert(cid == comp_id_[v]);
     return is_ancestor_unchecked(u, v);
   }
 
   bool on_path(int u, int v, int w) const {
-    assert(!comps_.empty());
-    assert(0 <= u && u < n_);
+    int cid = checked_comp(u);
     assert(0 <= v && v < n_);
     assert(0 <= w && w < n_);
-    int cid = comp_id_[u];
-    assert(cid != -1 && cid == comp_id_[v] && cid == comp_id_[w]);
+    assert(cid == comp_id_[v] && cid == comp_id_[w]);
     int x = lca_unchecked(v, w, cid);
     return is_ancestor_unchecked(x, u) &&
            (is_ancestor_unchecked(u, v) || is_ancestor_unchecked(u, w));
@@ -169,6 +153,13 @@ class LowestCommonAncestor {
     int v_base;
     bool stale;
   };
+
+  int checked_comp(int v) const {
+    assert(0 <= v && v < n_);
+    int cid = comp_id_[v];
+    assert(cid != -1 && !comps_[cid].stale);
+    return cid;
+  }
 
   unsigned int calc_inlabel(int u) const {
     unsigned int tin = (unsigned int)(id_[u] + 1);
