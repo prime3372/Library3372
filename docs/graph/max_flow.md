@@ -162,22 +162,20 @@ int main() {
 
   std::cout << mf.flow(0, 3) << "\n";  // 5
 
-  for (int i = 0; i < 5; ++i) {
-    auto e = mf.get_edge(i);
-    std::cout << e.from << " -> " << e.to << " : " << e.flow << "/" << e.cap
-              << "\n";
+  for (auto e : mf.edges()) {
+    std::cout << e.from << " -> " << e.to << " (" << e.flow << " / " << e.cap << ")\n";
   }
-  // 0 -> 1 : 3/3
-  // 0 -> 2 : 2/2
-  // 1 -> 2 : 1/1
-  // 1 -> 3 : 2/2
-  // 2 -> 3 : 3/3
+  // 0 -> 1 (3 / 3)
+  // 0 -> 2 (2 / 2)
+  // 1 -> 2 (1 / 1)
+  // 1 -> 3 (2 / 2)
+  // 2 -> 3 (3 / 3)
 
   auto cut = mf.min_cut(0);
   for (int v = 0; v < 4; ++v) {
-    std::cout << cut[v] << (v == 3 ? "\n" : " ");
+    std::cout << cut[v] << " ";  // 1 0 0 0
   }
-  // 1 0 0 0
+  std::cout << "\n";
   return 0;
 }
 ```

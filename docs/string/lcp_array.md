@@ -77,17 +77,15 @@ std::vector<int> lcp_array_from_sa(const std::vector<T>& s,
 int main() {
   std::string s = "mississippi";
   for (int x : library3372::lcp_array(s)) {
-    std::cout << x << " ";
+    std::cout << x << " ";  // 1 1 4 0 0 1 0 2 1 3
   }
   std::cout << "\n";
-  // 1 1 4 0 0 1 0 2 1 3
 
   std::vector<int> sa = library3372::suffix_array(s);
   for (int x : library3372::lcp_array_from_sa(s, sa)) {
-    std::cout << x << " ";
+    std::cout << x << " ";  // 1 1 4 0 0 1 0 2 1 3
   }
   std::cout << "\n";
-  // 1 1 4 0 0 1 0 2 1 3
   return 0;
 }
 ```

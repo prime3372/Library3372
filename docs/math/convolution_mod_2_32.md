@@ -33,10 +33,9 @@ int main() {
   std::vector<unsigned int> a = {1000000000U, 2000000000U};
   std::vector<unsigned int> b = {3U, 4U};
   for (unsigned int x : library3372::convolution_mod_2_32(a, b)) {
-    std::cout << x << " ";
+    std::cout << x << " ";  // 3000000000 1410065408 3705032704
   }
   std::cout << "\n";
-  // 3000000000 1410065408 3705032704
 
   return 0;
 }

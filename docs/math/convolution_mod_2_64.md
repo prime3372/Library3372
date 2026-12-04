@@ -33,10 +33,9 @@ int main() {
   std::vector<unsigned long long> a = {10000000000000000000ULL, 1ULL};
   std::vector<unsigned long long> b = {2ULL, 3ULL};
   for (unsigned long long x : library3372::convolution_mod_2_64(a, b)) {
-    std::cout << x << " ";
+    std::cout << x << " ";  // 1553255926290448384 11553255926290448386 3
   }
   std::cout << "\n";
-  // 1553255926290448384 11553255926290448386 3
 
   return 0;
 }

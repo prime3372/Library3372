@@ -37,10 +37,9 @@ std::vector<int> z_algorithm(const std::vector<T>& s, Eq eq);  // (3)
 int main() {
   std::string s = "abacaba";
   for (int x : library3372::z_algorithm(s)) {
-    std::cout << x << " ";
+    std::cout << x << " ";  // 7 0 1 0 3 0 1
   }
   std::cout << "\n";
-  // 7 0 1 0 3 0 1
   return 0;
 }
 ```

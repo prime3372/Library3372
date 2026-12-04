@@ -121,18 +121,16 @@ int main() {
   auto mn = g.build_min();
   std::cout << mn.cost << "\n";  // 1
   for (int i = 0; i < (int)mn.edge_ids.size(); ++i) {
-    std::cout << mn.edge_ids[i]
-              << (i + 1 == (int)mn.edge_ids.size() ? "\n" : " ");
+    std::cout << mn.edge_ids[i] << " ";  // 4 1 3
   }
-  // 4 1 3
+  std::cout << "\n";
 
   auto mx = g.build_max();
   std::cout << mx.cost << "\n";  // 9
   for (int i = 0; i < (int)mx.edge_ids.size(); ++i) {
-    std::cout << mx.edge_ids[i]
-              << (i + 1 == (int)mx.edge_ids.size() ? "\n" : " ");
+    std::cout << mx.edge_ids[i] << " ";  // 2 0 3
   }
-  // 2 0 3
+  std::cout << "\n";
   return 0;
 }
 ```

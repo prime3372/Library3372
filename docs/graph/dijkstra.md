@@ -149,10 +149,9 @@ int main() {
 
   auto res = g.solve(0);
   for (int v = 0; v < 5; ++v) {
-    std::cout << (res.dist[v] == inf ? -1 : res.dist[v])
-              << (v == 4 ? "\n" : " ");
+    std::cout << res.dist[v] << " ";  // 0 2 3 5 1000000000000000000
   }
-  // 0 2 3 5 -1
+  std::cout << "\n";
 
   auto [d, path] = g.shortest_path(0, 3);
   std::cout << d << "\n";  // 5

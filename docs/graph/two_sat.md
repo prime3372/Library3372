@@ -87,9 +87,9 @@ int main() {
   if (ts.satisfiable()) {
     const auto& ans = ts.answer();
     for (int i = 0; i < 3; ++i) {
-      std::cout << ans[i] << (i == 2 ? "\n" : " ");
+      std::cout << ans[i] << " ";  // 0 0 1
     }
-    // 0 0 1
+    std::cout << "\n";
   }
   return 0;
 }

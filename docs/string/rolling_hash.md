@@ -153,6 +153,7 @@ int main() {
                 library3372::RollingHash::hash("cadabra"))
             << "\n";                                       // 1
   std::cout << rhs.same(rht, 0, 4, 7, 11) << "\n";         // 1
+
   std::cout << rhs.lcp(0, 11, 7, 11) << "\n";              // 4
   std::cout << rhs.lcp(rht, 4, 11, 0, 7) << "\n";          // 7
   return 0;
