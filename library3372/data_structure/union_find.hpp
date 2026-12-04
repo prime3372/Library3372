@@ -75,19 +75,8 @@ class UnionFind {
 
  private:
   int find_internal(int x) {
-    int p = parent_or_size_[x];
-    if (p < 0) return x;
-    int r = p;
-    if (parent_or_size_[r] < 0) return r;
-    do {
-      r = parent_or_size_[r];
-    } while (parent_or_size_[r] >= 0);
-    while (x != r) {
-      int next = parent_or_size_[x];
-      parent_or_size_[x] = r;
-      x = next;
-    }
-    return r;
+    if (parent_or_size_[x] < 0) return x;
+    return parent_or_size_[x] = find_internal(parent_or_size_[x]);
   }
 
   std::vector<int> parent_or_size_;
