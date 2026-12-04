@@ -39,19 +39,14 @@ inline constexpr U64 sub_mod(U64 a, U64 b) {
   return a >= b ? a - b : a + mod - b;
 }
 
-inline constexpr U64 mul_mod(U64 a, U64 b) {
-  U128 t = (U128)a * b;
-  U64 res = (U64)(t >> 61) + ((U64)t & mod);
-  if (res >= mod) res -= mod;
-  return res;
-}
-
 inline constexpr U64 mul_add_mod(U64 a, U64 b, U64 c) {
   U128 t = (U128)a * b + c;
   U64 res = (U64)(t >> 61) + ((U64)t & mod);
   if (res >= mod) res -= mod;
   return res;
 }
+
+inline constexpr U64 mul_mod(U64 a, U64 b) { return mul_add_mod(a, b, 0ULL); }
 
 inline constexpr U64 pow_mod(U64 a, U64 e) {
   U64 res = 1ULL;
@@ -103,20 +98,14 @@ inline U64 map_large(bool is_neg, U128 mag) {
   U64 h = mul_add_mod(keys.k1, w0, keys.k0);
   h = add_mod(h, mul_mod(keys.k2, w1));
   h = add_mod(h, mul_mod(keys.k3, w2));
-  if (h >= range_size) h -= range_size;
-  if (h >= range_size) h -= range_size;
-  if (h >= range_size) h -= range_size;
-  return split_bound + 1ULL + h;
+  return split_bound + 1ULL + (h % range_size);
 }
 
 template <typename U> inline U64 encode_nonneg(U ux) {
   if constexpr (sizeof(U) < 8) {
     return (U64)ux + 1ULL;
-  } else if constexpr (sizeof(U) == 8) {
-    if ((U64)ux < split_bound) return (U64)ux + 1ULL;
-    return map_large(false, (U128)ux);
   } else {
-    if ((U128)ux < (U128)split_bound) return (U64)ux + 1ULL;
+    if (ux < (U)split_bound) return (U64)ux + 1ULL;
     return map_large(false, (U128)ux);
   }
 }
@@ -162,10 +151,7 @@ inline void ensure_pow(int n) {
     pow_table[0] = 1ULL;
     cur = 1;
   }
-  for (; cur <= n && cur < 4; ++cur) {
-    pow_table[cur] = mul_mod(pow_table[cur - 1], base);
-  }
-  if (cur <= n) {
+  if (cur + 3 <= n) {
     U64 b2 = mul_mod(base, base);
     U64 b3 = mul_mod(b2, base);
     U64 b4 = mul_mod(b2, b2);
@@ -176,9 +162,9 @@ inline void ensure_pow(int n) {
       pow_table[cur + 2] = mul_mod(p, b3);
       pow_table[cur + 3] = mul_mod(p, b4);
     }
-    for (; cur <= n; ++cur) {
-      pow_table[cur] = mul_mod(pow_table[cur - 1], base);
-    }
+  }
+  for (; cur <= n; ++cur) {
+    pow_table[cur] = mul_mod(pow_table[cur - 1], base);
   }
 }
 
@@ -246,11 +232,11 @@ class RollingHash {
   int size() const { return n_; }
 
   unsigned long long get(int l, int r) const {
+    namespace irh = internal_rolling_hash;
     assert(0 <= l && l <= r && r <= n_);
     if (l == r) return 0ULL;
-    return internal_rolling_hash::sub_mod(
-        prefix_[r], internal_rolling_hash::mul_mod(
-                        prefix_[l], internal_rolling_hash::pow_table[r - l]));
+    return irh::sub_mod(prefix_[r],
+                        irh::mul_mod(prefix_[l], irh::pow_table[r - l]));
   }
 
   bool same(int l1, int r1, int l2, int r2) const {
@@ -258,16 +244,15 @@ class RollingHash {
   }
 
   bool same(const RollingHash& other, int l1, int r1, int l2, int r2) const {
+    namespace irh = internal_rolling_hash;
     assert(0 <= l1 && l1 <= r1 && r1 <= n_);
     assert(0 <= l2 && l2 <= r2 && r2 <= other.n_);
     int len = r1 - l1;
     if (len != r2 - l2) return false;
-    if (len == 0) return true;
-    if (this == &other && l1 == l2) return true;
+    if (len == 0 || (this == &other && l1 == l2)) return true;
     const U64* p1 = prefix_.data() + l1;
     const U64* p2 = other.prefix_.data() + l2;
-    U64 d0 = internal_rolling_hash::sub_mod(p1[0], p2[0]);
-    return eq_prefix(p1, p2, d0, len);
+    return eq_prefix(p1, p2, irh::sub_mod(p1[0], p2[0]), len);
   }
 
   int lcp(int l1, int r1, int l2, int r2) const {
@@ -275,14 +260,14 @@ class RollingHash {
   }
 
   int lcp(const RollingHash& other, int l1, int r1, int l2, int r2) const {
+    namespace irh = internal_rolling_hash;
     assert(0 <= l1 && l1 <= r1 && r1 <= n_);
     assert(0 <= l2 && l2 <= r2 && r2 <= other.n_);
     int len = std::min(r1 - l1, r2 - l2);
-    if (len == 0) return 0;
-    if (this == &other && l1 == l2) return len;
+    if (len == 0 || (this == &other && l1 == l2)) return len;
     const U64* p1 = prefix_.data() + l1;
     const U64* p2 = other.prefix_.data() + l2;
-    U64 d0 = internal_rolling_hash::sub_mod(p1[0], p2[0]);
+    U64 d0 = irh::sub_mod(p1[0], p2[0]);
     if (!eq_prefix(p1, p2, d0, 1)) return 0;
     if (eq_prefix(p1, p2, d0, len)) return len;
     int ok = 1;
@@ -302,10 +287,10 @@ class RollingHash {
   using U64 = internal_rolling_hash::U64;
 
   static bool eq_prefix(const U64* p1, const U64* p2, U64 d0, int m) {
-    U64 target =
-        internal_rolling_hash::mul_mod(d0, internal_rolling_hash::pow_table[m]);
+    namespace irh = internal_rolling_hash;
+    U64 target = irh::mul_mod(d0, irh::pow_table[m]);
     U64 diff = p1[m] - p2[m];
-    return diff == target || diff == target - internal_rolling_hash::mod;
+    return diff == target || diff == target - irh::mod;
   }
 
   template <typename Seq> void init(const Seq& s) {

@@ -5,10 +5,10 @@
 ## hash
 
 ```cpp
-static unsigned long long RollingHash::hash(std::string_view s);      // (1)
+static unsigned long long RollingHash::hash(std::string_view s);  // (1)
 
 template <typename T>
-static unsigned long long RollingHash::hash(const std::vector<T>& s); // (2)
+static unsigned long long RollingHash::hash(const std::vector<T>& s);  // (2)
 ```
 
 列 `s` 全体のハッシュ値を返します。戻り値は $0$ 以上 $2^{61} - 1$ 未満の整数であり、`s` が空のときは $0$ を返します。
@@ -24,7 +24,7 @@ static unsigned long long RollingHash::hash(const std::vector<T>& s); // (2)
 ### 補足
 
 - 異なる要素型であっても、数学的な整数値が等しい列からは同じハッシュ値が得られます。
-- 生成されるハッシュ値は実行ごとに異なります。
+- 実行時乱数を使っているため、プログラムを実行するたびにハッシュ値が変わります。
 - `std::string_view` や `std::vector<char>` の各文字は `unsigned char` に変換されます。
 - 長さがそれぞれ $L_1, L_2$ である異なる 2 つの列のハッシュ値が一致する確率は $O(\max(L_1, L_2) / \mathrm{mod})$ です。
 
