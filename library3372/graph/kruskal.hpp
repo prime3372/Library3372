@@ -93,10 +93,8 @@ class Kruskal {
         const SortEdge& e = buf[i];
         if (uf.unite(e.u, e.v).has_value()) {
           if constexpr (internal::is_integer_v<Weight>) {
-#ifndef NDEBUG
             Weight next_cost = 0;
             assert(!__builtin_add_overflow(cost, e.weight, &next_cost));
-#endif
             cost = (Weight)(cost + e.weight);
           } else {
             cost += e.weight;
