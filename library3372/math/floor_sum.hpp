@@ -13,25 +13,25 @@
 namespace library3372 {
 namespace internal_floor_sum {
 
-constexpr unsigned long long tri(unsigned long long n) {
-  return (n >> 1) * ((n - 1ULL) | (n & 1ULL));
-}
+using U32 = unsigned int;
+using I64 = long long;
+using U64 = unsigned long long;
 
-constexpr void normalize_neg(long long& x, long long m,
-                             unsigned long long weight,
-                             unsigned long long& ans) {
-  long long q = x / m;
-  long long r = x % m;
+constexpr U64 tri(U64 n) { return (n >> 1) * ((n - 1ULL) | (n & 1ULL)); }
+
+constexpr void normalize_neg(I64& x, I64 m, U64 weight, U64& ans) {
+  I64 q = x / m;
+  I64 r = x % m;
   if (r < 0) {
     r += m;
     --q;
   }
-  ans += weight * (unsigned long long)q;
+  ans += weight * (U64)q;
   x = r;
 }
 
 template <typename U>
-constexpr void step_reduce(unsigned long long& ans, U n, U& m, U& a, U& b) {
+constexpr void step_reduce(U64& ans, U n, U& m, U& a, U& b) {
   std::swap(m, a);
   if ((a >> 1) < m) {
     ans += tri(n);
@@ -44,50 +44,39 @@ constexpr void step_reduce(unsigned long long& ans, U n, U& m, U& a, U& b) {
     ans += tri(n) * (a / m);
     a %= m;
     if (b >= m) {
-      ans += (unsigned long long)n * (b / m);
+      ans += (U64)n * (b / m);
       b %= m;
     }
   }
 }
 
-constexpr unsigned long long floor_sum_u32(unsigned long long ans,
-                                           unsigned int n, unsigned int m,
-                                           unsigned int a, unsigned int b) {
+constexpr U64 floor_sum_u32(U64 ans, U32 n, U32 m, U32 a, U32 b) {
   while (true) {
-    const unsigned long long y_max = (unsigned long long)a * n + b;
+    const U64 y_max = (U64)a * n + b;
     if (y_max < m) return ans;
-    n = (unsigned int)(y_max / m);
-    b = (unsigned int)(y_max % m);
+    n = (U32)(y_max / m);
+    b = (U32)(y_max % m);
     step_reduce(ans, n, m, a, b);
   }
 }
 
-}  // namespace internal_floor_sum
-
-// Sum of floor of linear function via Euclidean lattice-point reduction
-// https://atcoder.github.io/ac-library/production/document_en/math.html
-constexpr long long floor_sum(long long n, long long m, long long a,
-                              long long b) {
+constexpr I64 floor_sum(I64 n, I64 m, I64 a, I64 b) {
   assert(n >= 0);
   assert(m >= 1);
   if (n == 0) return 0;
 
-  unsigned long long un = (unsigned long long)n;
-  unsigned long long um = (unsigned long long)m;
-  unsigned long long ans = 0;
+  U64 un = (U64)n;
+  U64 um = (U64)m;
+  U64 ans = 0;
 
-  if (a < 0) {
-    internal_floor_sum::normalize_neg(a, m, internal_floor_sum::tri(un), ans);
-  }
-  if (b < 0) {
-    internal_floor_sum::normalize_neg(b, m, un, ans);
-  }
+  if (a < 0) normalize_neg(a, m, tri(un), ans);
+  if (b < 0) normalize_neg(b, m, un, ans);
 
-  unsigned long long ua = (unsigned long long)a;
-  unsigned long long ub = (unsigned long long)b;
+  U64 ua = (U64)a;
+  U64 ub = (U64)b;
 
   if (ua >= um) {
-    ans += internal_floor_sum::tri(un) * (ua / um);
+    ans += tri(un) * (ua / um);
     ua %= um;
   }
   if (ub >= um) {
@@ -97,23 +86,30 @@ constexpr long long floor_sum(long long n, long long m, long long a,
 
   while (true) {
     if ((un | um) <= 0xffffffffULL) {
-      return (long long)internal_floor_sum::floor_sum_u32(
-          ans, (unsigned int)un, (unsigned int)um, (unsigned int)ua,
-          (unsigned int)ub);
+      return (I64)floor_sum_u32(ans, (U32)un, (U32)um, (U32)ua, (U32)ub);
     }
     const unsigned __int128 y_max = (unsigned __int128)ua * un + ub;
     if (y_max < um) break;
     if ((y_max >> 64) == 0) {
-      const unsigned long long y64 = (unsigned long long)y_max;
+      const U64 y64 = (U64)y_max;
       un = y64 / um;
       ub = y64 % um;
     } else {
-      un = (unsigned long long)(y_max / um);
-      ub = (unsigned long long)(y_max % um);
+      un = (U64)(y_max / um);
+      ub = (U64)(y_max % um);
     }
-    internal_floor_sum::step_reduce(ans, un, um, ua, ub);
+    step_reduce(ans, un, um, ua, ub);
   }
-  return (long long)ans;
+  return (I64)ans;
+}
+
+}  // namespace internal_floor_sum
+
+// Sum of floor of linear function via Euclidean lattice-point reduction
+// https://atcoder.github.io/ac-library/production/document_en/math.html
+constexpr long long floor_sum(long long n, long long m, long long a,
+                              long long b) {
+  return internal_floor_sum::floor_sum(n, m, a, b);
 }
 
 }  // namespace library3372

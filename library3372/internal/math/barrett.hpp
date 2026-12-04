@@ -11,32 +11,32 @@
 
 namespace library3372::internal {
 
+using U32 = unsigned int;
+using U64 = unsigned long long;
+
 // 32-bit Barrett reduction for modulus 1 <= mod < 2^32
 // https://en.wikipedia.org/wiki/Barrett_reduction
 class Barrett32 {
  public:
-  explicit constexpr Barrett32(unsigned int mod) : mod_(mod), im_(0) {
+  explicit constexpr Barrett32(U32 mod) : mod_(mod), im_(0) {
     assert(mod >= 1);
-    if (mod > 1) im_ = (-((unsigned long long)mod)) / mod + 1ULL;
+    if (mod > 1) im_ = (-((U64)mod)) / mod + 1ULL;
   }
 
-  constexpr unsigned int mod() const { return mod_; }
+  constexpr U32 mod() const { return mod_; }
 
-  constexpr unsigned int reduce(unsigned long long z) const {
+  constexpr U32 reduce(U64 z) const {
     if (mod_ == 1) return 0;
-    unsigned long long x =
-        (unsigned long long)(((unsigned __int128)z * im_) >> 64);
-    unsigned long long v = z - x * mod_;
-    return (unsigned int)(v >= mod_ ? v - mod_ : v);
+    U64 x = (U64)(((unsigned __int128)z * im_) >> 64);
+    U64 v = z - x * mod_;
+    return (U32)(v >= mod_ ? v - mod_ : v);
   }
 
-  constexpr unsigned int mul(unsigned int a, unsigned int b) const {
-    return reduce((unsigned long long)a * b);
-  }
+  constexpr U32 mul(U32 a, U32 b) const { return reduce((U64)a * b); }
 
  private:
-  unsigned int mod_;
-  unsigned long long im_;
+  U32 mod_;
+  U64 im_;
 };
 
 }  // namespace library3372::internal

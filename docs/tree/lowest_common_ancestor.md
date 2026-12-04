@@ -1,6 +1,6 @@
 # Lowest Common Ancestor
 
-森の指定した連結成分に対して前処理を行い、最小共通祖先およびパスに関するクエリを処理するクラスです。
+森の各連結成分における最小共通祖先クエリを処理するクラスです。頂点間距離やレベル祖先などのクエリにも対応します。
 
 ## コンストラクタ
 
@@ -45,7 +45,7 @@ void LowestCommonAncestor::add_edge(int u, int v);
 void LowestCommonAncestor::build(int root);
 ```
 
-頂点 `root` を含む連結成分を訪問し、`root` を根とする根付き木として前処理します。
+頂点 `root` を根として `root` を含む連結成分を前処理します。
 
 ### 制約
 

@@ -19,24 +19,27 @@
 namespace library3372 {
 namespace internal_kth_root {
 
+using U32 = unsigned int;
+using U64 = unsigned long long;
+using U128 = unsigned __int128;
+
 template <typename U> constexpr int bit_width_u(U u) {
-  if constexpr (sizeof(U) <= sizeof(unsigned long long)) {
+  if constexpr (sizeof(U) <= sizeof(U64)) {
     return std::bit_width(u);
   } else {
-    const unsigned long long hi = (unsigned long long)(u >> 64);
-    return hi != 0ULL ? 64 + std::bit_width(hi)
-                      : std::bit_width((unsigned long long)u);
+    const U64 hi = (U64)(u >> 64);
+    return hi != 0ULL ? 64 + std::bit_width(hi) : std::bit_width((U64)u);
   }
 }
 
 template <typename U> constexpr bool mul_le(U a, U b, U u, U& out) {
-  if constexpr (sizeof(U) <= sizeof(unsigned int)) {
-    const unsigned long long p = (unsigned long long)a * b;
+  if constexpr (sizeof(U) <= sizeof(U32)) {
+    const U64 p = (U64)a * b;
     if (p > u) return false;
     out = (U)p;
     return true;
-  } else if constexpr (sizeof(U) <= sizeof(unsigned long long)) {
-    const unsigned __int128 p = (unsigned __int128)a * b;
+  } else if constexpr (sizeof(U) <= sizeof(U64)) {
+    const U128 p = (U128)a * b;
     if (p > u) return false;
     out = (U)p;
     return true;
@@ -45,7 +48,7 @@ template <typename U> constexpr bool mul_le(U a, U b, U u, U& out) {
   }
 }
 
-template <typename U> constexpr bool pow_le(U x, unsigned int k, U u) {
+template <typename U> constexpr bool pow_le(U x, U32 k, U u) {
   U res = 1;
   while (true) {
     if ((k & 1U) != 0U && !mul_le(res, x, u, res)) return false;
@@ -55,35 +58,32 @@ template <typename U> constexpr bool pow_le(U x, unsigned int k, U u) {
   }
 }
 
-template <typename U> constexpr bool cube_le(unsigned long long s, U u) {
-  if constexpr (sizeof(U) <= sizeof(unsigned int)) {
-    return (unsigned long long)s * s * s <= u;
-  } else if constexpr (sizeof(U) <= sizeof(unsigned long long)) {
-    return (unsigned __int128)s * s * s <= u;
+template <typename U> constexpr bool cube_le(U64 s, U u) {
+  if constexpr (sizeof(U) <= sizeof(U32)) {
+    return (U64)s * s * s <= u;
+  } else if constexpr (sizeof(U) <= sizeof(U64)) {
+    return (U128)s * s * s <= u;
   } else {
-    const unsigned __int128 sq = (unsigned __int128)s * s;
-    unsigned __int128 cube = 0;
-    return !__builtin_mul_overflow(sq, (unsigned __int128)s, &cube) &&
-           cube <= u;
+    const U128 sq = (U128)s * s;
+    U128 cube = 0;
+    return !__builtin_mul_overflow(sq, (U128)s, &cube) && cube <= u;
   }
 }
 
-template <typename U, typename K>
-constexpr unsigned long long kth_root_u(U u, K k) {
+template <typename U, typename K> constexpr U64 kth_root_u(U u, K k) {
   const int w = bit_width_u(u);
-  using UK = std::conditional_t<(sizeof(K) > sizeof(unsigned long long)),
-                                unsigned __int128, unsigned long long>;
+  using UK = std::conditional_t<(sizeof(K) > sizeof(U64)), U128, U64>;
   if ((UK)k >= (UK)w) return 1;
-  const unsigned int uk = (unsigned int)k;
+  const U32 uk = (U32)k;
   const int b = (w - 1) / (int)uk;
-  const unsigned long long lo_bound = 1ULL << b;
-  const unsigned long long hi_bound = lo_bound << 1;
+  const U64 lo_bound = 1ULL << b;
+  const U64 hi_bound = lo_bound << 1;
 
   if (std::is_constant_evaluated() || b <= 3) {
-    unsigned long long lo = lo_bound;
-    unsigned long long hi = hi_bound;
+    U64 lo = lo_bound;
+    U64 hi = hi_bound;
     while (hi - lo > 1) {
-      const unsigned long long mid = (lo + hi) >> 1;
+      const U64 mid = (lo + hi) >> 1;
       if (pow_le((U)mid, uk, u)) {
         lo = mid;
       } else {
@@ -93,37 +93,31 @@ constexpr unsigned long long kth_root_u(U u, K k) {
     return lo;
   }
 
-  auto clamp_guess = [&](unsigned long long s) -> unsigned long long {
+  auto clamp_guess = [&](U64 s) -> U64 {
     if (s < lo_bound) return lo_bound;
     if (s >= hi_bound) return hi_bound - 1;
     return s;
   };
 
   if (uk == 3) {
-    unsigned long long s =
-        clamp_guess((unsigned long long)std::cbrt((double)u));
+    U64 s = clamp_guess((U64)std::cbrt((double)u));
     if (!cube_le(s, u)) {
       do {
         --s;
       } while (!cube_le(s, u));
     } else {
-      while (cube_le(s + 1, u)) {
-        ++s;
-      }
+      while (cube_le(s + 1, u)) ++s;
     }
     return s;
   }
 
-  unsigned long long s = clamp_guess(
-      (unsigned long long)std::exp2(std::log2((double)u) / (double)uk));
+  U64 s = clamp_guess((U64)std::exp2(std::log2((double)u) / (double)uk));
   if (!pow_le((U)s, uk, u)) {
     do {
       --s;
     } while (!pow_le((U)s, uk, u));
   } else {
-    while (pow_le((U)(s + 1), uk, u)) {
-      ++s;
-    }
+    while (pow_le((U)(s + 1), uk, u)) ++s;
   }
   return s;
 }

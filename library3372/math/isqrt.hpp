@@ -19,58 +19,57 @@
 namespace library3372 {
 namespace internal_isqrt {
 
-constexpr unsigned int isqrt32(unsigned int u) {
+using U32 = unsigned int;
+using U64 = unsigned long long;
+using U128 = unsigned __int128;
+
+constexpr U32 isqrt32(U32 u) {
   if (u <= 1) return u;
   if (!std::is_constant_evaluated()) {
-    unsigned long long s = (unsigned long long)std::sqrt((double)u);
+    U64 s = (U64)std::sqrt((double)u);
     while (s * s > u) --s;
     while ((s + 1) * (s + 1) <= u) ++s;
-    return (unsigned int)s;
+    return (U32)s;
   }
-  unsigned int x = 1U << ((std::bit_width(u) + 1) >> 1);
+  U32 x = 1U << ((std::bit_width(u) + 1) >> 1);
   while (true) {
-    unsigned int nx = (x + u / x) >> 1;
+    U32 nx = (x + u / x) >> 1;
     if (nx >= x) return x;
     x = nx;
   }
 }
 
-constexpr unsigned long long isqrt64(unsigned long long u) {
+constexpr U64 isqrt64(U64 u) {
   if (u <= 1) return u;
   if (!std::is_constant_evaluated()) {
-    unsigned long long s = (unsigned long long)std::sqrt((double)u);
-    if (s > std::numeric_limits<unsigned int>::max()) {
-      s = std::numeric_limits<unsigned int>::max();
-    }
+    constexpr U32 u32_max = std::numeric_limits<U32>::max();
+    U64 s = (U64)std::sqrt((double)u);
+    if (s > u32_max) s = u32_max;
     s -= (s * s > u ? 1ULL : 0ULL);
-    s += (s < std::numeric_limits<unsigned int>::max() && (s + 1) * (s + 1) <= u
-              ? 1ULL
-              : 0ULL);
+    s += (s < u32_max && (s + 1) * (s + 1) <= u ? 1ULL : 0ULL);
     return s;
   }
-  unsigned long long x = 1ULL << ((std::bit_width(u) + 1) >> 1);
+  U64 x = 1ULL << ((std::bit_width(u) + 1) >> 1);
   while (true) {
-    unsigned long long nx = (x + u / x) >> 1;
+    U64 nx = (x + u / x) >> 1;
     if (nx >= x) return x;
     x = nx;
   }
 }
 
-constexpr unsigned __int128 isqrt128(unsigned __int128 u) {
-  if (u <= std::numeric_limits<unsigned long long>::max()) {
-    return isqrt64((unsigned long long)u);
-  }
-  unsigned __int128 x = 0;
+constexpr U128 isqrt128(U128 u) {
+  if (u <= std::numeric_limits<U64>::max()) return isqrt64((U64)u);
+  U128 x = 0;
   if (!std::is_constant_evaluated()) {
-    const unsigned __int128 s0 = (unsigned __int128)std::sqrt((double)u);
+    const U128 s0 = (U128)std::sqrt((double)u);
     x = s0 + (s0 >> 50) + 2;
   } else {
-    const unsigned long long hi = (unsigned long long)(u >> 64);
+    const U64 hi = (U64)(u >> 64);
     const int w = 64 + std::bit_width(hi);
-    x = (unsigned __int128)1 << ((w + 1) >> 1);
+    x = (U128)1 << ((w + 1) >> 1);
   }
   while (true) {
-    const unsigned __int128 nx = (x + u / x) >> 1;
+    const U128 nx = (x + u / x) >> 1;
     if (nx >= x) return x;
     x = nx;
   }
