@@ -122,7 +122,7 @@ DynamicModInt DynamicModInt::inv() const;
 
 ### 制約
 
-- $\gcd(\mathrm{val}(), m) = 1$
+- $\gcd(\mathrm{val}, m) = 1$
 
 ### 計算量
 
@@ -264,7 +264,7 @@ DynamicModInt operator/(DynamicModInt lhs, DynamicModInt rhs);
 
 ### 制約
 
-- $\gcd(\mathrm{rhs}.\mathrm{val}(), m) = 1$
+- `rhs.val()` を $v$ として $\gcd(v, m) = 1$
 
 ### 計算量
 
