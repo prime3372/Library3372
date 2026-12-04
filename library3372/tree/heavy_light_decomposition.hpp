@@ -90,7 +90,7 @@ class HeavyLightDecomposition {
     return head_[v];
   }
 
-  int head_parent(int v) const {
+  int climb(int v) const {
     assert(built_);
     assert(0 <= v && v < n_);
     assert(id_[v] != -1);
