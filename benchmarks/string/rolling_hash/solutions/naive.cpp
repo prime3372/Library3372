@@ -28,7 +28,7 @@ int main() {
   std::cin.tie(nullptr);
 
   int n, q;
-  if (!(std::cin >> n >> q)) return 0;
+  std::cin >> n >> q;
   std::vector<long long> a(n);
   for (int i = 0; i < n; ++i) {
     std::cin >> a[i];

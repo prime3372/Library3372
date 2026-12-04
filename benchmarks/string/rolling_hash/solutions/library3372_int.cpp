@@ -29,7 +29,7 @@ int main() {
   std::cin.tie(nullptr);
 
   int n, q;
-  if (!(std::cin >> n >> q)) return 0;
+  std::cin >> n >> q;
   std::vector<int> a(n);
   bool out_of_range = false;
   for (int i = 0; i < n; ++i) {
