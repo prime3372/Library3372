@@ -4,7 +4,6 @@
 // Author: prime3372
 // License: CC0 1.0 Universal
 
-#include <cassert>
 #include <cstdlib>
 #include <iostream>
 #include <vector>
@@ -20,13 +19,11 @@ struct RawEdge {
 }  // namespace
 
 int main(int argc, char* argv[]) {
-  assert(argc >= 6);
   int b = std::atoi(argv[1]);
   int l = std::atoi(argv[2]);
   int k1 = std::atoi(argv[3]);
   int chain1 = std::atoi(argv[4]);
   int p1 = std::atoi(argv[5]);
-  assert(b >= 2 && l >= 1 && k1 >= 2 && chain1 >= 2 && p1 >= 1);
 
   std::ios::sync_with_stdio(false);
   std::cin.tie(nullptr);

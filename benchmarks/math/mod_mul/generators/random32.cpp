@@ -4,17 +4,14 @@
 // Author: prime3372
 // License: CC0 1.0 Universal
 
-#include <cassert>
 #include <cstdlib>
 #include <iostream>
 #include <random>
 
 int main(int argc, char* argv[]) {
-  assert(argc >= 3);
   int q = std::atoi(argv[1]);
   int k = std::atoi(argv[2]);
   int max_bits = argc >= 4 ? std::atoi(argv[3]) : 32;
-  assert(q >= 1 && k >= 1 && (max_bits == 30 || max_bits == 32));
 
   std::ios::sync_with_stdio(false);
   std::cin.tie(nullptr);

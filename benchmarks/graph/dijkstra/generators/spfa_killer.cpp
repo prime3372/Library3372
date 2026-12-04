@@ -4,14 +4,11 @@
 // Author: prime3372
 // License: CC0 1.0 Universal
 
-#include <cassert>
 #include <cstdlib>
 #include <iostream>
 
 int main(int argc, char* argv[]) {
-  assert(argc >= 2);
   int k = std::atoi(argv[1]);
-  assert(k >= 2 && (long long)k * 2000LL <= 1000000000LL);
 
   std::ios::sync_with_stdio(false);
   std::cin.tie(nullptr);

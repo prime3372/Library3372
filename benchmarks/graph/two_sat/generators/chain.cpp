@@ -4,15 +4,12 @@
 // Author: prime3372
 // License: CC0 1.0 Universal
 
-#include <cassert>
 #include <cstdlib>
 #include <iostream>
 
 int main(int argc, char* argv[]) {
-  assert(argc >= 2);
   int n = std::atoi(argv[1]);
   int mode = argc >= 3 ? std::atoi(argv[2]) : 0;
-  assert(n >= 1 && (mode == 0 || mode == 1));
 
   std::ios::sync_with_stdio(false);
   std::cin.tie(nullptr);

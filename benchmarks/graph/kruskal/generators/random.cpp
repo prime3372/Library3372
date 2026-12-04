@@ -4,19 +4,14 @@
 // Author: prime3372
 // License: CC0 1.0 Universal
 
-#include <cassert>
 #include <cstdlib>
 #include <iostream>
 #include <random>
 
 int main(int argc, char* argv[]) {
-  assert(argc >= 4);
   int n = std::atoi(argv[1]);
   int m = std::atoi(argv[2]);
   long long max_w = std::atoll(argv[3]);
-  assert(n >= 1);
-  assert(m >= 0);
-  assert(max_w >= 0);
 
   std::ios::sync_with_stdio(false);
   std::cin.tie(nullptr);

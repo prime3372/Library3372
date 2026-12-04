@@ -5,7 +5,6 @@
 // License: CC0 1.0 Universal
 
 #include <algorithm>
-#include <cassert>
 #include <cstdlib>
 #include <iostream>
 #include <numeric>
@@ -14,10 +13,8 @@
 #include <vector>
 
 int main(int argc, char* argv[]) {
-  assert(argc >= 3);
   int n = std::atoi(argv[1]);
   int d = std::atoi(argv[2]);
-  assert(n >= 2 && (d == 0 || d == 1));
 
   std::ios::sync_with_stdio(false);
   std::cin.tie(nullptr);

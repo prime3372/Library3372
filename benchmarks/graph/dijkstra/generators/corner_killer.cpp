@@ -5,7 +5,6 @@
 // License: CC0 1.0 Universal
 
 #include <algorithm>
-#include <cassert>
 #include <cstdlib>
 #include <iostream>
 #include <numeric>
@@ -31,7 +30,6 @@ void emit_graph(int n, int s, const std::vector<Edge>& edges,
 
 void build_large_dist_radix(int n, int m, std::mt19937_64& rng,
                             const std::vector<int>& perm) {
-  assert(n >= 100 && m >= n - 1);
   int unreach = 10;
   int n_chain = n - unreach;
   std::vector<Edge> edges;
@@ -61,7 +59,6 @@ void build_large_dist_radix(int n, int m, std::mt19937_64& rng,
 
 void build_zero_one_corner(int n, int m, std::mt19937_64& rng,
                            const std::vector<int>& perm) {
-  assert(n >= 100 && m >= n);
   int gadget_end = 40;
   int unreach = 30;
   int bulk_end = n - unreach;
@@ -106,7 +103,6 @@ void build_zero_one_corner(int n, int m, std::mt19937_64& rng,
 
 void build_dial_corner(int n, int m, std::mt19937_64& rng,
                        const std::vector<int>& perm) {
-  assert(n >= 400 && m >= n);
   int gadget_end = 260;
   int unreach = 30;
   int bulk_end = n - unreach;
@@ -162,11 +158,9 @@ void build_dial_corner(int n, int m, std::mt19937_64& rng,
 }  // namespace
 
 int main(int argc, char* argv[]) {
-  assert(argc >= 4);
   int n = std::atoi(argv[1]);
   int m = std::atoi(argv[2]);
   int mode = std::atoi(argv[3]);
-  assert(n >= 100 && m >= n && (mode == 0 || mode == 1 || mode == 2));
 
   std::ios::sync_with_stdio(false);
   std::cin.tie(nullptr);

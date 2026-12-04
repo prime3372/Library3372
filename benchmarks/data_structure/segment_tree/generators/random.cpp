@@ -5,18 +5,15 @@
 // License: CC0 1.0 Universal
 
 #include <algorithm>
-#include <cassert>
 #include <cstdlib>
 #include <iostream>
 #include <random>
 #include <utility>
 
 int main(int argc, char* argv[]) {
-  assert(argc >= 4);
   int n = std::atoi(argv[1]);
   int q = std::atoi(argv[2]);
   int mode = std::atoi(argv[3]);
-  assert(n >= 1 && q >= 1 && mode >= 0 && mode <= 3);
 
   std::ios::sync_with_stdio(false);
   std::cin.tie(nullptr);

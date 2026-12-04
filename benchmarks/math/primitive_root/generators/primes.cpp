@@ -4,7 +4,6 @@
 // Author: prime3372
 // License: CC0 1.0 Universal
 
-#include <cassert>
 #include <cstdlib>
 #include <iostream>
 #include <random>
@@ -13,7 +12,6 @@
 #include "library3372/math/is_prime.hpp"
 
 int main(int argc, char* argv[]) {
-  assert(argc >= 4);
   int q = std::atoi(argv[1]);
   long long min_val = std::atoll(argv[2]);
   long long max_val = std::atoll(argv[3]);

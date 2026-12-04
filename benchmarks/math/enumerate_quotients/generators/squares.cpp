@@ -4,13 +4,11 @@
 // Author: prime3372
 // License: CC0 1.0 Universal
 
-#include <cassert>
 #include <cstdlib>
 #include <iostream>
 #include <random>
 
 int main(int argc, char* argv[]) {
-  assert(argc >= 4);
   int q = std::atoi(argv[1]);
   long long min_k = std::atoll(argv[2]);
   long long max_k = std::atoll(argv[3]);

@@ -4,7 +4,6 @@
 // Author: prime3372
 // License: CC0 1.0 Universal
 
-#include <cassert>
 #include <cstdlib>
 #include <iostream>
 #include <limits>
@@ -49,11 +48,9 @@ long long compute_max_base(int k) {
 }  // namespace
 
 int main(int argc, char* argv[]) {
-  assert(argc >= 4);
   int q = std::atoi(argv[1]);
   int min_k = std::atoi(argv[2]);
   int max_k = std::atoi(argv[3]);
-  assert(q >= 1 && min_k >= 1 && min_k <= max_k);
 
   std::ios::sync_with_stdio(false);
   std::cin.tie(nullptr);

@@ -4,15 +4,12 @@
 // Author: prime3372
 // License: CC0 1.0 Universal
 
-#include <cassert>
 #include <cstdlib>
 #include <iostream>
 
 int main(int argc, char* argv[]) {
-  assert(argc >= 3);
   int d = std::atoi(argv[1]);
   int k = std::atoi(argv[2]);
-  assert(d >= 1 && k >= d);
 
   std::ios::sync_with_stdio(false);
   std::cin.tie(nullptr);

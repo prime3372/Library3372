@@ -5,12 +5,10 @@
 // License: CC0 1.0 Universal
 
 #include <bit>
-#include <cassert>
 #include <cstdlib>
 #include <iostream>
 
 int main(int argc, char* argv[]) {
-  assert(argc >= 2);
   int n = std::atoi(argv[1]);
 
   std::ios::sync_with_stdio(false);

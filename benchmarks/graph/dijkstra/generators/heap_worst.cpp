@@ -4,18 +4,15 @@
 // Author: prime3372
 // License: CC0 1.0 Universal
 
-#include <cassert>
 #include <cstdlib>
 #include <iostream>
 #include <utility>
 #include <vector>
 
 int main(int argc, char* argv[]) {
-  assert(argc >= 4);
   int n = std::atoi(argv[1]);
   int m = std::atoi(argv[2]);
   long long max_cost = std::atoll(argv[3]);
-  assert(n >= 4 && m >= n && max_cost >= n);
 
   std::ios::sync_with_stdio(false);
   std::cin.tie(nullptr);

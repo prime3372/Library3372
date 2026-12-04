@@ -4,15 +4,12 @@
 // Author: prime3372
 // License: CC0 1.0 Universal
 
-#include <cassert>
 #include <cstdlib>
 #include <iostream>
 
 int main(int argc, char* argv[]) {
-  assert(argc >= 3);
   int gadgets = std::atoi(argv[1]);
   long long scale = std::atoll(argv[2]);
-  assert(gadgets >= 1 && scale >= 2);
 
   std::ios::sync_with_stdio(false);
   std::cin.tie(nullptr);

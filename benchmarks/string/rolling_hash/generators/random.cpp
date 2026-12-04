@@ -5,19 +5,16 @@
 // License: CC0 1.0 Universal
 
 #include <algorithm>
-#include <cassert>
 #include <cstdlib>
 #include <iostream>
 #include <random>
 #include <vector>
 
 int main(int argc, char* argv[]) {
-  assert(argc >= 5);
   int n = std::atoi(argv[1]);
   int q = std::atoi(argv[2]);
   long long min_v = std::atoll(argv[3]);
   long long max_v = std::atoll(argv[4]);
-  assert(n >= 1 && q >= 1 && min_v <= max_v);
 
   std::ios::sync_with_stdio(false);
   std::cin.tie(nullptr);

@@ -4,7 +4,6 @@
 // Author: prime3372
 // License: CC0 1.0 Universal
 
-#include <cassert>
 #include <cstdlib>
 #include <iostream>
 #include <random>
@@ -12,13 +11,11 @@
 #include <vector>
 
 int main(int argc, char* argv[]) {
-  assert(argc >= 3);
   std::ios::sync_with_stdio(false);
   std::cin.tie(nullptr);
 
   int n = std::atoi(argv[1]);
   int q = std::atoi(argv[2]);
-  assert(n >= 1 && q >= 1);
 
   std::vector<std::pair<int, int>> build_edges;
   build_edges.reserve(n);

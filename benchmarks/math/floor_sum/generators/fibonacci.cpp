@@ -5,7 +5,6 @@
 // License: CC0 1.0 Universal
 
 #include <algorithm>
-#include <cassert>
 #include <climits>
 #include <cstdlib>
 #include <iostream>
@@ -13,10 +12,8 @@
 #include <vector>
 
 int main(int argc, char* argv[]) {
-  assert(argc >= 2);
   int q = std::atoi(argv[1]);
   int max_bits = argc >= 3 ? std::atoi(argv[2]) : 63;
-  assert(q >= 1 && max_bits >= 4 && max_bits <= 63);
 
   std::ios::sync_with_stdio(false);
   std::cin.tie(nullptr);

@@ -4,7 +4,6 @@
 // Author: prime3372
 // License: CC0 1.0 Universal
 
-#include <cassert>
 #include <cstdlib>
 #include <iostream>
 #include <random>
@@ -13,10 +12,8 @@
 #include "library3372/math/is_prime.hpp"
 
 int main(int argc, char* argv[]) {
-  assert(argc >= 3);
   int q = std::atoi(argv[1]);
   int bits = std::atoi(argv[2]);
-  assert(bits == 32 || bits == 64);
 
   std::ios::sync_with_stdio(false);
   std::cin.tie(nullptr);
@@ -39,7 +36,6 @@ int main(int argc, char* argv[]) {
       }
     }
   }
-  assert(!pool.empty());
 
   std::mt19937_64 rng(0x4b8e2f0a19c3d577ULL);
   std::uniform_int_distribution<int> idx_dist(0, (int)pool.size() - 1);
