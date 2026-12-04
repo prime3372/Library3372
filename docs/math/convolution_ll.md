@@ -1,6 +1,6 @@
 # Convolution (long long)
 
-64 bit 整数列に対する畳み込みの結果を $O(n \log n)$ で求めます。
+64 bit 整数列に対する畳み込みの結果を $O(n \log n)$ で求めます。畳み込み後の各要素の絶対値は一定以下である必要があります。
 
 ## convolution_ll
 
@@ -14,7 +14,7 @@ std::vector<long long> convolution_ll(const std::vector<long long>& a,
 ### 制約
 
 - $\lvert a \rvert + \lvert b \rvert - 1 \leq 2^{24}$
-- $\lvert c_k \rvert \leq 2252081290784276480$
+- $\lvert c_k \rvert \leq 2252081290784276480 \approx 2.25 \times 10^{18}$
 
 ### 計算量
 
