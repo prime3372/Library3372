@@ -166,7 +166,7 @@ void verify_structure(const HeavyLightDecomposition& hld, const NaiveGraph& ng,
     int h = hld.head(v);
     assert(0 <= h && h < n);
     assert(hld.head(h) == h);
-    assert(hld.head_parent(v) == expected_parent[h]);
+    assert(hld.climb(v) == expected_parent[h]);
     assert(hld.id(h) <= id);
     for (int k = hld.id(h); k < id; ++k) {
       assert(hld.head(hld.vertex(k)) == h);
@@ -348,7 +348,7 @@ void test_empty_and_single() {
     assert(hld.vertex(0) == 0);
     assert(hld.parent(0) == -1);
     assert(hld.head(0) == 0);
-    assert(hld.head_parent(0) == -1);
+    assert(hld.climb(0) == -1);
     assert((hld.subtree(0) == std::pair<int, int>{0, 1}));
 
     int cnt = 0;
@@ -399,7 +399,7 @@ void test_callables_and_copy_move() {
     assert(copy3.id(v) == hld.id(v));
     assert(copy3.parent(v) == hld.parent(v));
     assert(copy3.head(v) == hld.head(v));
-    assert(copy3.head_parent(v) == hld.head_parent(v));
+    assert(copy3.climb(v) == hld.climb(v));
     assert(copy3.subtree(v) == hld.subtree(v));
   }
 
@@ -607,7 +607,7 @@ void test_deep_line_and_star() {
       assert(hld.id(i) == i);
       assert(hld.vertex(i) == i);
       assert(hld.head(i) == 0);
-      assert(hld.head_parent(i) == -1);
+      assert(hld.climb(i) == -1);
     }
     int cnt = 0;
     hld.path_vertex(n - 1, 0, [&](int l, int r, bool rev) {

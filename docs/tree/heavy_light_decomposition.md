@@ -145,10 +145,10 @@ int HeavyLightDecomposition::head(int v) const;
 
 - $O(1)$
 
-## head_parent
+## climb
 
 ```cpp
-int HeavyLightDecomposition::head_parent(int v) const;
+int HeavyLightDecomposition::climb(int v) const;
 ```
 
 `head(v)` の親を返します。`head(v)` が連結成分の根である場合は `-1` を返します。

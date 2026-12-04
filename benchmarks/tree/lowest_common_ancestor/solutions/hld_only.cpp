@@ -39,9 +39,9 @@ class HldLca {
   int lca(int u, int v) const {
     while (hld_.head(u) != hld_.head(v)) {
       if (hld_.id(u) > hld_.id(v)) {
-        u = hld_.head_parent(u);
+        u = hld_.climb(u);
       } else {
-        v = hld_.head_parent(v);
+        v = hld_.climb(v);
       }
     }
     return hld_.id(u) < hld_.id(v) ? u : v;
@@ -71,7 +71,7 @@ class HldLca {
     if (k > depth_[v]) return -1;
     int td = depth_[v] - k;
     while (depth_[hld_.head(v)] > td) {
-      v = hld_.head_parent(v);
+      v = hld_.climb(v);
     }
     return hld_.vertex(hld_.id(v) - (depth_[v] - td));
   }
