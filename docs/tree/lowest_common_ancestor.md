@@ -1,6 +1,6 @@
 # Lowest Common Ancestor
 
-森の各連結成分における最小共通祖先クエリを処理するクラスです。頂点間距離やレベル祖先などのクエリにも対応します。
+森の各連結成分における最小共通祖先クエリを構築 $O(n)$ クエリあたり $O(\log n)$ で処理するクラスです。頂点間距離やレベル祖先などのクエリにも対応します。
 
 ## コンストラクタ
 
@@ -42,7 +42,6 @@ void LowestCommonAncestor::add_edge(int u, int v);
 ### 補足
 
 - すでに構築済みの連結成分に対して `add_edge` で辺を追加した場合、その連結成分に対して再度 `build` を呼ぶまで、その連結成分に属する頂点へのクエリは利用できません。
-- ある連結成分へ辺を追加しても、別の連結成分に対する `build` の結果が破棄されることはありません。
 
 ## build
 
@@ -60,10 +59,6 @@ void LowestCommonAncestor::build(int root);
 
 - 頂点 `root` を含む連結成分の頂点数を $k$ として $O(k)$
 
-### 補足
-
-- ある連結成分に対して `build` を呼んでも、別の連結成分に対する `build` の結果が破棄されることはありません。
-
 ## lca
 
 ```cpp
@@ -79,24 +74,8 @@ int LowestCommonAncestor::lca(int u, int v, int root) const;  // (2)
 - $0 \leq u < n$
 - $0 \leq v < n$
 - (2): $0 \leq \mathrm{root} < n$
-- 引数の頂点は最新の状態で `build` 済みであり、同じ連結成分に属する
-
-### 計算量
-
-- $O(1)$
-
-## depth
-
-```cpp
-int LowestCommonAncestor::depth(int v) const;
-```
-
-連結成分の根から頂点 `v` までの辺数を返します。
-
-### 制約
-
-- $0 \leq v < n$
-- 頂点 `v` は最新の状態で `build` 済み
+- 引数の頂点は同じ連結成分に属する
+- 引数の頂点は現在のグラフの状態で `build` 済みである
 
 ### 計算量
 
@@ -114,24 +93,8 @@ int LowestCommonAncestor::dist(int u, int v) const;
 
 - $0 \leq u < n$
 - $0 \leq v < n$
-- 頂点 `u` と頂点 `v` は最新の状態で `build` 済みであり、同じ連結成分に属する
-
-### 計算量
-
-- $O(1)$
-
-## parent
-
-```cpp
-int LowestCommonAncestor::parent(int v) const;
-```
-
-頂点 `v` の親を返します。`v` が連結成分の根である場合は `-1` を返します。
-
-### 制約
-
-- $0 \leq v < n$
-- 頂点 `v` は最新の状態で `build` 済み
+- 頂点 `u` と頂点 `v` は同じ連結成分に属する
+- 頂点 `u` と頂点 `v` は現在のグラフの状態で `build` 済みである
 
 ### 計算量
 
@@ -149,7 +112,7 @@ int LowestCommonAncestor::up(int v, int k) const;
 
 - $0 \leq v < n$
 - $k \geq 0$
-- 頂点 `v` は最新の状態で `build` 済み
+- 頂点 `v` は現在のグラフの状態で `build` 済みである
 
 ### 計算量
 
@@ -168,11 +131,46 @@ int LowestCommonAncestor::jump(int u, int v, int k) const;
 - $0 \leq u < n$
 - $0 \leq v < n$
 - $k \geq 0$
-- 頂点 `u` と頂点 `v` は最新の状態で `build` 済みであり、同じ連結成分に属する
+- 頂点 `u` と頂点 `v` は同じ連結成分に属する
+- 頂点 `u` と頂点 `v` は現在のグラフの状態で `build` 済みである
 
 ### 計算量
 
 - $O(\log n)$
+
+## parent
+
+```cpp
+int LowestCommonAncestor::parent(int v) const;
+```
+
+頂点 `v` の親を返します。`v` が連結成分の根である場合は `-1` を返します。
+
+### 制約
+
+- $0 \leq v < n$
+- 頂点 `v` は現在のグラフの状態で `build` 済みである
+
+### 計算量
+
+- $O(1)$
+
+## depth
+
+```cpp
+int LowestCommonAncestor::depth(int v) const;
+```
+
+連結成分の根から頂点 `v` までの辺数を返します。
+
+### 制約
+
+- $0 \leq v < n$
+- 頂点 `v` は現在のグラフの状態で `build` 済みである
+
+### 計算量
+
+- $O(1)$
 
 ## is_ancestor
 
@@ -186,7 +184,8 @@ bool LowestCommonAncestor::is_ancestor(int u, int v) const;
 
 - $0 \leq u < n$
 - $0 \leq v < n$
-- 頂点 `u` と頂点 `v` は最新の状態で `build` 済みであり、同じ連結成分に属する
+- 頂点 `u` と頂点 `v` は同じ連結成分に属する
+- 頂点 `u` と頂点 `v` は現在のグラフの状態で `build` 済みである
 
 ### 計算量
 
@@ -205,7 +204,8 @@ bool LowestCommonAncestor::on_path(int u, int v, int w) const;
 - $0 \leq u < n$
 - $0 \leq v < n$
 - $0 \leq w < n$
-- 引数の頂点は最新の状態で `build` 済みであり、同じ連結成分に属する
+- 引数の頂点は同じ連結成分に属する
+- 引数の頂点は現在のグラフの状態で `build` 済みである
 
 ### 計算量
 

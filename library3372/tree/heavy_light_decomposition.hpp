@@ -97,13 +97,6 @@ class HeavyLightDecomposition {
     return parent_[head_[v]];
   }
 
-  std::pair<int, int> subtree(int v) const {
-    assert(built_);
-    assert(0 <= v && v < n_);
-    assert(id_[v] != -1);
-    return {id_[v], out_[v]};
-  }
-
   template <typename F>
     requires(std::invocable<F&, int, int> || std::invocable<F&, int, int, bool>)
   void path_vertex(int u, int v, F f) const {
@@ -114,6 +107,13 @@ class HeavyLightDecomposition {
     requires(std::invocable<F&, int, int> || std::invocable<F&, int, int, bool>)
   void path_edge(int u, int v, F f) const {
     path_impl<true>(u, v, f);
+  }
+
+  std::pair<int, int> subtree(int v) const {
+    assert(built_);
+    assert(0 <= v && v < n_);
+    assert(id_[v] != -1);
+    return {id_[v], out_[v]};
   }
 
  private:
