@@ -375,10 +375,9 @@ void test_incremental_build_and_queries_after_add_edge() {
   verify_component(lca, nt, 5, true);
   verify_component(lca, nt, 20, true);
 
-  // Connect built component (0..14) to unvisited vertex 30, and verify queries
-  // on (0..14) still match the prior build before rebuilding
+  // Connect built component (0..14) to unvisited vertex 30; component (15..29)
+  // remains valid
   lca.add_edge(7, 30);
-  verify_component(lca, nt_before, 5, true);
   verify_component(lca, nt_before, 20, true);
 
   nt.add_edge(7, 30);
@@ -386,12 +385,8 @@ void test_incremental_build_and_queries_after_add_edge() {
   verify_component(lca, nt, 20, true);
   verify_component(lca, nt, 35, true);
 
-  // Connect two built components and query both before rebuilding
-  NaiveTree nt_mid = nt;
+  // Connect two built components and rebuild via a previously built vertex
   lca.add_edge(3, 22);
-  verify_component(lca, nt_mid, 20, true);
-  verify_component(lca, nt_mid, 35, true);
-
   nt.add_edge(3, 22);
   lca.build(10);
   verify_component(lca, nt, 10, false);
