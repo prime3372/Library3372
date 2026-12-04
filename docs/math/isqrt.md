@@ -1,6 +1,6 @@
 # 整数平方根
 
-非負整数 $n$ に対して $\lfloor \sqrt{n} \rfloor$ を計算量 $O(1)$ で求めます。
+非負整数 $n$ に対して $\lfloor \sqrt{n} \rfloor$ を $O(1)$ で求めます。
 
 ## isqrt
 
