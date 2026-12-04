@@ -11,16 +11,18 @@
 
 namespace library3372::internal {
 
+using U64 = unsigned long long;
+
 // 64-bit Xorshift pseudorandom number generator
 // https://en.wikipedia.org/wiki/Xorshift
 class Xorshift64 {
  public:
   Xorshift64() : state_(init_seed()) {}
 
-  explicit constexpr Xorshift64(unsigned long long seed)
+  explicit constexpr Xorshift64(U64 seed)
       : state_(seed == 0 ? default_seed : seed) {}
 
-  constexpr unsigned long long operator()() {
+  constexpr U64 operator()() {
     state_ ^= state_ << 13;
     state_ ^= state_ >> 7;
     state_ ^= state_ << 17;
@@ -28,15 +30,15 @@ class Xorshift64 {
   }
 
  private:
-  static unsigned long long init_seed() {
+  static U64 init_seed() {
     std::random_device rd;
-    unsigned long long seed = ((unsigned long long)rd() << 32) | rd();
+    U64 seed = ((U64)rd() << 32) | rd();
     return seed == 0 ? default_seed : seed;
   }
 
-  static constexpr unsigned long long default_seed = 88172645463325252ULL;
+  static constexpr U64 default_seed = 88172645463325252ULL;
 
-  unsigned long long state_;
+  U64 state_;
 };
 
 }  // namespace library3372::internal

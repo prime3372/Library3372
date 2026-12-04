@@ -19,19 +19,20 @@ constexpr bool is_prime(long long n) {
   if (n <= 1) return false;
   if (n <= 3) return true;
 
-  const unsigned long long u = (unsigned long long)n;
+  using U64 = unsigned long long;
+  const U64 u = (U64)n;
   if ((u & 1ULL) == 0) return false;
-  unsigned long long d = u - 1;
+  U64 d = u - 1;
   const int s = std::countr_zero(d);
   d >>= s;
 
   const internal::Montgomery64 mont(u);
-  const unsigned long long one = mont.one();
-  const unsigned long long neg_one = u - one;
+  const U64 one = mont.one();
+  const U64 neg_one = u - one;
 
-  auto check_bases = [&](const unsigned long long* bases, int len) -> bool {
+  auto check_bases = [&](const U64* bases, int len) -> bool {
     for (int i = 0; i < len; ++i) {
-      unsigned long long x = mont.to_mont(bases[i]);
+      U64 x = mont.to_mont(bases[i]);
       if (x == 0) continue;
       x = mont.pow(x, d);
       if (x == one || x == neg_one) continue;
@@ -45,11 +46,10 @@ constexpr bool is_prime(long long n) {
   };
 
   if (u < 4759123141ULL) {
-    constexpr unsigned long long bases32[] = {2, 7, 61};
+    constexpr U64 bases32[] = {2, 7, 61};
     return check_bases(bases32, 3);
   }
-  constexpr unsigned long long bases64[] = {2,      325,     9375,      28178,
-                                            450775, 9780504, 1795265022};
+  constexpr U64 bases64[] = {2, 325, 9375, 28178, 450775, 9780504, 1795265022};
   return check_bases(bases64, 7);
 }
 

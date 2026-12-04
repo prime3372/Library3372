@@ -11,63 +11,59 @@
 
 namespace library3372::internal {
 
+using U32 = unsigned int;
+using U64 = unsigned long long;
+using U128 = unsigned __int128;
+
 // 32-bit Montgomery arithmetic for odd modulus 1 <= mod < 2^32
 // https://en.wikipedia.org/wiki/Montgomery_modular_multiplication
 class Montgomery32 {
  public:
-  explicit constexpr Montgomery32(unsigned int mod)
+  explicit constexpr Montgomery32(U32 mod)
       : mod_(mod),
         inv_(mod),
-        one_((unsigned int)((1ULL << 32) % mod)),
-        r2_((unsigned int)((((unsigned __int128)1) << 64) % mod)) {
+        one_((U32)((1ULL << 32) % mod)),
+        r2_((U32)((((U128)1) << 64) % mod)) {
     assert((mod & 1U) == 1U);
     for (int i = 0; i < 4; ++i) {
       inv_ *= 2U - mod_ * inv_;
     }
   }
 
-  constexpr unsigned int mod() const { return mod_; }
-  constexpr unsigned int inv() const { return inv_; }
-  constexpr unsigned int neg_inv() const { return 0U - inv_; }
-  constexpr unsigned int one() const { return one_; }
-  constexpr unsigned int r2() const { return r2_; }
+  constexpr U32 mod() const { return mod_; }
+  constexpr U32 inv() const { return inv_; }
+  constexpr U32 neg_inv() const { return 0U - inv_; }
+  constexpr U32 one() const { return one_; }
+  constexpr U32 r2() const { return r2_; }
 
-  constexpr unsigned int to_mont(unsigned int x) const {
-    return reduce((unsigned long long)x * r2_);
-  }
+  constexpr U32 to_mont(U32 x) const { return reduce((U64)x * r2_); }
 
-  constexpr unsigned int from_mont(unsigned int x) const { return reduce(x); }
+  constexpr U32 from_mont(U32 x) const { return reduce(x); }
 
-  constexpr unsigned int add(unsigned int a, unsigned int b) const {
+  constexpr U32 add(U32 a, U32 b) const {
     return b >= mod_ - a ? a - (mod_ - b) : a + b;
   }
 
-  constexpr unsigned int sub(unsigned int a, unsigned int b) const {
+  constexpr U32 sub(U32 a, U32 b) const {
     return a >= b ? a - b : mod_ - b + a;
   }
 
-  constexpr unsigned int neg(unsigned int a) const {
-    return a == 0 ? 0 : mod_ - a;
-  }
+  constexpr U32 neg(U32 a) const { return a == 0 ? 0 : mod_ - a; }
 
-  constexpr unsigned int mul(unsigned int a, unsigned int b) const {
-    return reduce((unsigned long long)a * b);
-  }
+  constexpr U32 mul(U32 a, U32 b) const { return reduce((U64)a * b); }
 
   // Lazy reduction returning a value in [0, 2 * mod) when mod < 2^31.
-  constexpr unsigned int reduce_2m(unsigned long long t) const {
+  constexpr U32 reduce_2m(U64 t) const {
     assert(mod_ < (1U << 31));
-    unsigned int q = (unsigned int)t * neg_inv();
-    return (unsigned int)((t + (unsigned long long)q * mod_) >> 32);
+    U32 q = (U32)t * neg_inv();
+    return (U32)((t + (U64)q * mod_) >> 32);
   }
 
   // Returns (a * b * R^-1) mod mod in [0, 2 * mod) when mod < 2^31.
-  constexpr unsigned int mul_2m(unsigned int a, unsigned int b) const {
-    return reduce_2m((unsigned long long)a * b);
-  }
+  constexpr U32 mul_2m(U32 a, U32 b) const { return reduce_2m((U64)a * b); }
 
-  constexpr unsigned int pow(unsigned int base, unsigned long long exp) const {
-    unsigned int res = one_;
+  constexpr U32 pow(U32 base, U64 exp) const {
+    U32 res = one_;
     while (exp > 0) {
       if ((exp & 1ULL) != 0ULL) res = mul(res, base);
       base = mul(base, base);
@@ -77,24 +73,24 @@ class Montgomery32 {
   }
 
  private:
-  constexpr unsigned int reduce(unsigned long long t) const {
-    unsigned int m = (unsigned int)t * inv_;
-    unsigned int high_t = (unsigned int)(t >> 32);
-    unsigned int high_mn = (unsigned int)(((unsigned long long)m * mod_) >> 32);
+  constexpr U32 reduce(U64 t) const {
+    U32 m = (U32)t * inv_;
+    U32 high_t = (U32)(t >> 32);
+    U32 high_mn = (U32)(((U64)m * mod_) >> 32);
     return high_t < high_mn ? mod_ - high_mn + high_t : high_t - high_mn;
   }
 
-  unsigned int mod_;
-  unsigned int inv_;
-  unsigned int one_;
-  unsigned int r2_;
+  U32 mod_;
+  U32 inv_;
+  U32 one_;
+  U32 r2_;
 };
 
 // 64-bit Montgomery arithmetic for odd modulus 1 <= mod < 2^64
 // https://en.wikipedia.org/wiki/Montgomery_modular_multiplication
 class Montgomery64 {
  public:
-  explicit constexpr Montgomery64(unsigned long long mod)
+  explicit constexpr Montgomery64(U64 mod)
       : mod_(mod), inv_(mod), one_(0), r2_(0) {
     assert((mod & 1ULL) == 1ULL);
     one_ = (-mod_) % mod_;
@@ -107,54 +103,39 @@ class Montgomery64 {
     }
   }
 
-  constexpr unsigned long long mod() const { return mod_; }
-  constexpr unsigned long long neg_inv() const { return 0ULL - inv_; }
-  constexpr unsigned long long one() const { return one_; }
-  constexpr unsigned long long r2() const { return r2_; }
+  constexpr U64 mod() const { return mod_; }
+  constexpr U64 neg_inv() const { return 0ULL - inv_; }
+  constexpr U64 one() const { return one_; }
+  constexpr U64 r2() const { return r2_; }
 
-  constexpr unsigned long long to_mont(unsigned long long x) const {
-    return reduce((unsigned __int128)x * r2_);
-  }
+  constexpr U64 to_mont(U64 x) const { return reduce((U128)x * r2_); }
 
-  constexpr unsigned long long from_mont(unsigned long long x) const {
-    return reduce(x);
-  }
+  constexpr U64 from_mont(U64 x) const { return reduce(x); }
 
-  constexpr unsigned long long add(unsigned long long a,
-                                   unsigned long long b) const {
+  constexpr U64 add(U64 a, U64 b) const {
     return b >= mod_ - a ? a - (mod_ - b) : a + b;
   }
 
-  constexpr unsigned long long sub(unsigned long long a,
-                                   unsigned long long b) const {
+  constexpr U64 sub(U64 a, U64 b) const {
     return a >= b ? a - b : mod_ - b + a;
   }
 
-  constexpr unsigned long long neg(unsigned long long a) const {
-    return a == 0 ? 0 : mod_ - a;
-  }
+  constexpr U64 neg(U64 a) const { return a == 0 ? 0 : mod_ - a; }
 
-  constexpr unsigned long long mul(unsigned long long a,
-                                   unsigned long long b) const {
-    return reduce((unsigned __int128)a * b);
-  }
+  constexpr U64 mul(U64 a, U64 b) const { return reduce((U128)a * b); }
 
   // Lazy reduction returning a value in [0, 2 * mod) when mod < 2^62.
-  constexpr unsigned long long reduce_2m(unsigned __int128 t) const {
+  constexpr U64 reduce_2m(U128 t) const {
     assert(mod_ < (1ULL << 62));
-    unsigned long long q = (unsigned long long)t * neg_inv();
-    return (unsigned long long)((t + (unsigned __int128)q * mod_) >> 64);
+    U64 q = (U64)t * neg_inv();
+    return (U64)((t + (U128)q * mod_) >> 64);
   }
 
   // Returns (a * b * R^-1) mod mod in [0, 2 * mod) when mod < 2^62.
-  constexpr unsigned long long mul_2m(unsigned long long a,
-                                      unsigned long long b) const {
-    return reduce_2m((unsigned __int128)a * b);
-  }
+  constexpr U64 mul_2m(U64 a, U64 b) const { return reduce_2m((U128)a * b); }
 
-  constexpr unsigned long long pow(unsigned long long base,
-                                   unsigned long long exp) const {
-    unsigned long long res = one_;
+  constexpr U64 pow(U64 base, U64 exp) const {
+    U64 res = one_;
     while (exp > 0) {
       if ((exp & 1ULL) != 0ULL) res = mul(res, base);
       base = mul(base, base);
@@ -164,18 +145,17 @@ class Montgomery64 {
   }
 
  private:
-  constexpr unsigned long long reduce(unsigned __int128 t) const {
-    unsigned long long m = (unsigned long long)t * inv_;
-    unsigned long long high_t = (unsigned long long)(t >> 64);
-    unsigned long long high_mn =
-        (unsigned long long)(((unsigned __int128)m * mod_) >> 64);
+  constexpr U64 reduce(U128 t) const {
+    U64 m = (U64)t * inv_;
+    U64 high_t = (U64)(t >> 64);
+    U64 high_mn = (U64)(((U128)m * mod_) >> 64);
     return high_t < high_mn ? high_t - high_mn + mod_ : high_t - high_mn;
   }
 
-  unsigned long long mod_;
-  unsigned long long inv_;
-  unsigned long long one_;
-  unsigned long long r2_;
+  U64 mod_;
+  U64 inv_;
+  U64 one_;
+  U64 r2_;
 };
 
 }  // namespace library3372::internal

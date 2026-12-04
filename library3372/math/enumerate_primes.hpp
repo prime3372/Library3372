@@ -18,18 +18,16 @@ namespace library3372 {
 constexpr std::vector<int> enumerate_primes(int n) {
   assert(n >= 0);
   if (n < 2) return {};
+  using U64 = unsigned long long;
   std::vector<int> res;
-  res.reserve(internal::estimate_prime_count((unsigned long long)n,
-                                             (unsigned long long)n) +
-              3U);
+  res.reserve(internal::estimate_prime_count((U64)n, (U64)n) + 3U);
   res.push_back(2);
   if (n >= 3) res.push_back(3);
   if (n >= 5) res.push_back(5);
   if (n >= 7) {
-    const unsigned long long ur = (unsigned long long)n + 1ULL;
-    internal::sieve_primes_wheel30(
-        7ULL, ur, (unsigned int)isqrt((unsigned long long)n),
-        [&](unsigned long long p) { res.push_back((int)p); });
+    const U64 ur = (U64)n + 1ULL;
+    internal::sieve_primes_wheel30(7ULL, ur, (unsigned int)isqrt((U64)n),
+                                   [&](U64 p) { res.push_back((int)p); });
   }
   return res;
 }
