@@ -93,19 +93,9 @@ class LowestCommonAncestor {
            lca_unchecked(v, root, cid);
   }
 
-  int depth(int v) const {
-    checked_comp(v);
-    return depth_[v];
-  }
-
   int dist(int u, int v) const {
     int w = lca(u, v);
     return (int)((long long)depth_[u] + depth_[v] - 2LL * depth_[w]);
-  }
-
-  int parent(int v) const {
-    checked_comp(v);
-    return parent_[v];
   }
 
   int up(int v, int k) const {
@@ -128,6 +118,16 @@ class LowestCommonAncestor {
     long long d = (long long)d1 + (depth_[v] - depth_[w]);
     if (k > d) return -1;
     return up_unchecked(v, (int)(d - k), v_base);
+  }
+
+  int parent(int v) const {
+    checked_comp(v);
+    return parent_[v];
+  }
+
+  int depth(int v) const {
+    checked_comp(v);
+    return depth_[v];
   }
 
   bool is_ancestor(int u, int v) const {
