@@ -1,6 +1,6 @@
 # 原始根
 
-素数 $p$ に対して、最小の原始根を求めます。
+素数 $p$ の最小の原始根を求めます。
 
 ## primitive_root
 
@@ -8,7 +8,7 @@
 constexpr long long primitive_root(long long p);
 ```
 
-素数 $p$ に対する最小の原始根を返します。
+素数 $p$ の最小の原始根 $g$ を返します。
 
 ### 制約
 
@@ -16,7 +16,7 @@ constexpr long long primitive_root(long long p);
 
 ### 計算量
 
-- 最小の原始根を $g$ として、期待 $O(p^{1/4} + g \log^2 p)$
+- 期待 $O(p^{1/4} + g \log^2 p)$
 
 ## 使用例
 
