@@ -8,7 +8,9 @@
 #include <iostream>
 #include <random>
 
-int main(int argc, char* argv[]) {
+#include "library3372/internal/hash/hash_combine.hpp"
+
+int main(int, char* argv[]) {
   int h = std::atoi(argv[1]);
   int w = std::atoi(argv[2]);
   long long max_cost = std::atoll(argv[3]);
@@ -16,9 +18,12 @@ int main(int argc, char* argv[]) {
   std::ios::sync_with_stdio(false);
   std::cin.tie(nullptr);
 
-  std::mt19937_64 rng(0x9e3779b97f4a7c15ULL ^ ((unsigned long long)h << 32) ^
-                      ((unsigned long long)w << 16) ^
-                      (unsigned long long)max_cost);
+  unsigned long long seed = 0x9e3779b97f4a7c15ULL;
+  seed = library3372::internal::hash_combine(seed, (unsigned long long)h);
+  seed = library3372::internal::hash_combine(seed, (unsigned long long)w);
+  seed =
+      library3372::internal::hash_combine(seed, (unsigned long long)max_cost);
+  std::mt19937_64 rng(seed);
   std::uniform_int_distribution<long long> cdist(0, max_cost);
 
   int n = h * w;

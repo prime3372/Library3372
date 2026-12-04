@@ -9,7 +9,7 @@
 #include <string>
 #include <utility>
 
-int main(int argc, char* argv[]) {
+int main(int, char* argv[]) {
   int n = std::atoi(argv[1]);
 
   std::ios::sync_with_stdio(false);

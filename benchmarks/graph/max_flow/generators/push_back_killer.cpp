@@ -7,7 +7,7 @@
 #include <cstdlib>
 #include <iostream>
 
-int main(int argc, char* argv[]) {
+int main(int, char* argv[]) {
   int gadgets = std::atoi(argv[1]);
   long long scale = std::atoll(argv[2]);
 

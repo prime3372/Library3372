@@ -9,9 +9,10 @@
 #include <random>
 #include <vector>
 
+#include "library3372/internal/hash/hash_combine.hpp"
 #include "library3372/math/is_prime.hpp"
 
-int main(int argc, char* argv[]) {
+int main(int, char* argv[]) {
   int q = std::atoi(argv[1]);
   long long p_min = std::atoll(argv[2]);
   long long p_max = std::atoll(argv[3]);
@@ -19,7 +20,11 @@ int main(int argc, char* argv[]) {
   std::ios::sync_with_stdio(false);
   std::cin.tie(nullptr);
 
-  std::mt19937_64 rng(0x369cf02468ace135ULL);
+  unsigned long long seed = 0x369cf02468ace135ULL;
+  seed = library3372::internal::hash_combine(seed, (unsigned long long)q);
+  seed = library3372::internal::hash_combine(seed, (unsigned long long)p_min);
+  seed = library3372::internal::hash_combine(seed, (unsigned long long)p_max);
+  std::mt19937_64 rng(seed);
   std::uniform_int_distribution<long long> dist(p_min, p_max);
 
   constexpr int pool_size = 2048;

@@ -10,7 +10,9 @@
 #include <random>
 #include <utility>
 
-int main(int argc, char* argv[]) {
+#include "library3372/internal/hash/hash_combine.hpp"
+
+int main(int, char* argv[]) {
   int n = std::atoi(argv[1]);
   int q = std::atoi(argv[2]);
   int mode = std::atoi(argv[3]);
@@ -19,8 +21,11 @@ int main(int argc, char* argv[]) {
   std::cin.tie(nullptr);
 
   constexpr int max_val = 1000000000;
-  std::mt19937_64 rng(0x517cc1b727220a95ULL ^ ((unsigned long long)n << 32) ^
-                      ((unsigned long long)q << 8) ^ (unsigned long long)mode);
+  unsigned long long seed = 0x517cc1b727220a95ULL;
+  seed = library3372::internal::hash_combine(seed, (unsigned long long)n);
+  seed = library3372::internal::hash_combine(seed, (unsigned long long)q);
+  seed = library3372::internal::hash_combine(seed, (unsigned long long)mode);
+  std::mt19937_64 rng(seed);
   std::uniform_int_distribution<int> val_dist(0, max_val);
   std::uniform_int_distribution<int> low_dist(0, 10000);
   std::uniform_int_distribution<int> pos_dist(0, n - 1);

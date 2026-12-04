@@ -12,15 +12,19 @@
 #include <utility>
 #include <vector>
 
-int main(int argc, char* argv[]) {
+#include "library3372/internal/hash/hash_combine.hpp"
+
+int main(int, char* argv[]) {
   int n = std::atoi(argv[1]);
   int step = std::atoi(argv[2]);
 
   std::ios::sync_with_stdio(false);
   std::cin.tie(nullptr);
 
-  std::mt19937_64 rng(0x13198a2e03707344ULL ^ ((unsigned long long)n << 32) ^
-                      (unsigned long long)step);
+  unsigned long long seed = 0x13198a2e03707344ULL;
+  seed = library3372::internal::hash_combine(seed, (unsigned long long)n);
+  seed = library3372::internal::hash_combine(seed, (unsigned long long)step);
+  std::mt19937_64 rng(seed);
   std::vector<int> perm(n);
   std::iota(perm.begin(), perm.end(), 0);
   std::shuffle(perm.begin(), perm.end(), rng);

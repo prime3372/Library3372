@@ -18,7 +18,7 @@ struct RawEdge {
 
 }  // namespace
 
-int main(int argc, char* argv[]) {
+int main(int, char* argv[]) {
   int b = std::atoi(argv[1]);
   int l = std::atoi(argv[2]);
   int k1 = std::atoi(argv[3]);

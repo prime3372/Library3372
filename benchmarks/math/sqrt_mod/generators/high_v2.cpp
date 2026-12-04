@@ -9,9 +9,10 @@
 #include <random>
 #include <vector>
 
+#include "library3372/internal/hash/hash_combine.hpp"
 #include "library3372/math/is_prime.hpp"
 
-int main(int argc, char* argv[]) {
+int main(int, char* argv[]) {
   int q = std::atoi(argv[1]);
   int bits = std::atoi(argv[2]);
 
@@ -37,7 +38,10 @@ int main(int argc, char* argv[]) {
     }
   }
 
-  std::mt19937_64 rng(0x4b8e2f0a19c3d577ULL);
+  unsigned long long seed = 0x4b8e2f0a19c3d577ULL;
+  seed = library3372::internal::hash_combine(seed, (unsigned long long)q);
+  seed = library3372::internal::hash_combine(seed, (unsigned long long)bits);
+  std::mt19937_64 rng(seed);
   std::uniform_int_distribution<int> idx_dist(0, (int)pool.size() - 1);
 
   std::cout << q << '\n';

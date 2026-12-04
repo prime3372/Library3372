@@ -11,6 +11,8 @@
 #include <random>
 #include <vector>
 
+#include "library3372/internal/hash/hash_combine.hpp"
+
 int main(int argc, char* argv[]) {
   int q = std::atoi(argv[1]);
   int max_bits = argc >= 3 ? std::atoi(argv[2]) : 63;
@@ -25,8 +27,11 @@ int main(int argc, char* argv[]) {
   }
   const int f_cnt = (int)fib.size();
 
-  std::mt19937_64 rng(0x7c8f3a12e5b904d1ULL ^ ((unsigned long long)q << 16) ^
-                      (unsigned long long)max_bits);
+  unsigned long long seed = 0x7c8f3a12e5b904d1ULL;
+  seed = library3372::internal::hash_combine(seed, (unsigned long long)q);
+  seed =
+      library3372::internal::hash_combine(seed, (unsigned long long)max_bits);
+  std::mt19937_64 rng(seed);
   std::uniform_int_distribution<int> dist_idx(std::max(1, f_cnt - 10),
                                               f_cnt - 1);
   std::uniform_int_distribution<long long> dist_n(1, max_m);
