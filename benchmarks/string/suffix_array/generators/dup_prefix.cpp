@@ -7,7 +7,7 @@
 #include <cstdlib>
 #include <iostream>
 
-int main(int argc, char* argv[]) {
+int main(int, char* argv[]) {
   int n = std::atoi(argv[1]);
   int copies = std::atoi(argv[2]);
 

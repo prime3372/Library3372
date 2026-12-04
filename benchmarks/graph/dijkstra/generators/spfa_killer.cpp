@@ -7,7 +7,7 @@
 #include <cstdlib>
 #include <iostream>
 
-int main(int argc, char* argv[]) {
+int main(int, char* argv[]) {
   int k = std::atoi(argv[1]);
 
   std::ios::sync_with_stdio(false);

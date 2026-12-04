@@ -9,15 +9,19 @@
 #include <iostream>
 #include <random>
 
-int main(int argc, char* argv[]) {
+#include "library3372/internal/hash/hash_combine.hpp"
+
+int main(int, char* argv[]) {
   int q = std::atoi(argv[1]);
   int mode = std::atoi(argv[2]);
 
   std::ios::sync_with_stdio(false);
   std::cin.tie(nullptr);
 
-  std::mt19937_64 rng(0x510e527fade682d1ULL ^ ((unsigned long long)q << 16) ^
-                      (unsigned long long)mode);
+  unsigned long long seed = 0x510e527fade682d1ULL;
+  seed = library3372::internal::hash_combine(seed, (unsigned long long)q);
+  seed = library3372::internal::hash_combine(seed, (unsigned long long)mode);
+  std::mt19937_64 rng(seed);
   std::cout << q << '\n';
   if (mode == 0) {
     // Normalized 0 <= a, b < m in 64-bit range.

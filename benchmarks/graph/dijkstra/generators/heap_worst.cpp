@@ -9,7 +9,7 @@
 #include <utility>
 #include <vector>
 
-int main(int argc, char* argv[]) {
+int main(int, char* argv[]) {
   int n = std::atoi(argv[1]);
   int m = std::atoi(argv[2]);
   long long max_cost = std::atoll(argv[3]);

@@ -7,7 +7,7 @@
 #include <cstdlib>
 #include <iostream>
 
-int main(int argc, char* argv[]) {
+int main(int, char* argv[]) {
   long long l = std::atoll(argv[1]);
   long long r = std::atoll(argv[2]);
 

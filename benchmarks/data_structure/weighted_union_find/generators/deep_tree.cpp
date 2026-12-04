@@ -10,12 +10,14 @@
 #include <utility>
 #include <vector>
 
-int main(int argc, char* argv[]) {
-  std::ios::sync_with_stdio(false);
-  std::cin.tie(nullptr);
+#include "library3372/internal/hash/hash_combine.hpp"
 
+int main(int, char* argv[]) {
   int n = std::atoi(argv[1]);
   int q = std::atoi(argv[2]);
+
+  std::ios::sync_with_stdio(false);
+  std::cin.tie(nullptr);
 
   std::vector<std::pair<int, int>> build_edges;
   build_edges.reserve(n);
@@ -25,7 +27,10 @@ int main(int argc, char* argv[]) {
     }
   }
 
-  std::mt19937_64 rng(0xbb67ae8584caa73bULL);
+  unsigned long long seed = 0xbb67ae8584caa73bULL;
+  seed = library3372::internal::hash_combine(seed, (unsigned long long)n);
+  seed = library3372::internal::hash_combine(seed, (unsigned long long)q);
+  std::mt19937_64 rng(seed);
   std::uniform_int_distribution<int> vdist(0, n - 1);
   std::uniform_int_distribution<long long> wdist(-1000000000LL, 1000000000LL);
   std::uniform_int_distribution<int> opdist(0, 99);

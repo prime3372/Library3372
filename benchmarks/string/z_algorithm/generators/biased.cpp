@@ -8,15 +8,20 @@
 #include <iostream>
 #include <random>
 
-int main(int argc, char* argv[]) {
+#include "library3372/internal/hash/hash_combine.hpp"
+
+int main(int, char* argv[]) {
   int n = std::atoi(argv[1]);
   int pct_zero = std::atoi(argv[2]);
 
   std::ios::sync_with_stdio(false);
   std::cin.tie(nullptr);
 
-  std::mt19937_64 rng(0x3c6ef372fe94f82bULL ^ ((unsigned long long)n << 16) ^
-                      (unsigned long long)pct_zero);
+  unsigned long long seed = 0x3c6ef372fe94f82bULL;
+  seed = library3372::internal::hash_combine(seed, (unsigned long long)n);
+  seed =
+      library3372::internal::hash_combine(seed, (unsigned long long)pct_zero);
+  std::mt19937_64 rng(seed);
   std::uniform_int_distribution<int> pct_dist(0, 99);
 
   std::cout << n << "\n";

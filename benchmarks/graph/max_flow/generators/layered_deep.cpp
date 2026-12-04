@@ -8,7 +8,9 @@
 #include <iostream>
 #include <random>
 
-int main(int argc, char* argv[]) {
+#include "library3372/internal/hash/hash_combine.hpp"
+
+int main(int, char* argv[]) {
   int layers = std::atoi(argv[1]);
   int width = std::atoi(argv[2]);
   long long max_cap = std::atoll(argv[3]);
@@ -21,9 +23,11 @@ int main(int argc, char* argv[]) {
   int t = n - 1;
   int m = 2 * width + (layers - 1) * width * width;
 
-  std::mt19937_64 rng(
-      0x082efa98ec4e6c89ULL ^ ((unsigned long long)layers << 32) ^
-      ((unsigned long long)width << 16) ^ (unsigned long long)max_cap);
+  unsigned long long seed = 0x082efa98ec4e6c89ULL;
+  seed = library3372::internal::hash_combine(seed, (unsigned long long)layers);
+  seed = library3372::internal::hash_combine(seed, (unsigned long long)width);
+  seed = library3372::internal::hash_combine(seed, (unsigned long long)max_cap);
+  std::mt19937_64 rng(seed);
   std::uniform_int_distribution<long long> cdist(1, max_cap);
 
   std::cout << n << ' ' << m << ' ' << s << ' ' << t << '\n';

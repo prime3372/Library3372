@@ -7,7 +7,7 @@
 #include <cstdlib>
 #include <iostream>
 
-int main(int argc, char* argv[]) {
+int main(int, char* argv[]) {
   int k = std::atoi(argv[1]);
   int chain_len = std::atoi(argv[2]);
   int p = std::atoi(argv[3]);

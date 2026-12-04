@@ -8,7 +8,9 @@
 #include <iostream>
 #include <random>
 
-int main(int argc, char* argv[]) {
+#include "library3372/internal/hash/hash_combine.hpp"
+
+int main(int, char* argv[]) {
   int n = std::atoi(argv[1]);
   long long max_w = std::atoll(argv[2]);
 
@@ -16,8 +18,10 @@ int main(int argc, char* argv[]) {
   std::cin.tie(nullptr);
 
   long long m = (long long)n * (n - 1) / 2;
-  std::mt19937_64 rng(0x9b4e17d28c305fa6ULL ^ ((unsigned long long)n << 32) ^
-                      (unsigned long long)max_w);
+  unsigned long long seed = 0x9b4e17d28c305fa6ULL;
+  seed = library3372::internal::hash_combine(seed, (unsigned long long)n);
+  seed = library3372::internal::hash_combine(seed, (unsigned long long)max_w);
+  std::mt19937_64 rng(seed);
   std::uniform_int_distribution<long long> wdist(-max_w, max_w);
 
   std::cout << n << " " << m << "\n";

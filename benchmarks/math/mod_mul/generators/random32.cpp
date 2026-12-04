@@ -8,6 +8,8 @@
 #include <iostream>
 #include <random>
 
+#include "library3372/internal/hash/hash_combine.hpp"
+
 int main(int argc, char* argv[]) {
   int q = std::atoi(argv[1]);
   int k = std::atoi(argv[2]);
@@ -16,9 +18,12 @@ int main(int argc, char* argv[]) {
   std::ios::sync_with_stdio(false);
   std::cin.tie(nullptr);
 
-  std::mt19937_64 rng(0x517cc1b727220a95ULL ^ ((unsigned long long)q << 32) ^
-                      ((unsigned long long)k << 8) ^
-                      (unsigned long long)max_bits);
+  unsigned long long seed = 0x517cc1b727220a95ULL;
+  seed = library3372::internal::hash_combine(seed, (unsigned long long)q);
+  seed = library3372::internal::hash_combine(seed, (unsigned long long)k);
+  seed =
+      library3372::internal::hash_combine(seed, (unsigned long long)max_bits);
+  std::mt19937_64 rng(seed);
   unsigned int max_m = max_bits == 30 ? ((1U << 30) - 1U) : 0xffffffffU;
   std::uniform_int_distribution<unsigned int> m_dist(3U, max_m);
 
