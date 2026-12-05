@@ -220,8 +220,8 @@ void test_zero_and_boundary_integers() {
     s.push_back('\0');
     s.push_back('\xff');
     std::vector<int> v;
-    for (unsigned char c : s) {
-      v.push_back((int)c);
+    for (char c : s) {
+      v.push_back((int)(signed char)c);
     }
     library3372::RollingHash rhs(s);
     library3372::RollingHash rhv(v);
@@ -250,9 +250,15 @@ void test_zero_and_boundary_integers() {
         std::numeric_limits<__int128>::min(),
         (__int128)std::numeric_limits<long long>::min(),
         (__int128)std::numeric_limits<int>::min(),
+        -((__int128)1 << 59) - 1,
+        -((__int128)1 << 59),
+        -((__int128)1 << 59) + 1,
         -1,
         0,
         1,
+        ((__int128)1 << 59) - 1,
+        (__int128)1 << 59,
+        ((__int128)1 << 59) + 1,
         ((__int128)1 << 60) - 1,
         (__int128)1 << 60,
         ((__int128)1 << 61) - 2,
@@ -273,6 +279,31 @@ void test_zero_and_boundary_integers() {
     }
     assert((int)hashes.size() == n);
   }
+
+  // Consistency across types at the boundaries of the directly encoded range
+  {
+    constexpr long long h = 1LL << 59;
+    std::vector<long long> vll = {-h - 1, -h,    -h + 1, -1,   0,
+                                  1,      h - 1, h,      h + 1};
+    std::vector<__int128> v128(vll.begin(), vll.end());
+    library3372::RollingHash r_ll(vll);
+    library3372::RollingHash r_128(v128);
+    assert(r_ll.get(0, (int)vll.size()) == r_128.get(0, (int)vll.size()));
+
+    std::vector<long long> nonneg = {0, 1, h - 1, h, h + 1, (1LL << 60) - 1};
+    std::vector<unsigned long long> unsigned_nonneg(nonneg.begin(),
+                                                    nonneg.end());
+    std::vector<unsigned __int128> u128(nonneg.begin(), nonneg.end());
+    library3372::RollingHash r_s(nonneg);
+    library3372::RollingHash r_u(unsigned_nonneg);
+    library3372::RollingHash r_u128(u128);
+    int m = (int)nonneg.size();
+    assert(r_s.get(0, m) == r_u.get(0, m));
+    assert(r_s.get(0, m) == r_u128.get(0, m));
+    for (int i = 0; i < m; ++i) {
+      assert(r_s.get(i, i + 1) == r_u.get(i, i + 1));
+    }
+  }
 }
 
 void test_integer_types() {
@@ -290,12 +321,17 @@ void test_integer_types() {
     library3372::RollingHash r_c(vc);
     library3372::RollingHash r_uc(vuc);
     assert(r_str.get(0, 256) == r_c.get(0, 256));
-    assert(r_str.get(0, 256) == r_uc.get(0, 256));
+    assert(r_str.get(0, 128) == r_uc.get(0, 128));
+    assert(r_str.get(128, 256) != r_uc.get(128, 256));
 
     std::vector<signed char> vsc(raw.begin(), raw.end());
     library3372::RollingHash r_sc(vsc);
-    assert(r_str.get(0, 128) == r_sc.get(0, 128));
-    assert(r_str.get(128, 256) != r_sc.get(128, 256));
+    assert(r_str.get(0, 256) == r_sc.get(0, 256));
+
+    // (char)-1 is treated as the integer -1
+    library3372::RollingHash r_m1(std::vector<int>{-1});
+    library3372::RollingHash r_c255(std::string("\xff"));
+    assert(r_m1.get(0, 1) == r_c255.get(0, 1));
   }
 
   // bool
@@ -437,7 +473,7 @@ void test_static_hash() {
     for (int i = 0; i < len; ++i) {
       int c = (int)(rng() % 26ULL);
       s[i] = (char)('a' + c);
-      vi[i] = (unsigned char)s[i];
+      vi[i] = (signed char)s[i];
       vll[i] = vi[i];
       vi128[i] = vi[i];
     }

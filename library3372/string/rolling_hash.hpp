@@ -26,6 +26,7 @@ using U128 = unsigned __int128;
 
 inline constexpr U64 mod = (1ULL << 61) - 1ULL;
 inline constexpr U64 split_bound = 1ULL << 60;
+inline constexpr U64 direct_bound = 1ULL << 59;
 inline constexpr U64 small_base_bound = 1ULL << 30;
 inline constexpr U64 primitive_root = 37ULL;
 
@@ -101,26 +102,23 @@ inline U64 map_large(bool is_neg, U128 mag) {
   return split_bound + 1ULL + (h % range_size);
 }
 
-template <typename U> inline U64 encode_nonneg(U ux) {
-  if constexpr (sizeof(U) < 8) {
-    return (U64)ux + 1ULL;
-  } else {
-    if (ux < (U)split_bound) return (U64)ux + 1ULL;
-    return map_large(false, (U128)ux);
-  }
-}
-
+// Integers in [-2^59, 2^59) are encoded to [1, 2^60] independently of their
+// type, and all other integers are hashed into [2^60 + 1, 2^61 - 2).
 template <typename T> inline U64 encode_elem(T x) {
+  constexpr U64 offset = direct_bound + 1ULL;
   if constexpr (std::same_as<T, char>) {
-    return (U64)(unsigned char)x + 1ULL;
-  } else if constexpr (std::same_as<T, bool>) {
-    return x ? 2ULL : 1ULL;
+    return (U64)(long long)(signed char)x + offset;
+  } else if constexpr (sizeof(T) < 8) {
+    return (U64)(long long)x + offset;
   } else if constexpr (internal::is_signed_integer_v<T>) {
     using U = internal::to_unsigned_t<T>;
+    U v = (U)x + (U)direct_bound;
+    if (v < (U)split_bound) return (U64)v + 1ULL;
     if (x < 0) return map_large(true, (U128)((U)0 - (U)x));
-    return encode_nonneg((U)x);
+    return map_large(false, (U128)x);
   } else {
-    return encode_nonneg(x);
+    if (x < (T)direct_bound) return (U64)x + offset;
+    return map_large(false, (U128)x);
   }
 }
 
@@ -140,65 +138,24 @@ inline U64 shared_base() {
   return base;
 }
 
-inline std::vector<U64> pow_table;
+inline std::vector<U64> pow_table = {1ULL};
 
 inline void ensure_pow(int n) {
   int cur = (int)pow_table.size();
   if (cur > n) return;
   U64 base = shared_base();
   pow_table.resize(n + 1);
-  if (cur == 0) {
-    pow_table[0] = 1ULL;
-    cur = 1;
-  }
-  if (cur + 3 <= n) {
-    U64 b2 = mul_mod(base, base);
-    U64 b3 = mul_mod(b2, base);
-    U64 b4 = mul_mod(b2, b2);
-    for (; cur + 3 <= n; cur += 4) {
-      U64 p = pow_table[cur - 1];
-      pow_table[cur] = mul_mod(p, base);
-      pow_table[cur + 1] = mul_mod(p, b2);
-      pow_table[cur + 2] = mul_mod(p, b3);
-      pow_table[cur + 3] = mul_mod(p, b4);
-    }
-  }
   for (; cur <= n; ++cur) {
     pow_table[cur] = mul_mod(pow_table[cur - 1], base);
   }
 }
 
-template <typename Seq>
-inline U64 block4_hash(const Seq& s, U64 i, U64 base, U64& v0, U64& c1,
-                       U64& c2) {
-  using Elem = typename Seq::value_type;
-  v0 = encode_elem<Elem>(s[i]);
-  U64 v1 = encode_elem<Elem>(s[i + 1ULL]);
-  U64 v2 = encode_elem<Elem>(s[i + 2ULL]);
-  U64 v3 = encode_elem<Elem>(s[i + 3ULL]);
-  c1 = mul_add_mod(v0, base, v1);
-  c2 = mul_add_mod(c1, base, v2);
-  return mul_add_mod(c2, base, v3);
-}
-
 template <typename Seq> inline U64 hash_seq(const Seq& s) {
   using Elem = typename Seq::value_type;
-  U64 n = (U64)s.size();
-  if (n == 0ULL) return 0ULL;
   U64 base = shared_base();
   U64 h = 0ULL;
-  U64 i = 0ULL;
-  if (n >= 4ULL) {
-    U64 b2 = mul_mod(base, base);
-    U64 b4 = mul_mod(b2, b2);
-    for (; i + 4ULL <= n; i += 4ULL) {
-      U64 v0, c1, c2;
-      U64 c3 = block4_hash(s, i, base, v0, c1, c2);
-      h = mul_add_mod(h, b4, c3);
-    }
-  }
-  for (; i < n; ++i) {
-    h = mul_add_mod(h, base, encode_elem<Elem>(s[i]));
+  for (const Elem& e : s) {
+    h = mul_add_mod(h, base, encode_elem<Elem>(e));
   }
   return h;
 }
@@ -303,23 +260,7 @@ class RollingHash {
     prefix_.resize(n_ + 1);
     prefix_[0] = 0ULL;
     U64 h = 0ULL;
-    int i = 0;
-    if (n_ >= 4) {
-      const U64* pw = irh::pow_table.data();
-      U64 b2 = pw[2];
-      U64 b3 = pw[3];
-      U64 b4 = pw[4];
-      for (; i + 4 <= n_; i += 4) {
-        U64 v0, c1, c2;
-        U64 c3 = irh::block4_hash(s, (U64)i, base, v0, c1, c2);
-        prefix_[i + 1] = irh::mul_add_mod(h, base, v0);
-        prefix_[i + 2] = irh::mul_add_mod(h, b2, c1);
-        prefix_[i + 3] = irh::mul_add_mod(h, b3, c2);
-        h = irh::mul_add_mod(h, b4, c3);
-        prefix_[i + 4] = h;
-      }
-    }
-    for (; i < n_; ++i) {
+    for (int i = 0; i < n_; ++i) {
       h = irh::mul_add_mod(h, base, irh::encode_elem<Elem>(s[i]));
       prefix_[i + 1] = h;
     }
