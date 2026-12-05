@@ -1,0 +1,51 @@
+{
+  "runs": 5,
+  "timeout_sec": 10.0,
+  "cases": [
+    {
+      "name": "random_small",
+      "generator": "random_tree.cpp",
+      "args": ["1000"]
+    },
+    {
+      "name": "random_large",
+      "generator": "random_tree.cpp",
+      "args": ["500000"]
+    },
+    {
+      "name": "line_small",
+      "generator": "line.cpp",
+      "args": ["1000"]
+    },
+    {
+      "name": "line_large",
+      "generator": "line.cpp",
+      "args": ["500000"]
+    },
+    {
+      "name": "binary_small",
+      "generator": "binary_tree.cpp",
+      "args": ["1000"]
+    },
+    {
+      "name": "binary_large",
+      "generator": "binary_tree.cpp",
+      "args": ["500000"]
+    },
+    {
+      "name": "caterpillar_large",
+      "generator": "caterpillar.cpp",
+      "args": ["500000"]
+    },
+    {
+      "name": "star_small",
+      "generator": "star.cpp",
+      "args": ["1000"]
+    },
+    {
+      "name": "star_large",
+      "generator": "star.cpp",
+      "args": ["500000"]
+    }
+  ]
+}
