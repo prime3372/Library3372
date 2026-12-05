@@ -245,7 +245,7 @@ constexpr StaticModInt operator/(StaticModInt lhs, StaticModInt rhs);
 
 ### 制約
 
-- $\gcd(\mathrm{rhs}.\mathrm{val}(), m) = 1$
+- `rhs.val()` を $v$ として $\gcd(v, m) = 1$
 
 ### 計算量
 
