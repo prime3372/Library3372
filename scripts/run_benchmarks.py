@@ -11,8 +11,9 @@ import statistics
 import subprocess
 import sys
 import tempfile
+from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from decimal import Decimal
 from pathlib import Path
 from typing import Any
@@ -20,6 +21,7 @@ from typing import Any
 REPO_ROOT = Path(__file__).resolve().parent.parent
 BENCHMARKS_DIR = REPO_ROOT / "benchmarks"
 DEFAULT_RUNS = 5
+DEFAULT_WARMUPS = 1
 DEFAULT_TIMEOUT_SEC = 10.0
 
 # Omit -Werror/-Wconversion/-Wshadow so third-party baseline solutions compile cleanly.
@@ -57,6 +59,15 @@ class CaseSolResult:
     detail: str
     answer_hash: str | None
     medians_sec: dict[str, float]
+
+
+@dataclass
+class SolutionRunState:
+    expected_hash: str | None = None
+    expected_sections: list[str] | None = None
+    section_samples: dict[str, list[float]] = field(default_factory=dict)
+    total_samples: list[float] = field(default_factory=list)
+    terminal_result: CaseSolResult | None = None
 
 
 @dataclass(frozen=True)
@@ -164,8 +175,9 @@ def compile_cpp(source: Path, output: Path) -> None:
 def load_task_config(
     task_dir: Path,
     runs_override: int | None,
+    warmups_override: int | None,
     timeout_override: float | None,
-) -> tuple[int, float, list[CaseSpec]]:
+) -> tuple[int, int, float, list[CaseSpec]]:
     """Load and validate task.json in task_dir."""
     config_path = task_dir / "task.json"
     with config_path.open("r", encoding="utf-8") as f:
@@ -177,6 +189,10 @@ def load_task_config(
     runs = runs_override if runs_override is not None else raw.get("runs", DEFAULT_RUNS)
     if not isinstance(runs, int) or isinstance(runs, bool) or runs < 1:
         raise ValueError(f"{config_path}: 'runs' must be an integer >= 1")
+
+    warmups = warmups_override if warmups_override is not None else raw.get("warmups", DEFAULT_WARMUPS)
+    if not isinstance(warmups, int) or isinstance(warmups, bool) or warmups < 0:
+        raise ValueError(f"{config_path}: 'warmups' must be an integer >= 0")
 
     timeout_sec = timeout_override if timeout_override is not None else raw.get("timeout_sec", DEFAULT_TIMEOUT_SEC)
     if not isinstance(timeout_sec, (int, float)) or isinstance(timeout_sec, bool) or timeout_sec <= 0:
@@ -227,7 +243,7 @@ def load_task_config(
 
         cases.append(CaseSpec(name=name, generator=gen_path, generator_rel=gen_rel, args=args_tuple))
 
-    return runs, float(timeout_sec), cases
+    return runs, warmups, float(timeout_sec), cases
 
 
 def unlimit_stack() -> None:
@@ -235,6 +251,31 @@ def unlimit_stack() -> None:
     soft, hard = resource.getrlimit(resource.RLIMIT_STACK)
     if soft != hard:
         resource.setrlimit(resource.RLIMIT_STACK, (hard, hard))
+
+
+def select_pinned_cpu() -> int | None:
+    """Select a single CPU core from the current process affinity mask."""
+    if not hasattr(os, "sched_getaffinity") or not hasattr(os, "sched_setaffinity"):
+        return None
+    try:
+        allowed = sorted(os.sched_getaffinity(0))
+    except OSError:
+        return None
+    if not allowed:
+        return None
+    return allowed[0]
+
+
+def make_solution_preexec(pinned_cpu: int | None) -> Callable[[], None]:
+    """Create preexec_fn that raises stack limit and pins CPU affinity if available."""
+    def preexec() -> None:
+        unlimit_stack()
+        if pinned_cpu is not None and hasattr(os, "sched_setaffinity"):
+            try:
+                os.sched_setaffinity(0, {pinned_cpu})
+            except OSError:
+                pass
+    return preexec
 
 
 def generate_cases(
@@ -280,75 +321,123 @@ def generate_cases(
     return case_files
 
 
-def run_solution_on_case(
+def execute_one_run(
     exe_path: Path,
     input_path: Path,
-    runs: int,
     timeout_sec: float,
-) -> CaseSolResult:
-    """Run a compiled solution multiple times on one test case and return median timings."""
-    expected_hash: str | None = None
-    expected_sections: list[str] | None = None
-    section_samples: dict[str, list[float]] = {}
-    total_samples: list[float] = []
+    phase_label: str,
+    preexec_fn: Callable[[], None],
+) -> tuple[RunOutput | None, CaseSolResult | None]:
+    """Execute one run of a compiled solution and return parsed output or a terminal result."""
+    try:
+        with input_path.open("rb") as in_f:
+            res = subprocess.run(
+                [str(exe_path)],
+                stdin=in_f,
+                capture_output=True,
+                text=True,
+                timeout=timeout_sec,
+                preexec_fn=preexec_fn,
+            )
+    except subprocess.TimeoutExpired:
+        return None, CaseSolResult("TLE", f">{timeout_sec:g}s on {phase_label}", None, {})
 
-    for run_idx in range(runs):
-        try:
-            with input_path.open("rb") as in_f:
-                res = subprocess.run(
-                    [str(exe_path)],
-                    stdin=in_f,
-                    capture_output=True,
-                    text=True,
-                    timeout=timeout_sec,
-                    preexec_fn=unlimit_stack,
+    if res.returncode != 0:
+        err = res.stderr.strip()
+        detail = f"exit {res.returncode}" + (f": {err.splitlines()[0]}" if err else "")
+        return None, CaseSolResult("RE", detail, None, {})
+
+    try:
+        parsed = parse_solution_output(res.stdout)
+    except ValueError as exc:
+        return None, CaseSolResult("INVALID", str(exc), None, {})
+
+    if parsed.skipped:
+        return None, CaseSolResult("SKIP", parsed.skip_reason, None, {})
+
+    return parsed, None
+
+
+def run_case(
+    sol_names: list[str],
+    sol_bins: dict[str, Path],
+    input_path: Path,
+    runs: int,
+    warmups: int,
+    timeout_sec: float,
+    preexec_fn: Callable[[], None],
+) -> dict[str, CaseSolResult]:
+    """Run all solutions on one test case with warmups and interleaved rotation."""
+    states = {sol_name: SolutionRunState() for sol_name in sol_names}
+    total_iters = warmups + runs
+
+    for iter_idx in range(total_iters):
+        is_warmup = iter_idx < warmups
+        phase_label = (
+            f"warmup {iter_idx + 1}" if is_warmup else f"run {iter_idx - warmups + 1}"
+        )
+        active = [sol for sol in sol_names if states[sol].terminal_result is None]
+        if not active:
+            break
+        shift = iter_idx % len(active)
+        order = active[shift:] + active[:shift]
+
+        for sol_name in order:
+            st = states[sol_name]
+            parsed, err_res = execute_one_run(
+                sol_bins[sol_name],
+                input_path,
+                timeout_sec,
+                phase_label,
+                preexec_fn,
+            )
+            if err_res is not None:
+                st.terminal_result = err_res
+                continue
+            assert parsed is not None
+
+            if st.expected_hash is None:
+                st.expected_hash = parsed.answer_hash
+            elif parsed.answer_hash != st.expected_hash:
+                st.terminal_result = CaseSolResult(
+                    "HASH_ERROR",
+                    f"nondeterministic hash: {st.expected_hash} vs {parsed.answer_hash}",
+                    None,
+                    {},
                 )
-        except subprocess.TimeoutExpired:
-            return CaseSolResult("TLE", f">{timeout_sec:g}s on run {run_idx + 1}", None, {})
+                continue
 
-        if res.returncode != 0:
-            err = res.stderr.strip()
-            detail = f"exit {res.returncode}" + (f": {err.splitlines()[0]}" if err else "")
-            return CaseSolResult("RE", detail, None, {})
+            sections = list(parsed.timings_sec.keys())
+            if st.expected_sections is None:
+                st.expected_sections = sections
+                st.section_samples = {sec: [] for sec in sections}
+            elif sections != st.expected_sections:
+                st.terminal_result = CaseSolResult(
+                    "INVALID",
+                    f"inconsistent timing sections across runs: {st.expected_sections} vs {sections}",
+                    None,
+                    {},
+                )
+                continue
 
-        try:
-            parsed = parse_solution_output(res.stdout)
-        except ValueError as exc:
-            return CaseSolResult("INVALID", str(exc), None, {})
+            if not is_warmup:
+                for sec, val in parsed.timings_sec.items():
+                    st.section_samples[sec].append(val)
+                st.total_samples.append(sum(parsed.timings_sec.values()))
 
-        if parsed.skipped:
-            return CaseSolResult("SKIP", parsed.skip_reason, None, {})
-
-        if expected_hash is None:
-            expected_hash = parsed.answer_hash
-        elif parsed.answer_hash != expected_hash:
-            return CaseSolResult(
-                "HASH_ERROR",
-                f"nondeterministic hash: {expected_hash} vs {parsed.answer_hash}",
-                None,
-                {},
-            )
-
-        sections = list(parsed.timings_sec.keys())
-        if expected_sections is None:
-            expected_sections = sections
-            section_samples = {sec: [] for sec in sections}
-        elif sections != expected_sections:
-            return CaseSolResult(
-                "INVALID",
-                f"inconsistent timing sections across runs: {expected_sections} vs {sections}",
-                None,
-                {},
-            )
-
-        for sec, val in parsed.timings_sec.items():
-            section_samples[sec].append(val)
-        total_samples.append(sum(parsed.timings_sec.values()))
-
-    medians = {sec: statistics.median(vals) for sec, vals in section_samples.items()}
-    if "total" not in medians:
-        medians["total"] = statistics.median(total_samples)
-    return CaseSolResult("OK", "", expected_hash, medians)
+    results: dict[str, CaseSolResult] = {}
+    for sol_name in sol_names:
+        st = states[sol_name]
+        if st.terminal_result is not None:
+            results[sol_name] = st.terminal_result
+        else:
+            medians = {
+                sec: statistics.median(vals) for sec, vals in st.section_samples.items()
+            }
+            if "total" not in medians:
+                medians["total"] = statistics.median(st.total_samples)
+            results[sol_name] = CaseSolResult("OK", "", st.expected_hash, medians)
+    return results
 
 
 def build_case_report(
@@ -439,13 +528,16 @@ def format_task_path(task_dir: Path) -> str:
 def prepare_task(
     task_dir: Path,
     runs_override: int | None,
+    warmups_override: int | None,
     timeout_override: float | None,
     filters: FilterSpec,
-) -> tuple[str, int, float, list[CaseSpec], list[tuple[str, Path]]]:
+) -> tuple[str, int, int, float, list[CaseSpec], list[tuple[str, Path]]]:
     """Load task config, discover solutions, and apply case/solution filters."""
     rel_task = format_task_path(task_dir)
 
-    runs, timeout_sec, all_cases = load_task_config(task_dir, runs_override, timeout_override)
+    runs, warmups, timeout_sec, all_cases = load_task_config(
+        task_dir, runs_override, warmups_override, timeout_override
+    )
 
     solutions_dir = task_dir / "solutions"
     if not solutions_dir.is_dir():
@@ -467,15 +559,17 @@ def prepare_task(
         if matches_patterns((sol_name, sol_rel, src.name), filters.sol_includes, filters.sol_excludes):
             solutions.append((sol_name, src))
 
-    return rel_task, runs, timeout_sec, cases, solutions
+    return rel_task, runs, warmups, timeout_sec, cases, solutions
 
 
 def run_task(
     rel_task: str,
     runs: int,
+    warmups: int,
     timeout_sec: float,
     cases: list[CaseSpec],
     solutions: list[tuple[str, Path]],
+    preexec_fn: Callable[[], None],
 ) -> tuple[dict[str, Any], bool]:
     """Compile, generate inputs, execute benchmarks, and return a JSON report for one task."""
     task_ok = True
@@ -497,14 +591,15 @@ def run_task(
 
         sol_names = [name for name, _ in solutions]
         for case in cases:
-            case_results: dict[str, CaseSolResult] = {}
-            for sol_name in sol_names:
-                case_results[sol_name] = run_solution_on_case(
-                    sol_bins[sol_name],
-                    case_files[case.name],
-                    runs,
-                    timeout_sec,
-                )
+            case_results = run_case(
+                sol_names,
+                sol_bins,
+                case_files[case.name],
+                runs,
+                warmups,
+                timeout_sec,
+                preexec_fn,
+            )
             if not case_results:
                 continue
             case_report, case_ok = build_case_report(case, sol_names, case_results)
@@ -515,6 +610,7 @@ def run_task(
     task_report: dict[str, Any] = {
         "task": rel_task,
         "runs": runs,
+        "warmups": warmups,
         "timeout_sec": timeout_sec,
         "cases": case_reports,
     }
@@ -585,6 +681,7 @@ def compile_check_one(idx: int, source: Path, bin_dir: Path) -> tuple[Path, str 
 def run_compile_only(
     tasks: list[Path],
     runs_override: int | None,
+    warmups_override: int | None,
     timeout_override: float | None,
     filters: FilterSpec,
 ) -> int:
@@ -598,8 +695,8 @@ def run_compile_only(
 
     for task_dir in tasks:
         try:
-            _, _, _, cases, solutions = prepare_task(
-                task_dir, runs_override, timeout_override, filters
+            _, _, _, _, cases, solutions = prepare_task(
+                task_dir, runs_override, warmups_override, timeout_override, filters
             )
         except Exception as exc:
             config_errors.append((format_task_path(task_dir), str(exc)))
@@ -682,6 +779,7 @@ def main() -> int:
         help="Task or category directories (default: benchmarks/).",
     )
     parser.add_argument("--runs", type=int, default=None, help="Override repetitions per case.")
+    parser.add_argument("--warmups", type=int, default=None, help="Override warmup repetitions per case.")
     parser.add_argument("--timeout", type=float, default=None, help="Override timeout in seconds.")
     parser.add_argument(
         "-c",
@@ -719,6 +817,9 @@ def main() -> int:
     if args.runs is not None and args.runs < 1:
         print("Error: --runs must be >= 1", file=sys.stderr)
         return 1
+    if args.warmups is not None and args.warmups < 0:
+        print("Error: --warmups must be >= 0", file=sys.stderr)
+        return 1
     if args.timeout is not None and args.timeout <= 0:
         print("Error: --timeout must be > 0", file=sys.stderr)
         return 1
@@ -747,8 +848,9 @@ def main() -> int:
     )
 
     if args.compile_only:
-        return run_compile_only(tasks, args.runs, args.timeout, filters)
+        return run_compile_only(tasks, args.runs, args.warmups, args.timeout, filters)
 
+    solution_preexec = make_solution_preexec(select_pinned_cpu())
     all_ok = True
     any_case_matched = False
     any_sol_matched = False
@@ -756,8 +858,8 @@ def main() -> int:
     task_reports: list[dict[str, Any]] = []
     for task_dir in tasks:
         try:
-            rel_task, runs, timeout_sec, cases, solutions = prepare_task(
-                task_dir, args.runs, args.timeout, filters
+            rel_task, runs, warmups, timeout_sec, cases, solutions = prepare_task(
+                task_dir, args.runs, args.warmups, args.timeout, filters
             )
             if cases:
                 any_case_matched = True
@@ -767,7 +869,9 @@ def main() -> int:
                 continue
 
             any_task_ran = True
-            task_report, ok = run_task(rel_task, runs, timeout_sec, cases, solutions)
+            task_report, ok = run_task(
+                rel_task, runs, warmups, timeout_sec, cases, solutions, solution_preexec
+            )
             task_reports.append(task_report)
             if not ok:
                 all_ok = False

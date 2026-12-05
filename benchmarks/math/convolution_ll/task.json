@@ -1,5 +1,4 @@
 {
-  "runs": 5,
   "timeout_sec": 15.0,
   "cases": [
     {
