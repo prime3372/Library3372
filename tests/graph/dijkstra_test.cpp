@@ -18,26 +18,25 @@ namespace {
 
 using library3372::Dijkstra;
 
-template <bool is_directed, typename Cost, Cost inf>
-concept can_instantiate_dijkstra =
-    requires { typename Dijkstra<is_directed, Cost, inf>; };
+template <typename Cost, Cost inf>
+concept can_instantiate_dijkstra = requires { typename Dijkstra<Cost, inf>; };
 
-static_assert(can_instantiate_dijkstra<true, signed char, 100>);
-static_assert(can_instantiate_dijkstra<false, unsigned char, 200>);
-static_assert(can_instantiate_dijkstra<true, short, 30000>);
-static_assert(can_instantiate_dijkstra<false, unsigned short, 60000>);
-static_assert(can_instantiate_dijkstra<true, int, 1000000000>);
-static_assert(can_instantiate_dijkstra<false, unsigned int, 4000000000U>);
-static_assert(can_instantiate_dijkstra<true, long long, 1000000000000000000LL>);
-static_assert(can_instantiate_dijkstra<false, unsigned long long,
-                                       10000000000000000000ULL>);
-static_assert(can_instantiate_dijkstra<true, __int128, (__int128)1 << 100>);
-static_assert(can_instantiate_dijkstra<false, unsigned __int128,
-                                       (unsigned __int128)1 << 120>);
+static_assert(can_instantiate_dijkstra<signed char, 100>);
+static_assert(can_instantiate_dijkstra<unsigned char, 200>);
+static_assert(can_instantiate_dijkstra<short, 30000>);
+static_assert(can_instantiate_dijkstra<unsigned short, 60000>);
+static_assert(can_instantiate_dijkstra<int, 1000000000>);
+static_assert(can_instantiate_dijkstra<unsigned int, 4000000000U>);
+static_assert(can_instantiate_dijkstra<long long, 1000000000000000000LL>);
+static_assert(
+    can_instantiate_dijkstra<unsigned long long, 10000000000000000000ULL>);
+static_assert(can_instantiate_dijkstra<__int128, (__int128)1 << 100>);
+static_assert(
+    can_instantiate_dijkstra<unsigned __int128, (unsigned __int128)1 << 120>);
 
-static_assert(!can_instantiate_dijkstra<true, bool, true>);
-static_assert(!can_instantiate_dijkstra<true, const int, 100>);
-static_assert(!can_instantiate_dijkstra<true, volatile int, 100>);
+static_assert(!can_instantiate_dijkstra<bool, true>);
+static_assert(!can_instantiate_dijkstra<const int, 100>);
+static_assert(!can_instantiate_dijkstra<volatile int, 100>);
 
 template <typename Cost> struct TestEdge {
   int from;
@@ -46,30 +45,24 @@ template <typename Cost> struct TestEdge {
 };
 
 template <typename Cost, Cost inf>
-std::vector<Cost> build_min_cost(int n, bool is_directed,
+std::vector<Cost> build_min_cost(int n,
                                  const std::vector<TestEdge<Cost>>& edges) {
   std::vector<Cost> min_cost(n * n, inf);
   for (const auto& e : edges) {
     if (e.cost < min_cost[e.from * n + e.to]) {
       min_cost[e.from * n + e.to] = e.cost;
     }
-    if (!is_directed && e.cost < min_cost[e.to * n + e.from]) {
-      min_cost[e.to * n + e.from] = e.cost;
-    }
   }
   return min_cost;
 }
 
 template <typename Cost, Cost inf>
-std::vector<Cost> naive_dijkstra(int n, bool is_directed,
+std::vector<Cost> naive_dijkstra(int n,
                                  const std::vector<TestEdge<Cost>>& edges,
                                  const std::vector<int>& sources) {
   std::vector<std::vector<std::pair<int, Cost>>> adj(n);
   for (const auto& e : edges) {
     adj[e.from].emplace_back(e.to, e.cost);
-    if (!is_directed) {
-      adj[e.to].emplace_back(e.from, e.cost);
-    }
   }
   std::vector<Cost> dist(n, inf);
   std::vector<char> used(n, 0);
@@ -96,22 +89,35 @@ std::vector<Cost> naive_dijkstra(int n, bool is_directed,
 }
 
 template <typename Cost, Cost inf>
-void verify_path(int n, const std::vector<Cost>& min_cost,
+void verify_path(int n, const std::vector<TestEdge<Cost>>& raw_edges,
                  const std::vector<char>& is_source, int t, Cost expected_dist,
-                 const std::vector<int>& path) {
-  if (expected_dist == inf) {
-    assert(path.empty());
-    return;
+                 const typename Dijkstra<Cost, inf>::Path& path) {
+  assert(path.dist == expected_dist);
+  int l = (int)path.vertices.size();
+  assert(l >= 1);
+  assert((int)path.edges.size() == l - 1);
+  assert(path.vertices.back() == t);
+  assert(is_source[path.vertices.front()] != 0);
+
+  std::vector<char> seen_v(n, 0);
+  for (int v : path.vertices) {
+    assert(0 <= v && v < n);
+    assert(seen_v[v] == 0);
+    seen_v[v] = 1;
   }
-  assert(!path.empty());
-  assert(path.back() == t);
-  assert(is_source[path.front()] != 0);
+
+  std::vector<char> seen_e(raw_edges.size(), 0);
   Cost total = 0;
-  for (int i = 0; i + 1 < (int)path.size(); ++i) {
-    Cost w = min_cost[path[i] * n + path[i + 1]];
-    assert(w < inf);
-    assert(w < inf - total);
-    total = (Cost)(total + w);
+  for (int i = 0; i + 1 < l; ++i) {
+    int eid = path.edges[i];
+    assert(0 <= eid && eid < (int)raw_edges.size());
+    assert(seen_e[eid] == 0);
+    seen_e[eid] = 1;
+    const auto& e = raw_edges[eid];
+    assert(e.from == path.vertices[i]);
+    assert(e.to == path.vertices[i + 1]);
+    assert(e.cost < inf - total);
+    total = (Cost)(total + e.cost);
   }
   assert(total == expected_dist);
 }
@@ -120,20 +126,17 @@ template <typename Cost, Cost inf>
 void verify_tree(int n, const std::vector<Cost>& min_cost,
                  const std::vector<char>& is_source,
                  const std::vector<Cost>& expected,
-                 const std::vector<Cost>& dist, const std::vector<int>& prev) {
-  assert((int)dist.size() == n);
-  assert((int)prev.size() == n);
-  assert(dist == expected);
-
-  std::vector<int> path;
+                 const Dijkstra<Cost, inf>& g) {
   for (int v = 0; v < n; ++v) {
+    assert(g.dist(v) == expected[v]);
+    int p = g.prev(v);
     if (expected[v] == inf) {
-      assert(prev[v] == -1);
+      assert(p == -1);
     } else if (is_source[v] != 0) {
-      assert(prev[v] == -1);
+      assert(p == v);
     } else {
-      int p = prev[v];
       assert(0 <= p && p < n);
+      assert(p != v);
       Cost w = min_cost[p * n + v];
       assert(w < inf);
       assert(expected[p] < inf);
@@ -141,35 +144,31 @@ void verify_tree(int n, const std::vector<Cost>& min_cost,
       assert((Cost)(expected[p] + w) == expected[v]);
     }
     if (expected[v] != inf) {
-      path.clear();
-      for (int u = v; u != -1; u = prev[u]) {
-        path.push_back(u);
+      int steps = 0;
+      int u = v;
+      while (g.prev(u) != u) {
+        u = g.prev(u);
+        ++steps;
+        assert(steps <= n);
       }
-      std::reverse(path.begin(), path.end());
-      verify_path<Cost, inf>(n, min_cost, is_source, v, expected[v], path);
+      assert(is_source[u] != 0);
     }
   }
 }
 
-template <bool is_directed, typename Cost, Cost inf>
+template <typename Cost, Cost inf>
 void verify_all(int n, const std::vector<TestEdge<Cost>>& edges,
-                Dijkstra<is_directed, Cost, inf>& g,
-                const std::vector<int>& sources) {
+                Dijkstra<Cost, inf>& g, const std::vector<int>& sources) {
   std::vector<char> is_source(n, 0);
   for (int s : sources) {
     is_source[s] = 1;
   }
-  std::vector<Cost> min_cost = build_min_cost<Cost, inf>(n, is_directed, edges);
-  std::vector<Cost> expected =
-      naive_dijkstra<Cost, inf>(n, is_directed, edges, sources);
-  auto res = g.solve(sources);
-  verify_tree<Cost, inf>(n, min_cost, is_source, expected, res.dist, res.prev);
+  std::vector<Cost> min_cost = build_min_cost<Cost, inf>(n, edges);
+  std::vector<Cost> expected = naive_dijkstra<Cost, inf>(n, edges, sources);
 
-  if (sources.size() == 1) {
-    auto res1 = g.solve(sources[0]);
-    assert(res1.dist == res.dist);
-    assert(res1.prev == res.prev);
-  }
+  g.build(sources);
+  const Dijkstra<Cost, inf>& cg = g;
+  verify_tree<Cost, inf>(n, min_cost, is_source, expected, cg);
 
   std::vector<int> targets;
   if (n <= 10) {
@@ -206,45 +205,55 @@ void verify_all(int n, const std::vector<TestEdge<Cost>>& edges,
   }
 
   for (int t : targets) {
-    auto pr = g.shortest_path(sources, t);
-    assert(pr.dist == expected[t]);
-    verify_path<Cost, inf>(n, min_cost, is_source, t, expected[t], pr.path);
-    if (sources.size() == 1) {
-      auto pr1 = g.shortest_path(sources[0], t);
-      assert(pr1.dist == expected[t]);
-      verify_path<Cost, inf>(n, min_cost, is_source, t, expected[t], pr1.path);
+    auto p = cg.path(t);
+    if (expected[t] == inf) {
+      assert(!p.has_value());
+    } else {
+      assert(p.has_value());
+      verify_path<Cost, inf>(n, edges, is_source, t, expected[t], *p);
+    }
+  }
+
+  if (sources.size() == 1) {
+    g.build(sources[0]);
+    verify_tree<Cost, inf>(n, min_cost, is_source, expected, cg);
+    for (int t : targets) {
+      auto p = cg.path(t);
+      if (expected[t] == inf) {
+        assert(!p.has_value());
+      } else {
+        assert(p.has_value());
+        verify_path<Cost, inf>(n, edges, is_source, t, expected[t], *p);
+      }
     }
   }
 }
 
 void test_empty_and_single() {
   constexpr long long kInf = 1000000000000000000LL;
-  Dijkstra<true, long long, kInf> g_def;
-  auto r_def = g_def.solve(std::vector<int>{});
-  assert(r_def.dist.empty());
-  assert(r_def.prev.empty());
+  Dijkstra<long long, kInf> g_def;
+  g_def.build(std::vector<int>{});
 
-  Dijkstra<false, long long, kInf> g0(0);
-  auto r0 = g0.solve(std::vector<int>{});
-  assert(r0.dist.empty());
-  assert(r0.prev.empty());
+  Dijkstra<long long, kInf> g0(0);
+  g0.build(std::vector<int>{});
 
-  Dijkstra<true, long long, kInf> g1(1);
-  verify_all<true, long long, kInf>(1, {}, g1, {});
-  verify_all<true, long long, kInf>(1, {}, g1, {0});
-  g1.add_edge(0, 0, 5);
-  verify_all<true, long long, kInf>(1, {{0, 0, 5}}, g1, {0});
+  Dijkstra<long long, kInf> g1(1);
+  verify_all<long long, kInf>(1, {}, g1, {});
+  verify_all<long long, kInf>(1, {}, g1, {0});
+  int eid = g1.add_edge(0, 0, 5);
+  assert(eid == 0);
+  verify_all<long long, kInf>(1, {{0, 0, 5}}, g1, {0});
 }
 
 void test_edge_cases_and_overflow_guard() {
   // inf == 1: only cost-0 edges allowed.
-  Dijkstra<true, signed char, 1> g_inf1(3);
-  g_inf1.add_edge(0, 1, 0);
-  verify_all<true, signed char, 1>(3, {{0, 1, 0}}, g_inf1, {0});
+  Dijkstra<signed char, 1> g_inf1(3);
+  assert(g_inf1.add_edge(0, 1, 0) == 0);
+  verify_all<signed char, 1>(3, {{0, 1, 0}}, g_inf1, {0});
 
   // Maximum representable inf without addition overflow.
   constexpr long long kMaxLL = std::numeric_limits<long long>::max();
-  Dijkstra<true, long long, kMaxLL> g_max(4);
+  Dijkstra<long long, kMaxLL> g_max(4);
   std::vector<TestEdge<long long>> edges;
   edges.reserve(4);
   edges.push_back({0, 1, 10});
@@ -253,87 +262,98 @@ void test_edge_cases_and_overflow_guard() {
   edges.push_back({0, 2, 20});
   // 20 + (kMaxLL - 21) == kMaxLL - 1 < kMaxLL
   edges.push_back({2, 3, kMaxLL - 21});
-  for (const auto& e : edges) {
-    g_max.add_edge(e.from, e.to, e.cost);
+  for (int i = 0; i < (int)edges.size(); ++i) {
+    assert(g_max.add_edge(edges[i].from, edges[i].to, edges[i].cost) == i);
   }
-  verify_all<true, long long, kMaxLL>(4, edges, g_max, {0});
+  verify_all<long long, kMaxLL>(4, edges, g_max, {0});
 
-  // Parallel edges, self-loops, zero-weight cycle, duplicate sources.
+  // Parallel edges, self-loops, zero-weight cycle, duplicate sources, and
+  // zero-weight edge between sources.
   constexpr int kInf = 1000000000;
-  Dijkstra<false, int, kInf> g_par(5);
+  Dijkstra<int, kInf> g_par(5);
   std::vector<TestEdge<int>> p_edges;
-  p_edges.reserve(8);
+  p_edges.reserve(10);
   p_edges.push_back({0, 0, 0});
   p_edges.push_back({0, 0, 100});
   p_edges.push_back({0, 1, 10});
+  p_edges.push_back({0, 1, 3});
   p_edges.push_back({0, 1, 3});
   p_edges.push_back({1, 2, 0});
   p_edges.push_back({2, 1, 0});
   p_edges.push_back({2, 3, 4});
   p_edges.push_back({0, 3, 12});
-  for (const auto& e : p_edges) {
-    g_par.add_edge(e.from, e.to, e.cost);
+  p_edges.push_back({3, 4, 0});
+  for (int i = 0; i < (int)p_edges.size(); ++i) {
+    assert(g_par.add_edge(p_edges[i].from, p_edges[i].to, p_edges[i].cost) ==
+           i);
   }
-  verify_all<false, int, kInf>(5, p_edges, g_par, {0, 0});
-  verify_all<false, int, kInf>(5, p_edges, g_par, {3, 4, 3});
+  verify_all<int, kInf>(5, p_edges, g_par, {0, 0});
+  verify_all<int, kInf>(5, p_edges, g_par, {3, 4, 3});
+  verify_all<int, kInf>(5, p_edges, g_par, {});
 }
 
 void test_incremental_and_copy_move() {
   constexpr int kInf = 1000000000;
-  Dijkstra<true, int, kInf> g(4);
+  Dijkstra<int, kInf> g(4);
   std::vector<TestEdge<int>> edges;
   edges.reserve(3);
   edges.push_back({0, 1, 5});
   edges.push_back({1, 2, 6});
   edges.push_back({2, 3, 7});
-  for (const auto& e : edges) {
-    g.add_edge(e.from, e.to, e.cost);
+  for (int i = 0; i < (int)edges.size(); ++i) {
+    assert(g.add_edge(edges[i].from, edges[i].to, edges[i].cost) == i);
   }
-  verify_all<true, int, kInf>(4, edges, g, {0});
+  verify_all<int, kInf>(4, edges, g, {0});
+
+  // Repeated build without add_edge (CSR reuse).
+  verify_all<int, kInf>(4, edges, g, {1});
+  verify_all<int, kInf>(4, edges, g, {0});
 
   // Copy construction, copy assignment, self-assignment.
   auto g_copy(g);
-  Dijkstra<true, int, kInf> g_assign;
+  Dijkstra<int, kInf> g_assign;
   g_assign = g;
-  Dijkstra<true, int, kInf>& self_ref = g_assign;
+  Dijkstra<int, kInf>& self_ref = g_assign;
   g_assign = self_ref;
-  verify_all<true, int, kInf>(4, edges, g_copy, {0});
-  verify_all<true, int, kInf>(4, edges, g_assign, {0});
+  assert(g_copy.dist(3) == 18);
+  assert(g_assign.dist(3) == 18);
+  verify_all<int, kInf>(4, edges, g_copy, {0});
+  verify_all<int, kInf>(4, edges, g_assign, {0});
 
-  // Result copy/move assignment.
-  auto res1 = g.solve(0);
-  auto res2 = g.solve(2);
-  res2 = res1;
-  assert(res2.dist == res1.dist);
-  assert(res2.prev == res1.prev);
-  auto pr1 = g.shortest_path(0, 3);
-  auto pr2 = g.shortest_path(1, 3);
-  pr2 = std::move(pr1);
-  assert(pr2.dist == 18);
-  assert(pr2.path.size() == 4);
-  assert(pr2.path[0] == 0 && pr2.path[1] == 1 && pr2.path[2] == 2 &&
-         pr2.path[3] == 3);
+  // Path copy/move assignment.
+  auto p1 = g.path(3);
+  auto p2 = g.path(2);
+  assert(p1.has_value() && p2.has_value());
+  p2 = std::move(p1);
+  assert(p2->dist == 18);
+  assert(p2->vertices.size() == 4);
+  assert(p2->edges.size() == 3);
+  assert(p2->vertices[0] == 0 && p2->vertices[1] == 1 && p2->vertices[2] == 2 &&
+         p2->vertices[3] == 3);
+  assert(p2->edges[0] == 0 && p2->edges[1] == 1 && p2->edges[2] == 2);
 
-  // Add shortcut edge after solve; original copy remains untouched.
-  g.add_edge(0, 3, 2);
+  // Add shortcut edge after build; original copy remains untouched.
+  assert(g.add_edge(0, 3, 2) == 3);
   std::vector<TestEdge<int>> edges2 = edges;
   edges2.push_back({0, 3, 2});
-  verify_all<true, int, kInf>(4, edges2, g, {0});
-  verify_all<true, int, kInf>(4, edges, g_copy, {0});
+  verify_all<int, kInf>(4, edges2, g, {0});
+  assert(g_copy.dist(3) == 18);
+  verify_all<int, kInf>(4, edges, g_copy, {0});
 
   // Move construction and reuse after move.
   auto g_moved(std::move(g));
-  verify_all<true, int, kInf>(4, edges2, g_moved, {0});
-  g = Dijkstra<true, int, kInf>(2);
-  g.add_edge(0, 1, 9);
-  verify_all<true, int, kInf>(2, {{0, 1, 9}}, g, {0});
+  assert(g_moved.dist(3) == 2);
+  verify_all<int, kInf>(4, edges2, g_moved, {0});
+  g = Dijkstra<int, kInf>(2);
+  assert(g.add_edge(0, 1, 9) == 0);
+  verify_all<int, kInf>(2, {{0, 1, 9}}, g, {0});
 }
 
 void test_algorithm_branches() {
   constexpr int kInf = 1000000000;
   // 0-only (max_cost == 0)
   {
-    Dijkstra<true, int, kInf> g(5);
+    Dijkstra<int, kInf> g(5);
     std::vector<TestEdge<int>> es;
     es.reserve(3);
     es.push_back({0, 1, 0});
@@ -342,31 +362,33 @@ void test_algorithm_branches() {
     for (const auto& e : es) {
       g.add_edge(e.from, e.to, e.cost);
     }
-    verify_all<true, int, kInf>(5, es, g, {0});
+    verify_all<int, kInf>(5, es, g, {0});
   }
   // 0-1 BFS (max_cost == 1)
   {
-    Dijkstra<false, int, kInf> g(6);
+    Dijkstra<int, kInf> g(6);
     std::vector<TestEdge<int>> es;
-    es.reserve(6);
+    es.reserve(8);
     es.push_back({0, 1, 1});
     es.push_back({1, 2, 0});
     es.push_back({0, 3, 0});
     es.push_back({3, 4, 1});
     es.push_back({4, 2, 0});
     es.push_back({2, 5, 1});
+    es.push_back({5, 1, 0});
+    es.push_back({4, 0, 1});
     for (const auto& e : es) {
       g.add_edge(e.from, e.to, e.cost);
     }
-    verify_all<false, int, kInf>(6, es, g, {0});
-    verify_all<false, int, kInf>(6, es, g, {1, 5});
+    verify_all<int, kInf>(6, es, g, {0});
+    verify_all<int, kInf>(6, es, g, {1, 5});
   }
   // Dial's algorithm boundary (256 vs 257) and Radix Heap boundary (65536 vs
   // 65537).
   const int max_ws[] = {2, 16, 256, 257, 65536, 65537};
   for (int max_w : max_ws) {
     int n = 20;
-    Dijkstra<true, int, kInf> g(n);
+    Dijkstra<int, kInf> g(n);
     std::vector<TestEdge<int>> es;
     for (int i = 0; i < n; ++i) {
       for (int j = 0; j < n; ++j) {
@@ -379,15 +401,15 @@ void test_algorithm_branches() {
         }
       }
     }
-    verify_all<true, int, kInf>(n, es, g, {0});
-    verify_all<true, int, kInf>(n, es, g, {0, 10});
+    verify_all<int, kInf>(n, es, g, {0});
+    verify_all<int, kInf>(n, es, g, {0, 10});
   }
 
   // Dense parallel-edge graph to exercise Dial's algorithm at max_cost == 256.
   const int dial_ws[] = {256, 257};
   for (int max_w : dial_ws) {
     int n = 4;
-    Dijkstra<true, int, kInf> g(n);
+    Dijkstra<int, kInf> g(n);
     std::vector<TestEdge<int>> es;
     es.reserve(200);
     for (int i = 0; i < 200; ++i) {
@@ -397,7 +419,7 @@ void test_algorithm_branches() {
       es.push_back({u, v, w});
       g.add_edge(u, v, w);
     }
-    verify_all<true, int, kInf>(n, es, g, {0});
+    verify_all<int, kInf>(n, es, g, {0});
   }
 
   // Dense decreasing-cost graph to trigger stale-entry pruning (pushes > 2*n)
@@ -405,7 +427,7 @@ void test_algorithm_branches() {
   {
     constexpr long long kInfLL = 1000000000000000000LL;
     int n = 40;
-    Dijkstra<true, long long, kInfLL> g(n);
+    Dijkstra<long long, kInfLL> g(n);
     std::vector<TestEdge<long long>> es;
     int k = 12;
     for (int i = 0; i + 1 < k; ++i) {
@@ -419,7 +441,7 @@ void test_algorithm_branches() {
         g.add_edge(i, j, w);
       }
     }
-    verify_all<true, long long, kInfLL>(n, es, g, {0});
+    verify_all<long long, kInfLL>(n, es, g, {0});
   }
 
   // Unsigned 64-bit max inf with Radix Heap.
@@ -427,7 +449,7 @@ void test_algorithm_branches() {
     constexpr unsigned long long kMaxULL =
         std::numeric_limits<unsigned long long>::max();
     int n = 6;
-    Dijkstra<true, unsigned long long, kMaxULL> g(n);
+    Dijkstra<unsigned long long, kMaxULL> g(n);
     std::vector<TestEdge<unsigned long long>> es;
     for (int i = 0; i < n; ++i) {
       for (int j = i + 1; j < n; ++j) {
@@ -438,40 +460,36 @@ void test_algorithm_branches() {
         g.add_edge(i, j, w);
       }
     }
-    verify_all<true, unsigned long long, kMaxULL>(n, es, g, {0});
+    verify_all<unsigned long long, kMaxULL>(n, es, g, {0});
   }
 }
 
 template <typename Cost, Cost inf> void test_integer_type() {
-  Dijkstra<true, Cost, inf> gd(4);
+  Dijkstra<Cost, inf> g(4);
   std::vector<TestEdge<Cost>> es;
-  es.reserve(4);
+  es.reserve(5);
   es.push_back({0, 1, (Cost)3});
   es.push_back({1, 2, (Cost)4});
   es.push_back({0, 2, (Cost)10});
   es.push_back({2, 3, (Cost)2});
+  es.push_back({3, 0, (Cost)1});
   for (const auto& e : es) {
-    gd.add_edge(e.from, e.to, e.cost);
+    g.add_edge(e.from, e.to, e.cost);
   }
-  verify_all<true, Cost, inf>(4, es, gd, {0});
-
-  Dijkstra<false, Cost, inf> gu(4);
-  for (const auto& e : es) {
-    gu.add_edge(e.from, e.to, e.cost);
-  }
-  verify_all<false, Cost, inf>(4, es, gu, {3});
+  verify_all<Cost, inf>(4, es, g, {0});
+  verify_all<Cost, inf>(4, es, g, {3});
 }
 
-template <bool is_directed> void test_random_graphs(std::mt19937_64& rng) {
+void test_random_graphs(std::mt19937_64& rng) {
   constexpr long long kInf = 1000000000000000000LL;
-  for (int trial = 0; trial < 80; ++trial) {
+  for (int trial = 0; trial < 120; ++trial) {
     int n = (int)(rng() % 35) + 1;
     int m = (int)(rng() % (n * n + 10));
     long long w_max = (trial % 4 == 0)   ? 1
                       : (trial % 4 == 1) ? 20
                       : (trial % 4 == 2) ? 300
                                          : 1000000000LL;
-    Dijkstra<is_directed, long long, kInf> g(n);
+    Dijkstra<long long, kInf> g(n);
     std::vector<TestEdge<long long>> edges;
     edges.reserve(m);
     for (int i = 0; i < m; ++i) {
@@ -483,14 +501,40 @@ template <bool is_directed> void test_random_graphs(std::mt19937_64& rng) {
     }
 
     int s = (int)(rng() % n);
-    verify_all<is_directed, long long, kInf>(n, edges, g, {s});
+    verify_all<long long, kInf>(n, edges, g, {s});
 
     int k = (int)(rng() % 4);
     std::vector<int> sources(k);
     for (int i = 0; i < k; ++i) {
       sources[i] = (int)(rng() % n);
     }
-    verify_all<is_directed, long long, kInf>(n, edges, g, sources);
+    verify_all<long long, kInf>(n, edges, g, sources);
+  }
+}
+
+void test_doc_example() {
+  constexpr long long inf = 1000000000000000000LL;
+  library3372::Dijkstra<long long, inf> g(5);
+  g.add_edge(0, 1, 2);
+  g.add_edge(0, 2, 5);
+  g.add_edge(1, 2, 1);
+  g.add_edge(1, 3, 4);
+  g.add_edge(2, 3, 2);
+
+  g.build(0);
+  assert(g.dist(0) == 0);
+  assert(g.dist(1) == 2);
+  assert(g.dist(2) == 3);
+  assert(g.dist(3) == 5);
+  assert(g.dist(4) == inf);
+
+  if (auto path = g.path(3)) {
+    auto [d, vertices, edges] = *path;
+    assert(d == 5);
+    assert((vertices == std::vector<int>{0, 1, 2, 3}));
+    assert((edges == std::vector<int>{0, 2, 4}));
+  } else {
+    assert(false);
   }
 }
 
@@ -501,6 +545,7 @@ int main() {
   test_edge_cases_and_overflow_guard();
   test_incremental_and_copy_move();
   test_algorithm_branches();
+  test_doc_example();
 
   test_integer_type<signed char, 120>();
   test_integer_type<unsigned char, 250>();
@@ -514,7 +559,6 @@ int main() {
   test_integer_type<unsigned __int128, (unsigned __int128)1 << 120>();
 
   std::mt19937_64 rng(0x3f8c2a91b74e51d3ULL);
-  test_random_graphs<true>(rng);
-  test_random_graphs<false>(rng);
+  test_random_graphs(rng);
   return 0;
 }
