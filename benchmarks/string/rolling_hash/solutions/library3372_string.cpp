@@ -22,6 +22,24 @@ struct Query {
   int r2;
 };
 
+// Keep the query loop out of main so that its code generation does not
+// depend on the surrounding input handling.
+__attribute__((noinline)) unsigned long long run_queries(
+    const library3372::RollingHash& rh, const std::vector<Query>& queries) {
+  unsigned long long ans_hash = 0ULL;
+  for (const Query& qry : queries) {
+    int res = 0;
+    if (qry.t == 0) {
+      res = (int)rh.same(qry.l1, qry.r1, qry.l2, qry.r2);
+    } else {
+      res = rh.lcp(qry.l1, qry.r1, qry.l2, qry.r2);
+    }
+    ans_hash =
+        library3372::internal::hash_combine(ans_hash, (unsigned long long)res);
+  }
+  return ans_hash;
+}
+
 }  // namespace
 
 int main() {
@@ -56,17 +74,7 @@ int main() {
   double build_sec = timer.elapsed();
 
   timer.reset();
-  unsigned long long ans_hash = 0ULL;
-  for (const Query& qry : queries) {
-    int res = 0;
-    if (qry.t == 0) {
-      res = (int)rh.same(qry.l1, qry.r1, qry.l2, qry.r2);
-    } else {
-      res = rh.lcp(qry.l1, qry.r1, qry.l2, qry.r2);
-    }
-    ans_hash =
-        library3372::internal::hash_combine(ans_hash, (unsigned long long)res);
-  }
+  unsigned long long ans_hash = run_queries(rh, queries);
   double query_sec = timer.elapsed();
 
   std::cout << "hash " << ans_hash << "\n";

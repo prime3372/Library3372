@@ -25,7 +25,7 @@ static unsigned long long RollingHash::hash(const std::vector<T>& s);  // (2)
 
 - 異なる要素型であっても、数学的な整数値が等しい列からは同じハッシュ値が得られます。
 - 実行時乱数を使っているため、プログラムを実行するたびにハッシュ値が変わります。
-- `std::string_view` や `std::vector<char>` の各文字は `unsigned char` に変換されます。
+- `std::string_view` や `std::vector<char>` の各文字は `signed char` に変換されます。
 - 長さがそれぞれ $L_1, L_2$ である異なる 2 つの列のハッシュ値が一致する確率は $O(\max(L_1, L_2) / \mathrm{mod})$ です。
 
 ## コンストラクタ
@@ -50,10 +50,6 @@ RollingHash::RollingHash(const std::vector<T>& s); // (3)
 
 - (1): $O(1)$
 - (2), (3): $O(n)$
-
-### 補足
-
-- 2 回目以降の構築では、これまでに構築した列の最大長以下の長さに対して定数倍が 1.5 ～ 2 倍軽くなります。
 
 ## size
 
