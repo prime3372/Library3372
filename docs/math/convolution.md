@@ -31,7 +31,7 @@ std::vector<T> convolution(const std::vector<T>& a,
 
 ### 補足
 
-- (2): $m > 2 \times 10^9$ のときは、 $m \leq 2 \times 10^9$ のときと比べて定数倍が約 4 ～ 6 倍悪化します。
+- (2): $m > 2 \times 10^9$ のときは $m \leq 2 \times 10^9$ のときと比べて定数倍が約 4 ～ 6 倍悪化します。
 
 ## 使用例
 
