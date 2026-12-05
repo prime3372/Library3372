@@ -35,20 +35,20 @@ int main() {
   }
 
   library3372::internal::Timer timer;
-  library3372::Dijkstra<true, long long, kInf> g(n);
+  library3372::Dijkstra<long long, kInf> g(n);
   for (const auto& e : raw_edges) {
     g.add_edge(e.u, e.v, e.c);
   }
   double build_sec = timer.elapsed();
 
   timer.reset();
-  auto res = g.solve(s);
+  g.build(s);
   double solve_sec = timer.elapsed();
 
   unsigned long long ans_hash = 0ULL;
   for (int v = 0; v < n; ++v) {
     unsigned long long val =
-        (res.dist[v] == kInf) ? ~0ULL : (unsigned long long)res.dist[v];
+        (g.dist(v) == kInf) ? ~0ULL : (unsigned long long)g.dist(v);
     ans_hash = library3372::internal::hash_combine(ans_hash, val);
   }
 

@@ -1,15 +1,14 @@
 # Dijkstra
 
-非負重み付きグラフの単一始点および多始点の最短経路を $O((n + m) \log n)$ で求めるクラスです。ここで頂点数と辺数をそれぞれ $n, m$ としています。
+非負重み付き有向グラフの単一始点および多始点の最短経路を $O((n + m) \log n)$ で求めるクラスです。
 
 ## テンプレート引数
 
 ```cpp
-template <bool is_directed, typename Cost, Cost inf>
+template <typename Cost, Cost inf>
 class Dijkstra;
 ```
 
-- `is_directed`: 有向グラフであれば `true`、無向グラフであれば `false` を指定します。
 - `Cost`: 辺の重みおよび最短距離を表す型を指定します。
 - `inf`: 到達不能を表す無限大の値を指定します。
 
@@ -20,33 +19,21 @@ class Dijkstra;
 
 ## メンバ型
 
-### Result
+### Path
 
 ```cpp
-struct Result {
-  std::vector<Cost> dist;
-  std::vector<int> prev;
-};
-```
-
-`solve` の実行結果を表す構造体です。
-
-- `dist`: 始点から各頂点への最短距離を格納した長さ $n$ の配列で、到達不能な頂点には `inf` が入ります。
-- `prev`: 最短経路木における各頂点の親頂点を格納した長さ $n$ の配列で、始点および到達不能な頂点には `-1` が入ります。
-
-### PathResult
-
-```cpp
-struct PathResult {
+struct Path {
   Cost dist;
-  std::vector<int> path;
+  std::vector<int> vertices;
+  std::vector<int> edges;
 };
 ```
 
-`shortest_path` の実行結果を表す構造体です。
+`path` の実行結果を表す構造体です。
 
-- `dist`: 始点から終点への最短距離です。到達不能な場合は `inf` が入ります。
-- `path`: 始点から終点への最短経路上の頂点を順に並べた配列です。到達不能な場合は空配列となります。
+- `dist`: 始点から終点への最短距離です。
+- `vertices`: 始点から終点への最短経路上の頂点を順に並べた配列です。
+- `edges`: 始点から終点への最短経路上の辺を順に並べた配列です。
 
 ## コンストラクタ
 
@@ -64,15 +51,16 @@ Dijkstra::Dijkstra(int n);  // (2)
 
 ### 計算量
 
-- $O(1)$
+- (1): $O(1)$
+- (2): $O(n)$
 
 ## add_edge
 
 ```cpp
-void Dijkstra::add_edge(int from, int to, Cost cost);
+int Dijkstra::add_edge(int from, int to, Cost cost);
 ```
 
-頂点 `from` から頂点 `to` へ重み `cost` の辺を追加します。`is_directed` が `true` の場合は有向辺、`false` の場合は無向辺を追加します。
+頂点 $\mathrm{from}$ から頂点 $\mathrm{to}$ へ重み $\mathrm{cost}$ の辺を追加し、その辺の番号を返します。辺の番号は追加順に $0$ から割り当てられます。
 
 ### 制約
 
@@ -84,17 +72,17 @@ void Dijkstra::add_edge(int from, int to, Cost cost);
 
 - 償却 $O(1)$
 
-## solve
+## build
 
 ```cpp
-Result Dijkstra::solve(int s);                            // (1)
-Result Dijkstra::solve(const std::vector<int>& sources);  // (2)
+void Dijkstra::build(int s);                            // (1)
+void Dijkstra::build(const std::vector<int>& sources);  // (2)
 ```
 
-各頂点への最短距離と最短経路木を求め、結果を `Result` として返します。
+始点を指定して最短経路を前計算します。
 
-- (1): 頂点 `s` を始点として全頂点への最短経路を求めます。
-- (2): `sources` に含まれる各頂点を始点として全頂点への最短経路を求めます。
+- (1): 始点として頂点 $s$ を指定します。
+- (2): 始点として `sources` に含まれる全頂点を指定します。この場合、`sources` に含まれる頂点から 1 つ選んで出発できるときの最短経路が求まります。`sources` が空の場合はすべての頂点を到達不可能として扱います。
 
 ### 制約
 
@@ -104,32 +92,73 @@ Result Dijkstra::solve(const std::vector<int>& sources);  // (2)
 
 ### 計算量
 
-- $O((n + m) \log n)$
+- 辺の数を $m$ として $O((n + m) \log n)$
 - すべての辺の重みが $1$ 以下のとき $O(n + m)$
 
-## shortest_path
+### 補足
+
+- `build` を呼んでから `add_edge` を呼んだ場合、再度 `build` を呼ばないと最短経路クエリを利用できません。
+
+## dist
 
 ```cpp
-PathResult Dijkstra::shortest_path(int s, int t);                            // (1)
-PathResult Dijkstra::shortest_path(const std::vector<int>& sources, int t);  // (2)
+Cost Dijkstra::dist(int v) const;
 ```
 
-始点から終点 `t` への最短距離と最短経路を求め、結果を `PathResult` として返します。
-
-- (1): 頂点 `s` から頂点 `t` への最短経路を求めます。
-- (2): `sources` に含まれる頂点から頂点 `t` への最短経路のうち最小のものを求めます。
+始点から頂点 $v$ への最短距離を返します。始点から $v$ に到達不可能な場合は $\mathrm{inf}$ を返します。
 
 ### 制約
 
-- $0 \leq t < n$
-- (1): $0 \leq s < n$
-- (2): `sources` の各要素 $s$ について $0 \leq s < n$
-- 始点から終点 `t` まで到達可能な場合、その最短距離が $\mathrm{inf}$ 未満
+- $0 \leq v < n$
+- グラフは最新の状態で `build` 済みである
 
 ### 計算量
 
-- $O((n + m) \log n)$
-- すべての辺の重みが $1$ 以下のとき $O(n + m)$
+- $O(1)$
+
+## path
+
+```cpp
+std::optional<Path> Dijkstra::path(int v) const;
+```
+
+始点から頂点 $v$ への最短経路の 1 つを返します。始点から $v$ に到達不可能な場合は `std::nullopt` を返します。
+
+始点から $v$ に到達可能な場合、最短経路上の辺の数 $l$ について以下が成り立ちます。
+
+- `vertices` の要素数は $l + 1$ である
+- `edges` の要素数は $l$ である
+- `vertices` に含まれる頂点番号は互いに異なる
+- `edges` に含まれる辺番号は互いに異なる
+- $0 \leq i < l$ について `edges[i]` は頂点 `vertices[i]` から頂点 `vertices[i + 1]` への辺である
+- `vertices[0]` は始点である
+- `vertices[l]` は $v$ である
+
+### 制約
+
+- $0 \leq v < n$
+- グラフは最新の状態で `build` 済みである
+
+### 計算量
+
+- $O(l)$
+
+## prev
+
+```cpp
+int Dijkstra::prev(int v) const;
+```
+
+最短経路木における頂点 $v$ の親を返します。始点から $v$ に到達不可能な場合は `-1` を返します。 $v$ が始点のときは $v$ 自身を返します。
+
+### 制約
+
+- $0 \leq v < n$
+- グラフは最新の状態で `build` 済みである
+
+### 計算量
+
+- $O(1)$
 
 ## 使用例
 
@@ -140,25 +169,27 @@ PathResult Dijkstra::shortest_path(const std::vector<int>& sources, int t);  // 
 
 int main() {
   constexpr long long inf = 1000000000000000000LL;
-  library3372::Dijkstra<true, long long, inf> g(5);
+  library3372::Dijkstra<long long, inf> g(5);
   g.add_edge(0, 1, 2);
   g.add_edge(0, 2, 5);
   g.add_edge(1, 2, 1);
   g.add_edge(1, 3, 4);
   g.add_edge(2, 3, 2);
 
-  auto res = g.solve(0);
+  g.build(0);
   for (int v = 0; v < 5; ++v) {
-    std::cout << res.dist[v] << " ";  // 0 2 3 5 1000000000000000000
+    std::cout << g.dist(v) << " ";  // 0 2 3 5 1000000000000000000
   }
   std::cout << "\n";
 
-  auto [d, path] = g.shortest_path(0, 3);
-  std::cout << d << "\n";  // 5
-  for (int i = 0; i < (int)path.size(); ++i) {
-    std::cout << path[i] << (i + 1 == (int)path.size() ? "\n" : " -> ");
+  if (auto path = g.path(3)) {
+    auto [d, vertices, edges] = *path;
+    std::cout << d << "\n";  // 5
+    for (int i = 0; i < (int)vertices.size(); ++i) {
+      std::cout << vertices[i] << (i + 1 == (int)vertices.size() ? "\n" : " -> ");
+    }
+    // 0 -> 1 -> 2 -> 3
   }
-  // 0 -> 1 -> 2 -> 3
   return 0;
 }
 ```

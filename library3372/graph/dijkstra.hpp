@@ -7,9 +7,11 @@
 #ifndef LIBRARY3372_LIBRARY3372_GRAPH_DIJKSTRA_HPP_
 #define LIBRARY3372_LIBRARY3372_GRAPH_DIJKSTRA_HPP_
 
+#include <algorithm>
 #include <cassert>
 #include <concepts>
 #include <functional>
+#include <optional>
 #include <queue>
 #include <type_traits>
 #include <utility>
@@ -26,68 +28,88 @@ namespace library3372 {
 // https://en.wikipedia.org/wiki/Dijkstra%27s_algorithm
 // https://en.wikipedia.org/wiki/Dial%27s_algorithm
 // https://en.wikipedia.org/wiki/Radix_heap
-template <bool is_directed, typename Cost, Cost inf>
+template <typename Cost, Cost inf>
   requires(internal::is_integer_v<Cost> && !std::same_as<Cost, bool> &&
            !std::is_const_v<Cost> && !std::is_volatile_v<Cost>)
 class Dijkstra {
   static_assert(inf > 0);
 
  public:
-  struct Result {
-    std::vector<Cost> dist;
-    std::vector<int> prev;
-  };
-
-  struct PathResult {
+  struct Path {
     Cost dist;
-    std::vector<int> path;
+    std::vector<int> vertices;
+    std::vector<int> edges;
   };
 
   Dijkstra() = default;
 
-  explicit Dijkstra(int n) : n_(n) { assert(n >= 0); }
+  explicit Dijkstra(int n) : n_(n) {
+    assert(n >= 0);
+    dist_.reserve(n);
+    parent_.reserve(n);
+  }
 
-  void add_edge(int from, int to, Cost cost) {
+  int add_edge(int from, int to, Cost cost) {
     assert(0 <= from && from < n_);
     assert(0 <= to && to < n_);
     if constexpr (internal::is_signed_integer_v<Cost>) assert(cost >= 0);
     assert(cost < inf);
+    int id = (int)edges_.size();
     edges_.push_back({from, to, cost});
-    built_ = false;
+    csr_built_ = false;
+    solved_ = false;
+    return id;
   }
 
-  Result solve(int s) {
+  void build(int s) {
     assert(0 <= s && s < n_);
-    return solve_impl(&s, 1, -1);
+    build_impl(&s, 1);
   }
 
-  Result solve(const std::vector<int>& sources) {
+  void build(const std::vector<int>& sources) {
     for (int s : sources) {
       assert(0 <= s && s < n_);
     }
-    return solve_impl(sources.data(), (int)sources.size(), -1);
+    build_impl(sources.data(), (int)sources.size());
   }
 
-  PathResult shortest_path(int s, int t) {
-    assert(0 <= s && s < n_);
-    assert(0 <= t && t < n_);
-    if (s == t) return {0, {s}};
-    return shortest_path_impl(&s, 1, t);
+  Cost dist(int v) const {
+    assert(0 <= v && v < n_);
+    assert(solved_);
+    return dist_[v];
   }
 
-  PathResult shortest_path(const std::vector<int>& sources, int t) {
-    assert(0 <= t && t < n_);
-    bool hit_target = false;
-    for (int s : sources) {
-      assert(0 <= s && s < n_);
-      if (s == t) hit_target = true;
+  std::optional<Path> path(int v) const {
+    assert(0 <= v && v < n_);
+    assert(solved_);
+    if (dist_[v] == inf) return std::nullopt;
+    int len = 1;
+    for (int u = v; parent_[u].v != u; u = parent_[u].v) {
+      ++len;
     }
-    if (sources.empty()) return {inf, {}};
-    if (hit_target) return {0, {t}};
-    return shortest_path_impl(sources.data(), (int)sources.size(), t);
+    Path res;
+    res.dist = dist_[v];
+    res.vertices.resize(len);
+    res.edges.resize(len - 1);
+    int u = v;
+    for (int i = len - 1; i > 0; --i) {
+      res.vertices[i] = u;
+      res.edges[i - 1] = parent_[u].edge;
+      u = parent_[u].v;
+    }
+    res.vertices[0] = u;
+    return res;
+  }
+
+  int prev(int v) const {
+    assert(0 <= v && v < n_);
+    assert(solved_);
+    return parent_[v].v;
   }
 
  private:
+  using U64 = unsigned long long;
+
   struct RawEdge {
     int from;
     int to;
@@ -96,7 +118,13 @@ class Dijkstra {
 
   struct Edge {
     int to;
+    int id;
     Cost cost;
+  };
+
+  struct Parent {
+    int v;
+    int edge;
   };
 
   struct HeapNode {
@@ -106,26 +134,14 @@ class Dijkstra {
     bool operator>(const HeapNode& rhs) const { return dist > rhs.dist; }
   };
 
-  static std::vector<int> reconstruct_path(const std::vector<int>& prev,
-                                           int t) {
-    int len = 0;
-    for (int v = t; v != -1; v = prev[v]) {
-      ++len;
-    }
-    std::vector<int> path(len);
-    for (int v = t, i = len - 1; v != -1; v = prev[v], --i) {
-      path[i] = v;
-    }
-    return path;
-  }
-
   template <typename OnSource>
   static void init_sources(const int* sources, int num_sources, Cost* dist_ptr,
-                           OnSource on_source) {
+                           Parent* parent_ptr, OnSource on_source) {
     for (int i = 0; i < num_sources; ++i) {
       int s = sources[i];
       if (dist_ptr[s] != 0) {
         dist_ptr[s] = 0;
+        parent_ptr[s] = {s, -1};
         on_source(s);
       }
     }
@@ -133,7 +149,8 @@ class Dijkstra {
 
   template <typename OnRelax>
   static void relax_edges(int u, Cost d, const int* start, const Edge* elist,
-                          Cost* dist_ptr, int* prev_ptr, OnRelax on_relax) {
+                          Cost* dist_ptr, Parent* parent_ptr,
+                          OnRelax on_relax) {
     Cost rem_inf = (Cost)(inf - d);
     for (int i = start[u], end = start[u + 1]; i < end; ++i) {
       const Edge& e = elist[i];
@@ -141,7 +158,7 @@ class Dijkstra {
         Cost nd = (Cost)(d + e.cost);
         if (nd < dist_ptr[e.to]) {
           dist_ptr[e.to] = nd;
-          prev_ptr[e.to] = u;
+          parent_ptr[e.to] = {u, e.id};
           on_relax(e, nd);
         }
       }
@@ -151,79 +168,79 @@ class Dijkstra {
   void build_csr() {
     start_.assign(n_ + 1, 0);
     max_cost_ = 0;
-    for (const RawEdge& e : edges_) {
+    int m = (int)edges_.size();
+    const RawEdge* raw = edges_.data();
+    int* start = start_.data();
+    for (int i = 0; i < m; ++i) {
+      const RawEdge& e = raw[i];
       if (e.from == e.to) continue;
-      ++start_[e.from + 1];
-      if constexpr (!is_directed) ++start_[e.to + 1];
+      ++start[e.from + 1];
       if (e.cost > max_cost_) max_cost_ = e.cost;
     }
     for (int i = 0; i < n_; ++i) {
-      start_[i + 1] += start_[i];
+      start[i + 1] += start[i];
     }
-    elist_.resize(start_[n_]);
+    elist_.resize(start[n_]);
     std::vector<int> cur = start_;
-    for (const RawEdge& e : edges_) {
+    int* cur_ptr = cur.data();
+    Edge* elist = elist_.data();
+    for (int i = 0; i < m; ++i) {
+      const RawEdge& e = raw[i];
       if (e.from == e.to) continue;
-      elist_[cur[e.from]++] = {e.to, e.cost};
-      if constexpr (!is_directed) elist_[cur[e.to]++] = {e.from, e.cost};
+      elist[cur_ptr[e.from]++] = {e.to, i, e.cost};
     }
-    built_ = true;
+    csr_built_ = true;
   }
 
-  Result solve_impl(const int* sources, int num_sources, int target) {
-    std::vector<Cost> dist(n_, inf);
-    std::vector<int> prev(n_, -1);
-    if (num_sources == 0) return {std::move(dist), std::move(prev)};
+  void build_impl(const int* sources, int num_sources) {
+    dist_.assign(n_, inf);
+    parent_.assign(n_, {-1, -1});
+    if (num_sources == 0) {
+      solved_ = true;
+      return;
+    }
 
-    if (!built_) build_csr();
+    if (!csr_built_) build_csr();
 
-    Cost* d = dist.data();
-    int* p = prev.data();
+    Cost* d = dist_.data();
+    Parent* p = parent_.data();
     if (max_cost_ <= 1) {
-      run_zero_one_bfs(sources, num_sources, target, d, p);
+      run_zero_one_bfs(sources, num_sources, d, p);
     } else if (should_use_dial()) {
-      run_dial(sources, num_sources, target, d, p);
+      run_dial(sources, num_sources, d, p);
     } else {
       if constexpr (sizeof(Cost) <= 8) {
         if (should_use_radix_heap()) {
-          run_radix_heap(sources, num_sources, target, d, p);
-          return {std::move(dist), std::move(prev)};
+          run_radix_heap(sources, num_sources, d, p);
+          solved_ = true;
+          return;
         }
       }
-      run_heap(sources, num_sources, target, d, p);
+      run_heap(sources, num_sources, d, p);
     }
-    return {std::move(dist), std::move(prev)};
-  }
-
-  PathResult shortest_path_impl(const int* sources, int num_sources,
-                                int target) {
-    Result res = solve_impl(sources, num_sources, target);
-    if (res.dist[target] == inf) return {inf, {}};
-    return {res.dist[target], reconstruct_path(res.prev, target)};
+    solved_ = true;
   }
 
   bool should_use_dial() const {
     if (max_cost_ > 256 || n_ <= 1) return false;
-    unsigned __int128 max_dist =
-        (unsigned __int128)(n_ - 1) * (unsigned __int128)max_cost_;
-    unsigned __int128 m = (unsigned __int128)elist_.size();
-    return max_dist <= m * 4 + (unsigned __int128)n_ * 4;
+    U64 max_dist = (U64)(n_ - 1) * (U64)max_cost_;
+    U64 m = (U64)elist_.size();
+    return max_dist <= m * 4 + (U64)n_ * 4;
   }
 
   bool should_use_radix_heap() const {
     if (n_ == 0) return false;
-    unsigned long long m = (unsigned long long)elist_.size();
-    return m >= (unsigned long long)n_ * 3ULL ||
-           (unsigned long long)max_cost_ <= 65536ULL;
+    U64 m = (U64)elist_.size();
+    return m >= (U64)n_ * 3ULL || (U64)max_cost_ <= 65536ULL;
   }
 
-  void run_zero_one_bfs(const int* sources, int num_sources, int target,
-                        Cost* dist_ptr, int* prev_ptr) const {
+  void run_zero_one_bfs(const int* sources, int num_sources, Cost* dist_ptr,
+                        Parent* parent_ptr) const {
     const int* start = start_.data();
     const Edge* elist = elist_.data();
     std::vector<int> cur;
     std::vector<int> nxt;
-    init_sources(sources, num_sources, dist_ptr,
+    init_sources(sources, num_sources, dist_ptr, parent_ptr,
                  [&](int s) { cur.push_back(s); });
 
     Cost cur_d = 0;
@@ -231,8 +248,7 @@ class Dijkstra {
       for (int idx = 0; idx < (int)cur.size(); ++idx) {
         int u = cur[idx];
         if (dist_ptr[u] != cur_d) continue;
-        if (u == target) return;
-        relax_edges(u, cur_d, start, elist, dist_ptr, prev_ptr,
+        relax_edges(u, cur_d, start, elist, dist_ptr, parent_ptr,
                     [&](const Edge& e, Cost) {
                       (e.cost == 0 ? cur : nxt).push_back(e.to);
                     });
@@ -243,14 +259,14 @@ class Dijkstra {
     }
   }
 
-  void run_dial(const int* sources, int num_sources, int target, Cost* dist_ptr,
-                int* prev_ptr) const {
+  void run_dial(const int* sources, int num_sources, Cost* dist_ptr,
+                Parent* parent_ptr) const {
     const int* start = start_.data();
     const Edge* elist = elist_.data();
     int bucket_count = (int)max_cost_ + 1;
     std::vector<std::vector<int>> buckets(bucket_count);
     int active = 0;
-    init_sources(sources, num_sources, dist_ptr, [&](int s) {
+    init_sources(sources, num_sources, dist_ptr, parent_ptr, [&](int s) {
       buckets[0].push_back(s);
       ++active;
     });
@@ -267,8 +283,7 @@ class Dijkstra {
       buckets[idx].pop_back();
       --active;
       if (dist_ptr[u] != cur_d) continue;
-      if (u == target) return;
-      relax_edges(u, cur_d, start, elist, dist_ptr, prev_ptr,
+      relax_edges(u, cur_d, start, elist, dist_ptr, parent_ptr,
                   [&](const Edge& e, Cost) {
                     int nidx = idx + (int)e.cost;
                     if (nidx >= bucket_count) nidx -= bucket_count;
@@ -278,13 +293,13 @@ class Dijkstra {
     }
   }
 
-  void run_radix_heap(const int* sources, int num_sources, int target,
-                      Cost* dist_ptr, int* prev_ptr) const {
+  void run_radix_heap(const int* sources, int num_sources, Cost* dist_ptr,
+                      Parent* parent_ptr) const {
     using UCost = internal::to_unsigned_t<Cost>;
     const int* start = start_.data();
     const Edge* elist = elist_.data();
     internal::RadixHeap<UCost, int> heap((long long)n_ * 2);
-    init_sources(sources, num_sources, dist_ptr,
+    init_sources(sources, num_sources, dist_ptr, parent_ptr,
                  [&](int s) { heap.push(0, s); });
 
     auto is_valid = [dist_ptr](UCost d, int v) {
@@ -293,39 +308,40 @@ class Dijkstra {
     while (auto top = heap.pop(is_valid)) {
       Cost d = (Cost)top->key;
       int u = top->val;
-      if (u == target) return;
-      relax_edges(u, d, start, elist, dist_ptr, prev_ptr,
+      relax_edges(u, d, start, elist, dist_ptr, parent_ptr,
                   [&](const Edge& e, Cost nd) { heap.push((UCost)nd, e.to); });
     }
   }
 
-  void run_heap(const int* sources, int num_sources, int target, Cost* dist_ptr,
-                int* prev_ptr) const {
+  void run_heap(const int* sources, int num_sources, Cost* dist_ptr,
+                Parent* parent_ptr) const {
     const int* start = start_.data();
     const Edge* elist = elist_.data();
     std::vector<HeapNode> heap_buf;
     heap_buf.reserve(n_);
     std::priority_queue<HeapNode, std::vector<HeapNode>, std::greater<>> pq(
         std::greater<>{}, std::move(heap_buf));
-    init_sources(sources, num_sources, dist_ptr,
+    init_sources(sources, num_sources, dist_ptr, parent_ptr,
                  [&](int s) { pq.push({0, s}); });
 
     while (!pq.empty()) {
       auto [d, u] = pq.top();
       pq.pop();
       if (d != dist_ptr[u]) continue;
-      if (u == target) return;
-      relax_edges(u, d, start, elist, dist_ptr, prev_ptr,
+      relax_edges(u, d, start, elist, dist_ptr, parent_ptr,
                   [&](const Edge& e, Cost nd) { pq.push({nd, e.to}); });
     }
   }
 
   int n_ = 0;
-  bool built_ = false;
+  bool csr_built_ = false;
+  bool solved_ = false;
   Cost max_cost_ = 0;
   std::vector<RawEdge> edges_;
   std::vector<int> start_;
   std::vector<Edge> elist_;
+  std::vector<Cost> dist_;
+  std::vector<Parent> parent_;
 };
 
 }  // namespace library3372
