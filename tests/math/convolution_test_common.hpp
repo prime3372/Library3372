@@ -198,10 +198,20 @@ inline void test_various_primes_and_sizes(std::mt19937_64& rng) {
     test_modint_pair<167772161>(rng, n, k);
     test_modint_pair<469762049>(rng, n, k);
     test_modint_pair<754974721>(rng, n, k);
-    // Strict mode (m >= 2^30)
+    // Strict mode (m >= 2^30, up to 2^31 - 1)
     test_modint_pair<1711276033>(rng, n, k);
     test_modint_pair<1811939329>(rng, n, k);
+    test_modint_pair<2130706433>(rng, n, k);
   }
+
+  // Exact m = 2147483647 (INT_MAX, rank2 = 1) and m = 2147483137 (rank2 = 9)
+  test_modint_pair<2147483647>(rng, 1, 1);
+  test_modint_pair<2147483647>(rng, 1, 2);
+  test_integer_pair<2147483647, long long>(rng, 1, 2);
+  test_modint_pair<2147483137>(rng, 60, 60);
+  test_modint_pair<2147483137>(rng, 61, 61);
+  test_modint_pair<2147483137>(rng, 256, 257);
+  test_integer_pair<2147483137, int>(rng, 256, 257);
 
   // Exact power-of-2 boundary for m = 257 (rank2 = 8, max len = 256)
   test_modint_pair<257>(rng, 128, 129);
@@ -215,12 +225,24 @@ inline void test_various_primes_and_sizes(std::mt19937_64& rng) {
     std::vector<Mint> b(128, 998244352);
     assert(convolution(a, b) == naive_convolution_mod<998244353>(a, b));
   }
-  // Exact m = 1811939329 boundary values (all elements = m - 1)
+  // Exact m = 2147483137 boundary values (all elements = m - 1)
   {
-    using Mint = StaticModInt<1811939329>;
-    std::vector<Mint> a(128, 1811939328);
-    std::vector<Mint> b(128, 1811939328);
-    assert(convolution(a, b) == naive_convolution_mod<1811939329>(a, b));
+    using Mint = StaticModInt<2147483137>;
+    std::vector<Mint> a(256, 2147483136);
+    std::vector<Mint> b(256, 2147483136);
+    assert(convolution(a, b) == naive_convolution_mod<2147483137>(a, b));
+  }
+  {
+    std::vector<long long> a(60, 2147483136);
+    std::vector<long long> b(60, 2147483136);
+    assert(convolution<2147483137LL>(a, b) ==
+           naive_convolution_mod<2147483137>(a, b));
+  }
+  {
+    std::vector<long long> a(1, 2147483646);
+    std::vector<long long> b(2, 2147483646);
+    assert(convolution<2147483647LL>(a, b) ==
+           naive_convolution_mod<2147483647>(a, b));
   }
 }
 
@@ -281,6 +303,7 @@ void test_64bit_prime_pair(std::mt19937_64& rng, int n, int k) {
 }
 
 inline void test_64bit_primes(std::mt19937_64& rng) {
+  // 2281701377 = 17 * 2^27 + 1 (rank2 = 27, just above 2^31 - 1)
   // 4179340454199820289 = 29 * 2^57 + 1 (rank2 = 57)
   // 1945555039024054273 = 27 * 2^56 + 1 (rank2 = 56)
   // 9223372036737335297 = 549755813881 * 2^24 + 1 (rank2 = 24, near LLONG_MAX)
@@ -292,6 +315,7 @@ inline void test_64bit_primes(std::mt19937_64& rng) {
                                                       {256, 257},
                                                       {8200, 61},
                                                       {16400, 61}}) {
+    test_64bit_prime_pair<2281701377LL, long long>(rng, n, k);
     test_64bit_prime_pair<4179340454199820289LL, long long>(rng, n, k);
     test_64bit_prime_pair<1945555039024054273LL, unsigned long long>(rng, n, k);
     test_64bit_prime_pair<9223372036737335297LL, long long>(rng, n, k);
