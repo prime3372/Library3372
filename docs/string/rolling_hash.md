@@ -11,7 +11,7 @@ template <typename T>
 static unsigned long long RollingHash::hash(const std::vector<T>& s);  // (2)
 ```
 
-列 $s$ 全体のハッシュ値を返します。戻り値は $0$ 以上 $2^{61} - 1$ 未満の整数であり、$s$ が空のときは $0$ を返します。
+列 $s$ 全体のハッシュ値を返します。戻り値は $0$ 以上 $2^{61} - 1$ 未満の整数であり、 $s$ が空のときは $0$ を返します。
 
 ### 制約
 

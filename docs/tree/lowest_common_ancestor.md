@@ -110,7 +110,7 @@ int LowestCommonAncestor::dist(int u, int v) const;
 int LowestCommonAncestor::up(int v, int k) const;
 ```
 
-頂点 $v$ から根に向かって $k$ 辺進んだ頂点を返します。 $k = 0$ のときは $v$ を返し、$k$ が `depth(v)` より大きい場合は `-1` を返します。
+頂点 $v$ から根に向かって $k$ 辺進んだ頂点を返します。 $k = 0$ のときは $v$ を返し、 $k$ が `depth(v)` より大きい場合は `-1` を返します。
 
 ### 制約
 
