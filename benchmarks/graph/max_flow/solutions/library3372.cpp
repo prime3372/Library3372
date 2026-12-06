@@ -45,7 +45,7 @@ int main() {
 
   timer.reset();
   auto es = mf.edges();
-  auto cut = mf.min_cut(s);
+  auto cut = mf.min_cut(s, t);
   double post_sec = timer.elapsed();
 
   long long out_s = 0;

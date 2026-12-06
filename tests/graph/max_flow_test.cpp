@@ -43,12 +43,18 @@ template <typename Cap> class NaiveMaxFlow {
     return {pos_[i].first, e.to, (Cap)(e.cap + re.cap), re.cap};
   }
 
-  Cap flow(int s, int t) { return flow(s, t, std::numeric_limits<Cap>::max()); }
-
-  Cap flow(int s, int t, Cap limit) {
+  Cap flow(int s, int t) {
     int n = (int)g_.size();
+    for (int i = 0; i < (int)pos_.size(); ++i) {
+      auto [u, idx] = pos_[i];
+      auto& e = g_[u][idx];
+      auto& re = g_[e.to][e.rev];
+      Cap total_cap = (Cap)(e.cap + re.cap);
+      e.cap = total_cap;
+      re.cap = 0;
+    }
     Cap total = 0;
-    while (total < limit) {
+    while (true) {
       std::vector<int> pv(n, -1);
       std::vector<int> pe(n, -1);
       std::queue<int> q;
@@ -67,7 +73,7 @@ template <typename Cap> class NaiveMaxFlow {
         }
       }
       if (pv[t] == -1) break;
-      Cap add = (Cap)(limit - total);
+      Cap add = std::numeric_limits<Cap>::max();
       for (int v = t; v != s; v = pv[v]) {
         Cap c = g_[pv[v]][pe[v]].cap;
         if (c < add) add = c;
@@ -82,7 +88,7 @@ template <typename Cap> class NaiveMaxFlow {
     return total;
   }
 
-  std::vector<bool> min_cut(int s) const {
+  std::vector<bool> min_cut(int s, int t) const {
     int n = (int)g_.size();
     std::vector<bool> vis(n, false);
     std::queue<int> q;
@@ -98,6 +104,7 @@ template <typename Cap> class NaiveMaxFlow {
         }
       }
     }
+    assert(!vis[t]);
     return vis;
   }
 
@@ -124,7 +131,7 @@ template <typename Cap>
 void verify_flow_and_cut(
     int n, int s, int t,
     const std::vector<std::pair<std::pair<int, int>, Cap>>& added,
-    const MaxFlow<Cap>& mf, Cap total_flow, bool check_optimal_cut) {
+    const MaxFlow<Cap>& mf, Cap total_flow) {
   auto all_edges = mf.edges();
   int m = (int)added.size();
   assert((int)all_edges.size() == m);
@@ -156,22 +163,20 @@ void verify_flow_and_cut(
     }
   }
 
-  if (check_optimal_cut) {
-    auto cut = mf.min_cut(s);
-    assert((int)cut.size() == n);
-    assert(cut[s]);
-    assert(!cut[t]);
-    Cap cut_cap = 0;
-    for (const auto& e : all_edges) {
-      if (cut[e.from] && !cut[e.to]) {
-        assert(e.flow == e.cap);
-        cut_cap = (Cap)(cut_cap + e.cap);
-      } else if (!cut[e.from] && cut[e.to]) {
-        assert(e.flow == 0);
-      }
+  auto cut = mf.min_cut(s, t);
+  assert((int)cut.size() == n);
+  assert(cut[s]);
+  assert(!cut[t]);
+  Cap cut_cap = 0;
+  for (const auto& e : all_edges) {
+    if (cut[e.from] && !cut[e.to]) {
+      assert(e.flow == e.cap);
+      cut_cap = (Cap)(cut_cap + e.cap);
+    } else if (!cut[e.from] && cut[e.to]) {
+      assert(e.flow == 0);
     }
-    assert(cut_cap == total_flow);
   }
+  assert(cut_cap == total_flow);
 }
 
 void test_type_constraints() {
@@ -201,7 +206,8 @@ template <typename Cap> void test_integer_type() {
   Cap f = mf.flow(0, 3);
   Cap nf = naive.flow(0, 3);
   assert(f == nf);
-  verify_flow_and_cut(4, 0, 3, added, mf, f, true);
+  verify_flow_and_cut(4, 0, 3, added, mf, f);
+  assert(mf.flow(0, 3) == f);
 }
 
 void test_all_integer_types() {
@@ -240,38 +246,61 @@ void test_empty_and_single() {
   assert_edge_eq<int>(es[1], {0, 0, 0, 0});
 }
 
-void test_incremental() {
-  MaxFlow<long long> mf(4);
-  NaiveMaxFlow<long long> naive(4);
-  std::vector<std::pair<std::pair<int, int>, long long>> added = {
-      {{0, 1}, 10}, {{1, 3}, 5}, {{0, 2}, 4}, {{2, 3}, 10}};
-  for (int i = 0; i < (int)added.size(); ++i) {
-    assert(mf.add_edge(added[i].first.first, added[i].first.second,
-                       added[i].second) == i);
-    assert(naive.add_edge(added[i].first.first, added[i].first.second,
-                          added[i].second) == i);
+void test_multiple_calls() {
+  // General-capacity graph: repeated same-(s, t) calls and different-(s, t)
+  // calls with capacity reset.
+  {
+    MaxFlow<long long> mf(4);
+    NaiveMaxFlow<long long> naive(4);
+    std::vector<std::pair<std::pair<int, int>, long long>> added = {
+        {{0, 1}, 10}, {{1, 3}, 5}, {{0, 2}, 4}, {{2, 3}, 10}, {{1, 2}, 3}};
+    for (int i = 0; i < (int)added.size(); ++i) {
+      assert(mf.add_edge(added[i].first.first, added[i].first.second,
+                         added[i].second) == i);
+      assert(naive.add_edge(added[i].first.first, added[i].first.second,
+                            added[i].second) == i);
+    }
+
+    // Before calling flow, edges have zero flow.
+    assert((int)mf.edges().size() == (int)added.size());
+    for (int i = 0; i < (int)added.size(); ++i) {
+      assert(mf.get_edge(i).flow == 0);
+    }
+
+    for (auto [s, t] : std::vector<std::pair<int, int>>{
+             {0, 3}, {0, 3}, {1, 3}, {3, 0}, {0, 3}}) {
+      long long f = mf.flow(s, t);
+      long long nf = naive.flow(s, t);
+      assert(f == nf);
+      verify_flow_and_cut(4, s, t, added, mf, f);
+      // Repeated call returns cached max flow without altering edges or cut.
+      assert(mf.flow(s, t) == f);
+      verify_flow_and_cut(4, s, t, added, mf, f);
+    }
   }
 
-  // Zero flow limit does not change the network.
-  long long f0 = mf.flow(0, 3, 0);
-  assert(f0 == naive.flow(0, 3, 0));
-  verify_flow_and_cut(4, 0, 3, added, mf, f0, false);
+  // Unit-capacity graph: repeated same-(s, t) calls and different-(s, t)
+  // calls with capacity reset (including self-loops and zero-capacity edges).
+  {
+    MaxFlow<int> mf(4);
+    NaiveMaxFlow<int> naive(4);
+    std::vector<std::pair<std::pair<int, int>, int>> added = {
+        {{0, 1}, 1}, {{0, 2}, 1}, {{1, 3}, 1}, {{2, 3}, 1},
+        {{1, 2}, 1}, {{0, 0}, 1}, {{2, 1}, 0}, {{3, 0}, 1}};
+    for (const auto& [uv, c] : added) {
+      mf.add_edge(uv.first, uv.second, c);
+      naive.add_edge(uv.first, uv.second, c);
+    }
 
-  // Partial flow limit.
-  long long f1 = mf.flow(0, 3, 6);
-  assert(f1 == naive.flow(0, 3, 6));
-  verify_flow_and_cut(4, 0, 3, added, mf, f1, false);
-
-  // Complete remaining flow.
-  long long f2 = mf.flow(0, 3);
-  assert(f2 == naive.flow(0, 3));
-  verify_flow_and_cut(4, 0, 3, added, mf, f1 + f2, true);
-  assert(mf.flow(0, 3) == 0);
-
-  // Push flow in reverse direction (t -> s) cancels existing flow.
-  long long frev = mf.flow(3, 0, 4);
-  assert(frev == naive.flow(3, 0, 4));
-  verify_flow_and_cut(4, 0, 3, added, mf, f1 + f2 - frev, false);
+    for (auto [s, t] :
+         std::vector<std::pair<int, int>>{{0, 3}, {1, 3}, {3, 0}, {0, 3}}) {
+      int f = mf.flow(s, t);
+      int nf = naive.flow(s, t);
+      assert(f == nf);
+      verify_flow_and_cut(4, s, t, added, mf, f);
+      assert(mf.flow(s, t) == f);
+    }
+  }
 }
 
 void test_special_and_boundary_cases() {
@@ -283,28 +312,21 @@ void test_special_and_boundary_cases() {
     naive.add_edge(0, 1, 100);
     mf.add_edge(2, 3, 100);
     naive.add_edge(2, 3, 100);
-    assert(mf.flow(0, 3, 0) == naive.flow(0, 3, 0));
-    assert(mf.min_cut(0) == naive.min_cut(0));
     assert(mf.flow(0, 3) == naive.flow(0, 3));
-    assert(mf.min_cut(0) == naive.min_cut(0));
+    assert(mf.min_cut(0, 3) == naive.min_cut(0, 3));
+    assert(mf.flow(0, 3) == 0);
+    assert(mf.min_cut(0, 3) == naive.min_cut(0, 3));
   }
 
-  // Unit-capacity partial flow and full flow.
+  // Unit-capacity graph at small integer type limit (signed char max = 127).
   {
-    MaxFlow<int> mf(4);
-    NaiveMaxFlow<int> naive(4);
-    std::vector<std::pair<std::pair<int, int>, int>> added = {
-        {{0, 1}, 1}, {{0, 2}, 1}, {{1, 3}, 1}, {{2, 3}, 1}, {{1, 2}, 0}};
-    for (const auto& [uv, c] : added) {
-      mf.add_edge(uv.first, uv.second, c);
-      naive.add_edge(uv.first, uv.second, c);
+    MaxFlow<signed char> mf(2);
+    for (int i = 0; i < 127; ++i) {
+      mf.add_edge(0, 1, 1);
     }
-    int f1 = mf.flow(0, 3, 1);
-    assert(f1 == naive.flow(0, 3, 1));
-    verify_flow_and_cut(4, 0, 3, added, mf, f1, false);
-    int f2 = mf.flow(0, 3);
-    assert(f2 == naive.flow(0, 3));
-    verify_flow_and_cut(4, 0, 3, added, mf, f1 + f2, true);
+    assert(mf.flow(0, 1) == 127);
+    auto cut = mf.min_cut(0, 1);
+    assert(cut[0] && !cut[1]);
   }
 
   // Self-loops, zero-capacity edges, and parallel edges.
@@ -320,7 +342,7 @@ void test_special_and_boundary_cases() {
     }
     int ans = mf.flow(0, 2);
     assert(ans == naive.flow(0, 2));
-    verify_flow_and_cut(3, 0, 2, added, mf, ans, true);
+    verify_flow_and_cut(3, 0, 2, added, mf, ans);
     assert(mf.get_edge(0).flow == 0);
     assert(mf.get_edge(1).flow == 0);
     assert(mf.get_edge(4).flow == 0);
@@ -334,12 +356,11 @@ void test_special_and_boundary_cases() {
       mf.add_edge(i, i + 1, 1000000000);
     }
     assert(mf.flow(0, n - 1) == 1000000000);
-    auto cut = mf.min_cut(0);
+    auto cut = mf.min_cut(0, n - 1);
     assert(cut[0] && !cut[n - 1]);
   }
 
-  // Dinic worst-case graph triggering fallback, including flow_limit and
-  // trapped excess return.
+  // Dinic worst-case graph triggering fallback and trapped excess return.
   {
     constexpr int k = 30;
     constexpr int chain_len = 30;
@@ -384,12 +405,10 @@ void test_special_and_boundary_cases() {
     push_e(dead, t, 1);
     push_e(c_base, c_base, inf);
 
-    int f1 = mf.flow(s, t, 450);
-    assert(f1 == 450);
-    verify_flow_and_cut(n, s, t, added, mf, f1, false);
-    int f2 = mf.flow(s, t);
-    assert(f1 + f2 == k * p + 1);
-    verify_flow_and_cut(n, s, t, added, mf, f1 + f2, true);
+    int f = mf.flow(s, t);
+    assert(f == k * p + 1);
+    verify_flow_and_cut(n, s, t, added, mf, f);
+    assert(mf.flow(s, t) == f);
   }
 
   // Non-unit network with small capacity sum (dinic_bound * 4 <= hlpp_bound),
@@ -439,7 +458,7 @@ void test_special_and_boundary_cases() {
 
     int ans = mf.flow(s, t);
     assert(ans == k * p);
-    verify_flow_and_cut(n, s, t, added, mf, ans, true);
+    verify_flow_and_cut(n, s, t, added, mf, ans);
   }
 
   // Large capacities at INT_MAX / LLONG_MAX / ULLONG_MAX / __int128 limits.
@@ -492,21 +511,25 @@ void test_random_against_naive(std::mt19937_64& rng, int n, int m,
     added.push_back({{u, v}, c});
   }
 
-  int s = vdist(rng);
-  int t = vdist(rng);
-  while (t == s) t = vdist(rng);
+  int s1 = vdist(rng);
+  int t1 = vdist(rng);
+  while (t1 == s1) t1 = vdist(rng);
 
-  // Test partial limit first, then full flow.
-  long long limit1 = cdist(rng);
-  long long f1 = mf.flow(s, t, limit1);
-  long long nf1 = naive.flow(s, t, limit1);
+  long long f1 = mf.flow(s1, t1);
+  long long nf1 = naive.flow(s1, t1);
   assert(f1 == nf1);
-  verify_flow_and_cut(n, s, t, added, mf, f1, false);
+  verify_flow_and_cut(n, s1, t1, added, mf, f1);
 
-  long long f2 = mf.flow(s, t);
-  long long nf2 = naive.flow(s, t, (1LL << 62));
+  // Query another pair on the same instance, then repeat.
+  int s2 = vdist(rng);
+  int t2 = vdist(rng);
+  while (t2 == s2) t2 = vdist(rng);
+
+  long long f2 = mf.flow(s2, t2);
+  long long nf2 = naive.flow(s2, t2);
   assert(f2 == nf2);
-  verify_flow_and_cut(n, s, t, added, mf, f1 + f2, true);
+  verify_flow_and_cut(n, s2, t2, added, mf, f2);
+  assert(mf.flow(s2, t2) == f2);
 }
 
 void test_random_medium(std::mt19937_64& rng, int n, int m, long long max_c) {
@@ -523,7 +546,7 @@ void test_random_medium(std::mt19937_64& rng, int n, int m, long long max_c) {
     added.push_back({{u, v}, c});
   }
   long long total = mf.flow(0, n - 1);
-  verify_flow_and_cut(n, 0, n - 1, added, mf, total, true);
+  verify_flow_and_cut(n, 0, n - 1, added, mf, total);
 }
 
 }  // namespace
@@ -532,7 +555,7 @@ int main() {
   test_type_constraints();
   test_all_integer_types();
   test_empty_and_single();
-  test_incremental();
+  test_multiple_calls();
   test_special_and_boundary_cases();
 
   std::mt19937_64 rng(0x3f84d5b5b5470917ULL);

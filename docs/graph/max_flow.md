@@ -72,6 +72,34 @@ int MaxFlow::add_edge(int from, int to, Cap cap);
 
 - 償却 $O(1)$
 
+## flow
+
+```cpp
+Cap MaxFlow::flow(int s, int t);
+```
+
+頂点 $s$ から頂点 $t$ への最大流量を計算して返します。
+
+### 制約
+
+- $0 \leq s < n$
+- $0 \leq t < n$
+- $s \neq t$
+- 頂点 $s$ から頂点 $t$ への最大流量が `Cap` の最大値以下
+
+### 計算量
+
+- $O(n^2 \sqrt{m})$
+- 辺の容量の総和を $C$ として $O((n + m + C)\sqrt{C})$
+- すべての辺の容量が $1$ 以下であり、
+  - 多重辺がないとき $O((n + m)\min(m^{1/2}, n^{2/3}))$
+  - $s, t$ 以外の各頂点について、残余グラフ上の入次数または出次数が $1$ 以下のとき $O((n + m)\sqrt{n})$
+
+### 補足
+
+- 前回と同じ始点と終点の組に対して連続して `flow` を呼び出した場合、結果を再利用して $O(1)$ で返します。
+- 異なる始点と終点の組に対して `flow` を呼び出した場合、それ以前のフローを破棄して再計算します。
+
 ## get_edge
 
 ```cpp
@@ -100,46 +128,20 @@ std::vector<Edge> MaxFlow::edges() const;
 
 - $O(m)$
 
-## flow
+## min_cut
 
 ```cpp
-Cap MaxFlow::flow(int s, int t);                  // (1)
-Cap MaxFlow::flow(int s, int t, Cap flow_limit);  // (2)
+std::vector<bool> MaxFlow::min_cut(int s, int t) const;
 ```
 
-現在の残余グラフにおいて頂点 $s$ から頂点 $t$ へフローを流し、この呼び出しによって新たに流せた流量を返します。
-
-- (1): 流せるだけフローを流します。
-- (2): 合計流量が `flow_limit` 以下となる範囲で可能な限りフローを流します。
+直近に `flow(s, t)` を呼んでいることを仮定して最小カットを計算します。現在の残余グラフ上で頂点 $s$ から到達可能な頂点を `true`、そうでない頂点を `false` とした長さ $n$ の真偽値配列を返します。
 
 ### 制約
 
 - $0 \leq s < n$
 - $0 \leq t < n$
 - $s \neq t$
-- (1): 新たに流せる最大流量が `Cap` の最大値以下
-- (2): $\mathrm{flow\_limit} \geq 0$
-
-### 計算量
-
-- $O(n^2 \sqrt{m})$
-- 辺の容量の総和を $C$ として $O((n + m + C)\sqrt{C})$
-- すべての辺の容量が $1$ 以下であり、
-  - 多重辺がないとき $O((n + m)\min(m^{1/2}, n^{2/3}))$
-  - $s, t$ 以外の各頂点について、残余グラフ上の入次数または出次数が $1$ 以下のとき $O((n + m)\sqrt{n})$
-
-## min_cut
-
-```cpp
-std::vector<bool> MaxFlow::min_cut(int s) const;
-```
-
-現在の残余グラフ上で頂点 $s$ から到達可能な頂点を `true`、そうでない頂点を `false` とした長さ $n$ の真偽値配列を返します。`flow(s, t)` を呼び出した直後に呼ぶと、最小 $s$ - $t$ カットが得られます。
-
-### 制約
-
-- $0 \leq s < n$
-- `flow` を一度以上呼び出している
+- 直近の `flow` の呼び出しが `flow(s, t)` の形である
 
 ### 計算量
 
@@ -171,7 +173,7 @@ int main() {
   // 1 -> 3 (2 / 2)
   // 2 -> 3 (3 / 3)
 
-  auto cut = mf.min_cut(0);
+  auto cut = mf.min_cut(0, 3);
   for (int v = 0; v < 4; ++v) {
     std::cout << cut[v] << " ";  // 1 0 0 0
   }

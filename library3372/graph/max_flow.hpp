@@ -57,6 +57,23 @@ class MaxFlow {
     return id;
   }
 
+  Cap flow(int s, int t) {
+    assert(0 <= s && s < n_);
+    assert(0 <= t && t < n_);
+    assert(s != t);
+    if (flow_called_) {
+      if (s == last_s_ && t == last_t_) return last_flow_;
+      reset_caps();
+    } else {
+      flow_called_ = true;
+      build_csr();
+    }
+    last_s_ = s;
+    last_t_ = t;
+    last_flow_ = csr_is_unit_ ? flow_unit(s, t) : flow_general(s, t);
+    return last_flow_;
+  }
+
   Edge get_edge(int i) const {
     assert(0 <= i && i < (int)edges_.size());
     Edge e = edges_[i];
@@ -66,7 +83,7 @@ class MaxFlow {
 
   std::vector<Edge> edges() const {
     std::vector<Edge> result = edges_;
-    if (built_) {
+    if (flow_called_) {
       for (int i = 0; i < (int)result.size(); ++i) {
         result[i].flow = edge_flow(i);
       }
@@ -74,51 +91,19 @@ class MaxFlow {
     return result;
   }
 
-  Cap flow(int s, int t) { return flow(s, t, std::numeric_limits<Cap>::max()); }
-
-  Cap flow(int s, int t, Cap flow_limit) {
+  std::vector<bool> min_cut(int s, int t) const {
     assert(0 <= s && s < n_);
     assert(0 <= t && t < n_);
     assert(s != t);
-    if constexpr (internal::is_signed_integer_v<Cap>) assert(flow_limit >= 0);
-    flow_called_ = true;
-    if (flow_limit == 0) return 0;
-
-    if (!built_) build_csr();
-    if (csr_is_unit_) return flow_unit(s, t, flow_limit);
-    return flow_general(s, t, flow_limit);
-  }
-
-  std::vector<bool> min_cut(int s) const {
-    assert(flow_called_);
-    assert(0 <= s && s < n_);
+    assert(flow_called_ && s == last_s_ && t == last_t_);
     std::vector<int> level(n_, -1);
     std::vector<int> que(n_);
-    if (built_) {
-      if (csr_is_unit_) {
-        dinic_bfs(s, -1, ulist_, level, que,
-                  [](const UnitEdge& e) { return (e.rev_cap & 1U) != 0; });
-      } else {
-        dinic_bfs(s, -1, elist_, level, que,
-                  [](const GeneralEdge& e) { return e.cap > 0; });
-      }
+    if (csr_is_unit_) {
+      dinic_bfs(s, -1, ulist_, level, que,
+                [](const UnitEdge& e) { return (e.rev_cap & 1U) != 0; });
     } else {
-      std::vector<std::vector<int>> adj(n_);
-      for (const Edge& e : edges_) {
-        if (e.cap > 0) adj[e.from].push_back(e.to);
-      }
-      int qh = 0;
-      int qt = 0;
-      level[s] = 0;
-      que[qt++] = s;
-      while (qh < qt) {
-        for (int to : adj[que[qh++]]) {
-          if (level[to] < 0) {
-            level[to] = 0;
-            que[qt++] = to;
-          }
-        }
-      }
+      dinic_bfs(s, -1, elist_, level, que,
+                [](const GeneralEdge& e) { return e.cap > 0; });
     }
     std::vector<bool> visited(n_);
     for (int i = 0; i < n_; ++i) {
@@ -140,7 +125,7 @@ class MaxFlow {
   };
 
   Cap edge_flow(int i) const {
-    if (!built_) return 0;
+    if (!flow_called_) return 0;
     const Edge& e = edges_[i];
     if (csr_is_unit_) {
       return (Cap)(e.cap - (Cap)(ulist_[edge_pos_[i]].rev_cap & 1U));
@@ -177,7 +162,25 @@ class MaxFlow {
         elist_[vi] = {e.from, ui, 0};
       }
     }
-    built_ = true;
+  }
+
+  void reset_caps() {
+    int m = (int)edges_.size();
+    if (csr_is_unit_) {
+      for (int i = 0; i < m; ++i) {
+        int ui = edge_pos_[i];
+        unsigned int vi = ulist_[ui].rev_cap >> 1;
+        ulist_[ui].rev_cap = (vi << 1) | (unsigned int)edges_[i].cap;
+        ulist_[vi].rev_cap &= ~1U;
+      }
+    } else {
+      for (int i = 0; i < m; ++i) {
+        int ui = edge_pos_[i];
+        int vi = elist_[ui].rev;
+        elist_[ui].cap = edges_[i].cap;
+        elist_[vi].cap = 0;
+      }
+    }
   }
 
   template <typename EdgeT, typename HasCap>
@@ -202,7 +205,7 @@ class MaxFlow {
     }
   }
 
-  Cap flow_unit(int s, int t, Cap flow_limit) {
+  Cap flow_unit(int s, int t) {
     std::vector<int> level(n_);
     std::vector<int> iter(n_);
     std::vector<int> que(n_);
@@ -227,15 +230,14 @@ class MaxFlow {
       return false;
     };
 
-    Cap flow = 0;
-    while (flow < flow_limit) {
+    int flow = 0;
+    while (true) {
       dinic_bfs(s, t, ulist_, level, que, has_cap);
       if (level[t] == -1) break;
       std::copy(start_.begin(), start_.begin() + n_, iter.begin());
       int target_level = level[t] - 1;
-      Cap pushed = 0;
-      for (int i = start_[t], end = start_[t + 1];
-           i < end && flow + pushed < flow_limit; ++i) {
+      int pushed = 0;
+      for (int i = start_[t], end = start_[t + 1]; i < end; ++i) {
         UnitEdge& e = ulist_[i];
         if (level[e.to] == target_level) {
           unsigned int rev = e.rev_cap >> 1;
@@ -247,12 +249,15 @@ class MaxFlow {
         }
       }
       if (pushed == 0) break;
-      flow = (Cap)(flow + pushed);
+      flow += pushed;
     }
-    return flow;
+    if constexpr (sizeof(Cap) < sizeof(int)) {
+      assert(flow <= (int)std::numeric_limits<Cap>::max());
+    }
+    return (Cap)flow;
   }
 
-  Cap flow_general(int s, int t, Cap flow_limit) {
+  Cap flow_general(int s, int t) {
     std::vector<int> level(n_);
     std::vector<int> iter(n_);
     std::vector<int> que(n_);
@@ -300,20 +305,28 @@ class MaxFlow {
       return res;
     };
 
+    constexpr Cap cap_max = std::numeric_limits<Cap>::max();
     Cap flow = 0;
-    while (flow < flow_limit) {
+    while (flow < cap_max) {
       dinic_bfs(s, t, elist_, level, que, has_cap);
       if (level[t] == -1) break;
       ++phases;
       std::copy(start_.begin(), start_.begin() + n_, iter.begin());
-      Cap f = dfs(dfs, t, (Cap)(flow_limit - flow));
+      Cap f = dfs(dfs, t, (Cap)(cap_max - flow));
       flow = (Cap)(flow + f);
       if (hit_limit) {
-        flow = (Cap)(flow + hlpp_rem(s, t, (Cap)(flow_limit - flow)));
+        flow = (Cap)(flow + hlpp_rem(s, t, (Cap)(cap_max - flow)));
         break;
       }
       if (f == 0) break;
     }
+#ifndef NDEBUG
+    // Overflow detection
+    if (flow == cap_max) {
+      dinic_bfs(s, t, elist_, level, que, has_cap);
+      assert(level[t] == -1);
+    }
+#endif
     return flow;
   }
 
@@ -464,8 +477,10 @@ class MaxFlow {
   int n_ = 0;
   bool all_unit_ = true;
   bool flow_called_ = false;
-  bool built_ = false;
   bool csr_is_unit_ = false;
+  int last_s_ = -1;
+  int last_t_ = -1;
+  Cap last_flow_ = 0;
   unsigned long long cap_sum_ = 0;
   std::vector<Edge> edges_;
   std::vector<int> start_;
