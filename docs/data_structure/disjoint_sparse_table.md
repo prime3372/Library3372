@@ -20,7 +20,7 @@ class DisjointSparseTable;
 
 ### 補足
 
-- 簡略化のため、`S` のコピーとムーブ、`op`、`e` の計算量を $O(1)$ と仮定して各関数の計算量を記述します。これらの計算量が $O(T)$ であるときは `size` を除く各関数の計算量が $T$ 倍になります。
+- `S` のコピーとムーブ、`op`、`e` の計算量を $O(1)$ と仮定して各関数の計算量を記述します。これらの計算量が $O(T)$ であるときは `size` を除く各関数の計算量が $T$ 倍になります。
 
 ## コンストラクタ
 
@@ -29,8 +29,8 @@ DisjointSparseTable::DisjointSparseTable();                         // (1)
 DisjointSparseTable::DisjointSparseTable(const std::vector<S>& a);  // (2)
 ```
 
-- (1): 長さ $0$ の数列で初期化します。
-- (2): 配列 `a` を初期値として長さ $n$ のデータ構造を構築します。
+- (1): 長さ $0$ の数列を構築します。
+- (2): 配列 `a` を初期値として長さ $n$ の数列を構築します。
 
 ### 計算量
 
@@ -59,7 +59,7 @@ $a_p$ を返します。
 S DisjointSparseTable::prod(int l, int r) const;
 ```
 
-$a_l a_{l+1} \cdots a_{r-1}$ を返します。 $l = r$ のときは `e()` を返します。
+$a_l a_{l+1} \cdots a_{r-1}$ を返します。 $l = r$ のときは $e$ を返します。
 
 ### 制約
 
@@ -75,7 +75,7 @@ $a_l a_{l+1} \cdots a_{r-1}$ を返します。 $l = r$ のときは `e()` を�
 S DisjointSparseTable::all_prod() const;
 ```
 
-$a_0a_1 \cdots a_{n-1}$ を返します。 $n = 0$ のときは `e()` を返します。
+$a_0 a_1 \cdots a_{n-1}$ を返します。 $n = 0$ のときは $e$ を返します。
 
 ### 計算量
 

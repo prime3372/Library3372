@@ -15,13 +15,13 @@ class FenwickTree;
 
 - `T` は以下のいずれかの型である
   - `bool` を除く cv 修飾のない算術型
-  - cv 修飾のない `StaticModInt` または `DynamicModInt`
-  - この制約を再帰的に満たす型を要素とする `std::pair`、`std::tuple`、`std::array`
+  - cv 修飾のない `StaticModInt` / `DynamicModInt`
+  - この制約を再帰的に満たす型を要素とする `std::pair` / `std::tuple` / `std::array`
 
 ### 補足
 
-- `std::pair`、`std::tuple`、`std::array` は入れ子にできます。例えば `std::pair<int, std::pair<int, int>>` も指定できます。
-- `std::pair`、`std::tuple`、`std::array` を指定した場合、加算は各要素ごとに行われます。
+- `std::pair` / `std::tuple` / `std::array` を指定した場合、加算は各要素ごとに行われます。
+- `std::pair` / `std::tuple` / `std::array` は入れ子にできます。例えば `std::pair<int, std::pair<int, int>>` も指定できます。
 
 ## コンストラクタ
 
@@ -33,8 +33,8 @@ FenwickTree::FenwickTree(int n);  // (2)
 FenwickTree::FenwickTree(const std::vector<T>& a);  // (3)
 ```
 
-- (1): 長さ $0$ の数列で初期化します。
-- (2): 長さ $n$ の数列をすべて `T{}` で初期化します。
+- (1): 長さ $0$ の数列を構築します。
+- (2): 長さ $n$ の数列を構築します。初期値はすべて `T{}` です。
 - (3): 配列 `a` を初期値として長さ $n$ の数列を構築します。
 
 ### 制約
@@ -102,7 +102,7 @@ $a_p$ を返します。
 T FenwickTree::sum(int l, int r) const;
 ```
 
-$\sum_{i = l}^{r - 1} a_i$ を返します。 $l = r$ のときは `T{}` を返します。
+$a_l + a_{l+1} + \cdots + a_{r-1}$ を返します。 $l = r$ のときは `T{}` を返します。
 
 `T` が整数型の場合、総和が `T` の範囲を超えても $2^w$ を法として合同な値が返ります。ここで $w$ は `T` のビット幅です。
 
@@ -123,16 +123,16 @@ int FenwickTree::max_right(int l, const T& x) const;
 以下の条件をすべて満たす整数 $r$ を返します。
 
 - $l \leq r \leq n$
-- $l < i \leq r$ に対して $\mathrm{sum}(l, i) \leq x$
-- $r < i \leq n$ に対して $\mathrm{sum}(l, i) > x$
+- 任意の $l < i \leq r$ について $a_l + a_{l+1} + \cdots + a_{i-1} \leq x$
+- 任意の $r < i \leq n$ について $a_l + a_{l+1} + \cdots + a_{i-1} > x$
 
 ### 制約
 
 - `T` は整数型
 - $0 \leq l \leq n$
 - $x \geq 0$
-- すべての $l \leq i < n$ に対して $a_i \geq 0$
-- $\sum_{i = l}^{n - 1} a_i$ がオーバーフローしない
+- 任意の $l \leq i < n$ について $a_i \geq 0$
+- $a_l + a_{l+1} + \cdots + a_{n-1}$ がオーバーフローしない
 
 ### 計算量
 
@@ -147,16 +147,16 @@ int FenwickTree::min_left(int r, const T& x) const;
 以下の条件をすべて満たす整数 $l$ を返します。
 
 - $0 \leq l \leq r$
-- $l \leq i < r$ に対して $\mathrm{sum}(i, r) \leq x$
-- $0 \leq i < l$ に対して $\mathrm{sum}(i, r) > x$
+- 任意の $l \leq i < r$ について $a_i + a_{i+1} + \cdots + a_{r-1} \leq x$
+- 任意の $0 \leq i < l$ について $a_i + a_{i+1} + \cdots + a_{r-1} > x$
 
 ### 制約
 
 - `T` は整数型
 - $0 \leq r \leq n$
 - $x \geq 0$
-- すべての $0 \leq i < r$ に対して $a_i \geq 0$
-- $\sum_{i = 0}^{r - 1} a_i$ がオーバーフローしない
+- 任意の $0 \leq i < r$ について $a_i \geq 0$
+- $a_0 + a_1 + \cdots + a_{r-1}$ がオーバーフローしない
 
 ### 計算量
 

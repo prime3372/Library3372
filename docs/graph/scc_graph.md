@@ -13,7 +13,7 @@ struct BuildResult {
 };
 ```
 
-`build()` の実行結果を表す構造体です。
+`build` の実行結果を表す構造体です。
 
 - `ids`: 各頂点が属する強連結成分の番号の配列
 - `groups`: 強連結成分ごとの頂点番号の配列をまとめた配列
@@ -42,7 +42,7 @@ SccGraph::SccGraph(int n);  // (2)
 void SccGraph::add_edge(int from, int to);
 ```
 
-頂点 `from` から頂点 `to` への有向辺を追加します。
+頂点 $\mathrm{from}$ から頂点 $\mathrm{to}$ への有向辺を追加します。
 
 ### 制約
 
@@ -64,7 +64,7 @@ BuildResult SccGraph::build() const;
 強連結成分の個数を $k$ とすると、`ids` と `groups` について以下が成り立ちます。
 
 - 各頂点 $v$ について $0 \leq \mathrm{ids}[v] < k$
-- 頂点 $u$ から頂点 $v$ への有向辺が存在する $\implies \mathrm{ids}[u] \leq \mathrm{ids}[v]$
+- 頂点 $u$ から頂点 $v$ に到達可能 $\implies \mathrm{ids}[u] \leq \mathrm{ids}[v]$
 - `groups` の $i$ 番目の要素には `ids` で番号 $i$ が割り当てられた頂点が昇順に格納される
 
 ### 計算量
@@ -82,6 +82,10 @@ std::vector<int> SccGraph::build_ids() const;
 ### 計算量
 
 - $O(n + m)$
+
+### 補足
+
+- `groups` を構築しないため、`build` から `ids` を取得する場合と比べて定数倍が約 1.2 ～ 2.2 倍高速になります。
 
 ## build_groups
 

@@ -13,9 +13,8 @@ $\sum_{i = 0}^{n - 1} \lfloor (a i + b) / m \rfloor$ を返します。計算結
 
 ### 制約
 
-- $0 \leq n \leq 2^{63} - 1$
-- $1 \leq m \leq 2^{63} - 1$
-- $-2^{63} \leq a, b \leq 2^{63} - 1$
+- $n \geq 0$
+- $m \geq 1$
 
 ### 計算量
 

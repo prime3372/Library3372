@@ -14,7 +14,7 @@ template <typename T, typename Eq>
 std::vector<int> z_algorithm(const std::vector<T>& s, Eq eq);  // (3)
 ```
 
-長さ $n$ の列 `s` に対する Z Array を長さ $n$ の `std::vector<int>` として返します。戻り値 `z` の各要素 `z[i]` は `s[0..n)` と `s[i..n)` の最長共通接頭辞の長さです。(3) では等価判定関数として `eq` を指定します。
+長さ $n$ の列 $s$ に対する Z Array を長さ $n$ の `std::vector<int>` として返します。戻り値の各要素 `z[i]` は `s[0..n)` と `s[i..n)` の最長共通接頭辞の長さです。(3) では等価判定関数として `eq` を指定します。
 
 ### 制約
 

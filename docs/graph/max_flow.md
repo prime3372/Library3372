@@ -59,7 +59,7 @@ MaxFlow::MaxFlow(int n);  // (2)
 int MaxFlow::add_edge(int from, int to, Cap cap);
 ```
 
-頂点 `from` から頂点 `to` へ容量 `cap`、初期流量 $0$ の有向辺を追加し、その辺の番号を返します。辺の番号は追加順に $0$ から割り当てられます。
+頂点 $\mathrm{from}$ から頂点 $\mathrm{to}$ へ容量が $\mathrm{cap}$ で初期流量が $0$ の有向辺を追加し、その辺の番号を返します。辺の番号は追加順に $0$ から割り当てられます。
 
 ### 制約
 

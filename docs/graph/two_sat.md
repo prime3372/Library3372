@@ -52,7 +52,7 @@ bool TwoSat::satisfiable();
 ## answer
 
 ```cpp
-const std::vector<bool>& TwoSat::answer() const;
+std::vector<bool> TwoSat::answer() const;
 ```
 
 直前の `satisfiable()` の呼び出しで構築された割り当てを長さ $n$ の配列として返します。
@@ -61,15 +61,11 @@ const std::vector<bool>& TwoSat::answer() const;
 
 - `satisfiable()` を 1 回以上呼んでいる
 - 直前に `satisfiable()` を呼んでから `add_clause()` を 1 回も呼んでいない
-- 直前の `satisfiable()` の返り値が `true` である
+- 直前の `satisfiable()` の戻り値が `true` である
 
 ### 計算量
 
-- $O(1)$
-
-### 補足
-
-- `add_clause()` や `satisfiable()` を呼び出すと、以前に取得した `answer()` の参照は無効になります。
+- $O(n)$
 
 ## 使用例
 

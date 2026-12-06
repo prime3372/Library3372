@@ -53,7 +53,7 @@ CycleDetection::CycleDetection(int n);  // (2)
 int CycleDetection::add_edge(int u, int v);
 ```
 
-頂点 `u` から頂点 `v` への辺を追加し、その辺の番号を返します。`is_directed` が `true` の場合は有向辺、`false` の場合は無向辺を追加します。辺の番号は追加順に $0$ から割り当てられます。
+頂点 $u$ から頂点 $v$ への辺を追加し、その辺の番号を返します。`is_directed` が `true` の場合は有向辺、`false` の場合は無向辺を追加します。辺の番号は追加順に $0$ から割り当てられます。
 
 ### 制約
 
@@ -64,21 +64,22 @@ int CycleDetection::add_edge(int u, int v);
 
 - 償却 $O(1)$
 
-## find
+## detect
 
 ```cpp
-std::optional<Cycle> CycleDetection::find() const;
+std::optional<Cycle> CycleDetection::detect() const;
 ```
 
-グラフ内の任意の単純閉路を一つ検出して返します。閉路が存在しない場合は `std::nullopt` を返します。
+グラフ内の任意の単純閉路を 1 つ検出して返します。閉路が存在しない場合は `std::nullopt` を返します。
 
-閉路が見つかった場合、閉路の長さ $k \geq 1$ について以下が成り立ちます。
+閉路が見つかった場合、閉路の長さ $l$ について以下が成り立ちます。
 
-- `vertices` と `edges` の要素数はともに $k$ である
+- `len` は $l$ に等しい
+- `vertices` と `edges` の要素数はともに $l$ である
 - `vertices` に含まれる頂点番号は互いに異なる
 - `edges` に含まれる辺番号は互いに異なる
-- すべての $0 \leq i < k$ について、`edges[i]` は頂点 `vertices[i]` と頂点 `vertices[(i + 1) % k]` を結ぶ辺である
-  - `is_directed` が `true` の場合は `vertices[i]` から `vertices[(i + 1) % k]` へ向かう有向辺である
+- $0 \leq i < l$ について `edges[i]` は頂点 `vertices[i]` と頂点 `vertices[(i + 1) % l]` を結ぶ辺である
+  - `is_directed` が `true` の場合は `vertices[i]` から `vertices[(i + 1) % l]` へ向かう有向辺である
 
 ### 計算量
 
@@ -98,28 +99,23 @@ std::optional<Cycle> CycleDetection::find() const;
 #include "library3372/graph/cycle_detection.hpp"
 
 int main() {
-  library3372::CycleDetection<true> gd(4);
-  gd.add_edge(0, 1);
-  gd.add_edge(1, 2);
-  gd.add_edge(2, 3);
-  gd.add_edge(3, 1);
+  library3372::CycleDetection<true> g(4);
+  g.add_edge(0, 1);
+  g.add_edge(1, 2);
+  g.add_edge(2, 3);
+  g.add_edge(3, 1);
 
-  if (auto cycle = gd.find()) {
+  if (auto cycle = g.detect()) {
     std::cout << cycle->len << "\n";  // 3
     for (int i = 0; i < cycle->len; ++i) {
-      std::cout << cycle->vertices[i] << (i + 1 == cycle->len ? "\n" : " ");
+      std::cout << cycle->vertices[i] << " ";  // 1 2 3
     }
-    // 1 2 3
+    std::cout << "\n";
     for (int i = 0; i < cycle->len; ++i) {
-      std::cout << cycle->edges[i] << (i + 1 == cycle->len ? "\n" : " ");
+      std::cout << cycle->edges[i] << " ";  // 1 2 3
     }
-    // 1 2 3
+    std::cout << "\n";
   }
-
-  library3372::CycleDetection<false> gu(3);
-  gu.add_edge(0, 1);
-  gu.add_edge(1, 2);
-  std::cout << gu.find().has_value() << "\n";  // 0
   return 0;
 }
 ```

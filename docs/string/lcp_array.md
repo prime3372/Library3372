@@ -15,7 +15,7 @@ template <typename T, typename Compare>
 std::vector<int> lcp_array(const std::vector<T>& s, Compare compare);  // (4)
 ```
 
-長さ $n$ の列 `s` に対する LCP Array を `std::vector<int>` として返します。 $n \leq 1$ のときは空の配列を返し、 $n \geq 2$ のときは長さ $n - 1$ の配列を返します。 `s` の Suffix Array を `sa` とするとき、戻り値 `lcp` の各要素 `lcp[i]` は `s[sa[i]..]` と `s[sa[i + 1]..]` の最長共通接頭辞の長さです。(4) では比較関数として `compare` を指定します。
+長さ $n$ の列 `s` に対する LCP Array を長さ $\max(n - 1, 0)$ の `std::vector<int>` として返します。`s` の Suffix Array を `sa` とするとき、戻り値の各要素 `lcp[i]` は `s[sa[i]..n)` と `s[sa[i + 1]..n)` の最長共通接頭辞の長さです。(4) では比較関数として `compare` を指定します。
 
 ### 制約
 
@@ -47,7 +47,9 @@ std::vector<int> lcp_array_from_sa(const std::vector<T>& s,
                                    Compare compare);  // (3)
 ```
 
-長さ $n$ の列 `s` とその Suffix Array `sa` から LCP Array を `std::vector<int>` として構築します。 $n \leq 1$ のときは空の配列を返し、 $n \geq 2$ のときは長さ $n - 1$ の配列を返します。(3) では比較関数として `compare` を指定します。
+長さ $n$ の列 `s` とその Suffix Array `sa` から LCP Array を構築します。(3) では比較関数として `compare` を指定します。
+
+`sa` は $n$ を含んではいけないことに注意してください。
 
 ### 制約
 
@@ -62,7 +64,7 @@ std::vector<int> lcp_array_from_sa(const std::vector<T>& s,
 
 ### 補足
 
-- Suffix Array の構築を含まないため、定数倍が `lcp_array` より約 2 ～ 3 倍高速になります。
+- Suffix Array の構築を含まないため、定数倍が `lcp_array` より約 2 ～ 3.5 倍高速になります。
 
 ## 使用例
 

@@ -97,7 +97,7 @@ void Dijkstra::build(const std::vector<int>& sources);  // (2)
 
 ### 補足
 
-- `build` を呼んでから `add_edge` を呼んだ場合、再度 `build` を呼ばないと最短経路クエリを利用できません。
+- `build` を呼んでから `add_edge` を呼んだ場合、再度 `build` を呼ぶまで最短経路クエリは利用できません。
 
 ## dist
 
