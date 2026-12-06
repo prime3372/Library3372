@@ -36,33 +36,8 @@ constexpr bool verify_quotients_constexpr(long long n) {
   return true;
 }
 
-constexpr bool test_constexpr() {
-  using Vec = std::vector<std::array<long long, 3>>;
-  if (!enumerate_quotients(0).empty()) return false;
-  if (enumerate_quotients(1) != Vec{{1, 1, 2}}) return false;
-  if (enumerate_quotients(2) != Vec{{1, 2, 3}, {2, 1, 2}}) return false;
-  if (enumerate_quotients(3) != Vec{{1, 2, 4}, {3, 1, 2}}) return false;
-  if (enumerate_quotients(4) != Vec{{1, 3, 5}, {2, 2, 3}, {4, 1, 2}}) {
-    return false;
-  }
-  if (enumerate_quotients(5) != Vec{{1, 3, 6}, {2, 2, 3}, {5, 1, 2}}) {
-    return false;
-  }
-  if (enumerate_quotients(6) !=
-      Vec{{1, 4, 7}, {2, 3, 4}, {3, 2, 3}, {6, 1, 2}}) {
-    return false;
-  }
-  if (enumerate_quotients(12) !=
-      Vec{{1, 7, 13}, {2, 5, 7}, {3, 4, 5}, {4, 3, 4}, {6, 2, 3}, {12, 1, 2}}) {
-    return false;
-  }
-  for (long long n : {9999LL, 10000LL, 10001LL}) {
-    if (!verify_quotients_constexpr(n)) return false;
-  }
-  return true;
-}
-
-std::vector<std::array<long long, 3>> naive_enumerate_quotients(long long n) {
+constexpr std::vector<std::array<long long, 3>> naive_enumerate_quotients(
+    long long n) {
   std::vector<std::array<long long, 3>> res;
   for (long long r = n + 1; r > 1;) {
     long long x = r - 1;
@@ -73,6 +48,16 @@ std::vector<std::array<long long, 3>> naive_enumerate_quotients(long long n) {
     r = l;
   }
   return res;
+}
+
+constexpr bool test_constexpr() {
+  for (long long n = 0; n <= 12; ++n) {
+    if (enumerate_quotients(n) != naive_enumerate_quotients(n)) return false;
+  }
+  for (long long n : {9999LL, 10000LL, 10001LL}) {
+    if (!verify_quotients_constexpr(n)) return false;
+  }
+  return true;
 }
 
 void verify_quotients(long long n) {

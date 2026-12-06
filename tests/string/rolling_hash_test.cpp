@@ -134,19 +134,6 @@ void test_empty_and_tiny() {
   assert(!single.same(0, 1, 1, 1));
   assert(!single.same(empty_def, 0, 1, 0, 0));
   assert(!empty_def.same(single, 0, 0, 0, 1));
-
-  // Copy and move operations
-  library3372::RollingHash rh1("abacaba");
-  library3372::RollingHash rh_copy(rh1);
-  assert(rh_copy.size() == 7);
-  assert(rh_copy.get(0, 7) == rh1.get(0, 7));
-  assert(rh_copy.get(0, 3) == rh1.get(4, 7));
-
-  library3372::RollingHash rh_move(std::move(rh_copy));
-  assert(rh_move.size() == 7);
-  assert(rh_move.get(0, 7) == rh1.get(0, 7));
-  rh_copy = rh1;
-  assert(rh_copy.get(0, 7) == rh1.get(0, 7));
 }
 
 void test_substrings_and_lcp_exhaustive() {

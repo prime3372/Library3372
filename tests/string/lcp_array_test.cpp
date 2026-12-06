@@ -146,29 +146,16 @@ void test_empty_and_tiny() {
   assert(library3372::lcp_array(std::vector<bool>{true}).empty());
   assert(library3372::lcp_array_from_sa(std::vector<bool>{true}, {0}).empty());
 
-  assert((library3372::lcp_array("ab") == std::vector<int>{0}));
-  assert((library3372::lcp_array("ba") == std::vector<int>{0}));
-  assert((library3372::lcp_array("aa") == std::vector<int>{1}));
-  assert((library3372::lcp_array_from_sa("aa", {1, 0}) == std::vector<int>{1}));
-  assert((library3372::lcp_array("aba") == std::vector<int>{1, 0}));
-  assert((library3372::lcp_array_from_sa("aba", {2, 0, 1}) ==
-          std::vector<int>{1, 0}));
-
-  // Example from docs/string/lcp_array.md
-  {
-    std::string s = "mississippi";
-    std::vector<int> sa = library3372::suffix_array(s);
-    std::vector<int> expected{1, 1, 4, 0, 0, 1, 0, 2, 1, 3};
-    assert(library3372::lcp_array(s) == expected);
-    assert(library3372::lcp_array_from_sa(s, sa) == expected);
-  }
-  {
-    std::string_view sv = "abracadabra";
+  for (std::string_view sv :
+       {"ab", "ba", "aa", "aba", "mississippi", "abracadabra"}) {
     auto sa = library3372::suffix_array(sv);
     auto expected = naive_lcp(sv, sa);
     assert(library3372::lcp_array(sv) == expected);
     assert(library3372::lcp_array_from_sa(sv, sa) == expected);
   }
+  assert(library3372::lcp_array(std::string("mississippi")) ==
+         naive_lcp(std::string("mississippi"),
+                   library3372::suffix_array(std::string("mississippi"))));
 }
 
 void test_exhaustive_small() {

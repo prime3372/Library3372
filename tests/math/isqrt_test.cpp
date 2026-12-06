@@ -32,55 +32,52 @@ static_assert(!CanIsqrt<long double>);
 static_assert(!CanIsqrt<__float128>);
 static_assert(!CanIsqrt<int*>);
 
-template <typename T> constexpr void check_isqrt(T n) {
+template <typename T> constexpr bool verify_isqrt(T n) {
   T s = isqrt(n);
   unsigned __int128 un = (unsigned __int128)n;
   unsigned __int128 us = (unsigned __int128)s;
-  assert(us * us <= un);
+  if (us * us > un) return false;
   if (us < std::numeric_limits<unsigned long long>::max()) {
-    assert((us + 1) * (us + 1) > un);
+    if ((us + 1) * (us + 1) <= un) return false;
   }
+  return true;
+}
+
+template <typename T> constexpr void check_isqrt(T n) {
+  assert(verify_isqrt(n));
 }
 
 constexpr bool test_constexpr() {
-  if (isqrt(false) != false || isqrt(true) != true) return false;
-  if (isqrt((char)0) != 0 || isqrt((char)15) != 3 || isqrt((char)127) != 11) {
+  if (!verify_isqrt(false) || !verify_isqrt(true)) return false;
+  if (!verify_isqrt((char)0) || !verify_isqrt((char)15) ||
+      !verify_isqrt((char)127)) {
     return false;
   }
-  if (isqrt((signed char)0) != 0 || isqrt((signed char)100) != 10) return false;
-  if (isqrt((unsigned char)255) != 15) return false;
-  if (isqrt((short)32767) != 181) return false;
-  if (isqrt((unsigned short)65535) != 255) return false;
-  if (isqrt(u8'\x7f') != u8'\x0b') return false;
-  if (isqrt(u'\uFFFF') != u'\u00FF') return false;
-  if (isqrt(U'\x10000') != U'\x100') return false;
-  if (isqrt(L'\x100') != L'\x10') return false;
-  if (isqrt(0) != 0 || isqrt(1) != 1 || isqrt(8) != 2 || isqrt(9) != 3) {
+  if (!verify_isqrt((signed char)0) || !verify_isqrt((signed char)100)) {
     return false;
   }
-  if (isqrt(INT_MAX) != 46340) return false;
-  if (isqrt(UINT_MAX) != 65535U) return false;
-  if (isqrt(LLONG_MAX) != 3037000499LL) return false;
-  if (isqrt(ULLONG_MAX) != 4294967295ULL) return false;
+  if (!verify_isqrt((unsigned char)255)) return false;
+  if (!verify_isqrt((short)32767)) return false;
+  if (!verify_isqrt((unsigned short)65535)) return false;
+  if (!verify_isqrt(u8'\x7f')) return false;
+  if (!verify_isqrt(u'\uFFFF')) return false;
+  if (!verify_isqrt(U'\x10000')) return false;
+  if (!verify_isqrt(L'\x100')) return false;
+  if (!verify_isqrt(0) || !verify_isqrt(1) || !verify_isqrt(8) ||
+      !verify_isqrt(9)) {
+    return false;
+  }
+  if (!verify_isqrt(INT_MAX)) return false;
+  if (!verify_isqrt(UINT_MAX)) return false;
+  if (!verify_isqrt(LLONG_MAX)) return false;
+  if (!verify_isqrt(ULLONG_MAX)) return false;
 
   constexpr unsigned __int128 u128_max = ~(unsigned __int128)0;
   constexpr __int128 i128_max = (__int128)(u128_max >> 1);
-  constexpr __int128 s_i128 = isqrt(i128_max);
-  if ((unsigned __int128)s_i128 * (unsigned __int128)s_i128 >
-      (unsigned __int128)i128_max) {
-    return false;
-  }
-  if (((unsigned __int128)s_i128 + 1) * ((unsigned __int128)s_i128 + 1) <=
-      (unsigned __int128)i128_max) {
-    return false;
-  }
-  if (isqrt(u128_max) != (unsigned __int128)ULLONG_MAX) return false;
-  if (isqrt((unsigned __int128)1 << 64) != ((unsigned __int128)1 << 32)) {
-    return false;
-  }
-  if (isqrt(((unsigned __int128)1 << 64) - 1) != ULLONG_MAX >> 32) {
-    return false;
-  }
+  if (!verify_isqrt(i128_max)) return false;
+  if (!verify_isqrt(u128_max)) return false;
+  if (!verify_isqrt((unsigned __int128)1 << 64)) return false;
+  if (!verify_isqrt(((unsigned __int128)1 << 64) - 1)) return false;
   return true;
 }
 

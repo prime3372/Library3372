@@ -54,19 +54,11 @@ constexpr bool verify_constexpr(long long p) {
 }
 
 constexpr bool test_constexpr() {
-  if (primitive_root(2) != 1) return false;
-  if (primitive_root(3) != 2) return false;
-  if (primitive_root(5) != 2) return false;
-  if (primitive_root(7) != 3) return false;
-  if (primitive_root(11) != 2) return false;
-  if (primitive_root(41) != 6) return false;
-  if (primitive_root(71) != 7) return false;
-  if (primitive_root(191) != 19) return false;
-  if (primitive_root(409) != 21) return false;
-  if (primitive_root(998244353) != 3) return false;
-  if (primitive_root(1000000007) != 5) return false;
-  if (!verify_constexpr(2147483647LL)) return false;
-  if (!verify_constexpr(2305843009213693951LL)) return false;
+  for (long long p :
+       {2LL, 3LL, 5LL, 7LL, 11LL, 41LL, 71LL, 191LL, 409LL, 998244353LL,
+        1000000007LL, 2147483647LL, 2305843009213693951LL}) {
+    if (!verify_constexpr(p)) return false;
+  }
   return true;
 }
 
@@ -116,14 +108,11 @@ void test_small_exhaustive() {
 
 void test_special_cases() {
   // Known small and NTT-friendly primes
-  assert(primitive_root(109) == 6);
-  assert(primitive_root(167772161) == 3);
-  assert(primitive_root(469762049) == 3);
-  assert(primitive_root(754974721) == 11);
-  assert(primitive_root(1224736769) == 3);
-  assert(primitive_root(2113929217) == 5);
-  assert(primitive_root(2130706433) == 3);
-  assert(primitive_root(2147483647) == 7);
+  for (long long p : {109LL, 167772161LL, 469762049LL, 754974721LL,
+                      1224736769LL, 2113929217LL, 2130706433LL, 2147483647LL}) {
+    assert(is_prime(p));
+    verify_primitive_root(p);
+  }
 
   // Primes with relatively large smallest primitive roots
   const long long large_root_primes[] = {

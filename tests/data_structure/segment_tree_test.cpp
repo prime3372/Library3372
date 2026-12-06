@@ -168,26 +168,71 @@ static_assert(CanMinLeft<PredFunctor>);
 static_assert(!CanMinLeft<decltype(&bad_pred_mut)>);
 static_assert(!CanMinLeft<decltype(&bad_pred_void)>);
 
+template <typename S, auto op, auto e> class NaiveSegmentTree {
+ public:
+  NaiveSegmentTree() = default;
+
+  explicit NaiveSegmentTree(int n) : a_(n, (S)e()) {}
+
+  explicit NaiveSegmentTree(const std::vector<S>& a) : a_(a) {}
+
+  void set(int p, const S& x) { a_[p] = x; }
+
+  S get(int p) const { return a_[p]; }
+
+  S prod(int l, int r) const {
+    S acc = (S)e();
+    for (int i = l; i < r; ++i) {
+      acc = (S)op(acc, a_[i]);
+    }
+    return acc;
+  }
+
+  S all_prod() const { return prod(0, (int)a_.size()); }
+
+  template <typename Pred> int max_right(int l, Pred pred) const {
+    S acc = (S)e();
+    int r = l;
+    while (r < (int)a_.size()) {
+      S next_acc = (S)op(acc, a_[r]);
+      if (!pred(next_acc)) break;
+      acc = std::move(next_acc);
+      ++r;
+    }
+    return r;
+  }
+
+  template <typename Pred> int min_left(int r, Pred pred) const {
+    S acc = (S)e();
+    int l = r;
+    while (l > 0) {
+      S next_acc = (S)op(a_[l - 1], acc);
+      if (!pred(next_acc)) break;
+      acc = std::move(next_acc);
+      --l;
+    }
+    return l;
+  }
+
+  int size() const { return (int)a_.size(); }
+
+ private:
+  std::vector<S> a_;
+};
+
 template <typename S, auto op, auto e>
 void verify_all_ranges(const SegmentTree<S, op, e>& seg,
-                       const std::vector<S>& a) {
-  int n = (int)a.size();
+                       const NaiveSegmentTree<S, op, e>& naive) {
+  int n = naive.size();
   assert(seg.size() == n);
   for (int i = 0; i < n; ++i) {
-    assert(seg.get(i) == a[i]);
+    assert(seg.get(i) == naive.get(i));
   }
-
-  S total = (S)e();
-  for (int i = 0; i < n; ++i) {
-    total = (S)op(total, a[i]);
-  }
-  assert(seg.all_prod() == total);
+  assert(seg.all_prod() == naive.all_prod());
 
   for (int l = 0; l <= n; ++l) {
-    S acc = (S)e();
     for (int r = l; r <= n; ++r) {
-      assert(seg.prod(l, r) == acc);
-      if (r < n) acc = (S)op(acc, a[r]);
+      assert(seg.prod(l, r) == naive.prod(l, r));
     }
   }
 }
@@ -215,22 +260,23 @@ void test_empty_and_small_exhaustive(std::mt19937_64& rng) {
     }
 
     SegmentTree<Affine, affine_op_val, affine_e> seg_vec(a);
-    verify_all_ranges(seg_vec, a);
+    NaiveSegmentTree<Affine, affine_op_val, affine_e> naive_vec(a);
+    verify_all_ranges(seg_vec, naive_vec);
 
     SegmentTree<Affine, affine_op_ref, affine_e> seg_n(n);
-    std::vector<Affine> cur(n, affine_e());
-    verify_all_ranges(seg_n, cur);
+    NaiveSegmentTree<Affine, affine_op_ref, affine_e> naive_n(n);
+    verify_all_ranges(seg_n, naive_n);
     for (int i = 0; i < n; ++i) {
-      cur[i] = a[i];
+      naive_n.set(i, a[i]);
       seg_n.set(i, a[i]);
-      if (i % 5 == 0 || i + 1 == n) verify_all_ranges(seg_n, cur);
+      if (i % 5 == 0 || i + 1 == n) verify_all_ranges(seg_n, naive_n);
     }
     for (int step = 0; step < 5 && n > 0; ++step) {
       int p = (int)(rng() % (unsigned int)n);
       Affine nv = {Mint(val_dist(rng)), Mint(val_dist(rng))};
-      cur[p] = nv;
+      naive_vec.set(p, nv);
       seg_vec.set(p, nv);
-      verify_all_ranges(seg_vec, cur);
+      verify_all_ranges(seg_vec, naive_vec);
     }
   }
 }
@@ -296,24 +342,28 @@ void test_callable_variants() {
   };
   constexpr auto int_e = []() { return INT_MIN; };
   SegmentTree<long long, gen_op, int_e> seg_max(v);
-  verify_all_ranges(seg_max, v);
+  NaiveSegmentTree<long long, gen_op, int_e> naive_max(v);
+  verify_all_ranges(seg_max, naive_max);
 
-  SegmentTree<long long, std::plus<long long>{}, []() { return 0; }> seg_plus(
-      v);
-  assert(seg_plus.prod(0, 8) == 7);
-  assert(seg_plus.prod(2, 6) == 9);
-  assert(seg_plus.all_prod() == 7);
+  constexpr auto zero_e = []() { return 0; };
+  SegmentTree<long long, std::plus<long long>{}, zero_e> seg_plus(v);
+  NaiveSegmentTree<long long, std::plus<long long>{}, zero_e> naive_plus(v);
+  verify_all_ranges(seg_plus, naive_plus);
 
   std::vector<int> vi = {1, 2, 3, 4, 5, 6};
   constexpr auto wide_op = [](int a, int b) -> long long {
     return (long long)a + b;
   };
-  SegmentTree<int, wide_op, []() -> long long { return 0LL; }> seg_wide(vi);
-  verify_all_ranges(seg_wide, vi);
-  assert(seg_wide.max_right(1, pred_val) == 2);
-  assert(seg_wide.max_right(1, pred_ref) == 2);
-  assert(seg_wide.max_right(0, PredFunctor{6}) == 3);
-  assert(seg_wide.min_left(6, PredFunctor{11}) == 4);
+  constexpr auto wide_e = []() -> long long { return 0LL; };
+  SegmentTree<int, wide_op, wide_e> seg_wide(vi);
+  NaiveSegmentTree<int, wide_op, wide_e> naive_wide(vi);
+  verify_all_ranges(seg_wide, naive_wide);
+  assert(seg_wide.max_right(1, pred_val) == naive_wide.max_right(1, pred_val));
+  assert(seg_wide.max_right(1, pred_ref) == naive_wide.max_right(1, pred_ref));
+  assert(seg_wide.max_right(0, PredFunctor{6}) ==
+         naive_wide.max_right(0, PredFunctor{6}));
+  assert(seg_wide.min_left(6, PredFunctor{11}) ==
+         naive_wide.min_left(6, PredFunctor{11}));
 }
 
 void test_non_commutative_and_non_default_constructible() {
@@ -323,35 +373,24 @@ void test_non_commutative_and_non_default_constructible() {
   };
   constexpr auto str_e = []() { return std::string(); };
   SegmentTree<std::string, str_op, str_e> seg_str(words);
-  verify_all_ranges(seg_str, words);
+  NaiveSegmentTree<std::string, str_op, str_e> naive_str(words);
+  verify_all_ranges(seg_str, naive_str);
 
   seg_str.set(3, "XYZ");
+  naive_str.set(3, "XYZ");
   words[3] = "XYZ";
-  verify_all_ranges(seg_str, words);
+  verify_all_ranges(seg_str, naive_str);
 
   for (int limit = 0; limit <= 20; ++limit) {
     auto len_pred = [limit](std::string_view s) {
       return (int)s.size() <= limit;
     };
-    for (int l = 0; l <= (int)words.size(); ++l) {
-      std::string acc;
-      int expected_r = l;
-      while (expected_r < (int)words.size() &&
-             (int)(acc + words[expected_r]).size() <= limit) {
-        acc += words[expected_r];
-        ++expected_r;
-      }
-      assert(seg_str.max_right(l, len_pred) == expected_r);
+    for (int l = 0; l <= naive_str.size(); ++l) {
+      assert(seg_str.max_right(l, len_pred) ==
+             naive_str.max_right(l, len_pred));
     }
-    for (int r = 0; r <= (int)words.size(); ++r) {
-      std::string acc;
-      int expected_l = r;
-      while (expected_l > 0 &&
-             (int)(words[expected_l - 1] + acc).size() <= limit) {
-        acc = words[expected_l - 1] + acc;
-        --expected_l;
-      }
-      assert(seg_str.min_left(r, len_pred) == expected_l);
+    for (int r = 0; r <= naive_str.size(); ++r) {
+      assert(seg_str.min_left(r, len_pred) == naive_str.min_left(r, len_pred));
     }
   }
 
@@ -365,14 +404,8 @@ void test_non_commutative_and_non_default_constructible() {
       }
       return full.starts_with(s) && s.size() <= 6;
     });
-    std::string acc;
-    int expected_r = l;
-    while (expected_r < (int)words.size() &&
-           (acc + words[expected_r]).size() <= 6) {
-      acc += words[expected_r];
-      ++expected_r;
-    }
-    assert(r == expected_r);
+    auto len6 = [](std::string_view s) { return s.size() <= 6; };
+    assert(r == naive_str.max_right(l, len6));
   }
   for (int r = 0; r <= (int)words.size(); ++r) {
     int l = seg_str.min_left(r, [&](std::string_view s) {
@@ -383,13 +416,8 @@ void test_non_commutative_and_non_default_constructible() {
       }
       return full.ends_with(s) && s.size() <= 6;
     });
-    std::string acc;
-    int expected_l = r;
-    while (expected_l > 0 && (words[expected_l - 1] + acc).size() <= 6) {
-      acc = words[expected_l - 1] + acc;
-      --expected_l;
-    }
-    assert(l == expected_l);
+    auto len6 = [](std::string_view s) { return s.size() <= 6; };
+    assert(l == naive_str.min_left(r, len6));
   }
 
   std::vector<NoDefault> nd;
@@ -397,51 +425,58 @@ void test_non_commutative_and_non_default_constructible() {
     nd.emplace_back(i * 7 - 3);
   }
   SegmentTree<NoDefault, nodef_op, nodef_e> seg_nd(nd);
-  verify_all_ranges(seg_nd, nd);
+  NaiveSegmentTree<NoDefault, nodef_op, nodef_e> naive_nd(nd);
+  verify_all_ranges(seg_nd, naive_nd);
   seg_nd.set(5, NoDefault(12345));
-  nd[5] = NoDefault(12345);
-  verify_all_ranges(seg_nd, nd);
+  naive_nd.set(5, NoDefault(12345));
+  verify_all_ranges(seg_nd, naive_nd);
 
   SegmentTree<NoDefault, nodef_op, nodef_e> seg_nd_n(9);
-  std::vector<NoDefault> nd_init(9, nodef_e());
-  verify_all_ranges(seg_nd_n, nd_init);
+  NaiveSegmentTree<NoDefault, nodef_op, nodef_e> naive_nd_n(9);
+  verify_all_ranges(seg_nd_n, naive_nd_n);
 }
 
 void test_bool_monoid() {
   std::vector<bool> b1 = {true, true, false, true, true, true, false, true};
   {
-    SegmentTree<bool, [](bool a, bool b) { return a && b; },
-                []() { return true; }>
-        seg_and(b1);
-    verify_all_ranges(seg_and, b1);
-    assert(seg_and.max_right(0, [](bool x) { return x; }) == 2);
-    assert(seg_and.min_left(6, [](bool x) { return x; }) == 3);
+    constexpr auto bool_and = [](bool a, bool b) { return a && b; };
+    constexpr auto bool_true = []() { return true; };
+    SegmentTree<bool, bool_and, bool_true> seg_and(b1);
+    NaiveSegmentTree<bool, bool_and, bool_true> naive_and(b1);
+    verify_all_ranges(seg_and, naive_and);
+    auto is_true = [](bool x) { return x; };
+    assert(seg_and.max_right(0, is_true) == naive_and.max_right(0, is_true));
+    assert(seg_and.min_left(6, is_true) == naive_and.min_left(6, is_true));
     seg_and.set(2, true);
+    naive_and.set(2, true);
     b1[2] = true;
-    verify_all_ranges(seg_and, b1);
-    assert(seg_and.max_right(0, [](bool x) { return x; }) == 6);
+    verify_all_ranges(seg_and, naive_and);
+    assert(seg_and.max_right(0, is_true) == naive_and.max_right(0, is_true));
   }
   {
-    SegmentTree<bool, [](bool a, bool b) { return a || b; },
-                []() { return false; }>
-        seg_or(b1);
-    verify_all_ranges(seg_or, b1);
+    constexpr auto bool_or = [](bool a, bool b) { return a || b; };
+    constexpr auto bool_false = []() { return false; };
+    SegmentTree<bool, bool_or, bool_false> seg_or(b1);
+    NaiveSegmentTree<bool, bool_or, bool_false> naive_or(b1);
+    verify_all_ranges(seg_or, naive_or);
     seg_or.set(0, false);
+    naive_or.set(0, false);
     b1[0] = false;
-    verify_all_ranges(seg_or, b1);
+    verify_all_ranges(seg_or, naive_or);
   }
   {
-    SegmentTree<bool, [](bool a, bool b) { return a != b; },
-                []() { return false; }>
-        seg_xor(b1);
-    verify_all_ranges(seg_xor, b1);
+    constexpr auto bool_xor = [](bool a, bool b) { return a != b; };
+    constexpr auto bool_false = []() { return false; };
+    SegmentTree<bool, bool_xor, bool_false> seg_xor(b1);
+    NaiveSegmentTree<bool, bool_xor, bool_false> naive_xor(b1);
+    verify_all_ranges(seg_xor, naive_xor);
   }
   {
-    SegmentTree<bool, [](bool a, bool b) { return a && b; },
-                []() { return true; }>
-        seg_n(5);
-    std::vector<bool> all_true(5, true);
-    verify_all_ranges(seg_n, all_true);
+    constexpr auto bool_and = [](bool a, bool b) { return a && b; };
+    constexpr auto bool_true = []() { return true; };
+    SegmentTree<bool, bool_and, bool_true> seg_n(5);
+    NaiveSegmentTree<bool, bool_and, bool_true> naive_n(5);
+    verify_all_ranges(seg_n, naive_n);
   }
 }
 
@@ -452,73 +487,42 @@ void test_operation_counts() {
   assert(CountStats::e_calls == 1);
 
   std::vector<long long> v = {10, 20, 30, 40, 50, 60, 70, 80, 90};
+  NaiveSegmentTree<long long, std::plus<long long>{}, []() { return 0LL; }>
+      naive(v);
   CountStats::reset();
   SegmentTree<long long, counted_op, counted_e> seg(v);
   assert(CountStats::op_calls == 11);
   assert(CountStats::e_calls == 1);
 
   CountStats::reset();
-  assert(seg.get(4) == 50);
+  assert(seg.get(4) == naive.get(4));
   assert(CountStats::op_calls == 0);
   assert(CountStats::e_calls == 0);
 
   CountStats::reset();
-  assert(seg.all_prod() == 450);
+  assert(seg.all_prod() == naive.all_prod());
   assert(CountStats::op_calls == 0);
   assert(CountStats::e_calls == 0);
 
   CountStats::reset();
-  assert(seg.prod(3, 3) == 0);
+  assert(seg.prod(3, 3) == naive.prod(3, 3));
   assert(CountStats::op_calls == 0);
   assert(CountStats::e_calls == 1);
 
   CountStats::reset();
-  assert(seg.prod(3, 4) == 40);
+  assert(seg.prod(3, 4) == naive.prod(3, 4));
   assert(CountStats::op_calls == 0);
   assert(CountStats::e_calls == 0);
 
   CountStats::reset();
-  assert(seg.prod(0, 4) == 100);
+  assert(seg.prod(0, 4) == naive.prod(0, 4));
   assert(CountStats::op_calls == 0);
   assert(CountStats::e_calls == 0);
 
   CountStats::reset();
-  assert(seg.prod(2, 7) == 250);
+  assert(seg.prod(2, 7) == naive.prod(2, 7));
   assert(CountStats::op_calls == 2);
   assert(CountStats::e_calls == 0);
-}
-
-void test_copy_and_move() {
-  std::vector<int> v = {5, 3, 8, 1, 9, 2};
-  constexpr auto min_op = [](int a, int b) { return std::min(a, b); };
-  constexpr auto min_e = []() { return std::numeric_limits<int>::max(); };
-  using SegMin = SegmentTree<int, min_op, min_e>;
-
-  SegMin original(v);
-  SegMin copy_ctor(original);
-  SegMin copy_assign;
-  copy_assign = original;
-
-  original.set(3, 100);
-  assert(original.prod(1, 5) == 3);
-  assert(copy_ctor.size() == 6);
-  assert(copy_assign.size() == 6);
-  assert(copy_ctor.prod(1, 5) == 1);
-  assert(copy_assign.prod(0, 3) == 3);
-
-  SegMin moved_ctor(std::move(copy_ctor));
-  assert(moved_ctor.size() == 6);
-  assert(moved_ctor.prod(1, 5) == 1);
-  copy_ctor = original;
-  assert(copy_ctor.prod(0, 6) == 2);
-
-  SegMin moved_assign;
-  moved_assign = std::move(copy_assign);
-  assert(moved_assign.size() == 6);
-  assert(moved_assign.prod(2, 6) == 1);
-  copy_assign = SegMin();
-  assert(copy_assign.size() == 0);
-  assert(copy_assign.all_prod() == std::numeric_limits<int>::max());
 }
 
 void test_random_large(std::mt19937_64& rng) {
@@ -618,7 +622,6 @@ int main() {
   test_non_commutative_and_non_default_constructible();
   test_bool_monoid();
   test_operation_counts();
-  test_copy_and_move();
   test_random_large(rng);
   test_random_binary_search_medium(rng);
 

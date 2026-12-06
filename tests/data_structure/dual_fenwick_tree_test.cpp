@@ -72,23 +72,58 @@ static_assert(!CanInstantiate<std::tuple<int, CustomGroup>>);
 static_assert(!CanInstantiate<std::array<bool, 2>>);
 static_assert(!CanInstantiate<std::array<const int, 2>>);
 
-template <typename T> T wrap_add(T a, T b) {
+template <typename T> T wrap_add(const T& a, const T& b) {
   if constexpr (std::same_as<T, __int128>) {
     return (T)((unsigned __int128)a + (unsigned __int128)b);
   } else if constexpr (std::signed_integral<T>) {
     using U = std::make_unsigned_t<T>;
     return (T)(U)((U)a + (U)b);
+  } else if constexpr (requires { typename std::tuple_size<T>::type; }) {
+    T res = a;
+    [&]<std::size_t... Is>(std::index_sequence<Is...>) {
+      ((std::get<Is>(res) = wrap_add(std::get<Is>(a), std::get<Is>(b))), ...);
+    }(std::make_index_sequence<std::tuple_size_v<T>>{});
+    return res;
   } else {
-    return (T)(a + b);
+    T res = a;
+    res += b;
+    return res;
   }
 }
 
+template <typename T> class NaiveDualFenwickTree {
+ public:
+  NaiveDualFenwickTree() = default;
+
+  explicit NaiveDualFenwickTree(int n) : a_(n, T{}) {}
+
+  explicit NaiveDualFenwickTree(const std::vector<T>& a) : a_(a) {}
+
+  void add(int p, const T& x) { a_[p] = wrap_add(a_[p], x); }
+
+  void add(int l, int r, const T& x) {
+    for (int i = l; i < r; ++i) {
+      a_[i] = wrap_add(a_[i], x);
+    }
+  }
+
+  void set(int p, const T& x) { a_[p] = x; }
+
+  T get(int p) const { return a_[p]; }
+
+  int size() const { return (int)a_.size(); }
+
+ private:
+  std::vector<T> a_;
+};
+
 template <typename T>
-void verify_state(const DualFenwickTree<T>& fw, const std::vector<T>& a) {
-  int n = (int)a.size();
+void verify_state(const DualFenwickTree<T>& fw,
+                  const NaiveDualFenwickTree<T>& naive) {
+  int n = naive.size();
   assert(fw.size() == n);
   for (int i = 0; i < n; ++i) {
-    assert(fw.get(i) == a[i]);
+    assert(fw.get(i) == naive.get(i));
   }
 }
 
@@ -108,11 +143,12 @@ template <typename T> void test_integer_type(std::mt19937_64& rng) {
       a[i] = (T)rng();
     }
     DualFenwickTree<T> fw(a);
-    verify_state(fw, a);
+    NaiveDualFenwickTree<T> naive(a);
+    verify_state(fw, naive);
 
     DualFenwickTree<T> fw_n(n);
-    std::vector<T> zeros(n, T{});
-    verify_state(fw_n, zeros);
+    NaiveDualFenwickTree<T> naive_n(n);
+    verify_state(fw_n, naive_n);
 
     for (int step = 0; step < 25 && n > 0; ++step) {
       int kind = (int)(rng() % 3);
@@ -122,21 +158,19 @@ template <typename T> void test_integer_type(std::mt19937_64& rng) {
         if (l > r) std::swap(l, r);
         T x = (T)rng();
         fw.add(l, r, x);
-        for (int i = l; i < r; ++i) {
-          a[i] = wrap_add(a[i], x);
-        }
+        naive.add(l, r, x);
       } else if (kind == 1) {
         int p = (int)(rng() % (unsigned int)n);
         T x = (T)rng();
         fw.add(p, x);
-        a[p] = wrap_add(a[p], x);
+        naive.add(p, x);
       } else {
         int p = (int)(rng() % (unsigned int)n);
         T x = (T)rng();
         fw.set(p, x);
-        a[p] = x;
+        naive.set(p, x);
       }
-      if (step % 5 == 0 || step + 1 == 25) verify_state(fw, a);
+      if (step % 5 == 0 || step + 1 == 25) verify_state(fw, naive);
     }
   }
 }
@@ -144,31 +178,33 @@ template <typename T> void test_integer_type(std::mt19937_64& rng) {
 void test_exhaustive_ranges() {
   for (int n = 1; n <= 17; ++n) {
     DualFenwickTree<long long> fw(n);
-    std::vector<long long> a(n, 0);
+    NaiveDualFenwickTree<long long> naive(n);
     long long v = 1;
     for (int l = 0; l <= n; ++l) {
       for (int r = l; r <= n; ++r) {
         fw.add(l, r, v);
-        for (int i = l; i < r; ++i) {
-          a[i] += v;
-        }
+        naive.add(l, r, v);
         ++v;
       }
     }
-    verify_state(fw, a);
+    verify_state(fw, naive);
   }
 }
 
 template <typename T> void test_float_type() {
   std::vector<T> a = {(T)1.5, (T)0.25, (T)2.0, (T)0.125, (T)4.5};
   DualFenwickTree<T> fw(a);
+  NaiveDualFenwickTree<T> naive(a);
   fw.add(1, 4, (T)1.25);
-  assert(std::fabs((double)(fw.get(0) - (T)1.5)) < 1e-6);
-  assert(std::fabs((double)(fw.get(1) - (T)1.5)) < 1e-6);
-  assert(std::fabs((double)(fw.get(2) - (T)3.25)) < 1e-6);
-  assert(std::fabs((double)(fw.get(4) - (T)4.5)) < 1e-6);
+  naive.add(1, 4, (T)1.25);
+  for (int i = 0; i < naive.size(); ++i) {
+    assert(std::fabs((double)(fw.get(i) - naive.get(i))) < 1e-6);
+  }
   fw.set(2, (T)-0.5);
-  assert(std::fabs((double)(fw.get(2) - (T)-0.5)) < 1e-6);
+  naive.set(2, (T)-0.5);
+  for (int i = 0; i < naive.size(); ++i) {
+    assert(std::fabs((double)(fw.get(i) - naive.get(i))) < 1e-6);
+  }
 }
 
 void test_modint_and_tuple_like(std::mt19937_64& rng) {
@@ -180,17 +216,16 @@ void test_modint_and_tuple_like(std::mt19937_64& rng) {
       a[i] = Mint(rng());
     }
     DualFenwickTree<Mint> fw(a);
+    NaiveDualFenwickTree<Mint> naive(a);
     for (int step = 0; step < 30; ++step) {
       int l = (int)(rng() % (unsigned int)(n + 1));
       int r = (int)(rng() % (unsigned int)(n + 1));
       if (l > r) std::swap(l, r);
       Mint x(rng());
       fw.add(l, r, x);
-      for (int i = l; i < r; ++i) {
-        a[i] += x;
-      }
+      naive.add(l, r, x);
     }
-    verify_state(fw, a);
+    verify_state(fw, naive);
   }
 
   using DMint = DynamicModInt<2>;
@@ -202,13 +237,12 @@ void test_modint_and_tuple_like(std::mt19937_64& rng) {
       a[i] = DMint(rng());
     }
     DualFenwickTree<DMint> fw(a);
+    NaiveDualFenwickTree<DMint> naive(a);
     fw.add(3, 18, DMint(987654321));
-    for (int i = 3; i < 18; ++i) {
-      a[i] += DMint(987654321);
-    }
+    naive.add(3, 18, DMint(987654321));
     fw.set(10, DMint(7));
-    a[10] = DMint(7);
-    verify_state(fw, a);
+    naive.set(10, DMint(7));
+    verify_state(fw, naive);
   }
 
   {
@@ -219,15 +253,13 @@ void test_modint_and_tuple_like(std::mt19937_64& rng) {
       a[i] = P{(long long)(rng() % 1000), Mint(rng())};
     }
     DualFenwickTree<P> fw(a);
+    NaiveDualFenwickTree<P> naive(a);
     P d{123, Mint(456)};
     fw.add(2, 17, d);
-    for (int i = 2; i < 17; ++i) {
-      a[i].first += d.first;
-      a[i].second += d.second;
-    }
+    naive.add(2, 17, d);
     fw.set(5, P{-9, Mint(77)});
-    a[5] = P{-9, Mint(77)};
-    verify_state(fw, a);
+    naive.set(5, P{-9, Mint(77)});
+    verify_state(fw, naive);
   }
 
   {
@@ -240,24 +272,26 @@ void test_modint_and_tuple_like(std::mt19937_64& rng) {
         {(signed char)0, Arr{0, 0}, DMint(0)},
     };
     DualFenwickTree<Tup> fw(a);
-    fw.add(0, 3, Tup{(signed char)100, Arr{INT_MAX, 4}, DMint(1000000000)});
-    fw.set(1, Tup{(signed char)-5, Arr{7, 8}, DMint(42)});
-    assert(fw.get(0) ==
-           (Tup{(signed char)(unsigned char)200,
-                Arr{(int)((unsigned int)INT_MAX + (unsigned int)INT_MAX), 1},
-                DMint(3)}));
-    assert(fw.get(1) == (Tup{(signed char)-5, Arr{7, 8}, DMint(42)}));
-    assert(fw.get(2) ==
-           (Tup{(signed char)90, Arr{(int)(5U + (unsigned int)INT_MAX), 10},
-                DMint(23)}));
+    NaiveDualFenwickTree<Tup> naive(a);
+    Tup delta{(signed char)100, Arr{INT_MAX, 4}, DMint(1000000000)};
+    fw.add(0, 3, delta);
+    naive.add(0, 3, delta);
+    Tup rep{(signed char)-5, Arr{7, 8}, DMint(42)};
+    fw.set(1, rep);
+    naive.set(1, rep);
+    verify_state(fw, naive);
 
     DualFenwickTree<std::tuple<>> fw_empty_tup(3);
+    NaiveDualFenwickTree<std::tuple<>> naive_empty_tup(3);
     fw_empty_tup.add(0, 2, std::tuple<>{});
-    assert(fw_empty_tup.get(1) == std::tuple<>{});
+    naive_empty_tup.add(0, 2, std::tuple<>{});
+    verify_state(fw_empty_tup, naive_empty_tup);
 
     DualFenwickTree<std::array<int, 0>> fw_empty_arr(3);
+    NaiveDualFenwickTree<std::array<int, 0>> naive_empty_arr(3);
     fw_empty_arr.add(0, 2, std::array<int, 0>{});
-    assert(fw_empty_arr.get(1) == (std::array<int, 0>{}));
+    naive_empty_arr.add(0, 2, std::array<int, 0>{});
+    verify_state(fw_empty_arr, naive_empty_arr);
   }
 }
 
@@ -268,6 +302,7 @@ void test_random_large(std::mt19937_64& rng) {
       a[i] = (long long)(rng() % 2000001ULL) - 1000000LL;
     }
     DualFenwickTree<long long> fw(a);
+    NaiveDualFenwickTree<long long> naive(a);
     std::uniform_int_distribution<int> pos_dist(0, n - 1);
     std::uniform_int_distribution<int> bound_dist(0, n);
     for (int q = 0; q < 300; ++q) {
@@ -278,17 +313,15 @@ void test_random_large(std::mt19937_64& rng) {
         if (l > r) std::swap(l, r);
         long long x = (long long)(rng() % 2000001ULL) - 1000000LL;
         fw.add(l, r, x);
-        for (int i = l; i < r; ++i) {
-          a[i] += x;
-        }
+        naive.add(l, r, x);
       } else if (kind == 2) {
         int p = pos_dist(rng);
         long long x = (long long)(rng() % 2000001ULL) - 1000000LL;
         fw.set(p, x);
-        a[p] = x;
+        naive.set(p, x);
       } else {
         int p = pos_dist(rng);
-        assert(fw.get(p) == a[p]);
+        assert(fw.get(p) == naive.get(p));
       }
     }
   }

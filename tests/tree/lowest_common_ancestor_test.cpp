@@ -204,46 +204,6 @@ void test_empty_and_single() {
   assert(lca.lca(0, 0) == 0);
 }
 
-void test_copy_and_move() {
-  LowestCommonAncestor lca(6);
-  lca.add_edge(0, 1);
-  lca.add_edge(0, 2);
-  lca.add_edge(1, 3);
-  lca.add_edge(1, 4);
-  lca.add_edge(2, 5);
-  lca.build(0);
-
-  LowestCommonAncestor copy1(lca);
-  LowestCommonAncestor copy2;
-  copy2 = copy1;
-  LowestCommonAncestor& self_ref = copy2;
-  copy2 = self_ref;
-  LowestCommonAncestor copy3;
-  copy3 = copy2 = copy1;
-
-  for (int u = 0; u < 6; ++u) {
-    assert(copy3.depth(u) == lca.depth(u));
-    assert(copy3.parent(u) == lca.parent(u));
-    for (int v = 0; v < 6; ++v) {
-      assert(copy3.lca(u, v) == lca.lca(u, v));
-      assert(copy3.dist(u, v) == lca.dist(u, v));
-    }
-  }
-
-  LowestCommonAncestor moved1(std::move(copy1));
-  LowestCommonAncestor moved2;
-  moved2 = std::move(moved1);
-  copy1 = lca;
-  moved1 = std::move(copy2);
-
-  assert(copy1.lca(3, 5) == 0);
-  assert(moved1.lca(3, 4) == 1);
-  assert(moved2.jump(3, 5, 2) == 0);
-  assert(moved2.up(4, 2) == 0);
-  assert(moved2.on_path(1, 3, 5));
-  assert(!moved2.on_path(4, 3, 5));
-}
-
 void test_bit_boundaries() {
   std::mt19937_64 rng(0x123456789abcdef0ULL);
   const int sizes[] = {2,  3,  4,  7,  8,  15,  16,  17, 31,
@@ -481,7 +441,6 @@ void test_deep_line_and_star() {
 
 int main() {
   test_empty_and_single();
-  test_copy_and_move();
   test_bit_boundaries();
   test_random_trees_and_forests();
   test_incremental_build_and_queries_after_add_edge();

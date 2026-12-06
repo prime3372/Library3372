@@ -90,22 +90,45 @@ static_assert(!CanInstantiateFw<std::tuple<int, CustomGroup>>);
 static_assert(!CanInstantiateFw<std::array<bool, 2>>);
 static_assert(!CanInstantiateFw<std::array<const int, 2>>);
 
+template <typename T> T wrap_add(const T& a, const T& b) {
+  if constexpr (std::same_as<T, __int128>) {
+    return (T)((unsigned __int128)a + (unsigned __int128)b);
+  } else if constexpr (std::signed_integral<T>) {
+    using U = std::make_unsigned_t<T>;
+    return (T)(U)((U)a + (U)b);
+  } else if constexpr (requires { typename std::tuple_size<T>::type; }) {
+    T res = a;
+    [&]<std::size_t... Is>(std::index_sequence<Is...>) {
+      ((std::get<Is>(res) = wrap_add(std::get<Is>(a), std::get<Is>(b))), ...);
+    }(std::make_index_sequence<std::tuple_size_v<T>>{});
+    return res;
+  } else {
+    T res = a;
+    res += b;
+    return res;
+  }
+}
+
 template <typename T> class NaiveFenwickTree {
  public:
+  NaiveFenwickTree() = default;
+
   explicit NaiveFenwickTree(int n) : a_(n, T{}) {}
 
   explicit NaiveFenwickTree(const std::vector<T>& a) : a_(a) {}
 
-  void add(int p, const T& x) { a_[p] += x; }
+  void add(int p, const T& x) { a_[p] = wrap_add(a_[p], x); }
 
   void set(int p, const T& x) { a_[p] = x; }
+
+  T get(int p) const { return a_[p]; }
 
   T sum(int r) const { return sum(0, r); }
 
   T sum(int l, int r) const {
     T res{};
     for (int i = l; i < r; ++i) {
-      res += a_[i];
+      res = wrap_add(res, a_[i]);
     }
     return res;
   }
@@ -114,8 +137,7 @@ template <typename T> class NaiveFenwickTree {
     T s{};
     int r = l;
     while (r < (int)a_.size()) {
-      T next_s = s;
-      next_s += a_[r];
+      T next_s = wrap_add(s, a_[r]);
       if (!(next_s <= x)) break;
       s = next_s;
       ++r;
@@ -127,8 +149,7 @@ template <typename T> class NaiveFenwickTree {
     T s{};
     int l = r;
     while (l > 0) {
-      T next_s = s;
-      next_s += a_[l - 1];
+      T next_s = wrap_add(s, a_[l - 1]);
       if (!(next_s <= x)) break;
       s = next_s;
       --l;
@@ -148,7 +169,7 @@ void assert_all_match(const FenwickTree<T>& fw,
   int n = naive.size();
   assert(fw.size() == n);
   for (int i = 0; i < n; ++i) {
-    assert(fw.get(i) == naive.sum(i, i + 1));
+    assert(fw.get(i) == naive.get(i));
   }
   for (int l = 0; l <= n; ++l) {
     for (int r = l; r <= n; ++r) {
@@ -195,82 +216,75 @@ void test_constructors_and_ctad_integers() {
   std::vector<int> vi = {1, 2, 3, 4, 5};
   FenwickTree fw_ctad(vi);
   static_assert(std::same_as<decltype(fw_ctad), FenwickTree<int>>);
-  assert(fw_ctad.size() == 5);
-  assert(fw_ctad.sum(0, 5) == 15);
+  NaiveFenwickTree<int> naive_vi(vi);
+  assert_all_match(fw_ctad, naive_vi);
 
+  std::vector<long long> vll = {10, 20, 30, 40};
   FenwickTree<long long> fw_init({10, 20, 30, 40});
-  assert(fw_init.size() == 4);
-  assert(fw_init.sum(1, 3) == 50);
+  NaiveFenwickTree<long long> naive_vll(vll);
+  assert_all_match(fw_init, naive_vll);
 }
 
 void test_signed_wrap_safety_32_64() {
   std::vector<int> init = {1500000000, 500000000, -2000000000, 2000000000};
   FenwickTree<int> fw(init);
-  assert(fw.sum(0, 0) == 0);
-  assert(fw.sum(0, 1) == 1500000000);
-  assert(fw.sum(0, 2) == 2000000000);
-  assert(fw.sum(0, 3) == 0);
-  assert(fw.sum(0, 4) == 2000000000);
-  assert(fw.sum(1, 3) == -1500000000);
-  assert(fw.sum(2, 4) == 0);
+  NaiveFenwickTree<int> naive(init);
+  assert_all_match(fw, naive);
 
   fw.set(2, 2000000000);
-  assert(fw.sum(2, 3) == 2000000000);
+  naive.set(2, 2000000000);
   fw.set(0, -1500000000);
-  assert(fw.sum(0, 1) == -1500000000);
-  assert(fw.sum(1, 3) == -1794967296);
+  naive.set(0, -1500000000);
+  assert_all_match(fw, naive);
+
   fw.set(1, -500000000);
+  naive.set(1, -500000000);
   fw.set(2, 0);
+  naive.set(2, 0);
   fw.set(3, 1000000000);
-  assert(fw.sum(0, 4) == -1000000000);
-  assert(fw.sum(1, 4) == 500000000);
-  assert(fw.get(0) == -1500000000);
-  assert(fw.get(3) == 1000000000);
+  naive.set(3, 1000000000);
+  assert_all_match(fw, naive);
 
   std::vector<long long> a = {LLONG_MAX, LLONG_MAX, LLONG_MIN, 1,        2,
                               3,         4,         5,         LLONG_MAX};
   FenwickTree<long long> fw64(a);
-  unsigned long long u0 =
-      (unsigned long long)LLONG_MAX + (unsigned long long)LLONG_MAX;
-  assert(fw64.sum(0, 2) == (long long)u0);
-  unsigned long long u1 = u0 + (unsigned long long)LLONG_MIN + 15ULL +
-                          (unsigned long long)LLONG_MAX;
-  assert(fw64.sum(0, 9) == (long long)u1);
+  NaiveFenwickTree<long long> naive64(a);
+  assert_all_match(fw64, naive64);
   fw64.add(0, LLONG_MAX);
+  naive64.add(0, LLONG_MAX);
   fw64.set(8, LLONG_MIN);
-  unsigned long long u2 =
-      u1 + (unsigned long long)LLONG_MAX +
-      ((unsigned long long)LLONG_MIN - (unsigned long long)LLONG_MAX);
-  assert(fw64.sum(0, 9) == (long long)u2);
+  naive64.set(8, LLONG_MIN);
+  assert_all_match(fw64, naive64);
 }
 
 void test_signed_wrap_safety_other_widths() {
   {
     std::vector<signed char> a = {100, 100, -100, -100, 80, 80};
     FenwickTree<signed char> fw8(a);
-    assert(fw8.sum(0, 2) == (signed char)(unsigned char)200);
-    assert(fw8.sum(0, 4) == 0);
-    assert(fw8.sum(4, 6) == (signed char)(unsigned char)160);
+    NaiveFenwickTree<signed char> naive8(a);
+    assert_all_match(fw8, naive8);
     fw8.add(0, (signed char)100);
-    assert(fw8.sum(0, 2) == (signed char)(unsigned char)300);
+    naive8.add(0, (signed char)100);
+    assert_all_match(fw8, naive8);
   }
   {
     std::vector<short> a = {30000, 30000, -30000, -30000};
     FenwickTree<short> fw16(a);
-    assert(fw16.sum(0, 2) == (short)(unsigned short)60000);
-    assert(fw16.sum(0, 4) == 0);
+    NaiveFenwickTree<short> naive16(a);
+    assert_all_match(fw16, naive16);
     fw16.set(3, (short)30000);
-    assert(fw16.sum(0, 4) == (short)(unsigned short)60000);
+    naive16.set(3, (short)30000);
+    assert_all_match(fw16, naive16);
   }
   {
     __int128 half = (__int128)1 << 126;
     std::vector<__int128> a = {half, half, half, -half};
     FenwickTree<__int128> fw128(a);
-    unsigned __int128 uhalf = (unsigned __int128)half;
-    assert(fw128.sum(0, 2) == (__int128)(uhalf * 2));
-    assert(fw128.sum(0, 4) == (__int128)(uhalf * 2));
+    NaiveFenwickTree<__int128> naive128(a);
+    assert_all_match(fw128, naive128);
     fw128.add(1, half);
-    assert(fw128.sum(0, 4) == (__int128)(uhalf * 3));
+    naive128.add(1, half);
+    assert_all_match(fw128, naive128);
   }
 }
 
@@ -280,13 +294,11 @@ void test_binary_search_edges() {
     FenwickTree<long long> fwb(b);
     NaiveFenwickTree<long long> nb(b);
     for (int l = 2; l <= (int)b.size(); ++l) {
-      for (long long lim : {0LL, 1LL, 2LL, 3LL, 4LL, 8LL, 10LL, 100LL}) {
+      for (long long lim :
+           {0LL, 1LL, 2LL, 3LL, 4LL, 8LL, 10LL, 100LL, 1000000000LL}) {
         assert(fwb.max_right(l, lim) == nb.max_right(l, lim));
       }
     }
-    assert(fwb.max_right(2, 1000000000LL) == (int)b.size());
-    assert(fwb.max_right(3, 0LL) == 3);
-    assert(fwb.max_right(2, 0LL) == 3);
   }
   {
     std::vector<int> b = {2000000000, 0, 1, 2, 0, 3};
@@ -303,47 +315,48 @@ void test_binary_search_edges() {
     FenwickTree<long long> fwb(b);
     NaiveFenwickTree<long long> nb(b);
     for (int r = 0; r <= 7; ++r) {
-      for (long long lim : {0LL, 1LL, 2LL, 3LL, 5LL, 7LL, 10LL, 100LL}) {
+      for (long long lim :
+           {0LL, 1LL, 2LL, 3LL, 5LL, 7LL, 10LL, 100LL, 1000000000LL}) {
         assert(fwb.min_left(r, lim) == nb.min_left(r, lim));
       }
     }
-    assert(fwb.min_left(7, 1000000000LL) == 0);
-    assert(fwb.min_left(6, 0LL) == 6);
-    assert(fwb.min_left(7, 0LL) == 6);
   }
   // l = 0 / r = n boundaries and large 64/128-bit values in binary search.
   {
     std::vector<int> z = {0, 0, 1, 0, 2};
     FenwickTree<int> fwz(z);
-    assert(fwz.max_right(0, 0) == 2);
-    assert(fwz.max_right(0, 1) == 4);
-    assert(fwz.max_right(0, 3) == 5);
-    assert(fwz.min_left(5, 0) == 5);
-    assert(fwz.min_left(5, 2) == 3);
-    assert(fwz.min_left(5, 3) == 0);
-    assert(fwz.min_left(4, 0) == 3);
+    NaiveFenwickTree<int> nz(z);
+    for (int l = 0; l <= (int)z.size(); ++l) {
+      for (int lim : {0, 1, 2, 3, 4}) {
+        assert(fwz.max_right(l, lim) == nz.max_right(l, lim));
+        assert(fwz.min_left(l, lim) == nz.min_left(l, lim));
+      }
+    }
   }
   {
     std::vector<unsigned long long> vu = {1ULL << 61, 1ULL << 61, 1ULL << 61};
     FenwickTree<unsigned long long> fwu(vu);
-    assert(fwu.max_right(0, (1ULL << 62) - 1ULL) == 1);
-    assert(fwu.max_right(0, 1ULL << 62) == 2);
-    assert(fwu.max_right(0, ULLONG_MAX) == 3);
-    assert(fwu.min_left(3, (1ULL << 62) - 1ULL) == 2);
-    assert(fwu.min_left(3, 1ULL << 62) == 1);
-    assert(fwu.min_left(3, ULLONG_MAX) == 0);
+    NaiveFenwickTree<unsigned long long> nu(vu);
+    for (unsigned long long lim :
+         {(1ULL << 62) - 1ULL, 1ULL << 62, ULLONG_MAX}) {
+      assert(fwu.max_right(0, lim) == nu.max_right(0, lim));
+      assert(fwu.min_left(3, lim) == nu.min_left(3, lim));
+    }
 
     __int128 big = (__int128)1 << 100;
-    FenwickTree<__int128> fw128(std::vector<__int128>{big, big, big});
-    assert(fw128.max_right(0, big * 2 - 1) == 1);
-    assert(fw128.max_right(0, big * 2) == 2);
-    assert(fw128.min_left(3, big * 2) == 1);
+    std::vector<__int128> v128 = {big, big, big};
+    FenwickTree<__int128> fw128(v128);
+    NaiveFenwickTree<__int128> n128(v128);
+    assert(fw128.max_right(0, big * 2 - 1) == n128.max_right(0, big * 2 - 1));
+    assert(fw128.max_right(0, big * 2) == n128.max_right(0, big * 2));
+    assert(fw128.min_left(3, big * 2) == n128.min_left(3, big * 2));
 
     unsigned __int128 ubig = (unsigned __int128)1 << 120;
-    FenwickTree<unsigned __int128> fwu128(
-        std::vector<unsigned __int128>{ubig, ubig, ubig});
-    assert(fwu128.max_right(0, ubig * 2) == 2);
-    assert(fwu128.min_left(3, ubig * 2) == 1);
+    std::vector<unsigned __int128> vu128 = {ubig, ubig, ubig};
+    FenwickTree<unsigned __int128> fwu128(vu128);
+    NaiveFenwickTree<unsigned __int128> nu128(vu128);
+    assert(fwu128.max_right(0, ubig * 2) == nu128.max_right(0, ubig * 2));
+    assert(fwu128.min_left(3, ubig * 2) == nu128.min_left(3, ubig * 2));
   }
 }
 
@@ -379,12 +392,21 @@ template <typename T> void test_integer_type(std::mt19937_64& rng) {
 template <typename T> void test_float_type() {
   std::vector<T> init = {(T)1.5, (T)0.25, (T)2.0, (T)0.125, (T)4.5};
   FenwickTree<T> fw(init);
-  assert(std::fabs((double)(fw.sum(2, 3) - (T)2.0)) < 1e-6);
-  assert(std::fabs((double)(fw.sum(0, 5) - (T)8.375)) < 1e-6);
-  assert(std::fabs((double)(fw.sum(1, 4) - (T)2.375)) < 1e-6);
+  NaiveFenwickTree<T> naive(init);
+  for (int l = 0; l <= naive.size(); ++l) {
+    for (int r = l; r <= naive.size(); ++r) {
+      assert(std::fabs((double)(fw.sum(l, r) - naive.sum(l, r))) < 1e-6);
+    }
+  }
   fw.add(1, (T)0.75);
+  naive.add(1, (T)0.75);
   fw.set(4, (T)1.5);
-  assert(std::fabs((double)(fw.sum(0, 5) - (T)6.125)) < 1e-6);
+  naive.set(4, (T)1.5);
+  for (int l = 0; l <= naive.size(); ++l) {
+    for (int r = l; r <= naive.size(); ++r) {
+      assert(std::fabs((double)(fw.sum(l, r) - naive.sum(l, r))) < 1e-6);
+    }
+  }
 }
 
 void test_modint_and_tuple_like(std::mt19937_64& rng) {
@@ -392,10 +414,8 @@ void test_modint_and_tuple_like(std::mt19937_64& rng) {
     using Mint = StaticModInt<998244353>;
     std::vector<Mint> vm = {-1, 998244353LL + 7, 1000000000000LL};
     FenwickTree<Mint> fw_mint(vm);
-    assert(fw_mint.size() == 3);
-    assert(fw_mint.sum(0, 1) == -1);
-    assert(fw_mint.sum(1, 2) == 7);
-    assert(fw_mint.sum(0, 3) == Mint(-1) + 7 + 1000000000000LL);
+    NaiveFenwickTree<Mint> naive_mint(vm);
+    assert_all_match(fw_mint, naive_mint);
 
     int n = 25;
     std::uniform_int_distribution<int> vdist(0, 998244352);
@@ -421,74 +441,61 @@ void test_modint_and_tuple_like(std::mt19937_64& rng) {
   {
     using Mint1 = StaticModInt<1>;
     FenwickTree<Mint1> fw(5);
+    NaiveFenwickTree<Mint1> naive(5);
     fw.add(2, 10);
-    assert(fw.sum(0, 5) == 0);
+    naive.add(2, 10);
+    assert_all_match(fw, naive);
   }
   {
     using DMint = DynamicModInt<0>;
     DMint::set_mod(1000000007);
     std::vector<DMint> init = {1000000000, 10, 5};
     FenwickTree<DMint> fw(init);
+    NaiveFenwickTree<DMint> naive(init);
     fw.add(1, 1000000000);
+    naive.add(1, 1000000000);
     fw.set(2, 7);
-    assert(fw.sum(0, 3) == DMint(3));
+    naive.set(2, 7);
+    assert_all_match(fw, naive);
   }
   {
     using P = std::pair<long long, StaticModInt<998244353>>;
     FenwickTree<P> fw0(0);
-    assert(fw0.size() == 0);
-    assert(fw0.sum(0, 0) == (P{0, 0}));
+    NaiveFenwickTree<P> naive0(0);
+    assert_all_match(fw0, naive0);
 
     std::uniform_int_distribution<long long> val_dist(-1000, 1000);
     for (int n : {1, 8, 25, 64}) {
       std::vector<P> init(n);
-      std::vector<long long> exp_first(n, 0);
-      std::vector<StaticModInt<998244353>> exp_second(n, 0);
       for (int i = 0; i < n; ++i) {
-        long long a = val_dist(rng);
-        StaticModInt<998244353> b(val_dist(rng));
-        init[i] = P{a, b};
-        if (n % 2 == 0) {
-          exp_first[i] = a;
-          exp_second[i] = b;
-        }
+        init[i] = P{val_dist(rng), StaticModInt<998244353>(val_dist(rng))};
       }
       FenwickTree<P> fw =
           (n % 2 == 0) ? FenwickTree<P>(init) : FenwickTree<P>(n);
+      NaiveFenwickTree<P> naive =
+          (n % 2 == 0) ? NaiveFenwickTree<P>(init) : NaiveFenwickTree<P>(n);
       std::uniform_int_distribution<int> pos_dist(0, n - 1);
       std::uniform_int_distribution<int> bound_dist(0, n);
       for (int step = 0; step < n * 4; ++step) {
         int op = (int)(rng() % 3);
         if (op == 0) {
           int p = pos_dist(rng);
-          long long a = val_dist(rng);
-          StaticModInt<998244353> b(val_dist(rng));
-          fw.add(p, P{a, b});
-          exp_first[p] += a;
-          exp_second[p] += b;
+          P x{val_dist(rng), StaticModInt<998244353>(val_dist(rng))};
+          fw.add(p, x);
+          naive.add(p, x);
         } else if (op == 1) {
           int p = pos_dist(rng);
-          long long a = val_dist(rng);
-          StaticModInt<998244353> b(val_dist(rng));
-          fw.set(p, P{a, b});
-          exp_first[p] = a;
-          exp_second[p] = b;
+          P x{val_dist(rng), StaticModInt<998244353>(val_dist(rng))};
+          fw.set(p, x);
+          naive.set(p, x);
         } else {
           int l = bound_dist(rng);
           int r = bound_dist(rng);
           if (l > r) std::swap(l, r);
-          long long sf = 0;
-          StaticModInt<998244353> ss = 0;
-          for (int i = l; i < r; ++i) {
-            sf += exp_first[i];
-            ss += exp_second[i];
-          }
-          assert(fw.sum(l, r) == (P{sf, ss}));
+          assert(fw.sum(l, r) == naive.sum(l, r));
         }
       }
-      for (int i = 0; i < n; ++i) {
-        assert(fw.get(i) == (P{exp_first[i], exp_second[i]}));
-      }
+      assert_all_match(fw, naive);
     }
   }
   {
@@ -500,24 +507,30 @@ void test_modint_and_tuple_like(std::mt19937_64& rng) {
         {(signed char)-50, Arr{1, 2, 3}, 2.0},
     };
     FenwickTree<Tup> fw(init);
+    NaiveFenwickTree<Tup> naive(init);
     fw.add(0, Tup{(signed char)100, Arr{10, 0, -1}, 0.75});
+    naive.add(0, Tup{(signed char)100, Arr{10, 0, -1}, 0.75});
     fw.set(2, Tup{(signed char)10, Arr{0, 1, 2}, 0.5});
+    naive.set(2, Tup{(signed char)10, Arr{0, 1, 2}, 0.5});
     Tup s = fw.sum(0, 3);
-    assert(std::get<0>(s) == (signed char)(unsigned char)54);
-    assert(std::get<1>(s)[0] ==
-           (int)((unsigned int)INT_MAX + (unsigned int)INT_MAX + 10U));
-    assert(std::get<1>(s)[1] == 6);
-    assert(std::get<1>(s)[2] == 0);
-    assert(std::fabs(std::get<2>(s) - 3.0) < 1e-9);
+    Tup exp = naive.sum(0, 3);
+    assert(std::get<0>(s) == std::get<0>(exp));
+    assert(std::get<1>(s) == std::get<1>(exp));
+    assert(std::fabs(std::get<2>(s) - std::get<2>(exp)) < 1e-9);
 
     FenwickTree<std::tuple<>> fw_empty_tup(4);
+    NaiveFenwickTree<std::tuple<>> naive_empty_tup(4);
     fw_empty_tup.add(1, std::tuple<>{});
+    naive_empty_tup.add(1, std::tuple<>{});
     fw_empty_tup.set(2, std::tuple<>{});
-    assert(fw_empty_tup.sum(0, 4) == std::tuple<>{});
+    naive_empty_tup.set(2, std::tuple<>{});
+    assert_all_match(fw_empty_tup, naive_empty_tup);
 
     FenwickTree<std::array<int, 0>> fw_empty_arr(4);
+    NaiveFenwickTree<std::array<int, 0>> naive_empty_arr(4);
     fw_empty_arr.add(1, std::array<int, 0>{});
-    assert(fw_empty_arr.sum(0, 4) == (std::array<int, 0>{}));
+    naive_empty_arr.add(1, std::array<int, 0>{});
+    assert_all_match(fw_empty_arr, naive_empty_arr);
   }
 }
 

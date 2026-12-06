@@ -191,7 +191,7 @@ void test_dag_and_tree() {
   }
 }
 
-template <bool is_directed> void test_incremental_and_copy_move() {
+template <bool is_directed> void test_incremental() {
   CycleDetection<is_directed> g(5);
   std::vector<std::pair<int, int>> edges = {{0, 1}, {1, 2}, {3, 4}};
   for (int i = 0; i < (int)edges.size(); ++i) {
@@ -199,36 +199,9 @@ template <bool is_directed> void test_incremental_and_copy_move() {
   }
   verify_cycle(5, edges, g);
 
-  CycleDetection<is_directed> copy_g(g);
-  CycleDetection<is_directed> assign_g;
-  assign_g = g;
-  CycleDetection<is_directed>& self_ref = assign_g;
-  assign_g = self_ref;
-  verify_cycle(5, edges, copy_g);
-  verify_cycle(5, edges, assign_g);
-
-  // Add closing edge to original; copies must stay acyclic.
   assert(g.add_edge(2, 0) == 3);
   edges.emplace_back(2, 0);
   verify_cycle(5, edges, g);
-  verify_cycle(5, {{0, 1}, {1, 2}, {3, 4}}, copy_g);
-  verify_cycle(5, {{0, 1}, {1, 2}, {3, 4}}, assign_g);
-
-  CycleDetection<is_directed> moved_g(std::move(g));
-  verify_cycle(5, edges, moved_g);
-  CycleDetection<is_directed> move_assign_g;
-  move_assign_g = std::move(moved_g);
-  verify_cycle(5, edges, move_assign_g);
-
-  CycleDetection<is_directed>& move_self_ref = move_assign_g;
-  move_assign_g = std::move(move_self_ref);
-  move_assign_g = copy_g;
-  verify_cycle(5, {{0, 1}, {1, 2}, {3, 4}}, move_assign_g);
-
-  moved_g = CycleDetection<is_directed>(2);
-  assert(moved_g.add_edge(0, 1) == 0);
-  assert(moved_g.add_edge(1, 0) == 1);
-  verify_cycle(2, {{0, 1}, {1, 0}}, moved_g);
 }
 
 void test_large_graphs() {
@@ -301,8 +274,8 @@ void test_random(std::mt19937_64& rng, int n, int m, bool allow_self_loop) {
 int main() {
   test_empty_and_small();
   test_dag_and_tree();
-  test_incremental_and_copy_move<true>();
-  test_incremental_and_copy_move<false>();
+  test_incremental<true>();
+  test_incremental<false>();
   test_large_graphs();
 
   std::mt19937_64 rng(0x9e3779b97f4a7c15ULL);

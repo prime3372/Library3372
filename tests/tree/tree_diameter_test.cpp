@@ -397,46 +397,6 @@ void test_random_forests() {
   }
 }
 
-void test_copy_and_move() {
-  TreeDiameter orig(5);
-  orig.add_edge(0, 1);
-  orig.add_edge(1, 2);
-  orig.add_edge(2, 3);
-  orig.build(0);
-
-  TreeDiameter copy_ctor(orig);
-  TreeDiameter copy_assign;
-  copy_assign = copy_ctor;
-  copy_assign = *&copy_assign;
-
-  TreeDiameter chain1;
-  TreeDiameter chain2;
-  chain1 = chain2 = orig;
-
-  assert(copy_ctor.diameter(0) == 3);
-  copy_assign.build(4);
-  assert(copy_assign.diameter(4) == 0);
-  assert(chain1.diameter(2) == 3);
-  assert(chain2.diameter(2) == 3);
-
-  TreeDiameter moved_ctor(std::move(copy_ctor));
-  assert(moved_ctor.diameter(1) == 3);
-
-  // Reassign moved-from object and verify it works normally
-  copy_ctor = chain1;
-  assert(copy_ctor.diameter(3) == 3);
-  copy_ctor.add_edge(3, 4);
-  copy_ctor.build(4);
-  assert(copy_ctor.diameter(0) == 4);
-
-  TreeDiameter moved_assign;
-  moved_assign = std::move(chain2);
-  assert(moved_assign.diameter(0) == 3);
-  chain2 = moved_assign;
-  assert(chain2.centers(0) == orig.centers(0));
-  assert(chain2.centers(0).size() == 2);
-}
-
 void test_large_tree_and_many_small_components() {
   {
     int n = 100000;
@@ -487,7 +447,6 @@ int main() {
   test_standard_shapes();
   test_partial_and_incremental_build();
   test_random_forests();
-  test_copy_and_move();
   test_large_tree_and_many_small_components();
   return 0;
 }

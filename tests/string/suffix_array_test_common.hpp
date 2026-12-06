@@ -103,17 +103,12 @@ inline void test_empty_and_tiny() {
   assert((library3372::suffix_array(std::vector<bool>{true}) ==
           std::vector<int>{0}));
 
-  assert((library3372::suffix_array("ab") == std::vector<int>{0, 1}));
-  assert((library3372::suffix_array("ba") == std::vector<int>{1, 0}));
-  assert((library3372::suffix_array("aa") == std::vector<int>{1, 0}));
-  assert((library3372::suffix_array(std::vector<int>{1, 1}, 1) ==
-          std::vector<int>{1, 0}));
-
-  std::string_view sv = "abracadabra";
-  assert(library3372::suffix_array(sv) == naive_sa_str(sv));
-  assert(library3372::suffix_array(std::string(sv)) == naive_sa_str(sv));
-  assert(library3372::suffix_array("mississippi") ==
-         naive_sa_str("mississippi"));
+  for (std::string_view sv : {"ab", "ba", "aa", "abracadabra", "mississippi"}) {
+    assert(library3372::suffix_array(sv) == naive_sa_str(sv));
+    assert(library3372::suffix_array(std::string(sv)) == naive_sa_str(sv));
+  }
+  std::vector<int> eq2 = {1, 1};
+  assert(library3372::suffix_array(eq2, 1) == naive_sa_vec(eq2));
 }
 
 inline void test_signed_and_unsigned_bytes() {

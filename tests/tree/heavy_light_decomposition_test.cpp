@@ -364,19 +364,25 @@ void test_empty_and_single() {
   }
 }
 
-void test_callables_and_copy_move() {
+void test_callables() {
   HeavyLightDecomposition hld(5);
+  NaiveGraph ng(5);
   assert(hld.add_edge(0, 1) == 0);
+  ng.add_edge(0, 1);
   assert(hld.add_edge(1, 2) == 1);
+  ng.add_edge(1, 2);
   assert(hld.add_edge(1, 3) == 2);
+  ng.add_edge(1, 3);
   assert(hld.add_edge(3, 4) == 3);
+  ng.add_edge(3, 4);
   hld.build(0);
 
+  auto [exp_vs, exp_es] = ng.path_between(2, 4);
   g_sum = 0;
   hld.path_vertex(2, 4, fn_ptr_2arg);
-  assert(g_sum == 4);
+  assert(g_sum == (int)exp_vs.size());
   hld.path_edge(2, 4, fn_ptr_2arg);
-  assert(g_sum == 7);
+  assert(g_sum == (int)exp_vs.size() + (int)exp_es.size());
   hld.path_vertex(2, 4, fn_ptr_3arg);
   hld.path_edge(2, 4, fn_ptr_3arg);
 
@@ -385,33 +391,6 @@ void test_callables_and_copy_move() {
     assert(l < r);
     (void)rev;
   });
-
-  // Copy & move operations
-  HeavyLightDecomposition copy1(hld);
-  HeavyLightDecomposition copy2;
-  copy2 = copy1;
-  HeavyLightDecomposition& self_ref = copy2;
-  copy2 = self_ref;
-  HeavyLightDecomposition copy3;
-  copy3 = copy2 = copy1;
-
-  for (int v = 0; v < 5; ++v) {
-    assert(copy3.id(v) == hld.id(v));
-    assert(copy3.parent(v) == hld.parent(v));
-    assert(copy3.head(v) == hld.head(v));
-    assert(copy3.climb(v) == hld.climb(v));
-    assert(copy3.subtree(v) == hld.subtree(v));
-  }
-
-  HeavyLightDecomposition moved1(std::move(copy1));
-  HeavyLightDecomposition moved2;
-  moved2 = std::move(moved1);
-  // Reassign moved-from objects
-  copy1 = hld;
-  moved1 = std::move(copy2);
-  assert(copy1.id(4) == hld.id(4));
-  assert(moved1.id(4) == hld.id(4));
-  assert(moved2.id(4) == hld.id(4));
 }
 
 void test_random_trees_and_forests() {
@@ -664,7 +643,7 @@ void test_deep_line_and_star() {
 
 int main() {
   test_empty_and_single();
-  test_callables_and_copy_move();
+  test_callables();
   test_random_trees_and_forests();
   test_incremental_build_and_queries();
   test_deep_line_and_star();

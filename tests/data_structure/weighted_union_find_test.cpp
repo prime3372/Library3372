@@ -77,9 +77,49 @@ static_assert(!CanInstantiateWuf<std::tuple<int, CustomGroup>>);
 static_assert(!CanInstantiateWuf<std::array<bool, 2>>);
 static_assert(!CanInstantiateWuf<std::array<const int, 2>>);
 
+template <typename T> T wrap_add(const T& a, const T& b) {
+  if constexpr (std::same_as<T, __int128>) {
+    return (T)((unsigned __int128)a + (unsigned __int128)b);
+  } else if constexpr (std::signed_integral<T>) {
+    using U = std::make_unsigned_t<T>;
+    return (T)(U)((U)a + (U)b);
+  } else if constexpr (requires { typename std::tuple_size<T>::type; }) {
+    T res = a;
+    [&]<std::size_t... Is>(std::index_sequence<Is...>) {
+      ((std::get<Is>(res) = wrap_add(std::get<Is>(a), std::get<Is>(b))), ...);
+    }(std::make_index_sequence<std::tuple_size_v<T>>{});
+    return res;
+  } else {
+    T res = a;
+    res += b;
+    return res;
+  }
+}
+
+template <typename T> T wrap_sub(const T& a, const T& b) {
+  if constexpr (std::same_as<T, __int128>) {
+    return (T)((unsigned __int128)a - (unsigned __int128)b);
+  } else if constexpr (std::signed_integral<T>) {
+    using U = std::make_unsigned_t<T>;
+    return (T)(U)((U)a - (U)b);
+  } else if constexpr (requires { typename std::tuple_size<T>::type; }) {
+    T res = a;
+    [&]<std::size_t... Is>(std::index_sequence<Is...>) {
+      ((std::get<Is>(res) = wrap_sub(std::get<Is>(a), std::get<Is>(b))), ...);
+    }(std::make_index_sequence<std::tuple_size_v<T>>{});
+    return res;
+  } else {
+    T res = a;
+    res -= b;
+    return res;
+  }
+}
+
 template <typename T> class NaiveWeightedUnionFind {
  public:
   using UniteResult = typename WeightedUnionFind<T>::UniteResult;
+
+  NaiveWeightedUnionFind() = default;
 
   explicit NaiveWeightedUnionFind(int n)
       : root_(n), pot_(n, T{}), comp_size_(n, 1), count_groups_(n) {
@@ -94,23 +134,18 @@ template <typename T> class NaiveWeightedUnionFind {
     int rx = root_[x];
     int ry = root_[y];
     if (rx == ry) {
-      T cur = pot_[y];
-      cur -= pot_[x];
+      T cur = wrap_sub(pot_[y], pot_[x]);
       return {cur == w, std::nullopt};
     }
-    T delta = pot_[x];
-    delta += w;
-    delta -= pot_[y];
+    T delta = wrap_sub(wrap_add(pot_[x], w), pot_[y]);
     if (comp_size_[rx] < comp_size_[ry]) {
       std::swap(rx, ry);
-      T neg{};
-      neg -= delta;
-      delta = std::move(neg);
+      delta = wrap_sub(T{}, delta);
     }
     for (int i = 0; i < (int)root_.size(); ++i) {
       if (root_[i] == ry) {
         root_[i] = rx;
-        pot_[i] += delta;
+        pot_[i] = wrap_add(pot_[i], delta);
       }
     }
     comp_size_[rx] += comp_size_[ry];
@@ -121,11 +156,7 @@ template <typename T> class NaiveWeightedUnionFind {
 
   bool same(int x, int y) const { return root_[x] == root_[y]; }
 
-  T diff(int x, int y) const {
-    T res = pot_[y];
-    res -= pot_[x];
-    return res;
-  }
+  T diff(int x, int y) const { return wrap_sub(pot_[y], pot_[x]); }
 
   int size(int x) const { return comp_size_[root_[x]]; }
 
@@ -203,58 +234,74 @@ void test_empty_and_single() {
 void test_signed_wrap_safety() {
   {
     WeightedUnionFind<int> uf(4);
-    auto r0 = uf.unite(0, 1, 1500000000);
-    assert(r0.consistent && r0.merged == (std::pair<int, int>{0, 1}));
-    auto r1 = uf.unite(1, 2, 1500000000);
-    assert(r1.consistent && r1.merged == (std::pair<int, int>{0, 2}));
-    int expected02 = (int)(1500000000U + 1500000000U);
-    assert(uf.diff(0, 2) == expected02);
-    assert(uf.diff(2, 0) == (int)(0U - (unsigned int)expected02));
-    auto r2 = uf.unite(0, 2, expected02);
-    assert(r2.consistent && !r2.merged.has_value());
-    auto r3 = uf.unite(0, 2, expected02 + 1);
-    assert(!r3.consistent && !r3.merged.has_value());
-    auto r4 = uf.unite(2, 3, -2000000000);
-    assert(r4.consistent && r4.merged.has_value());
-    int expected03 =
-        (int)((unsigned int)expected02 + (unsigned int)-2000000000);
-    assert(uf.diff(0, 3) == expected03);
+    NaiveWeightedUnionFind<int> naive(4);
+    assert_unite_result_eq<int>(uf.unite(0, 1, 1500000000),
+                                naive.unite(0, 1, 1500000000));
+    assert_unite_result_eq<int>(uf.unite(1, 2, 1500000000),
+                                naive.unite(1, 2, 1500000000));
+    int exp02 = naive.diff(0, 2);
+    assert_all_queries_match(uf, naive, 4);
+    assert_unite_result_eq<int>(uf.unite(0, 2, exp02),
+                                naive.unite(0, 2, exp02));
+    assert_unite_result_eq<int>(uf.unite(0, 2, exp02 + 1),
+                                naive.unite(0, 2, exp02 + 1));
+    assert_unite_result_eq<int>(uf.unite(2, 3, -2000000000),
+                                naive.unite(2, 3, -2000000000));
+    assert_all_queries_match(uf, naive, 4);
   }
   {
     WeightedUnionFind<long long> uf(4);
-    assert(uf.unite(0, 1, LLONG_MAX).consistent);
-    assert(uf.unite(1, 2, LLONG_MAX).consistent);
-    unsigned long long u02 =
-        (unsigned long long)LLONG_MAX + (unsigned long long)LLONG_MAX;
-    assert(uf.diff(0, 2) == (long long)u02);
-    assert(uf.unite(2, 3, LLONG_MIN).consistent);
-    unsigned long long u03 = u02 + (unsigned long long)LLONG_MIN;
-    assert(uf.diff(0, 3) == (long long)u03);
-    assert(uf.unite(0, 3, (long long)u03).consistent);
-    assert(!uf.unite(0, 3, (long long)(u03 + 1ULL)).consistent);
+    NaiveWeightedUnionFind<long long> naive(4);
+    assert_unite_result_eq<long long>(uf.unite(0, 1, LLONG_MAX),
+                                      naive.unite(0, 1, LLONG_MAX));
+    assert_unite_result_eq<long long>(uf.unite(1, 2, LLONG_MAX),
+                                      naive.unite(1, 2, LLONG_MAX));
+    assert_all_queries_match(uf, naive, 4);
+    assert_unite_result_eq<long long>(uf.unite(2, 3, LLONG_MIN),
+                                      naive.unite(2, 3, LLONG_MIN));
+    long long exp03 = naive.diff(0, 3);
+    assert_unite_result_eq<long long>(uf.unite(0, 3, exp03),
+                                      naive.unite(0, 3, exp03));
+    assert_unite_result_eq<long long>(
+        uf.unite(0, 3, (long long)((unsigned long long)exp03 + 1ULL)),
+        naive.unite(0, 3, (long long)((unsigned long long)exp03 + 1ULL)));
+    assert_all_queries_match(uf, naive, 4);
   }
   {
     WeightedUnionFind<signed char> uf8(3);
-    assert(uf8.unite(0, 1, (signed char)100).consistent);
-    assert(uf8.unite(1, 2, (signed char)100).consistent);
-    assert(uf8.diff(0, 2) == (signed char)(unsigned char)200);
-    assert(uf8.unite(0, 2, (signed char)(unsigned char)200).consistent);
-    assert(!uf8.unite(0, 2, (signed char)0).consistent);
+    NaiveWeightedUnionFind<signed char> naive8(3);
+    assert_unite_result_eq<signed char>(uf8.unite(0, 1, (signed char)100),
+                                        naive8.unite(0, 1, (signed char)100));
+    assert_unite_result_eq<signed char>(uf8.unite(1, 2, (signed char)100),
+                                        naive8.unite(1, 2, (signed char)100));
+    signed char exp02 = naive8.diff(0, 2);
+    assert_unite_result_eq<signed char>(uf8.unite(0, 2, exp02),
+                                        naive8.unite(0, 2, exp02));
+    assert_unite_result_eq<signed char>(uf8.unite(0, 2, (signed char)0),
+                                        naive8.unite(0, 2, (signed char)0));
+    assert_all_queries_match(uf8, naive8, 3);
   }
   {
     WeightedUnionFind<short> uf16(3);
-    assert(uf16.unite(0, 1, (short)30000).consistent);
-    assert(uf16.unite(1, 2, (short)30000).consistent);
-    assert(uf16.diff(0, 2) == (short)(unsigned short)60000);
+    NaiveWeightedUnionFind<short> naive16(3);
+    assert_unite_result_eq<short>(uf16.unite(0, 1, (short)30000),
+                                  naive16.unite(0, 1, (short)30000));
+    assert_unite_result_eq<short>(uf16.unite(1, 2, (short)30000),
+                                  naive16.unite(1, 2, (short)30000));
+    assert_all_queries_match(uf16, naive16, 3);
   }
   {
     __int128 half = (__int128)1 << 126;
     WeightedUnionFind<__int128> uf128(3);
-    assert(uf128.unite(0, 1, half).consistent);
-    assert(uf128.unite(1, 2, half).consistent);
-    unsigned __int128 uhalf = (unsigned __int128)half;
-    assert(uf128.diff(0, 2) == (__int128)(uhalf * 2));
-    assert(uf128.unite(0, 2, (__int128)(uhalf * 2)).consistent);
+    NaiveWeightedUnionFind<__int128> naive128(3);
+    assert_unite_result_eq<__int128>(uf128.unite(0, 1, half),
+                                     naive128.unite(0, 1, half));
+    assert_unite_result_eq<__int128>(uf128.unite(1, 2, half),
+                                     naive128.unite(1, 2, half));
+    __int128 exp02 = naive128.diff(0, 2);
+    assert_unite_result_eq<__int128>(uf128.unite(0, 2, exp02),
+                                     naive128.unite(0, 2, exp02));
+    assert_all_queries_match(uf128, naive128, 3);
   }
 }
 
@@ -311,18 +358,21 @@ void test_modint_and_tuple_like(std::mt19937_64& rng) {
   {
     using Mint1 = StaticModInt<1>;
     WeightedUnionFind<Mint1> uf(5);
-    assert(uf.unite(0, 1, 10).consistent);
-    assert(uf.unite(0, 1, 20).consistent);
-    assert(uf.diff(0, 1) == 0);
+    NaiveWeightedUnionFind<Mint1> naive(5);
+    assert_unite_result_eq<Mint1>(uf.unite(0, 1, 10), naive.unite(0, 1, 10));
+    assert_unite_result_eq<Mint1>(uf.unite(0, 1, 20), naive.unite(0, 1, 20));
+    assert_all_queries_match(uf, naive, 5);
   }
   {
     using DMint = DynamicModInt<0>;
     DMint::set_mod(1000000007);
     WeightedUnionFind<DMint> uf(4);
-    assert(uf.unite(0, 1, 1000000000).consistent);
-    assert(uf.unite(1, 2, 10).consistent);
-    assert(uf.diff(0, 2) == 3);
-    assert(!uf.unite(0, 2, 4).consistent);
+    NaiveWeightedUnionFind<DMint> naive(4);
+    assert_unite_result_eq<DMint>(uf.unite(0, 1, 1000000000),
+                                  naive.unite(0, 1, 1000000000));
+    assert_unite_result_eq<DMint>(uf.unite(1, 2, 10), naive.unite(1, 2, 10));
+    assert_unite_result_eq<DMint>(uf.unite(0, 2, 4), naive.unite(0, 2, 4));
+    assert_all_queries_match(uf, naive, 4);
   }
   {
     using P = std::pair<long long, StaticModInt<998244353>>;
@@ -354,24 +404,31 @@ void test_modint_and_tuple_like(std::mt19937_64& rng) {
     using Arr = std::array<int, 2>;
     using Tup = std::tuple<signed char, Arr, DynamicModInt<0>>;
     WeightedUnionFind<Tup> uf(4);
-    assert(uf.unite(0, 1, Tup{(signed char)100, Arr{INT_MAX, 5}, 1000000000})
-               .consistent);
-    assert(
-        uf.unite(1, 2, Tup{(signed char)100, Arr{INT_MAX, -8}, 10}).consistent);
-    Tup expected02{
-        (signed char)(unsigned char)200,
-        Arr{(int)((unsigned int)INT_MAX + (unsigned int)INT_MAX), -3}, 3};
-    assert(uf.diff(0, 2) == expected02);
-    assert(uf.unite(0, 2, expected02).consistent);
-    assert(!uf.unite(0, 2, Tup{(signed char)0, Arr{0, 0}, 3}).consistent);
+    NaiveWeightedUnionFind<Tup> naive(4);
+    Tup w01{(signed char)100, Arr{INT_MAX, 5}, 1000000000};
+    Tup w12{(signed char)100, Arr{INT_MAX, -8}, 10};
+    assert_unite_result_eq<Tup>(uf.unite(0, 1, w01), naive.unite(0, 1, w01));
+    assert_unite_result_eq<Tup>(uf.unite(1, 2, w12), naive.unite(1, 2, w12));
+    Tup exp02 = naive.diff(0, 2);
+    assert_unite_result_eq<Tup>(uf.unite(0, 2, exp02),
+                                naive.unite(0, 2, exp02));
+    Tup bad{(signed char)0, Arr{0, 0}, 3};
+    assert_unite_result_eq<Tup>(uf.unite(0, 2, bad), naive.unite(0, 2, bad));
+    assert_all_queries_match(uf, naive, 4);
 
     WeightedUnionFind<std::tuple<>> uf_empty_tup(3);
-    assert(uf_empty_tup.unite(0, 1, std::tuple<>{}).consistent);
-    assert(uf_empty_tup.diff(0, 1) == std::tuple<>{});
+    NaiveWeightedUnionFind<std::tuple<>> naive_empty_tup(3);
+    assert_unite_result_eq<std::tuple<>>(
+        uf_empty_tup.unite(0, 1, std::tuple<>{}),
+        naive_empty_tup.unite(0, 1, std::tuple<>{}));
+    assert_all_queries_match(uf_empty_tup, naive_empty_tup, 3);
 
     WeightedUnionFind<std::array<int, 0>> uf_empty_arr(3);
-    assert(uf_empty_arr.unite(0, 1, std::array<int, 0>{}).consistent);
-    assert(uf_empty_arr.diff(0, 1) == (std::array<int, 0>{}));
+    NaiveWeightedUnionFind<std::array<int, 0>> naive_empty_arr(3);
+    assert_unite_result_eq<std::array<int, 0>>(
+        uf_empty_arr.unite(0, 1, std::array<int, 0>{}),
+        naive_empty_arr.unite(0, 1, std::array<int, 0>{}));
+    assert_all_queries_match(uf_empty_arr, naive_empty_arr, 3);
   }
 }
 

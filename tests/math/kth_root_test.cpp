@@ -44,81 +44,71 @@ constexpr bool pow_le_u128(unsigned __int128 x, unsigned __int128 k,
   return true;
 }
 
-template <typename T, typename K> constexpr void check_kth_root(T n, K k) {
+template <typename T, typename K> constexpr bool verify_kth_root(T n, K k) {
   T r = kth_root(n, k);
   unsigned __int128 un = (unsigned __int128)n;
   unsigned __int128 uk = (unsigned __int128)k;
   unsigned __int128 ur = (unsigned __int128)r;
-  assert(pow_le_u128(ur, uk, un));
-  if (ur < ~(unsigned __int128)0) {
-    assert(!pow_le_u128(ur + 1, uk, un));
-  }
+  if (!pow_le_u128(ur, uk, un)) return false;
+  if (ur < ~(unsigned __int128)0 && pow_le_u128(ur + 1, uk, un)) return false;
+  return true;
+}
+
+template <typename T, typename K> constexpr void check_kth_root(T n, K k) {
+  assert(verify_kth_root(n, k));
 }
 
 constexpr bool test_constexpr() {
-  if (kth_root(false, true) != false || kth_root(true, true) != true) {
+  if (!verify_kth_root(false, true) || !verify_kth_root(true, true)) {
     return false;
   }
-  if (kth_root(false, 3) != false || kth_root(true, 3) != true) return false;
-  if (kth_root(42, true) != 42) return false;
-  if (kth_root((char)0, (char)3) != 0 || kth_root((char)27, (char)3) != 3 ||
-      kth_root((char)127, (char)3) != 5) {
+  if (!verify_kth_root(false, 3) || !verify_kth_root(true, 3)) return false;
+  if (!verify_kth_root(42, true)) return false;
+  if (!verify_kth_root((char)0, (char)3) ||
+      !verify_kth_root((char)27, (char)3) ||
+      !verify_kth_root((char)127, (char)3)) {
     return false;
   }
-  if (kth_root((signed char)100, (signed char)2) != 10) return false;
-  if (kth_root((unsigned char)255, (unsigned char)4) != 3) return false;
-  if (kth_root((short)32767, (short)3) != 31) return false;
-  if (kth_root((unsigned short)65535, (unsigned short)4) != 15) return false;
-  if (kth_root(u8'\x40', u8'\x03') != u8'\x04') return false;
-  if (kth_root(u'\u2710', u'\x04') != u'\x0a') return false;
-  if (kth_root(U'\x10000', U'\x04') != U'\x10') return false;
-  if (kth_root(L'\x10000', L'\x04') != L'\x10') return false;
+  if (!verify_kth_root((signed char)100, (signed char)2)) return false;
+  if (!verify_kth_root((unsigned char)255, (unsigned char)4)) return false;
+  if (!verify_kth_root((short)32767, (short)3)) return false;
+  if (!verify_kth_root((unsigned short)65535, (unsigned short)4)) return false;
+  if (!verify_kth_root(u8'\x40', u8'\x03')) return false;
+  if (!verify_kth_root(u'\u2710', u'\x04')) return false;
+  if (!verify_kth_root(U'\x10000', U'\x04')) return false;
+  if (!verify_kth_root(L'\x10000', L'\x04')) return false;
 
-  if (kth_root(0, 1) != 0 || kth_root(1, 1) != 1 ||
-      kth_root(12345, 1) != 12345) {
+  if (!verify_kth_root(0, 1) || !verify_kth_root(1, 1) ||
+      !verify_kth_root(12345, 1)) {
     return false;
   }
-  if (kth_root(0, 3) != 0 || kth_root(1, 3) != 1 || kth_root(26, 3) != 2 ||
-      kth_root(27, 3) != 3) {
+  if (!verify_kth_root(0, 3) || !verify_kth_root(1, 3) ||
+      !verify_kth_root(26, 3) || !verify_kth_root(27, 3)) {
     return false;
   }
-  if (kth_root(INT_MAX, 3) != 1290) return false;
-  if (kth_root(UINT_MAX, 3) != 1625U) return false;
-  if (kth_root(LLONG_MAX, 3) != 2097151LL) return false;
-  if (kth_root(ULLONG_MAX, 3) != 2642245ULL) return false;
-  if (kth_root(ULLONG_MAX, 64) != 1ULL) return false;
-  if (kth_root(ULLONG_MAX, 63) != 2ULL) return false;
-  if (kth_root(ULLONG_MAX, ULLONG_MAX) != 1ULL) return false;
+  if (!verify_kth_root(INT_MAX, 3)) return false;
+  if (!verify_kth_root(UINT_MAX, 3)) return false;
+  if (!verify_kth_root(LLONG_MAX, 3)) return false;
+  if (!verify_kth_root(ULLONG_MAX, 3)) return false;
+  if (!verify_kth_root(ULLONG_MAX, 64)) return false;
+  if (!verify_kth_root(ULLONG_MAX, 63)) return false;
+  if (!verify_kth_root(ULLONG_MAX, ULLONG_MAX)) return false;
 
   constexpr unsigned __int128 u128_max = ~(unsigned __int128)0;
   constexpr __int128 i128_max = (__int128)(u128_max >> 1);
-  constexpr __int128 r_i128 = kth_root(i128_max, 3);
-  if (!pow_le_u128((unsigned __int128)r_i128, 3, (unsigned __int128)i128_max) ||
-      pow_le_u128((unsigned __int128)r_i128 + 1, 3,
-                  (unsigned __int128)i128_max)) {
+  if (!verify_kth_root(i128_max, 3)) return false;
+  if (!verify_kth_root(u128_max, 5)) return false;
+  if (!verify_kth_root(u128_max, 127) || !verify_kth_root(u128_max, 128)) {
     return false;
   }
-  constexpr unsigned __int128 r_u128 = kth_root(u128_max, 5);
-  if (!pow_le_u128(r_u128, 5, u128_max) ||
-      pow_le_u128(r_u128 + 1, 5, u128_max)) {
-    return false;
-  }
-  if (kth_root(u128_max, 127) != 2 || kth_root(u128_max, 128) != 1) {
-    return false;
-  }
-  if (kth_root(u128_max, u128_max) != 1) return false;
-  if (kth_root(u128_max, 1) != u128_max) return false;
-  if (kth_root((unsigned __int128)1 << 90, 3) != ((unsigned __int128)1 << 30)) {
-    return false;
-  }
-  if (kth_root(((unsigned __int128)1 << 90) - 1, 3) !=
-      ((unsigned __int128)1 << 30) - 1) {
-    return false;
-  }
-  if (kth_root(ULLONG_MAX, 2) != 4294967295ULL) return false;
-  if (kth_root(ULLONG_MAX, 4) != 65535ULL) return false;
-  if (kth_root(u128_max, 2) != (unsigned __int128)ULLONG_MAX) return false;
-  if (kth_root(u128_max, 4) != (unsigned __int128)UINT_MAX) return false;
+  if (!verify_kth_root(u128_max, u128_max)) return false;
+  if (!verify_kth_root(u128_max, 1)) return false;
+  if (!verify_kth_root((unsigned __int128)1 << 90, 3)) return false;
+  if (!verify_kth_root(((unsigned __int128)1 << 90) - 1, 3)) return false;
+  if (!verify_kth_root(ULLONG_MAX, 2)) return false;
+  if (!verify_kth_root(ULLONG_MAX, 4)) return false;
+  if (!verify_kth_root(u128_max, 2)) return false;
+  if (!verify_kth_root(u128_max, 4)) return false;
   return true;
 }
 
