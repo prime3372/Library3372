@@ -38,12 +38,12 @@ template <bool is_directed> class CycleDetection {
     return id;
   }
 
-  std::optional<Cycle> find() const {
+  std::optional<Cycle> detect() const {
     if (n_ == 0 || edges_.empty()) return std::nullopt;
     if constexpr (is_directed) {
-      return find_directed();
+      return detect_directed();
     } else {
-      return find_undirected();
+      return detect_undirected();
     }
   }
 
@@ -84,7 +84,7 @@ template <bool is_directed> class CycleDetection {
     return -1;
   }
 
-  std::optional<Cycle> find_directed() const {
+  std::optional<Cycle> detect_directed() const {
     std::vector<int> start;
     std::vector<AdjEdge> elist;
     int self_loop = build_csr((int)edges_.size(), start, elist);
@@ -140,7 +140,7 @@ template <bool is_directed> class CycleDetection {
     return std::nullopt;
   }
 
-  std::optional<Cycle> find_undirected() const {
+  std::optional<Cycle> detect_undirected() const {
     int m = (int)edges_.size();
     UnionFind uf(n_);
     int close_id = -1;

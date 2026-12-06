@@ -97,21 +97,21 @@ class SegmentTree {
     return n_ == 0 ? Adapter::call_e() : Adapter::to_s(data_[1]);
   }
 
-  template <typename F>
-    requires std::predicate<F&, const S&>
-  int max_right(int l, F f) const {
+  template <typename Pred>
+    requires std::predicate<Pred&, const S&>
+  int max_right(int l, Pred pred) const {
     assert(0 <= l && l <= n_);
-    if constexpr (std::is_pointer_v<F>) assert(f != nullptr);
-    assert(f(Adapter::call_e()));
+    if constexpr (std::is_pointer_v<Pred>) assert(pred != nullptr);
+    assert(pred(Adapter::call_e()));
     if (l == n_) return n_;
     unsigned int ul = (unsigned int)(l + size_);
     Storage sm = Adapter::e_storage();
     do {
       ul >>= std::countr_zero(ul);
-      if (!f(Adapter::call_op(sm, data_[ul]))) {
+      if (!pred(Adapter::call_op(sm, data_[ul]))) {
         while (ul < (unsigned int)size_) {
           ul <<= 1;
-          if (f(Adapter::call_op(sm, data_[ul]))) {
+          if (pred(Adapter::call_op(sm, data_[ul]))) {
             sm = Adapter::op_storage(sm, data_[ul]);
             ++ul;
           }
@@ -124,12 +124,12 @@ class SegmentTree {
     return n_;
   }
 
-  template <typename F>
-    requires std::predicate<F&, const S&>
-  int min_left(int r, F f) const {
+  template <typename Pred>
+    requires std::predicate<Pred&, const S&>
+  int min_left(int r, Pred pred) const {
     assert(0 <= r && r <= n_);
-    if constexpr (std::is_pointer_v<F>) assert(f != nullptr);
-    assert(f(Adapter::call_e()));
+    if constexpr (std::is_pointer_v<Pred>) assert(pred != nullptr);
+    assert(pred(Adapter::call_e()));
     if (r == 0) return 0;
     unsigned int ur = (unsigned int)(r + size_);
     Storage sm = Adapter::e_storage();
@@ -137,10 +137,10 @@ class SegmentTree {
       --ur;
       ur >>= std::countr_one(ur);
       if (ur == 0) ur = 1;
-      if (!f(Adapter::call_op(data_[ur], sm))) {
+      if (!pred(Adapter::call_op(data_[ur], sm))) {
         while (ur < (unsigned int)size_) {
           ur = (ur << 1) + 1;
-          if (f(Adapter::call_op(data_[ur], sm))) {
+          if (pred(Adapter::call_op(data_[ur], sm))) {
             sm = Adapter::op_storage(data_[ur], sm);
             --ur;
           }

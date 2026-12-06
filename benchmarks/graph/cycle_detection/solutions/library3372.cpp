@@ -53,14 +53,14 @@ int solve(int n, const std::vector<std::pair<int, int>>& edges) {
   double add_sec = timer.elapsed();
 
   timer.reset();
-  auto cycle = g.find();
-  double find_sec = timer.elapsed();
+  auto cycle = g.detect();
+  double detect_sec = timer.elapsed();
 
   if (cycle && !validate_cycle<is_directed>(n, edges, *cycle)) return 1;
 
   std::cout << "hash " << (cycle.has_value() ? 1ULL : 0ULL) << "\n";
   std::cout << "time add " << add_sec << "\n";
-  std::cout << "time find " << find_sec << "\n";
+  std::cout << "time detect " << detect_sec << "\n";
   return 0;
 }
 

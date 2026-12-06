@@ -69,10 +69,10 @@ int main() {
   for (int i = 0; i < n && !found; ++i) {
     if (state[i] == 0) dfs(dfs, i);
   }
-  double find_sec = timer.elapsed();
+  double detect_sec = timer.elapsed();
 
   std::cout << "hash " << (found ? 1ULL : 0ULL) << "\n";
   std::cout << "time add " << add_sec << "\n";
-  std::cout << "time find " << find_sec << "\n";
+  std::cout << "time detect " << detect_sec << "\n";
   return 0;
 }

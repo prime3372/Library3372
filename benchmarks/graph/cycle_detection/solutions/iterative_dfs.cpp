@@ -63,10 +63,10 @@ int main() {
       }
     }
   }
-  double find_sec = timer.elapsed();
+  double detect_sec = timer.elapsed();
 
   std::cout << "hash " << (found ? 1ULL : 0ULL) << "\n";
   std::cout << "time add " << add_sec << "\n";
-  std::cout << "time find " << find_sec << "\n";
+  std::cout << "time detect " << detect_sec << "\n";
   return 0;
 }

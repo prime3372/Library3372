@@ -31,7 +31,7 @@ struct Node {
   bool operator>(const Node& rhs) const { return d > rhs.d; }
 };
 
-constexpr long long kInf = 4000000000000000000LL;
+constexpr long long inf = 4000000000000000000LL;
 
 }  // namespace
 
@@ -67,7 +67,7 @@ int main() {
     if (e.u != e.v) elist[cur[e.u]++] = {e.v, e.c};
   }
 
-  std::vector<long long> dist(n, kInf);
+  std::vector<long long> dist(n, inf);
   std::vector<int> prev(n, -1);
   std::vector<Node> buf;
   buf.reserve(n);
@@ -94,7 +94,7 @@ int main() {
   unsigned long long ans_hash = 0ULL;
   for (int v = 0; v < n; ++v) {
     unsigned long long val =
-        (dist[v] == kInf) ? ~0ULL : (unsigned long long)dist[v];
+        (dist[v] == inf) ? ~0ULL : (unsigned long long)dist[v];
     ans_hash = library3372::internal::hash_combine(ans_hash, val);
   }
 

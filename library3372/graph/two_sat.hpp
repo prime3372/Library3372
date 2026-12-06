@@ -53,7 +53,7 @@ class TwoSat {
     return true;
   }
 
-  const std::vector<bool>& answer() const {
+  std::vector<bool> answer() const {
     assert(built_);
     assert(satisfiable_);
     return answer_;
