@@ -62,7 +62,7 @@ bool naive_has_undirected_cycle(int n,
 template <bool is_directed>
 void verify_cycle(int n, const std::vector<std::pair<int, int>>& edges,
                   const CycleDetection<is_directed>& g) {
-  auto res = g.find();
+  auto res = g.detect();
   bool expected_cycle = is_directed ? naive_has_directed_cycle(n, edges)
                                     : naive_has_undirected_cycle(n, edges);
   assert(res.has_value() == expected_cycle);
@@ -101,13 +101,13 @@ void test_empty_and_small() {
   {
     CycleDetection<true> gd_def;
     CycleDetection<false> gu_def;
-    assert(!gd_def.find().has_value());
-    assert(!gu_def.find().has_value());
+    assert(!gd_def.detect().has_value());
+    assert(!gu_def.detect().has_value());
 
     CycleDetection<true> gd0(0);
     CycleDetection<false> gu0(0);
-    assert(!gd0.find().has_value());
-    assert(!gu0.find().has_value());
+    assert(!gd0.detect().has_value());
+    assert(!gu0.detect().has_value());
   }
 
   // Single vertex, no edges, then self-loop, then extra self-loop
@@ -214,8 +214,8 @@ void test_large_graphs() {
       gd.add_edge(i, i + 1);
       gu.add_edge(i, i + 1);
     }
-    assert(!gd.find().has_value());
-    assert(!gu.find().has_value());
+    assert(!gd.detect().has_value());
+    assert(!gu.detect().has_value());
   }
 
   // Long reverse path (acyclic)
@@ -226,8 +226,8 @@ void test_large_graphs() {
       gd.add_edge(i, i - 1);
       gu.add_edge(i, i - 1);
     }
-    assert(!gd.find().has_value());
-    assert(!gu.find().has_value());
+    assert(!gd.detect().has_value());
+    assert(!gu.detect().has_value());
   }
 
   // Single large cycle
@@ -242,8 +242,8 @@ void test_large_graphs() {
       gu.add_edge(i, v);
       edges.emplace_back(i, v);
     }
-    auto res_d = gd.find();
-    auto res_u = gu.find();
+    auto res_d = gd.detect();
+    auto res_u = gu.detect();
     assert(res_d.has_value() && res_d->len == n);
     assert(res_u.has_value() && res_u->len == n);
     verify_cycle(n, edges, gd);

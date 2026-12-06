@@ -19,7 +19,7 @@ struct RawEdge {
   long long c;
 };
 
-constexpr long long kInf = 4000000000000000000LL;
+constexpr long long inf = 4000000000000000000LL;
 
 }  // namespace
 
@@ -47,13 +47,13 @@ int main() {
   double build_sec = timer.elapsed();
 
   timer.reset();
-  std::vector<long long> dist(n, kInf);
+  std::vector<long long> dist(n, inf);
   std::vector<char> used(n, 0);
   dist[s] = 0;
   for (int iter = 0; iter < n; ++iter) {
     int u = -1;
     for (int v = 0; v < n; ++v) {
-      if (used[v] == 0 && dist[v] < kInf && (u == -1 || dist[v] < dist[u])) {
+      if (used[v] == 0 && dist[v] < inf && (u == -1 || dist[v] < dist[u])) {
         u = v;
       }
     }
@@ -69,7 +69,7 @@ int main() {
   unsigned long long ans_hash = 0ULL;
   for (int v = 0; v < n; ++v) {
     unsigned long long val =
-        (dist[v] == kInf) ? ~0ULL : (unsigned long long)dist[v];
+        (dist[v] == inf) ? ~0ULL : (unsigned long long)dist[v];
     ans_hash = library3372::internal::hash_combine(ans_hash, val);
   }
 

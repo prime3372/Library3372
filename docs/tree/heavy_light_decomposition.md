@@ -27,14 +27,14 @@ HeavyLightDecomposition::HeavyLightDecomposition(int n);  // (2)
 int HeavyLightDecomposition::add_edge(int u, int v);
 ```
 
-頂点 `u` と頂点 `v` を結ぶ無向辺を追加し、その辺の番号を返します。辺の番号は追加順に $0$ から割り当てられます。
+頂点 $u$ と頂点 $v$ を結ぶ無向辺を追加し、その辺の番号を返します。辺の番号は追加順に $0$ から割り当てられます。
 
 ### 制約
 
 - $0 \leq u < n$
 - $0 \leq v < n$
 - 辺を追加した後のグラフに閉路はない
-- 頂点 `u` と頂点 `v` は `build` 済みでない
+- 頂点 $u, v$ は `build` 済みでない
 
 ### 計算量
 
@@ -47,19 +47,23 @@ void HeavyLightDecomposition::build();          // (1)
 void HeavyLightDecomposition::build(int root);  // (2)
 ```
 
-- (1): これまでの `build` で訪問されていない連結成分をすべて訪問し、各頂点に HLD 上の番号を割り当てます。どの頂点が根になるかは未定義です。
-- (2): 頂点 `root` を含む連結成分を訪問し、`root` を根として各頂点に HLD 上の番号を割り当てます。
+- (1): これまでの `build` で指定されていない連結成分の各頂点に対して HLD 上の番号を割り当てます。各連結成分でどの頂点が根になるかは未定義です。
+- (2): 頂点 $\mathrm{root}$ を含む連結成分の各頂点に対し、 $\mathrm{root}$ を根として HLD 上の番号を割り当てます。
 
-これまでの `build` で訪問された頂点数を $k$、今回の `build` で訪問する頂点数を $k'$ とすると、新たに訪問された各頂点には $k$ 以上 $k + k'$ 未満の番号が割り当てられます。
+これまでの `build` で処理した頂点数を $k$、今回の `build` で処理する頂点数を $k'$ とすると、今回の `build` で処理する各頂点には $k$ 以上 $k + k'$ 未満の番号が割り当てられます。
 
 ### 制約
 
 - (2): $0 \leq \mathrm{root} < n$
-- (2): 頂点 `root` は `build` 済みでない
+- (2): 頂点 $\mathrm{root}$ は `build` 済みでない
 
 ### 計算量
 
-- 訪問される頂点の数を $c$ として償却 $O(c)$
+- 新たに番号を割り当てた頂点の数を $c$ として償却 $O(c)$
+
+### 補足
+
+- 根とする頂点を指定する必要がない場合は、連結成分ごとに (2) を呼び出すよりも (1) を 1 回呼び出す方が定数倍が約 1.5 ～ 1.7 倍高速になります。
 
 ## id
 
@@ -67,12 +71,12 @@ void HeavyLightDecomposition::build(int root);  // (2)
 int HeavyLightDecomposition::id(int v) const;
 ```
 
-頂点 `v` に割り当てられた HLD 上の番号を返します。
+頂点 $v$ に割り当てられた HLD 上の番号を返します。
 
 ### 制約
 
 - $0 \leq v < n$
-- 頂点 `v` は `build` 済みである
+- 頂点 $v$ は `build` 済みである
 
 ### 計算量
 
@@ -84,7 +88,7 @@ int HeavyLightDecomposition::id(int v) const;
 int HeavyLightDecomposition::vertex(int i) const;
 ```
 
-HLD 上で番号 `i` が割り当てられている頂点を返します。
+HLD 上で番号 $i$ が割り当てられている頂点を返します。
 
 ### 制約
 
@@ -100,12 +104,12 @@ HLD 上で番号 `i` が割り当てられている頂点を返します。
 int HeavyLightDecomposition::edge_id(int i) const;
 ```
 
-辺 `i` に対応する HLD 上の番号を返します。各辺は根から遠い端点に割り当てられた番号と対応します。
+辺 $i$ に対応する HLD 上の番号を返します。各辺は根から遠い端点に割り当てられた番号と対応します。
 
 ### 制約
 
 - 辺の数を $m$ として $0 \leq i < m$
-- 辺 `i` の端点は `build` 済みである
+- 辺 $i$ の端点は `build` 済みである
 
 ### 計算量
 
@@ -117,12 +121,12 @@ int HeavyLightDecomposition::edge_id(int i) const;
 int HeavyLightDecomposition::parent(int v) const;
 ```
 
-頂点 `v` の親を返します。`v` が連結成分の根である場合は `-1` を返します。
+頂点 $v$ の親を返します。 $v$ が連結成分の根である場合は `-1` を返します。
 
 ### 制約
 
 - $0 \leq v < n$
-- 頂点 `v` は `build` 済みである
+- 頂点 $v$ は `build` 済みである
 
 ### 計算量
 
@@ -134,12 +138,12 @@ int HeavyLightDecomposition::parent(int v) const;
 int HeavyLightDecomposition::head(int v) const;
 ```
 
-頂点 `v` が属する heavy path のうち、最も根に近い頂点の番号を返します。
+頂点 $v$ が属する heavy path のうち、最も根に近い頂点の番号を返します。
 
 ### 制約
 
 - $0 \leq v < n$
-- 頂点 `v` は `build` 済みである
+- 頂点 $v$ は `build` 済みである
 
 ### 計算量
 
@@ -156,7 +160,7 @@ int HeavyLightDecomposition::climb(int v) const;
 ### 制約
 
 - $0 \leq v < n$
-- 頂点 `v` は `build` 済みである
+- 頂点 $v$ は `build` 済みである
 
 ### 計算量
 
@@ -169,19 +173,19 @@ template <typename F>
 void HeavyLightDecomposition::path_vertex(int u, int v, F f) const;
 ```
 
-頂点 `u` から頂点 `v` への単純パスを各 heavy path に沿った連続した部分パスに分解し、それぞれの部分パス上の頂点の HLD 上の番号がなす半開区間 `[l, r)` を、`u` から `v` へ向かう順にコールバック関数 `f` に渡します。`f` が呼び出される回数は $O(\log n)$ 回であり、各回で渡される区間は互いに素です。
+頂点 $u$ から頂点 $v$ への単純パスを各 heavy path に沿った連続した部分パスに分解し、それぞれの部分パス上の頂点の HLD 上の番号がなす半開区間 `[l, r)` を $u$ から $v$ へ向かう順にコールバック関数 `f` に渡します。`f` が呼び出される回数は $O(\log n)$ 回であり、各回で渡される区間は互いに素です。
 
-`f` は次のいずれかの形式で呼び出し可能である必要があります。なお、$k$ は `build` 済みの頂点数です。
+`f` は次のいずれかの形式で呼び出し可能である必要があります。ここで $k$ は `build` 済みの頂点数です。
 
 - `f(l, r)`: $0 \leq l < r \leq k$ を満たす半開区間 `[l, r)` を渡します。
-- `f(l, r, rev)`: 半開区間 `[l, r)` に加え、区間内の HLD 上の番号を逆向きに辿るかを表す真偽値 `rev` を渡します。`rev` が `true` のときは `vertex(r - 1)` から `vertex(l)` への順、`false` のときは `vertex(l)` から `vertex(r - 1)` への順が、`u` から `v` へのパス上の頂点の並びに対応します。
+- `f(l, r, rev)`: 半開区間 `[l, r)` に加え、区間内の HLD 上の番号を逆向きに辿るかを表す真偽値 `rev` を渡します。`rev` が `true` のときは $r - 1$ から $l$ への順、`false` のときは $l$ から $r - 1$ への順が、 $u$ から $v$ へのパス上の頂点の並びに対応します。
 
 ### 制約
 
 - $0 \leq u < n$
 - $0 \leq v < n$
-- 頂点 `u` と頂点 `v` は同じ連結成分に属する
-- 頂点 `u` と頂点 `v` は `build` 済みである
+- 頂点 $u, v$ は同じ連結成分に属する
+- 頂点 $u, v$ は `build` 済みである
 - `f` は `f(int, int)` または `f(int, int, bool)` の形で呼び出し可能
 
 ### 計算量
@@ -195,16 +199,16 @@ template <typename F>
 void HeavyLightDecomposition::path_edge(int u, int v, F f) const;
 ```
 
-各辺を根から遠い方の端点と対応づけると、頂点 `u` から頂点 `v` への単純パスに含まれる辺は、`u` と `v` の最小共通祖先を除いたパス上の頂点と一対一に対応します。この頂点集合を各 heavy path に沿った連続した部分パスに分解し、それぞれの部分パス上の頂点の HLD 上の番号がなす半開区間 `[l, r)` を、`u` から `v` へ向かう順にコールバック関数 `f` に渡します。なお、各頂点の `id` は対応する辺の `edge_id` に一致します。
+各辺を根から遠い方の端点と対応付けると、頂点 $u$ から頂点 $v$ への単純パスに含まれる辺は、 $u$ と $v$ の最小共通祖先を除いたパス上の頂点と一対一に対応します。この頂点集合を各 heavy path に沿った連続した部分パスに分解し、それぞれの部分パス上の頂点の HLD 上の番号がなす半開区間 `[l, r)` を $u$ から $v$ へ向かう順にコールバック関数 `f` に渡します。`f` が呼び出される回数は $O(\log n)$ 回であり、各回で渡される区間は互いに素です。
 
-`f` が呼び出される回数は $O(\log n)$ 回であり、各回で渡される区間は互いに素です。`u` と `v` が等しいときは一度も呼び出されません。`f` の呼び出し形式は `path_vertex` と同じで、`rev` が `true` のときは $r - 1$ から $l$ への順、`false` のときは $l$ から $r - 1$ への順が、`u` から `v` へ向かうパス上の辺の `edge_id` の並びに対応します。
+`f` の呼び出し形式は `path_vertex` と同じです。
 
 ### 制約
 
 - $0 \leq u < n$
 - $0 \leq v < n$
-- 頂点 `u` と頂点 `v` は同じ連結成分に属する
-- 頂点 `u` と頂点 `v` は `build` 済みである
+- 頂点 $u, v$ は同じ連結成分に属する
+- 頂点 $u, v$ は `build` 済みである
 - `f` は `f(int, int)` または `f(int, int, bool)` の形で呼び出し可能
 
 ### 計算量
@@ -217,12 +221,12 @@ void HeavyLightDecomposition::path_edge(int u, int v, F f) const;
 std::pair<int, int> HeavyLightDecomposition::subtree(int v) const;
 ```
 
-頂点 `v` を根とする部分木に含まれる全頂点の HLD 上の番号がなす半開区間 `[l, r)` を返します。この区間には部分木内の頂点 `w` の `id(w)` のみがすべて含まれ、`l` は `id(v)` に一致します。
+頂点 $v$ を根とする部分木に含まれる全頂点の HLD 上の番号がなす半開区間 `[l, r)` を返します。この区間には部分木内の各頂点 $w$ に対する `id(w)` がすべて含まれ、`l` は `id(v)` に一致します。
 
 ### 制約
 
 - $0 \leq v < n$
-- 頂点 `v` は `build` 済みである
+- 頂点 $v$ は `build` 済みである
 
 ### 計算量
 

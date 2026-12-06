@@ -11,7 +11,7 @@ template <typename T>
 static unsigned long long RollingHash::hash(const std::vector<T>& s);  // (2)
 ```
 
-列 `s` 全体のハッシュ値を返します。戻り値は $0$ 以上 $2^{61} - 1$ 未満の整数であり、`s` が空のときは $0$ を返します。
+列 $s$ 全体のハッシュ値を返します。戻り値は $0$ 以上 $2^{61} - 1$ 未満の整数であり、$s$ が空のときは $0$ を返します。
 
 ### 制約
 
@@ -19,7 +19,7 @@ static unsigned long long RollingHash::hash(const std::vector<T>& s);  // (2)
 
 ### 計算量
 
-- `s` の長さを $k$ として時間 $O(k)$ 空間 $O(1)$
+- 時間 $O(\lvert s \rvert)$ 空間 $O(1)$
 
 ### 補足
 
@@ -27,6 +27,7 @@ static unsigned long long RollingHash::hash(const std::vector<T>& s);  // (2)
 - 実行時乱数を使っているため、プログラムを実行するたびにハッシュ値が変わります。
 - `std::string_view` や `std::vector<char>` の各文字は `signed char` に変換されます。
 - 長さがそれぞれ $L_1, L_2$ である異なる 2 つの列のハッシュ値が一致する確率は $O(\max(L_1, L_2) / \mathrm{mod})$ です。
+- 列全体のハッシュ値のみが必要な場合は、コンストラクタでオブジェクトを構築してから `get` を呼ぶよりも定数倍が約 1 ～ 4 倍高速になります。
 
 ## コンストラクタ
 
@@ -39,7 +40,7 @@ RollingHash::RollingHash(const std::vector<T>& s); // (3)
 ```
 
 - (1): 長さ $0$ の列として初期化します。
-- (2), (3): 列 `s` の前処理を行い初期化します。
+- (2), (3): 列 $s$ の前処理を行い初期化します。
 
 ### 制約
 
@@ -69,7 +70,7 @@ int RollingHash::size() const;
 unsigned long long RollingHash::get(int l, int r) const;
 ```
 
-部分列 `s[l..r)` のハッシュ値を返します。`hash` と同じハッシュ値が得られます。
+連続部分列 `s[l..r)` のハッシュ値を返します。`hash` と同じハッシュ値が得られます。
 
 ### 制約
 
@@ -88,7 +89,7 @@ bool RollingHash::same(const RollingHash& other, int l1, int r1, int l2,
 ```
 
 - (1): `s[l1..r1)` と `s[l2..r2)` が一致するかを返します。
-- (2): 自身の部分列 `s[l1..r1)` と `other` の部分列 `other[l2..r2)` が一致するかを返します。
+- (2): 自身の連続部分列 `s[l1..r1)` と `other` の連続部分列 `other[l2..r2)` が一致するかを返します。
 
 ### 制約
 
@@ -103,6 +104,7 @@ bool RollingHash::same(const RollingHash& other, int l1, int r1, int l2,
 ### 補足
 
 - $r_1 - l_1 = r_2 - l_2$ のとき、ハッシュ衝突により誤って `true` が返る確率は $L = r_1 - l_1$ として $O(L / \mathrm{mod})$ です。
+- `get` でそれぞれの連続部分列のハッシュ値を求めて比較するよりも定数倍が約 1.2 ～ 2 倍高速になります。
 
 ## lcp
 
@@ -113,7 +115,7 @@ int RollingHash::lcp(const RollingHash& other, int l1, int r1, int l2,
 ```
 
 - (1): `s[l1..r1)` と `s[l2..r2)` の最長共通接頭辞の長さを返します。
-- (2): 自身の部分列 `s[l1..r1)` と `other` の部分列 `other[l2..r2)` の最長共通接頭辞の長さを返します。
+- (2): 自身の連続部分列 `s[l1..r1)` と `other` の連続部分列 `other[l2..r2)` の最長共通接頭辞の長さを返します。
 
 ### 制約
 

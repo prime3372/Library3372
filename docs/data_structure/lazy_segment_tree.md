@@ -36,7 +36,7 @@ class LazySegmentTree;
 
 ### 補足
 
-- 簡略化のため、`S` および `F` のコピーとムーブ、`op`、`e`、`mapping`、`composition`、`id` の計算量を $O(1)$ と仮定して各関数の計算量を記述します。これらの計算量が $O(T)$ であるときは `size` を除く各関数の計算量が $T$ 倍になります。
+- `S` および `F` のコピーとムーブ、`op`、`e`、`mapping`、`composition`、`id` の計算量を $O(1)$ と仮定して各関数の計算量を記述します。これらの計算量が $O(T)$ であるときは `size` を除く各関数の計算量が $T$ 倍になります。
 
 ## コンストラクタ
 
@@ -46,8 +46,8 @@ LazySegmentTree::LazySegmentTree(int n);                    // (2)
 LazySegmentTree::LazySegmentTree(const std::vector<S>& a);  // (3)
 ```
 
-- (1): 長さ $0$ の数列で初期化します。
-- (2): 長さ $n$ の数列をすべて単位元 `e()` で初期化します。
+- (1): 長さ $0$ の数列を構築します。
+- (2): 長さ $n$ の数列を構築します。初期値はすべて $e$ です。
 - (3): 配列 `a` を初期値として長さ $n$ の数列を構築します。
 
 ### 制約
@@ -97,7 +97,7 @@ $a_p$ を返します。
 S LazySegmentTree::prod(int l, int r);
 ```
 
-$a_l a_{l+1} \cdots a_{r-1}$ を返します。 $l = r$ のときは `e()` を返します。
+$a_l a_{l+1} \cdots a_{r-1}$ を返します。 $l = r$ のときは $e$ を返します。
 
 ### 制約
 
@@ -113,7 +113,7 @@ $a_l a_{l+1} \cdots a_{r-1}$ を返します。 $l = r$ のときは `e()` を�
 S LazySegmentTree::all_prod() const;
 ```
 
-$a_0a_1 \cdots a_{n-1}$ を返します。 $n = 0$ のときは `e()` を返します。
+$a_0 a_1 \cdots a_{n-1}$ を返します。 $n = 0$ のときは $e$ を返します。
 
 ### 計算量
 
@@ -127,7 +127,7 @@ void LazySegmentTree::apply(int l, int r, const F& f);  // (2)
 ```
 
 - (1): $a_p$ を $f(a_p)$ に変更します。
-- (2): すべての $l \leq i < r$ に対して $a_i$ を $f(a_i)$ に変更します。
+- (2): すべての $l \leq i < r$ について $a_i$ を $f(a_i)$ に変更します。
 
 ### 制約
 
@@ -148,8 +148,8 @@ int LazySegmentTree::max_right(int l, Pred pred);
 以下の条件をすべて満たす整数 $r$ を返します。
 
 - $l \leq r \leq n$
-- $l < i \leq r$ に対して $\mathrm{pred}(a_l a_{l+1} \cdots a_{i-1}) = \mathrm{true}$
-- $r < i \leq n$ に対して $\mathrm{pred}(a_l a_{l+1} \cdots a_{i-1}) = \mathrm{false}$
+- 任意の $l < i \leq r$ について $\mathrm{pred}(a_l a_{l+1} \cdots a_{i-1}) = \mathrm{true}$
+- 任意の $r < i \leq n$ について $\mathrm{pred}(a_l a_{l+1} \cdots a_{i-1}) = \mathrm{false}$
 
 ### 制約
 
@@ -164,7 +164,7 @@ int LazySegmentTree::max_right(int l, Pred pred);
 
 ### 補足
 
-- `pred` は $O(\log n)$ 回呼び出されるため、`pred` の計算量が $O(T_{\mathrm{pred}})$ であるときはさらに $O(T_{\mathrm{pred}} \log n)$ の計算時間が掛かります。
+- `pred` は $O(\log n)$ 回呼び出されるので、`pred` の計算量が $O(T_{\mathrm{pred}})$ であるときは $O(T_{\mathrm{pred}} \log n)$ の計算量がかかります。
 
 ## min_left
 
@@ -176,8 +176,8 @@ int LazySegmentTree::min_left(int r, Pred pred);
 以下の条件をすべて満たす整数 $l$ を返します。
 
 - $0 \leq l \leq r$
-- $l \leq i < r$ に対して $\mathrm{pred}(a_i a_{i+1} \cdots a_{r-1}) = \mathrm{true}$
-- $0 \leq i < l$ に対して $\mathrm{pred}(a_i a_{i+1} \cdots a_{r-1}) = \mathrm{false}$
+- 任意の $l \leq i < r$ について $\mathrm{pred}(a_i a_{i+1} \cdots a_{r-1}) = \mathrm{true}$
+- 任意の $0 \leq i < l$ について $\mathrm{pred}(a_i a_{i+1} \cdots a_{r-1}) = \mathrm{false}$
 
 ### 制約
 
@@ -192,7 +192,7 @@ int LazySegmentTree::min_left(int r, Pred pred);
 
 ### 補足
 
-- `pred` は $O(\log n)$ 回呼び出されるため、`pred` の計算量が $O(T_{\mathrm{pred}})$ であるときはさらに $O(T_{\mathrm{pred}} \log n)$ の計算時間が掛かります。
+- `pred` は $O(\log n)$ 回呼び出されるので、`pred` の計算量が $O(T_{\mathrm{pred}})$ であるときは $O(T_{\mathrm{pred}} \log n)$ の計算量がかかります。
 
 ## size
 
@@ -211,11 +211,11 @@ int LazySegmentTree::size() const;
 $(S, \mathrm{op}, e, F, \mathrm{mapping}, \mathrm{composition}, \mathrm{id})$ が厳密な作用付きモノイドをなさない場合でも、以下の条件をすべて満たすときは正しく動作します。
 
 - 任意の時点における任意の連続部分列 $a_l, a_{l+1}, \dots, a_{r-1}$ について $a_l a_{l+1} \cdots a_{r-1} \in S$
-- 任意の要素に対し、その要素に適用された作用素を順に $f_0, f_1, \dots, f_{k-1}$ としたとき、任意の $0 \leq l < r \leq k$ について $f_{r-1} \circ \dots \circ f_{l+1} \circ f_l \in F$
 - $e \in S$
 - 任意の $x \in S$ について $ex = xe = x$
 - 任意の $x, y, z \in S$ について $xy, yz, (xy)z, x(yz) \in S$ ならば $(xy)z = x(yz)$
 - $\mathrm{id} \in F$
+- 任意の要素 $a_i$ について、$a_i$ に適用された作用素を順に $f_0, f_1, \dots, f_{k-1}$ としたとき、任意の $0 \leq l < r \leq k$ について $f_{r-1} \circ \dots \circ f_{l+1} \circ f_l \in F$
 - 任意の $f \in F$ について $\mathrm{id} \circ f = f \circ \mathrm{id} = f$
 - 任意の $f, g, h \in F$ について $f \circ g, g \circ h, (f \circ g) \circ h, f \circ (g \circ h) \in F$ ならば $(f \circ g) \circ h = f \circ (g \circ h)$
 - 任意の $f \in F$ と $x, y \in S$ について $xy, f(x), f(y), f(xy), f(x)f(y) \in S$ ならば $f(xy) = f(x)f(y)$

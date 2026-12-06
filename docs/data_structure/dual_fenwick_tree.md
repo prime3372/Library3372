@@ -15,13 +15,13 @@ class DualFenwickTree;
 
 - `T` は以下のいずれかの型である
   - `bool` を除く cv 修飾のない算術型
-  - cv 修飾のない `StaticModInt` または `DynamicModInt`
-  - この制約を再帰的に満たす型を要素とする `std::pair`、`std::tuple`、`std::array`
+  - cv 修飾のない `StaticModInt` / `DynamicModInt`
+  - この制約を再帰的に満たす型を要素とする `std::pair` / `std::tuple` / `std::array`
 
 ### 補足
 
-- `std::pair`、`std::tuple`、`std::array` は入れ子にできます。例えば `std::pair<int, std::pair<int, int>>` も指定できます。
-- `std::pair`、`std::tuple`、`std::array` を指定した場合、加算は各要素ごとに行われます。
+- `std::pair` / `std::tuple` / `std::array` を指定した場合、加算は各要素ごとに行われます。
+- `std::pair` / `std::tuple` / `std::array` は入れ子にできます。例えば `std::pair<int, std::pair<int, int>>` も指定できます。
 
 ## コンストラクタ
 
@@ -31,8 +31,8 @@ DualFenwickTree::DualFenwickTree(int n);                    // (2)
 DualFenwickTree::DualFenwickTree(const std::vector<T>& a);  // (3)
 ```
 
-- (1): 長さ $0$ の数列で初期化します。
-- (2): 長さ $n$ の数列をすべて `T{}` で初期化します。
+- (1): 長さ $0$ の数列を構築します。
+- (2): 長さ $n$ の数列を構築します。初期値はすべて `T{}` です。
 - (3): 配列 `a` を初期値として長さ $n$ の数列を構築します。
 
 ### 制約
@@ -52,7 +52,7 @@ void DualFenwickTree::add(int l, int r, const T& x);  // (2)
 ```
 
 - (1): $a_p$ に $x$ を加算します。
-- (2): すべての $l \leq i < r$ に対して $a_i$ に $x$ を加算します。
+- (2): すべての $l \leq i < r$ について $a_i$ に $x$ を加算します。
 
 `T` が整数型の場合、加算後の値が `T` の範囲を超えても $2^w$ を法として合同な値に更新されます。ここで $w$ は `T` のビット幅です。
 

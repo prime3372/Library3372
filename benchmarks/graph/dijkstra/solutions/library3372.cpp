@@ -19,7 +19,7 @@ struct RawEdge {
   long long c;
 };
 
-constexpr long long kInf = 4000000000000000000LL;
+constexpr long long inf = 4000000000000000000LL;
 
 }  // namespace
 
@@ -35,7 +35,7 @@ int main() {
   }
 
   library3372::internal::Timer timer;
-  library3372::Dijkstra<long long, kInf> g(n);
+  library3372::Dijkstra<long long, inf> g(n);
   for (const auto& e : raw_edges) {
     g.add_edge(e.u, e.v, e.c);
   }
@@ -48,7 +48,7 @@ int main() {
   unsigned long long ans_hash = 0ULL;
   for (int v = 0; v < n; ++v) {
     unsigned long long val =
-        (g.dist(v) == kInf) ? ~0ULL : (unsigned long long)g.dist(v);
+        (g.dist(v) == inf) ? ~0ULL : (unsigned long long)g.dist(v);
     ans_hash = library3372::internal::hash_combine(ans_hash, val);
   }
 

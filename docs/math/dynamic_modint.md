@@ -63,6 +63,10 @@ static DynamicModInt DynamicModInt::raw(T v);
 
 - $O(1)$
 
+### 補足
+
+- 剰余計算を省略するのでコンストラクタより定数倍が約 1.5 ～ 6 倍高速になります。
+
 ## コンストラクタ
 
 ```cpp

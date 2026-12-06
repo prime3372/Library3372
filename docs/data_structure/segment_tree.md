@@ -20,7 +20,7 @@ class SegmentTree;
 
 ### 補足
 
-- 簡略化のため、`S` のコピーとムーブ、`op`、`e` の計算量を $O(1)$ と仮定して各関数の計算量を記述します。これらの計算量が $O(T)$ であるときは `size` を除く各関数の計算量が $T$ 倍になります。
+- `S` のコピーとムーブ、`op`、`e` の計算量を $O(1)$ と仮定して各関数の計算量を記述します。これらの計算量が $O(T)$ であるときは `size` を除く各関数の計算量が $T$ 倍になります。
 
 ## コンストラクタ
 
@@ -30,8 +30,8 @@ SegmentTree::SegmentTree(int n);                    // (2)
 SegmentTree::SegmentTree(const std::vector<S>& a);  // (3)
 ```
 
-- (1): 長さ $0$ の数列で初期化します。
-- (2): 長さ $n$ の数列をすべて単位元 `e()` で初期化します。
+- (1): 長さ $0$ の数列を構築します。
+- (2): 長さ $n$ の数列を構築します。初期値はすべて $e$ です。
 - (3): 配列 `a` を初期値として長さ $n$ の数列を構築します。
 
 ### 制約
@@ -97,7 +97,7 @@ $a_l a_{l+1} \cdots a_{r-1}$ を返します。 $l = r$ のときは `e()` を�
 S SegmentTree::all_prod() const;
 ```
 
-$a_0a_1 \cdots a_{n-1}$ を返します。 $n = 0$ のときは `e()` を返します。
+$a_0 a_1 \cdots a_{n-1}$ を返します。 $n = 0$ のときは `e()` を返します。
 
 ### 計算量
 
@@ -106,21 +106,21 @@ $a_0a_1 \cdots a_{n-1}$ を返します。 $n = 0$ のときは `e()` を返し�
 ## max_right
 
 ```cpp
-template <typename F>
-int SegmentTree::max_right(int l, F f) const;
+template <typename Pred>
+int SegmentTree::max_right(int l, Pred pred) const;
 ```
 
 以下の条件をすべて満たす整数 $r$ を返します。
 
 - $l \leq r \leq n$
-- $l < i \leq r$ に対して $f(a_l a_{l+1} \cdots a_{i-1}) = \mathrm{true}$
-- $r < i \leq n$ に対して $f(a_l a_{l+1} \cdots a_{i-1}) = \mathrm{false}$
+- 任意の $l < i \leq r$ について $\mathrm{pred}(a_l a_{l+1} \cdots a_{i-1}) = \mathrm{true}$
+- 任意の $r < i \leq n$ について $\mathrm{pred}(a_l a_{l+1} \cdots a_{i-1}) = \mathrm{false}$
 
 ### 制約
 
-- `f` は `f(const S&)` の形で呼び出し可能であり、`bool` を返す述語である
+- `pred` は `pred(const S&)` の形で呼び出し可能であり、`bool` を返す述語である
 - $0 \leq l \leq n$
-- $f(e) = \mathrm{true}$
+- $\mathrm{pred}(e) = \mathrm{true}$
 - 条件を満たす $r$ が存在する
 
 ### 計算量
@@ -129,26 +129,26 @@ int SegmentTree::max_right(int l, F f) const;
 
 ### 補足
 
-- `f` は $O(\log n)$ 回呼び出されるため、`f` の計算量が $O(T_f)$ であるときはさらに $O(T_f \log n)$ の計算時間が掛かります。
+- `pred` は $O(\log n)$ 回呼び出されるので、`pred` の計算量が $O(T_{\mathrm{pred}})$ であるときは $O(T_{\mathrm{pred}} \log n)$ の計算量がかかります。
 
 ## min_left
 
 ```cpp
-template <typename F>
-int SegmentTree::min_left(int r, F f) const;
+template <typename Pred>
+int SegmentTree::min_left(int r, Pred pred) const;
 ```
 
 以下の条件をすべて満たす整数 $l$ を返します。
 
 - $0 \leq l \leq r$
-- $l \leq i < r$ に対して $f(a_i a_{i+1} \cdots a_{r-1}) = \mathrm{true}$
-- $0 \leq i < l$ に対して $f(a_i a_{i+1} \cdots a_{r-1}) = \mathrm{false}$
+- 任意の $l \leq i < r$ について $\mathrm{pred}(a_i a_{i+1} \cdots a_{r-1}) = \mathrm{true}$
+- 任意の $0 \leq i < l$ について $\mathrm{pred}(a_i a_{i+1} \cdots a_{r-1}) = \mathrm{false}$
 
 ### 制約
 
-- `f` は `f(const S&)` の形で呼び出し可能であり、`bool` を返す述語である
+- `pred` は `pred(const S&)` の形で呼び出し可能であり、`bool` を返す述語である
 - $0 \leq r \leq n$
-- $f(e) = \mathrm{true}$
+- $\mathrm{pred}(e) = \mathrm{true}$
 - 条件を満たす $l$ が存在する
 
 ### 計算量
@@ -157,7 +157,7 @@ int SegmentTree::min_left(int r, F f) const;
 
 ### 補足
 
-- `f` は $O(\log n)$ 回呼び出されるため、`f` の計算量が $O(T_f)$ であるときはさらに $O(T_f \log n)$ の計算時間が掛かります。
+- `pred` は $O(\log n)$ 回呼び出されるので、`pred` の計算量が $O(T_{\mathrm{pred}})$ であるときは $O(T_{\mathrm{pred}} \log n)$ の計算量がかかります。
 
 ## size
 

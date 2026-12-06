@@ -44,10 +44,10 @@ int main() {
     int max_id = *std::max_element(ids.begin(), ids.end());
     has_cycle = (max_id + 1 < n);
   }
-  double find_sec = timer.elapsed();
+  double detect_sec = timer.elapsed();
 
   std::cout << "hash " << (has_cycle ? 1ULL : 0ULL) << "\n";
   std::cout << "time add " << add_sec << "\n";
-  std::cout << "time find " << find_sec << "\n";
+  std::cout << "time detect " << detect_sec << "\n";
   return 0;
 }
