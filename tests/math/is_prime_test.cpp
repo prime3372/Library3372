@@ -15,33 +15,25 @@ namespace {
 
 using library3372::is_prime;
 
-constexpr bool test_constexpr() {
-  if (is_prime(LLONG_MIN)) return false;
-  if (is_prime(-1000000007)) return false;
-  if (is_prime(-1)) return false;
-  if (is_prime(0)) return false;
-  if (is_prime(1)) return false;
-  if (!is_prime(2)) return false;
-  if (!is_prime(3)) return false;
-  if (is_prime(4)) return false;
-  if (!is_prime(5)) return false;
-  if (is_prime(561)) return false;
-  if (!is_prime(998244353)) return false;
-  if (!is_prime(1000000007)) return false;
-  if (is_prime(341550071728321LL)) return false;
-  if (!is_prime(2305843009213693951LL)) return false;
-  if (!is_prime(9223372036854775783LL)) return false;
-  if (is_prime(LLONG_MAX)) return false;
-  return true;
-}
-
-bool trial_is_prime(long long n) {
+constexpr bool trial_is_prime(long long n) {
   if (n <= 1) return false;
   if (n <= 3) return true;
   if (n % 2 == 0 || n % 3 == 0) return false;
   for (long long d = 5; d <= n / d; d += 6) {
     if (n % d == 0 || n % (d + 2) == 0) return false;
   }
+  return true;
+}
+
+constexpr bool test_constexpr() {
+  for (long long x : {LLONG_MIN, -1000000007LL, -1LL, 0LL, 1LL, 2LL, 3LL, 4LL,
+                      5LL, 561LL, 998244353LL, 1000000007LL}) {
+    if (is_prime(x) != trial_is_prime(x)) return false;
+  }
+  if (is_prime(341550071728321LL)) return false;
+  if (!is_prime(2305843009213693951LL)) return false;
+  if (!is_prime(9223372036854775783LL)) return false;
+  if (is_prime(LLONG_MAX)) return false;
   return true;
 }
 

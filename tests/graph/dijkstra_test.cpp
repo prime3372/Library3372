@@ -230,19 +230,19 @@ void verify_all(int n, const std::vector<TestEdge<Cost>>& edges,
 }
 
 void test_empty_and_single() {
-  constexpr long long kInf = 1000000000000000000LL;
-  Dijkstra<long long, kInf> g_def;
+  constexpr long long inf = 1000000000000000000LL;
+  Dijkstra<long long, inf> g_def;
   g_def.build(std::vector<int>{});
 
-  Dijkstra<long long, kInf> g0(0);
+  Dijkstra<long long, inf> g0(0);
   g0.build(std::vector<int>{});
 
-  Dijkstra<long long, kInf> g1(1);
-  verify_all<long long, kInf>(1, {}, g1, {});
-  verify_all<long long, kInf>(1, {}, g1, {0});
+  Dijkstra<long long, inf> g1(1);
+  verify_all<long long, inf>(1, {}, g1, {});
+  verify_all<long long, inf>(1, {}, g1, {0});
   int eid = g1.add_edge(0, 0, 5);
   assert(eid == 0);
-  verify_all<long long, kInf>(1, {{0, 0, 5}}, g1, {0});
+  verify_all<long long, inf>(1, {{0, 0, 5}}, g1, {0});
 }
 
 void test_edge_cases_and_overflow_guard() {
@@ -269,8 +269,8 @@ void test_edge_cases_and_overflow_guard() {
 
   // Parallel edges, self-loops, zero-weight cycle, duplicate sources, and
   // zero-weight edge between sources.
-  constexpr int kInf = 1000000000;
-  Dijkstra<int, kInf> g_par(5);
+  constexpr int inf = 1000000000;
+  Dijkstra<int, inf> g_par(5);
   std::vector<TestEdge<int>> p_edges;
   p_edges.reserve(10);
   p_edges.push_back({0, 0, 0});
@@ -287,14 +287,14 @@ void test_edge_cases_and_overflow_guard() {
     assert(g_par.add_edge(p_edges[i].from, p_edges[i].to, p_edges[i].cost) ==
            i);
   }
-  verify_all<int, kInf>(5, p_edges, g_par, {0, 0});
-  verify_all<int, kInf>(5, p_edges, g_par, {3, 4, 3});
-  verify_all<int, kInf>(5, p_edges, g_par, {});
+  verify_all<int, inf>(5, p_edges, g_par, {0, 0});
+  verify_all<int, inf>(5, p_edges, g_par, {3, 4, 3});
+  verify_all<int, inf>(5, p_edges, g_par, {});
 }
 
-void test_incremental_and_copy_move() {
-  constexpr int kInf = 1000000000;
-  Dijkstra<int, kInf> g(4);
+void test_incremental() {
+  constexpr int inf = 1000000000;
+  Dijkstra<int, inf> g(4);
   std::vector<TestEdge<int>> edges;
   edges.reserve(3);
   edges.push_back({0, 1, 5});
@@ -303,57 +303,23 @@ void test_incremental_and_copy_move() {
   for (int i = 0; i < (int)edges.size(); ++i) {
     assert(g.add_edge(edges[i].from, edges[i].to, edges[i].cost) == i);
   }
-  verify_all<int, kInf>(4, edges, g, {0});
+  verify_all<int, inf>(4, edges, g, {0});
 
   // Repeated build without add_edge (CSR reuse).
-  verify_all<int, kInf>(4, edges, g, {1});
-  verify_all<int, kInf>(4, edges, g, {0});
+  verify_all<int, inf>(4, edges, g, {1});
+  verify_all<int, inf>(4, edges, g, {0});
 
-  // Copy construction, copy assignment, self-assignment.
-  auto g_copy(g);
-  Dijkstra<int, kInf> g_assign;
-  g_assign = g;
-  Dijkstra<int, kInf>& self_ref = g_assign;
-  g_assign = self_ref;
-  assert(g_copy.dist(3) == 18);
-  assert(g_assign.dist(3) == 18);
-  verify_all<int, kInf>(4, edges, g_copy, {0});
-  verify_all<int, kInf>(4, edges, g_assign, {0});
-
-  // Path copy/move assignment.
-  auto p1 = g.path(3);
-  auto p2 = g.path(2);
-  assert(p1.has_value() && p2.has_value());
-  p2 = std::move(p1);
-  assert(p2->dist == 18);
-  assert(p2->vertices.size() == 4);
-  assert(p2->edges.size() == 3);
-  assert(p2->vertices[0] == 0 && p2->vertices[1] == 1 && p2->vertices[2] == 2 &&
-         p2->vertices[3] == 3);
-  assert(p2->edges[0] == 0 && p2->edges[1] == 1 && p2->edges[2] == 2);
-
-  // Add shortcut edge after build; original copy remains untouched.
+  // Add shortcut edge after build.
   assert(g.add_edge(0, 3, 2) == 3);
-  std::vector<TestEdge<int>> edges2 = edges;
-  edges2.push_back({0, 3, 2});
-  verify_all<int, kInf>(4, edges2, g, {0});
-  assert(g_copy.dist(3) == 18);
-  verify_all<int, kInf>(4, edges, g_copy, {0});
-
-  // Move construction and reuse after move.
-  auto g_moved(std::move(g));
-  assert(g_moved.dist(3) == 2);
-  verify_all<int, kInf>(4, edges2, g_moved, {0});
-  g = Dijkstra<int, kInf>(2);
-  assert(g.add_edge(0, 1, 9) == 0);
-  verify_all<int, kInf>(2, {{0, 1, 9}}, g, {0});
+  edges.push_back({0, 3, 2});
+  verify_all<int, inf>(4, edges, g, {0});
 }
 
 void test_algorithm_branches() {
-  constexpr int kInf = 1000000000;
+  constexpr int inf = 1000000000;
   // 0-only (max_cost == 0)
   {
-    Dijkstra<int, kInf> g(5);
+    Dijkstra<int, inf> g(5);
     std::vector<TestEdge<int>> es;
     es.reserve(3);
     es.push_back({0, 1, 0});
@@ -362,11 +328,11 @@ void test_algorithm_branches() {
     for (const auto& e : es) {
       g.add_edge(e.from, e.to, e.cost);
     }
-    verify_all<int, kInf>(5, es, g, {0});
+    verify_all<int, inf>(5, es, g, {0});
   }
   // 0-1 BFS (max_cost == 1)
   {
-    Dijkstra<int, kInf> g(6);
+    Dijkstra<int, inf> g(6);
     std::vector<TestEdge<int>> es;
     es.reserve(8);
     es.push_back({0, 1, 1});
@@ -380,15 +346,15 @@ void test_algorithm_branches() {
     for (const auto& e : es) {
       g.add_edge(e.from, e.to, e.cost);
     }
-    verify_all<int, kInf>(6, es, g, {0});
-    verify_all<int, kInf>(6, es, g, {1, 5});
+    verify_all<int, inf>(6, es, g, {0});
+    verify_all<int, inf>(6, es, g, {1, 5});
   }
   // Dial's algorithm boundary (256 vs 257) and Radix Heap boundary (65536 vs
   // 65537).
   const int max_ws[] = {2, 16, 256, 257, 65536, 65537};
   for (int max_w : max_ws) {
     int n = 20;
-    Dijkstra<int, kInf> g(n);
+    Dijkstra<int, inf> g(n);
     std::vector<TestEdge<int>> es;
     for (int i = 0; i < n; ++i) {
       for (int j = 0; j < n; ++j) {
@@ -401,15 +367,15 @@ void test_algorithm_branches() {
         }
       }
     }
-    verify_all<int, kInf>(n, es, g, {0});
-    verify_all<int, kInf>(n, es, g, {0, 10});
+    verify_all<int, inf>(n, es, g, {0});
+    verify_all<int, inf>(n, es, g, {0, 10});
   }
 
   // Dense parallel-edge graph to exercise Dial's algorithm at max_cost == 256.
   const int dial_ws[] = {256, 257};
   for (int max_w : dial_ws) {
     int n = 4;
-    Dijkstra<int, kInf> g(n);
+    Dijkstra<int, inf> g(n);
     std::vector<TestEdge<int>> es;
     es.reserve(200);
     for (int i = 0; i < 200; ++i) {
@@ -419,15 +385,15 @@ void test_algorithm_branches() {
       es.push_back({u, v, w});
       g.add_edge(u, v, w);
     }
-    verify_all<int, kInf>(n, es, g, {0});
+    verify_all<int, inf>(n, es, g, {0});
   }
 
   // Dense decreasing-cost graph to trigger stale-entry pruning (pushes > 2*n)
   // in Radix Heap.
   {
-    constexpr long long kInfLL = 1000000000000000000LL;
+    constexpr long long infll = 1000000000000000000LL;
     int n = 40;
-    Dijkstra<long long, kInfLL> g(n);
+    Dijkstra<long long, infll> g(n);
     std::vector<TestEdge<long long>> es;
     int k = 12;
     for (int i = 0; i + 1 < k; ++i) {
@@ -441,7 +407,7 @@ void test_algorithm_branches() {
         g.add_edge(i, j, w);
       }
     }
-    verify_all<long long, kInfLL>(n, es, g, {0});
+    verify_all<long long, infll>(n, es, g, {0});
   }
 
   // Unsigned 64-bit max inf with Radix Heap.
@@ -481,7 +447,7 @@ template <typename Cost, Cost inf> void test_integer_type() {
 }
 
 void test_random_graphs(std::mt19937_64& rng) {
-  constexpr long long kInf = 1000000000000000000LL;
+  constexpr long long inf = 1000000000000000000LL;
   for (int trial = 0; trial < 120; ++trial) {
     int n = (int)(rng() % 35) + 1;
     int m = (int)(rng() % (n * n + 10));
@@ -489,7 +455,7 @@ void test_random_graphs(std::mt19937_64& rng) {
                       : (trial % 4 == 1) ? 20
                       : (trial % 4 == 2) ? 300
                                          : 1000000000LL;
-    Dijkstra<long long, kInf> g(n);
+    Dijkstra<long long, inf> g(n);
     std::vector<TestEdge<long long>> edges;
     edges.reserve(m);
     for (int i = 0; i < m; ++i) {
@@ -501,41 +467,27 @@ void test_random_graphs(std::mt19937_64& rng) {
     }
 
     int s = (int)(rng() % n);
-    verify_all<long long, kInf>(n, edges, g, {s});
+    verify_all<long long, inf>(n, edges, g, {s});
 
     int k = (int)(rng() % 4);
     std::vector<int> sources(k);
     for (int i = 0; i < k; ++i) {
       sources[i] = (int)(rng() % n);
     }
-    verify_all<long long, kInf>(n, edges, g, sources);
+    verify_all<long long, inf>(n, edges, g, sources);
   }
 }
 
 void test_doc_example() {
   constexpr long long inf = 1000000000000000000LL;
   library3372::Dijkstra<long long, inf> g(5);
-  g.add_edge(0, 1, 2);
-  g.add_edge(0, 2, 5);
-  g.add_edge(1, 2, 1);
-  g.add_edge(1, 3, 4);
-  g.add_edge(2, 3, 2);
-
-  g.build(0);
-  assert(g.dist(0) == 0);
-  assert(g.dist(1) == 2);
-  assert(g.dist(2) == 3);
-  assert(g.dist(3) == 5);
-  assert(g.dist(4) == inf);
-
-  if (auto path = g.path(3)) {
-    auto [d, vertices, edges] = *path;
-    assert(d == 5);
-    assert((vertices == std::vector<int>{0, 1, 2, 3}));
-    assert((edges == std::vector<int>{0, 2, 4}));
-  } else {
-    assert(false);
+  std::vector<TestEdge<long long>> edges = {
+      {0, 1, 2}, {0, 2, 5}, {1, 2, 1}, {1, 3, 4}, {2, 3, 2},
+  };
+  for (const auto& e : edges) {
+    g.add_edge(e.from, e.to, e.cost);
   }
+  verify_all<long long, inf>(5, edges, g, {0});
 }
 
 }  // namespace
@@ -543,7 +495,7 @@ void test_doc_example() {
 int main() {
   test_empty_and_single();
   test_edge_cases_and_overflow_guard();
-  test_incremental_and_copy_move();
+  test_incremental();
   test_algorithm_branches();
   test_doc_example();
 

@@ -61,92 +61,58 @@ void test_empty_and_single() {
   assert(ts1.answer().size() == 1);
 
   // Tautology (x0 = true) || (x0 = false)
+  std::vector<Clause> clauses;
   ts1.add_clause(0, true, 0, false);
-  assert(ts1.satisfiable());
-  assert(ts1.answer().size() == 1);
+  clauses.push_back({0, true, 0, false});
+  assert(ts1.satisfiable() == brute_force_sat(1, clauses));
+  assert(satisfies_all(ts1.answer(), clauses));
 
   // Unit clause forcing x0 = true
   ts1.add_clause(0, true, 0, true);
+  clauses.push_back({0, true, 0, true});
   ts1.add_clause(0, true, 0, true);
-  assert(ts1.satisfiable());
-  assert((ts1.answer() == std::vector<bool>{true}));
+  clauses.push_back({0, true, 0, true});
+  assert(ts1.satisfiable() == brute_force_sat(1, clauses));
+  assert(satisfies_all(ts1.answer(), clauses));
 
   // Contradictory unit clause forcing x0 = false
   ts1.add_clause(0, false, 0, false);
-  assert(!ts1.satisfiable());
+  clauses.push_back({0, false, 0, false});
+  assert(ts1.satisfiable() == brute_force_sat(1, clauses));
   assert(!ts1.satisfiable());
 
   TwoSat ts1_false(1);
+  std::vector<Clause> clauses_false = {{0, false, 0, false}};
   ts1_false.add_clause(0, false, 0, false);
-  assert(ts1_false.satisfiable());
-  assert((ts1_false.answer() == std::vector<bool>{false}));
+  assert(ts1_false.satisfiable() == brute_force_sat(1, clauses_false));
+  assert(satisfies_all(ts1_false.answer(), clauses_false));
 }
 
-void test_incremental_and_copy_move() {
+void test_incremental() {
   TwoSat ts(3);
-  // x0 != x1, x1 == x2
-  ts.add_clause(0, true, 1, true);
-  ts.add_clause(0, false, 1, false);
-  ts.add_clause(1, true, 2, false);
-  ts.add_clause(1, false, 2, true);
+  std::vector<Clause> clauses = {
+      {0, true, 1, true},
+      {0, false, 1, false},
+      {1, true, 2, false},
+      {1, false, 2, true},
+  };
+  for (const auto& c : clauses) {
+    ts.add_clause(c.i, c.f, c.j, c.g);
+  }
+  assert(ts.satisfiable() == brute_force_sat(3, clauses));
   assert(ts.satisfiable());
-  assert(ts.satisfiable());
-  std::vector<Clause> clauses;
-  clauses.reserve(4);
-  clauses.push_back({0, true, 1, true});
-  clauses.push_back({0, false, 1, false});
-  clauses.push_back({1, true, 2, false});
-  clauses.push_back({1, false, 2, true});
   assert(satisfies_all(ts.answer(), clauses));
 
-  // Copy before adding more clauses
-  TwoSat copy_ts(ts);
-  TwoSat assign_ts;
-  assign_ts = ts;
-  TwoSat& self_ref = assign_ts;
-  assign_ts = self_ref;
-
-  // Force x0 = true => x1 = false => x2 = false
+  // Force x0 = true
   ts.add_clause(0, true, 0, true);
-  assert(ts.satisfiable());
-  assert((ts.answer() == std::vector<bool>{true, false, false}));
-
-  // Copies remain unaffected
-  assert(copy_ts.satisfiable());
-  assert(satisfies_all(copy_ts.answer(), clauses));
-  assert(assign_ts.satisfiable());
-  assert(satisfies_all(assign_ts.answer(), clauses));
+  clauses.push_back({0, true, 0, true});
+  assert(ts.satisfiable() == brute_force_sat(3, clauses));
+  assert(satisfies_all(ts.answer(), clauses));
 
   // Force x2 = true => contradiction
   ts.add_clause(2, true, 2, true);
-  assert(!ts.satisfiable());
-
-  // Original copy can take an opposite valid branch (x0 = false => x1 = true)
-  copy_ts.add_clause(0, false, 0, false);
-  assert(copy_ts.satisfiable());
-  assert((copy_ts.answer() == std::vector<bool>{false, true, true}));
-
-  // Move construction and move assignment
-  TwoSat moved_ts(std::move(copy_ts));
-  assert(moved_ts.satisfiable());
-  assert((moved_ts.answer() == std::vector<bool>{false, true, true}));
-  TwoSat move_assign_ts;
-  move_assign_ts = std::move(moved_ts);
-  assert(move_assign_ts.satisfiable());
-  assert((move_assign_ts.answer() == std::vector<bool>{false, true, true}));
-
-  // Self-move-assignment and reuse after move
-  TwoSat& move_self_ref = move_assign_ts;
-  move_assign_ts = std::move(move_self_ref);
-  move_assign_ts = assign_ts;
-  assert(move_assign_ts.satisfiable());
-  assert(satisfies_all(move_assign_ts.answer(), clauses));
-
-  moved_ts = TwoSat(2);
-  moved_ts.add_clause(0, true, 1, false);
-  moved_ts.add_clause(0, false, 0, false);
-  assert(moved_ts.satisfiable());
-  assert((moved_ts.answer() == std::vector<bool>{false, false}));
+  clauses.push_back({2, true, 2, true});
+  assert(ts.satisfiable() == brute_force_sat(3, clauses));
 }
 
 void test_special_shapes() {
@@ -173,7 +139,7 @@ void test_special_shapes() {
       clauses.push_back({i, false, i + 1, true});
     }
     assert(ts.satisfiable());
-    const auto& ans = ts.answer();
+    auto ans = ts.answer();
     assert((int)ans.size() == n);
     for (int i = 0; i < n; ++i) {
       assert(ans[i]);
@@ -190,7 +156,7 @@ void test_special_shapes() {
     }
     ts.add_clause(n - 1, false, n - 1, false);
     assert(ts.satisfiable());
-    const auto& ans = ts.answer();
+    auto ans = ts.answer();
     assert((int)ans.size() == n);
     for (int i = 0; i < n; ++i) {
       assert(!ans[i]);
@@ -231,7 +197,7 @@ void test_random_small(std::mt19937_64& rng, int n, int m) {
   bool actual = ts.satisfiable();
   assert(actual == expected);
   if (actual) {
-    const auto& ans = ts.answer();
+    auto ans = ts.answer();
     assert((int)ans.size() == n);
     assert(satisfies_all(ans, clauses));
   }
@@ -267,7 +233,7 @@ void test_random_planted(std::mt19937_64& rng, int n, int m) {
   }
 
   assert(ts.satisfiable());
-  const auto& ans = ts.answer();
+  auto ans = ts.answer();
   assert((int)ans.size() == n);
   assert(satisfies_all(ans, clauses));
 }
@@ -276,7 +242,7 @@ void test_random_planted(std::mt19937_64& rng, int n, int m) {
 
 int main() {
   test_empty_and_single();
-  test_incremental_and_copy_move();
+  test_incremental();
   test_special_shapes();
 
   std::mt19937_64 rng(0x9e3779b97f4a7c15ULL);

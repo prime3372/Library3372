@@ -96,35 +96,96 @@ static_assert(!HasBinarySearch<std::pair<int, int>>);
 static_assert(!HasBinarySearch<std::tuple<int>>);
 static_assert(!HasBinarySearch<std::array<int, 2>>);
 
-template <typename T> T wrap_add(T a, T b) {
+template <typename T> T wrap_add(const T& a, const T& b) {
   if constexpr (std::same_as<T, __int128>) {
     return (T)((unsigned __int128)a + (unsigned __int128)b);
   } else if constexpr (std::signed_integral<T>) {
     using U = std::make_unsigned_t<T>;
     return (T)(U)((U)a + (U)b);
-  } else if constexpr (requires {
-                         a.first;
-                         a.second;
-                       }) {
-    return T{wrap_add(a.first, b.first), wrap_add(a.second, b.second)};
+  } else if constexpr (requires { typename std::tuple_size<T>::type; }) {
+    T res = a;
+    [&]<std::size_t... Is>(std::index_sequence<Is...>) {
+      ((std::get<Is>(res) = wrap_add(std::get<Is>(a), std::get<Is>(b))), ...);
+    }(std::make_index_sequence<std::tuple_size_v<T>>{});
+    return res;
   } else {
-    a += b;
-    return a;
+    T res = a;
+    res += b;
+    return res;
   }
 }
 
+template <typename T> class NaiveRangeAddRangeSum {
+ public:
+  NaiveRangeAddRangeSum() = default;
+
+  explicit NaiveRangeAddRangeSum(int n) : a_(n, T{}) {}
+
+  explicit NaiveRangeAddRangeSum(const std::vector<T>& a) : a_(a) {}
+
+  void add(int p, const T& x) { a_[p] = wrap_add(a_[p], x); }
+
+  void add(int l, int r, const T& x) {
+    for (int i = l; i < r; ++i) {
+      a_[i] = wrap_add(a_[i], x);
+    }
+  }
+
+  void set(int p, const T& x) { a_[p] = x; }
+
+  T get(int p) const { return a_[p]; }
+
+  T sum(int r) const { return sum(0, r); }
+
+  T sum(int l, int r) const {
+    T acc{};
+    for (int i = l; i < r; ++i) {
+      acc = wrap_add(acc, a_[i]);
+    }
+    return acc;
+  }
+
+  int max_right(int l, const T& x) const {
+    T s{};
+    int r = l;
+    while (r < (int)a_.size()) {
+      T next_s = wrap_add(s, a_[r]);
+      if (!(next_s <= x)) break;
+      s = next_s;
+      ++r;
+    }
+    return r;
+  }
+
+  int min_left(int r, const T& x) const {
+    T s{};
+    int l = r;
+    while (l > 0) {
+      T next_s = wrap_add(s, a_[l - 1]);
+      if (!(next_s <= x)) break;
+      s = next_s;
+      --l;
+    }
+    return l;
+  }
+
+  int size() const { return (int)a_.size(); }
+
+ private:
+  std::vector<T> a_;
+};
+
 template <typename T>
-void verify_state(const RangeAddRangeSum<T>& fw, const std::vector<T>& a) {
-  int n = (int)a.size();
+void verify_state(const RangeAddRangeSum<T>& fw,
+                  const NaiveRangeAddRangeSum<T>& naive) {
+  int n = naive.size();
   assert(fw.size() == n);
   for (int i = 0; i < n; ++i) {
-    assert(fw.get(i) == a[i]);
+    assert(fw.get(i) == naive.get(i));
   }
   for (int l = 0; l <= n; ++l) {
-    T acc{};
     for (int r = l; r <= n; ++r) {
-      assert(fw.sum(l, r) == acc);
-      if (r < n) acc = wrap_add(acc, a[r]);
+      assert(fw.sum(l, r) == naive.sum(l, r));
     }
   }
 }
@@ -147,11 +208,12 @@ template <typename T> void test_integer_type(std::mt19937_64& rng) {
       a[i] = (T)rng();
     }
     RangeAddRangeSum<T> fw(a);
-    verify_state(fw, a);
+    NaiveRangeAddRangeSum<T> naive(a);
+    verify_state(fw, naive);
 
     RangeAddRangeSum<T> fw_n(n);
-    std::vector<T> zeros(n, T{});
-    verify_state(fw_n, zeros);
+    NaiveRangeAddRangeSum<T> naive_n(n);
+    verify_state(fw_n, naive_n);
 
     for (int step = 0; step < 20 && n > 0; ++step) {
       int kind = (int)(rng() % 3);
@@ -161,21 +223,19 @@ template <typename T> void test_integer_type(std::mt19937_64& rng) {
         if (l > r) std::swap(l, r);
         T x = (T)rng();
         fw.add(l, r, x);
-        for (int i = l; i < r; ++i) {
-          a[i] = wrap_add(a[i], x);
-        }
+        naive.add(l, r, x);
       } else if (kind == 1) {
         int p = (int)(rng() % (unsigned int)n);
         T x = (T)rng();
         fw.add(p, x);
-        a[p] = wrap_add(a[p], x);
+        naive.add(p, x);
       } else {
         int p = (int)(rng() % (unsigned int)n);
         T x = (T)rng();
         fw.set(p, x);
-        a[p] = x;
+        naive.set(p, x);
       }
-      if (step % 5 == 0 || step + 1 == 20) verify_state(fw, a);
+      if (step % 5 == 0 || step + 1 == 20) verify_state(fw, naive);
     }
   }
 }
@@ -183,32 +243,29 @@ template <typename T> void test_integer_type(std::mt19937_64& rng) {
 void test_exhaustive_ranges() {
   for (int n = 1; n <= 17; ++n) {
     RangeAddRangeSum<long long> fw(n);
-    std::vector<long long> a(n, 0);
+    NaiveRangeAddRangeSum<long long> naive(n);
     long long v = 1;
     for (int l = 0; l <= n; ++l) {
       for (int r = l; r <= n; ++r) {
         fw.add(l, r, v);
-        for (int i = l; i < r; ++i) {
-          a[i] += v;
-        }
+        naive.add(l, r, v);
         ++v;
       }
     }
-    verify_state(fw, a);
+    verify_state(fw, naive);
   }
 }
 
 void test_wraparound_ub_free() {
   int n = 10;
   RangeAddRangeSum<int> fw(n);
+  NaiveRangeAddRangeSum<int> naive(n);
   int big = std::numeric_limits<int>::max() - 3;
   fw.add(0, 10, big);
+  naive.add(0, 10, big);
   fw.add(2, 7, big);
-  unsigned int expected_2 = (unsigned int)big + (unsigned int)big;
-  assert(fw.get(2) == (int)expected_2);
-  unsigned int expected_sum =
-      5U * (unsigned int)big + 5U * (unsigned int)expected_2;
-  assert(fw.sum(0, 10) == (int)expected_sum);
+  naive.add(2, 7, big);
+  verify_state(fw, naive);
 }
 
 void test_modint_and_tuple_like(std::mt19937_64& rng) {
@@ -220,18 +277,17 @@ void test_modint_and_tuple_like(std::mt19937_64& rng) {
       a[i] = Mint(rng());
     }
     RangeAddRangeSum<Mint> fw(a);
-    verify_state(fw, a);
+    NaiveRangeAddRangeSum<Mint> naive(a);
+    verify_state(fw, naive);
     for (int step = 0; step < 30; ++step) {
       int l = (int)(rng() % (unsigned int)(n + 1));
       int r = (int)(rng() % (unsigned int)(n + 1));
       if (l > r) std::swap(l, r);
       Mint x(rng());
       fw.add(l, r, x);
-      for (int i = l; i < r; ++i) {
-        a[i] += x;
-      }
+      naive.add(l, r, x);
     }
-    verify_state(fw, a);
+    verify_state(fw, naive);
   }
 
   using DMint = DynamicModInt<1>;
@@ -243,13 +299,12 @@ void test_modint_and_tuple_like(std::mt19937_64& rng) {
       a[i] = DMint(rng());
     }
     RangeAddRangeSum<DMint> fw(a);
+    NaiveRangeAddRangeSum<DMint> naive(a);
     fw.add(3, 15, DMint(123456789));
-    for (int i = 3; i < 15; ++i) {
-      a[i] += DMint(123456789);
-    }
+    naive.add(3, 15, DMint(123456789));
     fw.set(5, DMint(42));
-    a[5] = DMint(42);
-    verify_state(fw, a);
+    naive.set(5, DMint(42));
+    verify_state(fw, naive);
   }
   {
     using P = std::pair<long long, Mint>;
@@ -259,14 +314,12 @@ void test_modint_and_tuple_like(std::mt19937_64& rng) {
       a[i] = P{i + 1, Mint(-(i + 2))};
     }
     RangeAddRangeSum<P> fw(a);
+    NaiveRangeAddRangeSum<P> naive(a);
     fw.add(2, 11, P{3, Mint(-5)});
-    for (int i = 2; i < 11; ++i) {
-      a[i].first += 3;
-      a[i].second += Mint(-5);
-    }
+    naive.add(2, 11, P{3, Mint(-5)});
     fw.set(4, P{100, Mint(200)});
-    a[4] = P{100, Mint(200)};
-    verify_state(fw, a);
+    naive.set(4, P{100, Mint(200)});
+    verify_state(fw, naive);
   }
   {
     using Arr = std::array<int, 2>;
@@ -278,34 +331,44 @@ void test_modint_and_tuple_like(std::mt19937_64& rng) {
         {(signed char)10, Arr{1, 2}, 0.5},
     };
     RangeAddRangeSum<Tup> fw(a);
+    NaiveRangeAddRangeSum<Tup> naive(a);
     fw.add(0, 3, Tup{(signed char)80, Arr{10, -4}, 1.25});
+    naive.add(0, 3, Tup{(signed char)80, Arr{10, -4}, 1.25});
     fw.set(2, Tup{(signed char)20, Arr{0, 1}, -0.5});
+    naive.set(2, Tup{(signed char)20, Arr{0, 1}, -0.5});
     Tup s = fw.sum(0, 4);
-    assert(std::get<0>(s) == (signed char)(unsigned char)134);
-    assert(std::get<1>(s)[0] ==
-           (int)((unsigned int)INT_MAX + (unsigned int)INT_MAX + 21U));
-    assert(std::get<1>(s)[1] == -4);
-    assert(std::fabs(std::get<2>(s) - 4.25) < 1e-9);
+    Tup exp = naive.sum(0, 4);
+    assert(std::get<0>(s) == std::get<0>(exp));
+    assert(std::get<1>(s) == std::get<1>(exp));
+    assert(std::fabs(std::get<2>(s) - std::get<2>(exp)) < 1e-9);
 
     RangeAddRangeSum<std::tuple<>> fw_empty_tup(4);
+    NaiveRangeAddRangeSum<std::tuple<>> naive_empty_tup(4);
     fw_empty_tup.add(1, 3, std::tuple<>{});
-    assert(fw_empty_tup.sum(0, 4) == std::tuple<>{});
+    naive_empty_tup.add(1, 3, std::tuple<>{});
+    verify_state(fw_empty_tup, naive_empty_tup);
 
     RangeAddRangeSum<std::array<int, 0>> fw_empty_arr(4);
+    NaiveRangeAddRangeSum<std::array<int, 0>> naive_empty_arr(4);
     fw_empty_arr.add(1, 3, std::array<int, 0>{});
-    assert(fw_empty_arr.sum(0, 4) == (std::array<int, 0>{}));
+    naive_empty_arr.add(1, 3, std::array<int, 0>{});
+    verify_state(fw_empty_arr, naive_empty_arr);
   }
 }
 
 template <typename T> void test_float_type() {
   std::vector<T> a = {(T)1.5, (T)0.25, (T)2.0, (T)0.125, (T)4.5};
   RangeAddRangeSum<T> fw(a);
+  NaiveRangeAddRangeSum<T> naive(a);
   fw.add(1, 4, (T)1.25);
-  assert(std::fabs((double)(fw.get(0) - (T)1.5)) < 1e-6);
-  assert(std::fabs((double)(fw.get(2) - (T)3.25)) < 1e-6);
-  assert(std::fabs((double)(fw.sum(0, 5) - (T)12.125)) < 1e-6);
+  naive.add(1, 4, (T)1.25);
+  for (int i = 0; i < naive.size(); ++i) {
+    assert(std::fabs((double)(fw.get(i) - naive.get(i))) < 1e-6);
+  }
+  assert(std::fabs((double)(fw.sum(0, 5) - naive.sum(0, 5))) < 1e-6);
   fw.set(2, (T)-0.5);
-  assert(std::fabs((double)(fw.sum(1, 4) - (T)2.375)) < 1e-6);
+  naive.set(2, (T)-0.5);
+  assert(std::fabs((double)(fw.sum(1, 4) - naive.sum(1, 4))) < 1e-6);
 }
 
 void test_random_large(std::mt19937_64& rng) {
@@ -315,6 +378,7 @@ void test_random_large(std::mt19937_64& rng) {
       a[i] = (long long)(rng() % 2000001ULL) - 1000000LL;
     }
     RangeAddRangeSum<long long> fw(a);
+    NaiveRangeAddRangeSum<long long> naive(a);
     std::uniform_int_distribution<int> pos_dist(0, n - 1);
     std::uniform_int_distribution<int> bound_dist(0, n);
     for (int q = 0; q < 300; ++q) {
@@ -325,26 +389,20 @@ void test_random_large(std::mt19937_64& rng) {
         if (l > r) std::swap(l, r);
         long long x = (long long)(rng() % 2000001ULL) - 1000000LL;
         fw.add(l, r, x);
-        for (int i = l; i < r; ++i) {
-          a[i] += x;
-        }
+        naive.add(l, r, x);
       } else if (kind == 2) {
         int p = pos_dist(rng);
         long long x = (long long)(rng() % 2000001ULL) - 1000000LL;
         fw.set(p, x);
-        a[p] = x;
+        naive.set(p, x);
       } else if (kind == 3) {
         int p = pos_dist(rng);
-        assert(fw.get(p) == a[p]);
+        assert(fw.get(p) == naive.get(p));
       } else {
         int l = bound_dist(rng);
         int r = bound_dist(rng);
         if (l > r) std::swap(l, r);
-        long long expected = 0;
-        for (int i = l; i < r; ++i) {
-          expected += a[i];
-        }
-        assert(fw.sum(l, r) == expected);
+        assert(fw.sum(l, r) == naive.sum(l, r));
       }
     }
   }
@@ -359,64 +417,58 @@ void test_binary_search_edges() {
   {
     std::vector<long long> b = {-100, -50, 0, 3, 0, 5, 0, 2, 0};
     RangeAddRangeSum<long long> fw(b);
+    NaiveRangeAddRangeSum<long long> naive(b);
     for (int l = 2; l <= (int)b.size(); ++l) {
-      for (long long lim : {0LL, 1LL, 2LL, 3LL, 4LL, 8LL, 10LL, 100LL}) {
-        long long s = 0;
-        int exp_r = l;
-        while (exp_r < (int)b.size() && s + b[exp_r] <= lim) {
-          s += b[exp_r++];
-        }
-        assert(fw.max_right(l, lim) == exp_r);
+      for (long long lim :
+           {0LL, 1LL, 2LL, 3LL, 4LL, 8LL, 10LL, 100LL, 1000000000LL}) {
+        assert(fw.max_right(l, lim) == naive.max_right(l, lim));
       }
     }
-    assert(fw.max_right(2, 1000000000LL) == (int)b.size());
-    assert(fw.max_right(3, 0LL) == 3);
-    assert(fw.max_right(2, 0LL) == 3);
   }
   {
     std::vector<long long> b = {0, 2, 0, 5, 0, 3, 0, -50, -100};
     RangeAddRangeSum<long long> fw(b);
+    NaiveRangeAddRangeSum<long long> naive(b);
     for (int r = 0; r <= 7; ++r) {
-      for (long long lim : {0LL, 1LL, 2LL, 3LL, 5LL, 7LL, 10LL, 100LL}) {
-        long long s = 0;
-        int exp_l = r;
-        while (exp_l > 0 && s + b[exp_l - 1] <= lim) {
-          s += b[--exp_l];
-        }
-        assert(fw.min_left(r, lim) == exp_l);
+      for (long long lim :
+           {0LL, 1LL, 2LL, 3LL, 5LL, 7LL, 10LL, 100LL, 1000000000LL}) {
+        assert(fw.min_left(r, lim) == naive.min_left(r, lim));
       }
     }
-    assert(fw.min_left(7, 1000000000LL) == 0);
-    assert(fw.min_left(6, 0LL) == 6);
-    assert(fw.min_left(7, 0LL) == 6);
   }
   {
-    RangeAddRangeSum<signed char> fw(
-        std::vector<signed char>{-100, -100, 0, 10, 20, 30});
-    assert(fw.max_right(2, (signed char)29) == 4);
-    assert(fw.max_right(2, (signed char)30) == 5);
-    assert(fw.max_right(2, (signed char)60) == 6);
+    std::vector<signed char> vsc = {-100, -100, 0, 10, 20, 30};
+    RangeAddRangeSum<signed char> fw(vsc);
+    NaiveRangeAddRangeSum<signed char> naive(vsc);
+    for (signed char lim :
+         {(signed char)29, (signed char)30, (signed char)60}) {
+      assert(fw.max_right(2, lim) == naive.max_right(2, lim));
+    }
   }
   {
     std::vector<unsigned long long> vu = {1ULL << 61, 1ULL << 61, 1ULL << 61};
     RangeAddRangeSum<unsigned long long> fwu(vu);
-    assert(fwu.max_right(0, (1ULL << 62) - 1ULL) == 1);
-    assert(fwu.max_right(0, 1ULL << 62) == 2);
-    assert(fwu.max_right(0, std::numeric_limits<unsigned long long>::max()) ==
-           3);
-    assert(fwu.min_left(3, (1ULL << 62) - 1ULL) == 2);
-    assert(fwu.min_left(3, 1ULL << 62) == 1);
+    NaiveRangeAddRangeSum<unsigned long long> nu(vu);
+    for (unsigned long long lim :
+         {(1ULL << 62) - 1ULL, 1ULL << 62,
+          std::numeric_limits<unsigned long long>::max()}) {
+      assert(fwu.max_right(0, lim) == nu.max_right(0, lim));
+      assert(fwu.min_left(3, lim) == nu.min_left(3, lim));
+    }
 
     __int128 big = (__int128)1 << 100;
-    RangeAddRangeSum<__int128> fw128(std::vector<__int128>{big, big, big});
-    assert(fw128.max_right(0, big * 2) == 2);
-    assert(fw128.min_left(3, big * 2) == 1);
+    std::vector<__int128> v128 = {big, big, big};
+    RangeAddRangeSum<__int128> fw128(v128);
+    NaiveRangeAddRangeSum<__int128> n128(v128);
+    assert(fw128.max_right(0, big * 2) == n128.max_right(0, big * 2));
+    assert(fw128.min_left(3, big * 2) == n128.min_left(3, big * 2));
 
     unsigned __int128 ubig = (unsigned __int128)1 << 120;
-    RangeAddRangeSum<unsigned __int128> fwu128(
-        std::vector<unsigned __int128>{ubig, ubig, ubig});
-    assert(fwu128.max_right(0, ubig * 2) == 2);
-    assert(fwu128.min_left(3, ubig * 2) == 1);
+    std::vector<unsigned __int128> vu128 = {ubig, ubig, ubig};
+    RangeAddRangeSum<unsigned __int128> fwu128(vu128);
+    NaiveRangeAddRangeSum<unsigned __int128> nu128(vu128);
+    assert(fwu128.max_right(0, ubig * 2) == nu128.max_right(0, ubig * 2));
+    assert(fwu128.min_left(3, ubig * 2) == nu128.min_left(3, ubig * 2));
   }
 }
 

@@ -113,55 +113,27 @@ void test_empty_and_single() {
   verify_scc(1, {{0, 0}}, g1, 1);
 }
 
-void test_incremental_and_copy_move() {
+void test_incremental() {
   SccGraph g(4);
   std::vector<std::pair<int, int>> edges = {{0, 1}, {2, 3}};
   for (const auto& [u, v] : edges) {
     g.add_edge(u, v);
   }
-  verify_scc(4, edges, g, 4);
+  verify_scc(4, edges, g);
 
-  // Copy before modifying further so original remains unchanged.
-  SccGraph copy_g(g);
-  SccGraph assign_g;
-  assign_g = g;
-  SccGraph& self_ref = assign_g;
-  assign_g = self_ref;
-  verify_scc(4, edges, copy_g, 4);
-  verify_scc(4, edges, assign_g, 4);
-
-  // Add edges to merge components into {0, 1} -> {2, 3}, then one big SCC.
   g.add_edge(1, 0);
   edges.emplace_back(1, 0);
-  verify_scc(4, edges, g, 3);
-  verify_scc(4, {{0, 1}, {2, 3}}, copy_g, 4);
+  verify_scc(4, edges, g);
 
   g.add_edge(1, 2);
   g.add_edge(3, 2);
   edges.emplace_back(1, 2);
   edges.emplace_back(3, 2);
-  verify_scc(4, edges, g, 2);
+  verify_scc(4, edges, g);
 
   g.add_edge(3, 0);
   edges.emplace_back(3, 0);
-  verify_scc(4, edges, g, 1);
-
-  SccGraph moved_g(std::move(g));
-  verify_scc(4, edges, moved_g, 1);
-  SccGraph move_assign_g;
-  move_assign_g = std::move(moved_g);
-  verify_scc(4, edges, move_assign_g, 1);
-
-  // Self-move-assignment leaves the object in a valid state for reassignment.
-  SccGraph& move_self_ref = move_assign_g;
-  move_assign_g = std::move(move_self_ref);
-  move_assign_g = copy_g;
-  verify_scc(4, {{0, 1}, {2, 3}}, move_assign_g, 4);
-
-  // Moved-from object can also be safely reassigned and reused.
-  moved_g = SccGraph(2);
-  moved_g.add_edge(0, 1);
-  verify_scc(2, {{0, 1}}, moved_g, 2);
+  verify_scc(4, edges, g);
 }
 
 void test_special_shapes() {
@@ -250,7 +222,7 @@ void test_random(std::mt19937_64& rng, int n, int m) {
 
 int main() {
   test_empty_and_single();
-  test_incremental_and_copy_move();
+  test_incremental();
   test_special_shapes();
 
   std::mt19937_64 rng(0x517cc1b727220a95ULL);

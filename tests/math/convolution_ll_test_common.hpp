@@ -42,9 +42,8 @@ inline void test_convolution_ll_empty_and_small() {
              .empty());
   assert(convolution_ll(std::vector<long long>{}, std::vector<long long>{2})
              .empty());
-  assert((convolution_ll(std::vector<long long>{3, -4},
-                         std::vector<long long>{5, 6}) ==
-          std::vector<long long>{15, -2, -24}));
+  std::vector<long long> a{3, -4}, b{5, 6};
+  assert(convolution_ll(a, b) == naive_convolution_ll(a, b));
 }
 
 inline void test_convolution_ll_random_and_boundary(std::mt19937_64& rng) {

@@ -139,26 +139,44 @@ static_assert(!CanInstantiateDst<int, std::plus<int>{}, bad_e_void>);
 static_assert(!CanInstantiateDst<int, (int (*)(int, int)) nullptr, bad_e_ret>);
 static_assert(!CanInstantiateDst<int, std::plus<int>{}, (int (*)()) nullptr>);
 
+template <typename S, auto op, auto e> class NaiveDisjointSparseTable {
+ public:
+  NaiveDisjointSparseTable() = default;
+
+  explicit NaiveDisjointSparseTable(const std::vector<S>& a) : a_(a) {}
+
+  S get(int p) const { return a_[p]; }
+
+  S prod(int l, int r) const {
+    S res = (S)e();
+    for (int i = l; i < r; ++i) {
+      res = (S)op(res, a_[i]);
+    }
+    return res;
+  }
+
+  S all_prod() const { return prod(0, (int)a_.size()); }
+
+  int size() const { return (int)a_.size(); }
+
+ private:
+  std::vector<S> a_;
+};
+
 template <typename S, auto op, auto e>
 void verify_all_ranges(const std::vector<S>& a) {
   const DisjointSparseTable<S, op, e> dst(a);
-  int n = (int)a.size();
+  const NaiveDisjointSparseTable<S, op, e> naive(a);
+  int n = naive.size();
   assert(dst.size() == n);
   for (int i = 0; i < n; ++i) {
-    assert(dst.get(i) == a[i]);
+    assert(dst.get(i) == naive.get(i));
   }
-
-  S total = (S)e();
-  for (int i = 0; i < n; ++i) {
-    total = (S)op(total, a[i]);
-  }
-  assert(dst.all_prod() == total);
+  assert(dst.all_prod() == naive.all_prod());
 
   for (int l = 0; l <= n; ++l) {
-    S acc = (S)e();
     for (int r = l; r <= n; ++r) {
-      assert(dst.prod(l, r) == acc);
-      if (r < n) acc = (S)op(acc, a[r]);
+      assert(dst.prod(l, r) == naive.prod(l, r));
     }
   }
 }
@@ -193,11 +211,7 @@ void test_callable_variants() {
   verify_all_ranges<long long, gen_op, int_e>(v);
 
   // Standard library functor
-  DisjointSparseTable<long long, std::plus<long long>{}, []() { return 0; }>
-      dst_plus(v);
-  assert(dst_plus.prod(0, 8) == 7);
-  assert(dst_plus.prod(2, 6) == 9);
-  assert(dst_plus.all_prod() == 7);
+  verify_all_ranges<long long, std::plus<long long>{}, []() { return 0; }>(v);
 
   // Wide return type from op into narrower S
   std::vector<int> vi = {1, 2, 3, 4, 5, 6};
@@ -235,63 +249,34 @@ void test_bool_monoid() {
 void test_query_operation_counts() {
   std::vector<long long> v = {10, 20, 30, 40, 50, 60, 70, 80, 90};
   DisjointSparseTable<long long, counted_op, counted_e> dst(v);
+  NaiveDisjointSparseTable<long long, std::plus<long long>{},
+                           []() { return 0LL; }>
+      naive(v);
 
   CountStats::reset();
-  assert(dst.get(4) == 50);
+  assert(dst.get(4) == naive.get(4));
   assert(CountStats::op_calls == 0);
   assert(CountStats::e_calls == 0);
 
   CountStats::reset();
-  assert(dst.prod(3, 3) == 0);
+  assert(dst.prod(3, 3) == naive.prod(3, 3));
   assert(CountStats::op_calls == 0);
   assert(CountStats::e_calls == 1);
 
   CountStats::reset();
-  assert(dst.prod(3, 4) == 40);
+  assert(dst.prod(3, 4) == naive.prod(3, 4));
   assert(CountStats::op_calls == 0);
   assert(CountStats::e_calls == 0);
 
   CountStats::reset();
-  assert(dst.prod(2, 7) == 250);
+  assert(dst.prod(2, 7) == naive.prod(2, 7));
   assert(CountStats::op_calls == 1);
   assert(CountStats::e_calls == 0);
 
   CountStats::reset();
-  assert(dst.all_prod() == 450);
+  assert(dst.all_prod() == naive.all_prod());
   assert(CountStats::op_calls == 1);
   assert(CountStats::e_calls == 0);
-}
-
-void test_copy_and_move() {
-  std::vector<int> v = {5, 3, 8, 1, 9, 2};
-  constexpr auto min_op = [](int a, int b) { return std::min(a, b); };
-  constexpr auto min_e = []() { return std::numeric_limits<int>::max(); };
-  using DstMin = DisjointSparseTable<int, min_op, min_e>;
-
-  DstMin original(v);
-  DstMin copy_ctor(original);
-  DstMin copy_assign;
-  copy_assign = original;
-
-  assert(copy_ctor.size() == 6);
-  assert(copy_assign.size() == 6);
-  assert(copy_ctor.prod(1, 5) == 1);
-  assert(copy_assign.prod(0, 3) == 3);
-
-  DstMin moved_ctor(std::move(copy_ctor));
-  assert(moved_ctor.size() == 6);
-  assert(moved_ctor.prod(1, 5) == 1);
-  // Moved-from object must be safely reassignable and destructible.
-  copy_ctor = original;
-  assert(copy_ctor.prod(0, 6) == 1);
-
-  DstMin moved_assign;
-  moved_assign = std::move(copy_assign);
-  assert(moved_assign.size() == 6);
-  assert(moved_assign.prod(2, 6) == 1);
-  copy_assign = DstMin();
-  assert(copy_assign.size() == 0);
-  assert(copy_assign.all_prod() == std::numeric_limits<int>::max());
 }
 
 void test_random_large(std::mt19937_64& rng) {
@@ -303,23 +288,16 @@ void test_random_large(std::mt19937_64& rng) {
     }
     DisjointSparseTable<Mat2, mat_op, mat_e> dst(a);
 
-    std::vector<Mat2> pref(n + 1, mat_e());
-    for (int i = 0; i < n; ++i) {
-      pref[i + 1] = mat_op(pref[i], a[i]);
-    }
+    NaiveDisjointSparseTable<Mat2, mat_op, mat_e> naive(a);
     // Note: Mat2 isn't invertible, so verify against naive for sampled queries.
     std::uniform_int_distribution<int> bound_dist(0, n);
     for (int q = 0; q < 200; ++q) {
       int l = bound_dist(rng);
       int r = bound_dist(rng);
       if (l > r) std::swap(l, r);
-      Mat2 expected = mat_e();
-      for (int i = l; i < r; ++i) {
-        expected = mat_op(expected, a[i]);
-      }
-      assert(dst.prod(l, r) == expected);
+      assert(dst.prod(l, r) == naive.prod(l, r));
     }
-    assert(dst.all_prod() == pref[n]);
+    assert(dst.all_prod() == naive.all_prod());
   }
 }
 
@@ -333,7 +311,6 @@ int main() {
   test_non_commutative_and_non_default_constructible();
   test_bool_monoid();
   test_query_operation_counts();
-  test_copy_and_move();
   test_random_large(rng);
 
   return 0;

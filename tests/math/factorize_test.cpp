@@ -19,39 +19,7 @@ namespace {
 using library3372::factorize;
 using library3372::is_prime;
 
-constexpr bool eq_factors(const std::vector<std::pair<long long, int>>& a,
-                          const std::vector<std::pair<long long, int>>& b) {
-  return a == b;
-}
-
-constexpr bool test_constexpr() {
-  if (!eq_factors(factorize(1), {})) return false;
-  if (!eq_factors(factorize(2), {{2, 1}})) return false;
-  if (!eq_factors(factorize(12), {{2, 2}, {3, 1}})) return false;
-  if (!eq_factors(factorize(360), {{2, 3}, {3, 2}, {5, 1}})) return false;
-  if (!eq_factors(factorize(1369), {{37, 2}})) return false;
-  if (!eq_factors(factorize(32767), {{7, 1}, {31, 1}, {151, 1}})) return false;
-  if (!eq_factors(factorize(32771), {{32771, 1}})) return false;
-  if (!eq_factors(factorize(32777), {{73, 1}, {449, 1}})) return false;
-  if (!eq_factors(factorize(998244353), {{998244353, 1}})) return false;
-  if (!eq_factors(factorize(998244352), {{2, 23}, {7, 1}, {17, 1}})) {
-    return false;
-  }
-  if (!eq_factors(factorize(998244359987710471LL),
-                  {{998244353LL, 1}, {1000000007LL, 1}})) {
-    return false;
-  }
-  if (!eq_factors(factorize(4611686014132420609LL), {{2147483647LL, 2}})) {
-    return false;
-  }
-  if (!eq_factors(factorize(4611686039902224373LL),
-                  {{2147483647LL, 1}, {2147483659LL, 1}})) {
-    return false;
-  }
-  return true;
-}
-
-std::vector<std::pair<long long, int>> trial_factorize(long long n) {
+constexpr std::vector<std::pair<long long, int>> trial_factorize(long long n) {
   std::vector<std::pair<long long, int>> res;
   for (long long d = 2; d <= n / d; ++d) {
     if (n % d == 0) {
@@ -65,6 +33,32 @@ std::vector<std::pair<long long, int>> trial_factorize(long long n) {
   }
   if (n > 1) res.emplace_back(n, 1);
   return res;
+}
+
+constexpr bool verify_factorization_constexpr(long long n) {
+  auto f = factorize(n);
+  unsigned __int128 prod = 1;
+  long long prev = 0;
+  for (const auto& [p, e] : f) {
+    if (p <= prev || e < 1 || !is_prime(p)) return false;
+    for (int i = 0; i < e; ++i) {
+      prod *= (unsigned long long)p;
+    }
+    prev = p;
+  }
+  return prod == (unsigned long long)n;
+}
+
+constexpr bool test_constexpr() {
+  for (long long n : {1LL, 2LL, 12LL, 360LL, 1369LL, 32767LL, 32771LL, 32777LL,
+                      998244353LL, 998244352LL}) {
+    if (factorize(n) != trial_factorize(n)) return false;
+  }
+  for (long long n :
+       {998244359987710471LL, 4611686014132420609LL, 4611686039902224373LL}) {
+    if (!verify_factorization_constexpr(n)) return false;
+  }
+  return true;
 }
 
 void verify_factorization(long long n) {

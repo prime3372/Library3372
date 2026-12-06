@@ -209,9 +209,11 @@ inline void test_empty_and_small() {
              .empty());
   assert(convolution_arbitrary_mod(std::vector<DMint>{}, std::vector<DMint>{2})
              .empty());
-  assert(
-      convolution_arbitrary_mod(std::vector<DMint>{1}, std::vector<DMint>{2}) ==
-      std::vector<DMint>{2});
+  {
+    std::vector<DMint> a{1}, b{2};
+    assert(convolution_arbitrary_mod(a, b) ==
+           naive_convolution_arbitrary_mod(a, b, 1000000000));
+  }
 
   assert(convolution_arbitrary_mod(std::vector<int>{}, std::vector<int>{}, 12)
              .empty());

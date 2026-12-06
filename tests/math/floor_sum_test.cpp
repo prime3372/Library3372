@@ -15,8 +15,8 @@ namespace {
 
 using library3372::floor_sum;
 
-unsigned long long naive_floor_sum(long long n, long long m, long long a,
-                                   long long b) {
+constexpr unsigned long long naive_floor_sum(long long n, long long m,
+                                             long long a, long long b) {
   unsigned long long sum = 0;
   for (long long i = 0; i < n; ++i) {
     __int128 num = (__int128)a * i + b;
@@ -27,8 +27,8 @@ unsigned long long naive_floor_sum(long long n, long long m, long long a,
   return sum;
 }
 
-unsigned long long ref_floor_sum(__int128 n, __int128 m, __int128 a,
-                                 __int128 b) {
+constexpr unsigned long long ref_floor_sum(__int128 n, __int128 m, __int128 a,
+                                           __int128 b) {
   if (n == 0) return 0;
   unsigned long long ans = 0;
   auto div_floor = [](__int128 x, __int128 y) -> __int128 {
@@ -68,23 +68,47 @@ void check_with_ref(long long n, long long m, long long a, long long b) {
 }
 
 constexpr bool test_constexpr() {
-  if (floor_sum(0, 1, 0, 0) != 0) return false;
-  if (floor_sum(0, LLONG_MAX, LLONG_MIN, LLONG_MAX) != 0) return false;
-  if (floor_sum(4, 10, 6, 3) != 3) return false;
-  if (floor_sum(6, 5, 4, 3) != 13) return false;
-  if (floor_sum(4, 3, -2, 1) != -4) return false;
-  if (floor_sum(1, 2, 0, -1) != -1) return false;
-  if (floor_sum(1, 1, LLONG_MIN, LLONG_MIN) != LLONG_MIN) return false;
-  if (floor_sum(1, 1, LLONG_MAX, LLONG_MAX) != LLONG_MAX) return false;
+  if ((unsigned long long)floor_sum(0, 1, 0, 0) !=
+      naive_floor_sum(0, 1, 0, 0)) {
+    return false;
+  }
+  if ((unsigned long long)floor_sum(0, LLONG_MAX, LLONG_MIN, LLONG_MAX) !=
+      ref_floor_sum(0, LLONG_MAX, LLONG_MIN, LLONG_MAX)) {
+    return false;
+  }
+  if ((unsigned long long)floor_sum(4, 10, 6, 3) !=
+      naive_floor_sum(4, 10, 6, 3)) {
+    return false;
+  }
+  if ((unsigned long long)floor_sum(6, 5, 4, 3) !=
+      naive_floor_sum(6, 5, 4, 3)) {
+    return false;
+  }
+  if ((unsigned long long)floor_sum(4, 3, -2, 1) !=
+      naive_floor_sum(4, 3, -2, 1)) {
+    return false;
+  }
+  if ((unsigned long long)floor_sum(1, 2, 0, -1) !=
+      naive_floor_sum(1, 2, 0, -1)) {
+    return false;
+  }
+  if ((unsigned long long)floor_sum(1, 1, LLONG_MIN, LLONG_MIN) !=
+      naive_floor_sum(1, 1, LLONG_MIN, LLONG_MIN)) {
+    return false;
+  }
+  if ((unsigned long long)floor_sum(1, 1, LLONG_MAX, LLONG_MAX) !=
+      naive_floor_sum(1, 1, LLONG_MAX, LLONG_MAX)) {
+    return false;
+  }
   // Overflow mod 2^64: sum_{i=0}^{2^32-1} i = 2^32 * (2^32 - 1) / 2
   // = 2^63 - 2^31 (fits in unsigned long long, overflows long long)
   if ((unsigned long long)floor_sum(1LL << 32, 1, 1, 0) !=
-      ((1ULL << 63) - (1ULL << 31))) {
+      ref_floor_sum(1LL << 32, 1, 1, 0)) {
     return false;
   }
   // Negative overflow mod 2^64
   if ((unsigned long long)floor_sum(1LL << 32, 1, -1, 0) !=
-      (0ULL - ((1ULL << 63) - (1ULL << 31)))) {
+      ref_floor_sum(1LL << 32, 1, -1, 0)) {
     return false;
   }
   return true;

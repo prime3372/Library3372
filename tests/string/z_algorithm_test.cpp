@@ -120,24 +120,10 @@ void test_empty_and_tiny() {
   assert((library3372::z_algorithm(std::vector<bool>{true}) ==
           std::vector<int>{1}));
 
-  assert((library3372::z_algorithm("ab") == std::vector<int>{2, 0}));
-  assert((library3372::z_algorithm("aa") == std::vector<int>{2, 1}));
-  assert((library3372::z_algorithm("aba") == std::vector<int>{3, 0, 1}));
-  assert((library3372::z_algorithm("aaa") == std::vector<int>{3, 2, 1}));
-
-  // Example from docs/string/z_algorithm.md
-  {
-    std::string s = "abacaba";
-    std::vector<int> expected{7, 0, 1, 0, 3, 0, 1};
-    assert(library3372::z_algorithm(s) == expected);
-  }
-  {
-    std::string_view sv = "abracadabra";
+  for (std::string_view sv :
+       {"ab", "aa", "aba", "aaa", "abacaba", "abracadabra", "mississippi"}) {
     assert(library3372::z_algorithm(sv) == naive_z(sv));
-  }
-  {
-    std::string s = "mississippi";
-    assert(library3372::z_algorithm(s) == naive_z(s));
+    assert(library3372::z_algorithm(std::string(sv)) == naive_z(sv));
   }
 }
 

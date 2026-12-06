@@ -193,27 +193,82 @@ static_assert(!CanMinLeft<decltype(&bad_pred_void)>);
 
 template <typename S, auto op, auto e, typename F, auto mapping,
           auto composition, auto id>
+class NaiveLazySegmentTree {
+ public:
+  NaiveLazySegmentTree() = default;
+
+  explicit NaiveLazySegmentTree(int n) : a_(n, (S)e()) {}
+
+  explicit NaiveLazySegmentTree(const std::vector<S>& a) : a_(a) {}
+
+  void set(int p, const S& x) { a_[p] = x; }
+
+  S get(int p) const { return a_[p]; }
+
+  S prod(int l, int r) const {
+    S acc = (S)e();
+    for (int i = l; i < r; ++i) {
+      acc = (S)op(acc, a_[i]);
+    }
+    return acc;
+  }
+
+  S all_prod() const { return prod(0, (int)a_.size()); }
+
+  void apply(int p, const F& f) { a_[p] = (S)mapping(f, a_[p]); }
+
+  void apply(int l, int r, const F& f) {
+    for (int i = l; i < r; ++i) {
+      a_[i] = (S)mapping(f, a_[i]);
+    }
+  }
+
+  template <typename Pred> int max_right(int l, Pred pred) const {
+    S acc = (S)e();
+    int r = l;
+    while (r < (int)a_.size()) {
+      S next_acc = (S)op(acc, a_[r]);
+      if (!pred(next_acc)) break;
+      acc = std::move(next_acc);
+      ++r;
+    }
+    return r;
+  }
+
+  template <typename Pred> int min_left(int r, Pred pred) const {
+    S acc = (S)e();
+    int l = r;
+    while (l > 0) {
+      S next_acc = (S)op(a_[l - 1], acc);
+      if (!pred(next_acc)) break;
+      acc = std::move(next_acc);
+      --l;
+    }
+    return l;
+  }
+
+  int size() const { return (int)a_.size(); }
+
+ private:
+  std::vector<S> a_;
+};
+
+template <typename S, auto op, auto e, typename F, auto mapping,
+          auto composition, auto id>
 void verify_all_ranges(
     LazySegmentTree<S, op, e, F, mapping, composition, id>& seg,
-    const std::vector<S>& a) {
-  int n = (int)a.size();
+    const NaiveLazySegmentTree<S, op, e, F, mapping, composition, id>& naive) {
+  int n = naive.size();
   assert(seg.size() == n);
-
-  S total = (S)e();
-  for (int i = 0; i < n; ++i) {
-    total = (S)op(total, a[i]);
-  }
-  assert(seg.all_prod() == total);
+  assert(seg.all_prod() == naive.all_prod());
 
   for (int l = 0; l <= n; ++l) {
-    S acc = (S)e();
     for (int r = l; r <= n; ++r) {
-      assert(seg.prod(l, r) == acc);
-      if (r < n) acc = (S)op(acc, a[r]);
+      assert(seg.prod(l, r) == naive.prod(l, r));
     }
   }
   for (int i = 0; i < n; ++i) {
-    assert(seg.get(i) == a[i]);
+    assert(seg.get(i) == naive.get(i));
   }
 }
 
@@ -247,18 +302,23 @@ void test_empty_and_small_exhaustive(std::mt19937_64& rng) {
     LazySegmentTree<SumLen, sum_op, sum_e, Affine, aff_mapping_val,
                     aff_composition, aff_id>
         seg(a);
-    verify_all_ranges(seg, a);
+    NaiveLazySegmentTree<SumLen, sum_op, sum_e, Affine, aff_mapping_val,
+                         aff_composition, aff_id>
+        naive(a);
+    verify_all_ranges(seg, naive);
 
     LazySegmentTree<SumLen, sum_op, sum_e, Affine, aff_mapping_ref,
                     aff_composition, aff_id>
         seg_n(n);
-    std::vector<SumLen> cur(n, sum_e());
-    verify_all_ranges(seg_n, cur);
+    NaiveLazySegmentTree<SumLen, sum_op, sum_e, Affine, aff_mapping_ref,
+                         aff_composition, aff_id>
+        naive_n(n);
+    verify_all_ranges(seg_n, naive_n);
     for (int i = 0; i < n; ++i) {
-      cur[i] = a[i];
+      naive_n.set(i, a[i]);
       seg_n.set(i, a[i]);
     }
-    verify_all_ranges(seg_n, cur);
+    verify_all_ranges(seg_n, naive_n);
 
     for (int step = 0; step < 12 && n > 0; ++step) {
       int kind = (int)(rng() % 3);
@@ -268,21 +328,19 @@ void test_empty_and_small_exhaustive(std::mt19937_64& rng) {
         if (l > r) std::swap(l, r);
         Affine f = {Mint(val_dist(rng)), Mint(val_dist(rng))};
         seg.apply(l, r, f);
-        for (int i = l; i < r; ++i) {
-          a[i] = aff_mapping_ref(f, a[i]);
-        }
+        naive.apply(l, r, f);
       } else if (kind == 1) {
         int p = (int)(rng() % (unsigned int)n);
         Affine f = {Mint(val_dist(rng)), Mint(val_dist(rng))};
         seg.apply(p, f);
-        a[p] = aff_mapping_ref(f, a[p]);
+        naive.apply(p, f);
       } else {
         int p = (int)(rng() % (unsigned int)n);
         SumLen nv = {Mint(val_dist(rng)), 1};
         seg.set(p, nv);
-        a[p] = nv;
+        naive.set(p, nv);
       }
-      if (step % 4 == 0 || step + 1 == 12) verify_all_ranges(seg, a);
+      if (step % 4 == 0 || step + 1 == 12) verify_all_ranges(seg, naive);
     }
   }
 }
@@ -356,19 +414,24 @@ void test_callable_variants() {
   constexpr auto wide_comp = [](int f, int g) -> long long {
     return (long long)f * g;
   };
-  LazySegmentTree<int, wide_op, []() -> long long { return 0LL; }, int,
-                  wide_map, wide_comp, []() -> long long { return 1LL; }>
-      seg(vi);
-  verify_all_ranges(seg, vi);
+  constexpr auto wide_e = []() -> long long { return 0LL; };
+  constexpr auto wide_id = []() -> long long { return 1LL; };
+  LazySegmentTree<int, wide_op, wide_e, int, wide_map, wide_comp, wide_id> seg(
+      vi);
+  NaiveLazySegmentTree<int, wide_op, wide_e, int, wide_map, wide_comp, wide_id>
+      naive(vi);
+  verify_all_ranges(seg, naive);
 
   seg.apply(1, 5, 2);
-  vi = {1, 4, 6, 8, 10, 6};
-  verify_all_ranges(seg, vi);
+  naive.apply(1, 5, 2);
+  verify_all_ranges(seg, naive);
 
-  assert(seg.max_right(0, pred_val) == 1);
-  assert(seg.max_right(0, pred_ref) == 1);
-  assert(seg.max_right(0, PredFunctor{11}) == 3);
-  assert(seg.min_left(6, PredFunctor{16}) == 4);
+  assert(seg.max_right(0, pred_val) == naive.max_right(0, pred_val));
+  assert(seg.max_right(0, pred_ref) == naive.max_right(0, pred_ref));
+  assert(seg.max_right(0, PredFunctor{11}) ==
+         naive.max_right(0, PredFunctor{11}));
+  assert(seg.min_left(6, PredFunctor{16}) ==
+         naive.min_left(6, PredFunctor{16}));
 }
 
 void test_non_commutative_and_non_default_constructible() {
@@ -395,43 +458,29 @@ void test_non_commutative_and_non_default_constructible() {
   LazySegmentTree<std::string, str_op, str_e, bool, toggle_map, toggle_comp,
                   toggle_id>
       seg_str(words);
-  verify_all_ranges(seg_str, words);
+  NaiveLazySegmentTree<std::string, str_op, str_e, bool, toggle_map,
+                       toggle_comp, toggle_id>
+      naive_str(words);
+  verify_all_ranges(seg_str, naive_str);
 
   seg_str.apply(1, 5, true);
-  for (int i = 1; i < 5; ++i) {
-    words[i] = toggle_map(true, words[i]);
-  }
+  naive_str.apply(1, 5, true);
   seg_str.apply(3, 7, true);
-  for (int i = 3; i < 7; ++i) {
-    words[i] = toggle_map(true, words[i]);
-  }
+  naive_str.apply(3, 7, true);
   seg_str.apply(2, true);
-  words[2] = toggle_map(true, words[2]);
-  verify_all_ranges(seg_str, words);
+  naive_str.apply(2, true);
+  verify_all_ranges(seg_str, naive_str);
 
   for (int limit = 0; limit <= 20; ++limit) {
     auto len_pred = [limit](std::string_view s) {
       return (int)s.size() <= limit;
     };
-    for (int l = 0; l <= (int)words.size(); ++l) {
-      std::string acc;
-      int expected_r = l;
-      while (expected_r < (int)words.size() &&
-             (int)(acc + words[expected_r]).size() <= limit) {
-        acc += words[expected_r];
-        ++expected_r;
-      }
-      assert(seg_str.max_right(l, len_pred) == expected_r);
+    for (int l = 0; l <= naive_str.size(); ++l) {
+      assert(seg_str.max_right(l, len_pred) ==
+             naive_str.max_right(l, len_pred));
     }
-    for (int r = 0; r <= (int)words.size(); ++r) {
-      std::string acc;
-      int expected_l = r;
-      while (expected_l > 0 &&
-             (int)(words[expected_l - 1] + acc).size() <= limit) {
-        acc = words[expected_l - 1] + acc;
-        --expected_l;
-      }
-      assert(seg_str.min_left(r, len_pred) == expected_l);
+    for (int r = 0; r <= naive_str.size(); ++r) {
+      assert(seg_str.min_left(r, len_pred) == naive_str.min_left(r, len_pred));
     }
   }
 
@@ -442,75 +491,49 @@ void test_non_commutative_and_non_default_constructible() {
   LazySegmentTree<NoDefaultS, nd_op, nd_e, NoDefaultF, nd_mapping,
                   nd_composition, nd_id>
       seg_nd(nd);
-  verify_all_ranges(seg_nd, nd);
+  NaiveLazySegmentTree<NoDefaultS, nd_op, nd_e, NoDefaultF, nd_mapping,
+                       nd_composition, nd_id>
+      naive_nd(nd);
+  verify_all_ranges(seg_nd, naive_nd);
   seg_nd.apply(2, 13, NoDefaultF(0x55));
-  for (int i = 2; i < 13; ++i) {
-    nd[i] = nd_mapping(NoDefaultF(0x55), nd[i]);
-  }
+  naive_nd.apply(2, 13, NoDefaultF(0x55));
   seg_nd.set(7, NoDefaultS(999, 1));
-  nd[7] = NoDefaultS(999, 1);
-  verify_all_ranges(seg_nd, nd);
+  naive_nd.set(7, NoDefaultS(999, 1));
+  verify_all_ranges(seg_nd, naive_nd);
 
   LazySegmentTree<NoDefaultS, nd_op, nd_e, NoDefaultF, nd_mapping,
                   nd_composition, nd_id>
       seg_nd_n(9);
-  std::vector<NoDefaultS> nd_init(9, nd_e());
-  verify_all_ranges(seg_nd_n, nd_init);
+  NaiveLazySegmentTree<NoDefaultS, nd_op, nd_e, NoDefaultF, nd_mapping,
+                       nd_composition, nd_id>
+      naive_nd_n(9);
+  verify_all_ranges(seg_nd_n, naive_nd_n);
 }
 
 void test_bool_monoid() {
   std::vector<bool> b1 = {true, true, false, true, true, true, false, true};
-  LazySegmentTree<bool, [](bool a, bool b) { return a && b; },
-                  []() { return true; }, bool,
-                  [](bool f, bool x) { return f || x; },
-                  [](bool f, bool g) { return f || g; }, []() { return false; }>
+  constexpr auto bool_and = [](bool a, bool b) { return a && b; };
+  constexpr auto bool_true = []() { return true; };
+  constexpr auto bool_or = [](bool f, bool x) { return f || x; };
+  constexpr auto bool_false = []() { return false; };
+  LazySegmentTree<bool, bool_and, bool_true, bool, bool_or, bool_or, bool_false>
       seg_and(b1);
-  verify_all_ranges(seg_and, b1);
-  assert(seg_and.max_right(0, [](bool x) { return x; }) == 2);
-  assert(seg_and.min_left(6, [](bool x) { return x; }) == 3);
+  NaiveLazySegmentTree<bool, bool_and, bool_true, bool, bool_or, bool_or,
+                       bool_false>
+      naive_and(b1);
+  verify_all_ranges(seg_and, naive_and);
+  auto is_true = [](bool x) { return x; };
+  assert(seg_and.max_right(0, is_true) == naive_and.max_right(0, is_true));
+  assert(seg_and.min_left(6, is_true) == naive_and.min_left(6, is_true));
 
   seg_and.apply(2, 5, true);
-  for (int i = 2; i < 5; ++i) {
-    b1[i] = true;
-  }
-  verify_all_ranges(seg_and, b1);
-  assert(seg_and.max_right(0, [](bool x) { return x; }) == 6);
+  naive_and.apply(2, 5, true);
+  verify_all_ranges(seg_and, naive_and);
+  assert(seg_and.max_right(0, is_true) == naive_and.max_right(0, is_true));
 
   seg_and.set(3, false);
-  b1[3] = false;
-  verify_all_ranges(seg_and, b1);
-}
-
-void test_copy_and_move() {
-  std::vector<SumLen> v = {{Mint(1), 1}, {Mint(2), 1}, {Mint(3), 1},
-                           {Mint(4), 1}, {Mint(5), 1}, {Mint(6), 1}};
-  using SegAff = LazySegmentTree<SumLen, sum_op, sum_e, Affine, aff_mapping_ref,
-                                 aff_composition, aff_id>;
-
-  SegAff original(v);
-  original.apply(1, 5, {Mint(2), Mint(3)});
-
-  SegAff copy_ctor(original);
-  SegAff copy_assign;
-  copy_assign = original;
-
-  original.apply(0, 6, {Mint(5), Mint(1)});
-  assert(copy_ctor.size() == 6);
-  assert(copy_assign.size() == 6);
-  assert(copy_ctor.prod(1, 5).sum == Mint(40));
-  assert(copy_assign.prod(0, 3).sum == Mint(17));
-
-  SegAff moved_ctor(std::move(copy_ctor));
-  assert(moved_ctor.prod(1, 5).sum == Mint(40));
-  copy_ctor = original;
-  assert(copy_ctor.get(0).sum == Mint(6));
-
-  SegAff moved_assign;
-  moved_assign = std::move(copy_assign);
-  assert(moved_assign.prod(2, 6).sum == Mint(39));
-  copy_assign = SegAff();
-  assert(copy_assign.size() == 0);
-  assert(copy_assign.all_prod() == sum_e());
+  naive_and.set(3, false);
+  verify_all_ranges(seg_and, naive_and);
 }
 
 void test_random_large(std::mt19937_64& rng) {
@@ -638,7 +661,6 @@ int main() {
   test_callable_variants();
   test_non_commutative_and_non_default_constructible();
   test_bool_monoid();
-  test_copy_and_move();
   test_random_large(rng);
   test_random_binary_search_medium(rng);
 

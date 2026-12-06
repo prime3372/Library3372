@@ -126,20 +126,28 @@ inline void test_empty_and_small() {
   assert(convolution(std::vector<int>{}, std::vector<int>{2}).empty());
 
   // m = 2 (maximum size 1)
-  assert((convolution(std::vector<StaticModInt<2>>{1},
-                      std::vector<StaticModInt<2>>{1}) ==
-          std::vector<StaticModInt<2>>{1}));
-  assert((convolution<2>(std::vector<int>{3}, std::vector<int>{-5}) ==
-          std::vector<int>{1}));
-  assert((convolution<2>(std::vector<bool>{true}, std::vector<bool>{true}) ==
-          std::vector<bool>{true}));
+  {
+    std::vector<StaticModInt<2>> a{1}, b{1};
+    assert(convolution(a, b) == naive_convolution_mod<2>(a, b));
+  }
+  {
+    std::vector<int> a{3}, b{-5};
+    assert(convolution<2>(a, b) == naive_convolution_mod<2>(a, b));
+  }
+  {
+    std::vector<bool> a{true}, b{true};
+    assert(convolution<2>(a, b) == naive_convolution_mod<2>(a, b));
+  }
 
   // m = 3 (maximum size 2)
-  assert((convolution(std::vector<StaticModInt<3>>{2},
-                      std::vector<StaticModInt<3>>{2}) ==
-          std::vector<StaticModInt<3>>{1}));
-  assert((convolution<3>(std::vector<int>{1, 2}, std::vector<int>{2}) ==
-          std::vector<int>{2, 1}));
+  {
+    std::vector<StaticModInt<3>> a{2}, b{2};
+    assert(convolution(a, b) == naive_convolution_mod<3>(a, b));
+  }
+  {
+    std::vector<int> a{1, 2}, b{2};
+    assert(convolution<3>(a, b) == naive_convolution_mod<3>(a, b));
+  }
 }
 
 inline void test_default_mod_and_types(std::mt19937_64& rng) {
@@ -171,8 +179,10 @@ inline void test_default_mod_and_types(std::mt19937_64& rng) {
   test_integer_pair<17, char>(rng, 1, 16);
 
   // bool with m = 2 (naive) and m = 998244353 (NTT path)
-  assert((convolution<2>(std::vector<bool>{false}, std::vector<bool>{true}) ==
-          std::vector<bool>{false}));
+  {
+    std::vector<bool> a{false}, b{true};
+    assert(convolution<2>(a, b) == naive_convolution_mod<2>(a, b));
+  }
   test_integer_pair<998244353, bool>(rng, 61, 61);
   test_integer_pair<998244353, bool>(rng, 65, 130);
 }

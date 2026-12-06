@@ -19,18 +19,32 @@ namespace {
 using library3372::enumerate_primes_range;
 using library3372::is_prime;
 
+constexpr bool naive_is_prime(long long x) {
+  if (x < 2) return false;
+  for (long long d = 2; d <= x / d; ++d) {
+    if (x % d == 0) return false;
+  }
+  return true;
+}
+
+constexpr std::vector<long long> naive_range(long long l, long long r) {
+  std::vector<long long> res;
+  for (long long x = l; x < r; ++x) {
+    if (naive_is_prime(x)) res.push_back(x);
+  }
+  return res;
+}
+
 constexpr bool test_constexpr() {
-  if (!enumerate_primes_range(0LL, 0LL).empty()) return false;
-  if (!enumerate_primes_range(2LL, 2LL).empty()) return false;
-  if (enumerate_primes_range(0LL, 30LL) !=
-      (std::vector<long long>{2, 3, 5, 7, 11, 13, 17, 19, 23, 29})) {
+  if (enumerate_primes_range(0LL, 0LL) != naive_range(0LL, 0LL)) return false;
+  if (enumerate_primes_range(2LL, 2LL) != naive_range(2LL, 2LL)) return false;
+  if (enumerate_primes_range(0LL, 30LL) != naive_range(0LL, 30LL)) {
     return false;
   }
-  if (enumerate_primes_range(10LL, 32LL) !=
-      (std::vector<long long>{11, 13, 17, 19, 23, 29, 31})) {
+  if (enumerate_primes_range(10LL, 32LL) != naive_range(10LL, 32LL)) {
     return false;
   }
-  if (enumerate_primes_range(288LL, 295LL) != std::vector<long long>{293}) {
+  if (enumerate_primes_range(288LL, 295LL) != naive_range(288LL, 295LL)) {
     return false;
   }
   return true;

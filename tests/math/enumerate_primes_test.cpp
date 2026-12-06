@@ -15,25 +15,7 @@ namespace {
 
 using library3372::enumerate_primes;
 
-constexpr bool test_constexpr() {
-  if (!enumerate_primes(0).empty()) return false;
-  if (!enumerate_primes(1).empty()) return false;
-  if (enumerate_primes(2) != std::vector<int>{2}) return false;
-  if (enumerate_primes(3) != (std::vector<int>{2, 3})) return false;
-  if (enumerate_primes(5) != (std::vector<int>{2, 3, 5})) return false;
-  if (enumerate_primes(30) !=
-      (std::vector<int>{2, 3, 5, 7, 11, 13, 17, 19, 23, 29})) {
-    return false;
-  }
-  if (enumerate_primes(31) !=
-      (std::vector<int>{2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31})) {
-    return false;
-  }
-  if (enumerate_primes(295).back() != 293) return false;
-  return true;
-}
-
-std::vector<int> naive_sieve(int n) {
+constexpr std::vector<int> naive_sieve(int n) {
   if (n < 2) return {};
   std::vector<bool> is_p(n + 1, true);
   is_p[0] = false;
@@ -49,6 +31,13 @@ std::vector<int> naive_sieve(int n) {
     if (is_p[i]) res.push_back(i);
   }
   return res;
+}
+
+constexpr bool test_constexpr() {
+  for (int n : {0, 1, 2, 3, 5, 30, 31, 295}) {
+    if (enumerate_primes(n) != naive_sieve(n)) return false;
+  }
+  return true;
 }
 
 void test_exhaustive_small() {

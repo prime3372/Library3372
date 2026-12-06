@@ -38,67 +38,62 @@ constexpr long long pow_mod_128(long long a, long long e, long long p) {
   return (long long)res;
 }
 
-constexpr bool check_sqrt(long long a, long long p,
-                          std::optional<long long> expected) {
+constexpr bool verify_sqrt_constexpr(long long a, long long p) {
   auto got = sqrt_mod(a, p);
-  if (got != expected) return false;
-  if (got.has_value()) {
-    if (*got < 0 || *got > p / 2) return false;
+  long long rem = norm_mod(a, p);
+  if (rem == 0) return got.has_value() && *got == 0;
+  if (p == 2) return got.has_value() && *got == 1;
+  long long leg = pow_mod_128(rem, (p - 1) >> 1, p);
+  if (leg == 1) {
+    if (!got.has_value() || *got < 0 || *got > p / 2) return false;
     unsigned __int128 sq =
         (unsigned __int128)(*got) * (unsigned __int128)(*got);
-    if ((long long)(sq % (unsigned long long)p) != norm_mod(a, p)) return false;
+    return (long long)(sq % (unsigned long long)p) == rem;
   }
-  return true;
+  return leg == p - 1 && !got.has_value();
 }
 
 constexpr bool test_constexpr() {
-  if (!check_sqrt(0, 2, 0)) return false;
-  if (!check_sqrt(1, 2, 1)) return false;
-  if (!check_sqrt(-1, 2, 1)) return false;
-  if (!check_sqrt(LLONG_MIN, 2, 0)) return false;
-  if (!check_sqrt(LLONG_MAX, 2, 1)) return false;
-
-  if (!check_sqrt(0, 3, 0)) return false;
-  if (!check_sqrt(1, 3, 1)) return false;
-  if (!check_sqrt(2, 3, std::nullopt)) return false;
-  if (!check_sqrt(-2, 3, 1)) return false;
-
-  if (!check_sqrt(0, 5, 0)) return false;
-  if (!check_sqrt(1, 5, 1)) return false;
-  if (!check_sqrt(2, 5, std::nullopt)) return false;
-  if (!check_sqrt(3, 5, std::nullopt)) return false;
-  if (!check_sqrt(4, 5, 2)) return false;
-
-  if (!check_sqrt(5, 11, 4)) return false;
-  if (!check_sqrt(2, 11, std::nullopt)) return false;
-
-  if (!check_sqrt(2, 17, 6)) return false;
-  if (!check_sqrt(3, 17, std::nullopt)) return false;
+  for (long long a : {0LL, 1LL, -1LL, LLONG_MIN, LLONG_MAX}) {
+    if (!verify_sqrt_constexpr(a, 2)) return false;
+  }
+  for (long long a : {0LL, 1LL, 2LL, -2LL}) {
+    if (!verify_sqrt_constexpr(a, 3)) return false;
+  }
+  for (long long a : {0LL, 1LL, 2LL, 3LL, 4LL}) {
+    if (!verify_sqrt_constexpr(a, 5)) return false;
+  }
+  if (!verify_sqrt_constexpr(5, 11) || !verify_sqrt_constexpr(2, 11)) {
+    return false;
+  }
+  if (!verify_sqrt_constexpr(2, 17) || !verify_sqrt_constexpr(3, 17)) {
+    return false;
+  }
 
   // 32-bit primes: s = 23 and s = 1
-  if (!check_sqrt(7, 998244353LL, 116190042LL)) return false;
-  if (!check_sqrt(3, 998244353LL, std::nullopt)) return false;
-  if (!check_sqrt(-1, 1000000007LL, std::nullopt)) return false;
-  if (!check_sqrt(4, 1000000007LL, 2)) return false;
+  if (!verify_sqrt_constexpr(7, 998244353LL)) return false;
+  if (!verify_sqrt_constexpr(3, 998244353LL)) return false;
+  if (!verify_sqrt_constexpr(-1, 1000000007LL)) return false;
+  if (!verify_sqrt_constexpr(4, 1000000007LL)) return false;
 
   // 64-bit primes
   constexpr long long p61 = (1LL << 61) - 1;
-  if (!check_sqrt(1000000000000000000LL, p61, 1000000000LL)) return false;
-  if (!check_sqrt(-1, p61, std::nullopt)) return false;
+  if (!verify_sqrt_constexpr(1000000000000000000LL, p61)) return false;
+  if (!verify_sqrt_constexpr(-1, p61)) return false;
 
   constexpr long long p64 = 9223372036854775783LL;
-  if (!check_sqrt(-1, p64, std::nullopt)) return false;
-  if (!check_sqrt(9, p64, 3)) return false;
+  if (!verify_sqrt_constexpr(-1, p64)) return false;
+  if (!verify_sqrt_constexpr(9, p64)) return false;
 
   // 64-bit prime with large 2-adic valuation: p = 29 * 2^57 + 1
   constexpr long long p_proth = (29LL << 57) + 1;
   if (!is_prime(p_proth)) return false;
-  if (!check_sqrt(4, p_proth, 2)) return false;
-  if (!check_sqrt(16, p_proth, 4)) return false;
-  if (!check_sqrt(3, p_proth, std::nullopt)) return false;
+  if (!verify_sqrt_constexpr(4, p_proth)) return false;
+  if (!verify_sqrt_constexpr(16, p_proth)) return false;
+  if (!verify_sqrt_constexpr(3, p_proth)) return false;
 
   // s >= 3 with t == 1 (10 = 16^2 mod 41, 10^5 == 1 mod 41)
-  if (!check_sqrt(10, 41, 16)) return false;
+  if (!verify_sqrt_constexpr(10, 41)) return false;
   return true;
 }
 
