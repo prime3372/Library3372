@@ -70,7 +70,7 @@ std::vector<OutT> convolution_naive(const UInt* a, int n, const UInt* b,
     int hi = idx < n ? idx : n - 1;
     U128 sum = 0;
     for (int i = lo; i <= hi; ++i) {
-      if constexpr (m <= 2000000000LL) {
+      if constexpr (m <= 2147483647LL) {
         sum += (U64)a[i] * b[idx - i];
       } else {
         sum += (U128)a[i] * b[idx - i];
@@ -85,7 +85,7 @@ std::vector<OutT> convolution_naive(const UInt* a, int n, const UInt* b,
 template <I64 m, typename OutT, typename InT>
 std::vector<OutT> convolution_impl(const std::vector<InT>& a,
                                    const std::vector<InT>& b) {
-  constexpr bool is_32 = (m <= 2000000000LL);
+  constexpr bool is_32 = (m <= 2147483647LL);
   constexpr int m32 = is_32 ? (int)m : 1;
   using UInt = std::conditional_t<is_32, U32, U64>;
 
@@ -170,7 +170,6 @@ template <int m>
 std::vector<StaticModInt<m>> convolution(
     const std::vector<StaticModInt<m>>& a,
     const std::vector<StaticModInt<m>>& b) {
-  assert(m <= 2000000000);
   return internal_convolution::convolution_impl<m, StaticModInt<m>>(a, b);
 }
 

@@ -19,8 +19,7 @@ std::vector<T> convolution(const std::vector<T>& a,
 
 ### 制約
 
-- (1): $2 \leq m \leq 2 \times 10^9$
-- (2): $m \geq 2$
+- $m \geq 2$
 - $m$ は素数
 - $2^c \mid (m - 1)$ かつ $\lvert a \rvert + \lvert b \rvert - 1 \leq 2^c$ を満たす整数 $c$ が存在する
 - (2): `T` は整数型
@@ -31,7 +30,7 @@ std::vector<T> convolution(const std::vector<T>& a,
 
 ### 補足
 
-- (2): $m > 2 \times 10^9$ のときは $m \leq 2 \times 10^9$ のときと比べて定数倍が約 4 ～ 6 倍悪化します。
+- (2): $m \geq 2^{31}$ のときは $m < 2^{31}$ のときと比べて定数倍が約 3 ～ 6 倍悪化します。
 
 ## 使用例
 
