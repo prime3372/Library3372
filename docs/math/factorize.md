@@ -27,8 +27,10 @@ std::vector<std::pair<long long, int>> factorize(long long n);
 
 int main() {
   for (auto [p, e] : library3372::factorize(12)) {
-    std::cout << p << "^" << e << " ";  // 2^2 3^1
+    std::cout << p << " " << e << "\n";
   }
+  // 2 2
+  // 3 1
   std::cout << "\n";
   return 0;
 }
