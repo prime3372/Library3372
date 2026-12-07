@@ -42,39 +42,35 @@ int main(int, char* argv[]) {
   }
   std::shuffle(edges.begin(), edges.end(), rng);
 
+  constexpr unsigned long long mod = 998244353ULL;
+  auto rand_mod = [&]() { return (unsigned int)(rng() % mod); };
+
   int m = n - 1;
-  int root = (int)(rng() % n);
-  std::cout << n << " " << m << " " << q << " " << root << "\n";
+  std::cout << n << " " << q << "\n";
   for (const auto& [u, v] : edges) {
     std::cout << u << " " << v << "\n";
   }
 
   for (int i = 0; i < n; ++i) {
-    std::cout << (unsigned int)rng() << " " << (unsigned int)rng() << "\n";
+    std::cout << rand_mod() << " " << rand_mod() << "\n";
   }
   for (int i = 0; i < m; ++i) {
-    std::cout << (unsigned int)rng() << " " << (unsigned int)rng() << "\n";
+    std::cout << rand_mod() << " " << rand_mod() << "\n";
   }
 
   for (int i = 0; i < q; ++i) {
-    int t = (int)(rng() % 6);
+    int t = (int)(rng() % 4);
     if (m == 0 && (t == 1 || t == 3)) t = 2;
     if (t == 0) {
       int v = (int)(rng() % n);
-      std::cout << "0 " << v << " " << (unsigned int)rng() << " "
-                << (unsigned int)rng() << "\n";
+      std::cout << "0 " << v << " " << rand_mod() << " " << rand_mod() << "\n";
     } else if (t == 1) {
       int e = (int)(rng() % m);
-      std::cout << "1 " << e << " " << (unsigned int)rng() << " "
-                << (unsigned int)rng() << "\n";
-    } else if (t == 2 || t == 3) {
+      std::cout << "1 " << e << " " << rand_mod() << " " << rand_mod() << "\n";
+    } else {
       int u = (int)(rng() % n);
       int v = (int)(rng() % n);
-      std::cout << t << " " << u << " " << v << " " << (unsigned int)rng()
-                << "\n";
-    } else {
-      int v = (int)(rng() % n);
-      std::cout << t << " " << v << "\n";
+      std::cout << t << " " << u << " " << v << " " << rand_mod() << "\n";
     }
   }
   return 0;

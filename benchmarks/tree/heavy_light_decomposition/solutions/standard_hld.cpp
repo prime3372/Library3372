@@ -15,6 +15,8 @@
 
 namespace {
 
+constexpr unsigned long long mod = 998244353ULL;
+
 struct Affine {
   unsigned int a;
   unsigned int b;
@@ -26,7 +28,8 @@ struct BiAffine {
 };
 
 Affine op_affine(const Affine& x, const Affine& y) {
-  return {x.a * y.a, x.b * y.a + y.b};
+  return {(unsigned int)((unsigned long long)x.a * y.a % mod),
+          (unsigned int)(((unsigned long long)x.b * y.a + y.b) % mod)};
 }
 
 BiAffine op_bi(const BiAffine& x, const BiAffine& y) {
@@ -86,54 +89,15 @@ class SimpleSegTree {
   std::vector<BiAffine> d_;
 };
 
-class SimpleBit {
- public:
-  explicit SimpleBit(const std::vector<unsigned long long>& init)
-      : n_((int)init.size()), bit_(n_ + 1, 0ULL), val_(init) {
-    for (int i = 0; i < n_; ++i) {
-      bit_[i + 1] = init[i];
-    }
-    for (int i = 1; i <= n_; ++i) {
-      int j = i + (i & -i);
-      if (j <= n_) bit_[j] += bit_[i];
-    }
-  }
-
-  void set(int p, unsigned long long x) {
-    unsigned long long d = x - val_[p];
-    val_[p] = x;
-    for (int i = p + 1; i <= n_; i += i & -i) {
-      bit_[i] += d;
-    }
-  }
-
-  unsigned long long sum(int l, int r) const {
-    unsigned long long s = 0ULL;
-    while (r > l) {
-      s += bit_[r];
-      r -= r & -r;
-    }
-    while (l > r) {
-      s -= bit_[l];
-      l -= l & -l;
-    }
-    return s;
-  }
-
- private:
-  int n_;
-  std::vector<unsigned long long> bit_;
-  std::vector<unsigned long long> val_;
-};
-
 }  // namespace
 
 int main() {
   std::ios::sync_with_stdio(false);
   std::cin.tie(nullptr);
 
-  int n, m, q, root;
-  std::cin >> n >> m >> q >> root;
+  int n, q;
+  std::cin >> n >> q;
+  int m = n - 1;
   std::vector<std::pair<int, int>> edges(m);
   for (int i = 0; i < m; ++i) {
     std::cin >> edges[i].first >> edges[i].second;
@@ -152,10 +116,8 @@ int main() {
     std::cin >> qry.type;
     if (qry.type == 0 || qry.type == 1) {
       std::cin >> qry.a >> qry.c >> qry.d;
-    } else if (qry.type == 2 || qry.type == 3) {
-      std::cin >> qry.a >> qry.b >> qry.c;
     } else {
-      std::cin >> qry.a;
+      std::cin >> qry.a >> qry.b >> qry.c;
     }
   }
 
@@ -171,108 +133,71 @@ int main() {
   std::vector<int> heavy(n, -1);
   std::vector<int> head(n, -1);
   std::vector<int> id(n, -1);
-  std::vector<int> out(n, -1);
   std::vector<int> order;
   order.reserve(n);
 
-  std::vector<int> roots;
-  if (root != -1) {
-    roots.push_back(root);
-  } else {
-    for (int i = 0; i < n; ++i) {
-      if (id[i] == -1 && head[i] == -1) {
-        // Defer root discovery until BFS visits.
+  std::vector<int> comp_order;
+  comp_order.reserve(n);
+  parent[0] = -1;
+  depth[0] = 0;
+  comp_order.push_back(0);
+  for (int qi = 0; qi < (int)comp_order.size(); ++qi) {
+    int u = comp_order[qi];
+    for (int v : adj[u]) {
+      if (v != parent[u]) {
+        parent[v] = u;
+        depth[v] = depth[u] + 1;
+        comp_order.push_back(v);
       }
     }
   }
-
-  std::vector<int> comp_order;
-  std::vector<signed char> vis(n, 0);
+  for (int i = (int)comp_order.size() - 1; i >= 0; --i) {
+    int u = comp_order[i];
+    int best = 0;
+    for (int v : adj[u]) {
+      if (v == parent[u]) continue;
+      sub_sz[u] += sub_sz[v];
+      if (sub_sz[v] > best) {
+        best = sub_sz[v];
+        heavy[u] = v;
+      }
+    }
+  }
   int cur_id = 0;
-  auto process_root = [&](int r) {
-    comp_order.clear();
-    vis[r] = 1;
-    parent[r] = -1;
-    depth[r] = 0;
-    comp_order.push_back(r);
-    for (int qi = 0; qi < (int)comp_order.size(); ++qi) {
-      int u = comp_order[qi];
-      for (int v : adj[u]) {
-        if (vis[v] == 0) {
-          vis[v] = 1;
-          parent[v] = u;
-          depth[v] = depth[u] + 1;
-          comp_order.push_back(v);
-        }
+  std::vector<std::pair<int, int>> stk;
+  stk.emplace_back(0, 0);
+  while (!stk.empty()) {
+    auto [u, h] = stk.back();
+    stk.pop_back();
+    head[u] = h;
+    id[u] = cur_id++;
+    order.push_back(u);
+    for (int v : adj[u]) {
+      if (v != parent[u] && v != heavy[u]) {
+        stk.emplace_back(v, v);
       }
     }
-    for (int i = (int)comp_order.size() - 1; i >= 0; --i) {
-      int u = comp_order[i];
-      int best = 0;
-      for (int v : adj[u]) {
-        if (v == parent[u]) continue;
-        sub_sz[u] += sub_sz[v];
-        if (sub_sz[v] > best) {
-          best = sub_sz[v];
-          heavy[u] = v;
-        }
-      }
-    }
-    std::vector<std::pair<int, int>> stk;
-    stk.emplace_back(r, r);
-    while (!stk.empty()) {
-      auto [u, h] = stk.back();
-      stk.pop_back();
-      head[u] = h;
-      id[u] = cur_id++;
-      order.push_back(u);
-      for (int v : adj[u]) {
-        if (v != parent[u] && v != heavy[u]) {
-          stk.emplace_back(v, v);
-        }
-      }
-      if (heavy[u] != -1) stk.emplace_back(heavy[u], h);
-    }
-    for (int i = (int)comp_order.size() - 1; i >= 0; --i) {
-      int u = comp_order[i];
-      out[u] = id[u] + sub_sz[u];
-    }
-  };
-
-  if (root != -1) {
-    process_root(root);
-  } else {
-    for (int r = 0; r < n; ++r) {
-      if (vis[r] == 0) process_root(r);
-    }
+    if (heavy[u] != -1) stk.emplace_back(heavy[u], h);
   }
   double build_sec = timer.elapsed();
 
   timer.reset();
-  int built_cnt = cur_id;
-  std::vector<BiAffine> seg_v_init(built_cnt);
-  std::vector<BiAffine> seg_e_init(built_cnt, e_bi());
-  std::vector<unsigned long long> ft_v_init(built_cnt);
-  std::vector<unsigned long long> ft_e_init(built_cnt, 0ULL);
-  for (int i = 0; i < built_cnt; ++i) {
+  std::vector<BiAffine> seg_v_init(n);
+  std::vector<BiAffine> seg_e_init(n, e_bi());
+  for (int i = 0; i < n; ++i) {
     int v = order[i];
     seg_v_init[i] = {init_v[v], init_v[v]};
-    ft_v_init[i] = init_v[v].b;
   }
   std::vector<int> edge_pos(m, -1);
   for (int e = 0; e < m; ++e) {
     auto [u, v] = edges[e];
-    if (vis[u] == 0) continue;
     int child = (parent[u] == v) ? u : v;
     int p = id[child];
     edge_pos[e] = p;
     seg_e_init[p] = {init_e[e], init_e[e]};
-    ft_e_init[p] = init_e[e].b;
   }
   SimpleSegTree seg_v(seg_v_init);
   SimpleSegTree seg_e(seg_e_init);
-  SimpleBit ft_v(ft_v_init);
-  SimpleBit ft_e(ft_e_init);
   double init_sec = timer.elapsed();
 
   timer.reset();
@@ -282,13 +207,11 @@ int main() {
       int p = id[qry.a];
       Affine fn{qry.c, qry.d};
       seg_v.set(p, {fn, fn});
-      ft_v.set(p, (unsigned long long)qry.d);
     } else if (qry.type == 1) {
       int p = edge_pos[qry.a];
       Affine fn{qry.c, qry.d};
       seg_e.set(p, {fn, fn});
-      ft_e.set(p, (unsigned long long)qry.d);
-    } else if (qry.type == 2 || qry.type == 3) {
+    } else {
       bool is_edge = (qry.type == 3);
       const SimpleSegTree& seg = is_edge ? seg_e : seg_v;
       int u = qry.a;
@@ -314,15 +237,10 @@ int main() {
         if (l < r) down_acc = op_affine(seg.prod(l, r).fwd, down_acc);
       }
       Affine comp = op_affine(up_acc, down_acc);
-      unsigned int res = comp.a * qry.c + comp.b;
+      unsigned int res =
+          (unsigned int)(((unsigned long long)comp.a * qry.c + comp.b) % mod);
       ans_hash = library3372::internal::hash_combine(ans_hash,
                                                      (unsigned long long)res);
-    } else if (qry.type == 4) {
-      unsigned long long res = ft_v.sum(id[qry.a], out[qry.a]);
-      ans_hash = library3372::internal::hash_combine(ans_hash, res);
-    } else {
-      unsigned long long res = ft_e.sum(id[qry.a] + 1, out[qry.a]);
-      ans_hash = library3372::internal::hash_combine(ans_hash, res);
     }
   }
   double queries_sec = timer.elapsed();

@@ -47,13 +47,14 @@ int main() {
   std::ios::sync_with_stdio(false);
   std::cin.tie(nullptr);
 
-  int n, m, q, root;
-  std::cin >> n >> m >> q >> root;
+  int n, q;
+  std::cin >> n >> q;
   if (n > 5000 || q > 5000) {
     std::cout << "skip N > 5000 or Q > 5000\n";
     return 0;
   }
 
+  int m = n - 1;
   std::vector<std::vector<int>> adj(n);
   for (int i = 0; i < m; ++i) {
     int u, v;
@@ -76,8 +77,8 @@ int main() {
   std::vector<int> parent(n, -1);
   std::vector<int> depth(n, -1);
   std::queue<int> que;
-  depth[root] = 0;
-  que.push(root);
+  depth[0] = 0;
+  que.push(0);
   while (!que.empty()) {
     int u = que.front();
     que.pop();
@@ -126,8 +127,8 @@ int main() {
         res = naive_up(parent, depth, qry.b, d1 + d2 - qry.c);
       }
     }
-    ans_hash = library3372::internal::hash_combine(
-        ans_hash, (unsigned long long)(res + 1));
+    ans_hash =
+        library3372::internal::hash_combine(ans_hash, (unsigned long long)res);
   }
   double queries_sec = timer.elapsed();
 

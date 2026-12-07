@@ -12,6 +12,7 @@
 #include <vector>
 
 #include "library3372/internal/hash/hash_combine.hpp"
+#include "library3372/tree/lowest_common_ancestor.hpp"
 
 int main(int argc, char* argv[]) {
   int n = std::atoi(argv[1]);
@@ -31,7 +32,7 @@ int main(int argc, char* argv[]) {
   for (int i = 0; i < n; ++i) {
     perm[i] = i;
   }
-  std::shuffle(perm.begin(), perm.end(), rng);
+  std::shuffle(perm.begin() + 1, perm.end(), rng);
 
   std::vector<std::pair<int, int>> edges;
   edges.reserve(n - 1);
@@ -44,9 +45,13 @@ int main(int argc, char* argv[]) {
   }
   std::shuffle(edges.begin(), edges.end(), rng);
 
-  int m = n - 1;
-  int root = (int)(rng() % n);
-  std::cout << n << " " << m << " " << q << " " << root << "\n";
+  library3372::LowestCommonAncestor lca(n);
+  for (const auto& [u, v] : edges) {
+    lca.add_edge(u, v);
+  }
+  lca.build(0);
+
+  std::cout << n << " " << q << "\n";
   for (const auto& [u, v] : edges) {
     std::cout << u << " " << v << "\n";
   }
@@ -68,14 +73,18 @@ int main(int argc, char* argv[]) {
       std::cout << t << " " << (int)(rng() % n) << " " << (int)(rng() % n)
                 << " " << (int)(rng() % n) << "\n";
     } else if (t == 4) {
-      int k =
-          ((rng() & 3ULL) == 0) ? (int)(rng() % (n + 1)) : (int)(rng() % k_lim);
-      std::cout << "4 " << (int)(rng() % n) << " " << k << "\n";
+      int v = (int)(rng() % n);
+      int d = lca.depth(v);
+      int lim = ((rng() & 3ULL) == 0) ? (d + 1) : std::min(d + 1, k_lim);
+      int k = (int)(rng() % (unsigned long long)lim);
+      std::cout << "4 " << v << " " << k << "\n";
     } else {
-      int k =
-          ((rng() & 3ULL) == 0) ? (int)(rng() % (n + 1)) : (int)(rng() % k_lim);
-      std::cout << "5 " << (int)(rng() % n) << " " << (int)(rng() % n) << " "
-                << k << "\n";
+      int u = (int)(rng() % n);
+      int v = (int)(rng() % n);
+      int d = lca.dist(u, v);
+      int lim = ((rng() & 3ULL) == 0) ? (d + 1) : std::min(d + 1, k_lim);
+      int k = (int)(rng() % (unsigned long long)lim);
+      std::cout << "5 " << u << " " << v << " " << k << "\n";
     }
   }
   return 0;

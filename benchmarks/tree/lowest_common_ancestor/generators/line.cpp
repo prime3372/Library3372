@@ -31,7 +31,12 @@ int main(int argc, char* argv[]) {
   for (int i = 0; i < n; ++i) {
     perm[i] = i;
   }
-  std::shuffle(perm.begin(), perm.end(), rng);
+  std::shuffle(perm.begin() + 1, perm.end(), rng);
+
+  std::vector<int> depth(n);
+  for (int i = 0; i < n; ++i) {
+    depth[perm[i]] = i;
+  }
 
   int m = n - 1;
   std::vector<std::pair<int, int>> edges;
@@ -41,8 +46,7 @@ int main(int argc, char* argv[]) {
   }
   std::shuffle(edges.begin(), edges.end(), rng);
 
-  int root = perm[0];
-  std::cout << n << " " << m << " " << q << " " << root << "\n";
+  std::cout << n << " " << q << "\n";
   for (const auto& [u, v] : edges) {
     std::cout << u << " " << v << "\n";
   }
@@ -56,11 +60,16 @@ int main(int argc, char* argv[]) {
       std::cout << t << " " << (int)(rng() % n) << " " << (int)(rng() % n)
                 << " " << (int)(rng() % n) << "\n";
     } else if (t == 4) {
-      std::cout << "4 " << (int)(rng() % n) << " " << (int)(rng() % (n + 1))
-                << "\n";
+      int v = (int)(rng() % n);
+      int d = depth[v];
+      std::cout << "4 " << v << " "
+                << (int)(rng() % (unsigned long long)(d + 1)) << "\n";
     } else {
-      std::cout << "5 " << (int)(rng() % n) << " " << (int)(rng() % n) << " "
-                << (int)(rng() % (n + 1)) << "\n";
+      int u = (int)(rng() % n);
+      int v = (int)(rng() % n);
+      int d = std::abs(depth[u] - depth[v]);
+      std::cout << "5 " << u << " " << v << " "
+                << (int)(rng() % (unsigned long long)(d + 1)) << "\n";
     }
   }
   return 0;
