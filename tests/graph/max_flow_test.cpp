@@ -578,6 +578,14 @@ void test_invalid_inputs() {
     }
     (void)mf.flow(0, 1);
   });
+  expect_abort([] {
+    MaxFlow<int> mf(4);
+    mf.add_edge(0, 1, INT_MAX);
+    mf.add_edge(1, 3, INT_MAX);
+    mf.add_edge(0, 2, 2);
+    mf.add_edge(2, 3, 2);
+    (void)mf.flow(0, 3);
+  });
 #endif
 }
 
