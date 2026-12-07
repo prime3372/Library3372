@@ -27,10 +27,7 @@ class HeavyLightDecomposition {
   explicit HeavyLightDecomposition(int n) : n_(n) {
     assert(n >= 0);
     if (n == 0) return;
-    id_.assign(n, -1);
-    out_.assign(n, 0);
-    head_.assign(n, -1);
-    parent_.assign(n, -1);
+    nodes_.assign(n, {-1, 0, -1, -1});
     vertex_.reserve(n);
     adj_head_.assign(n, -1);
     heavy_.assign(n, -1);
@@ -42,7 +39,8 @@ class HeavyLightDecomposition {
     assert(0 <= v && v < n_);
     assert(u != v);
     assert((int)edges_.size() < n_ - 1);
-    assert(id_[u] == -1 && id_[v] == -1);
+    assert(nodes_[u].id == -1 && nodes_[v].id == -1);
+    single_tree_ = false;
     int id = (int)edges_.size();
     edges_.emplace_back(u, v);
     return id;
@@ -55,69 +53,111 @@ class HeavyLightDecomposition {
     build_impl(root);
   }
 
-  int id(int v) const {
-    assert(built_);
-    assert(0 <= v && v < n_);
-    assert(id_[v] != -1);
-    return id_[v];
+  [[gnu::always_inline]] int id(int v) const {
+    assert(valid_vertex(v));
+    return nodes_[v].id;
   }
 
-  int vertex(int i) const {
-    assert(built_);
-    assert(0 <= i && i < (int)vertex_.size());
+  [[gnu::always_inline]] int vertex(int i) const {
+    assert(valid_vertex_index(i));
     return vertex_[i];
   }
 
-  int edge_id(int i) const {
-    assert(built_);
-    assert(0 <= i && i < (int)edges_.size());
+  [[gnu::always_inline]] int edge_id(int i) const {
+    assert(valid_edge(i));
     auto [u, v] = edges_[i];
-    assert(id_[u] != -1 && id_[v] != -1);
-    return std::max(id_[u], id_[v]);
+    int iu = nodes_[u].id;
+    int iv = nodes_[v].id;
+    return iu > iv ? iu : iv;
   }
 
-  int parent(int v) const {
-    assert(built_);
-    assert(0 <= v && v < n_);
-    assert(id_[v] != -1);
-    return parent_[v];
+  [[gnu::always_inline]] int parent(int v) const {
+    assert(valid_vertex(v));
+    return nodes_[v].parent;
   }
 
-  int head(int v) const {
-    assert(built_);
-    assert(0 <= v && v < n_);
-    assert(id_[v] != -1);
-    return head_[v];
+  [[gnu::always_inline]] int head(int v) const {
+    assert(valid_vertex(v));
+    return nodes_[v].head;
   }
 
-  int climb(int v) const {
-    assert(built_);
-    assert(0 <= v && v < n_);
-    assert(id_[v] != -1);
-    return parent_[head_[v]];
+  [[gnu::always_inline]] int climb(int v) const {
+    assert(valid_vertex(v));
+    return nodes_[nodes_[v].head].parent;
   }
 
   template <typename F>
     requires(std::invocable<F&, int, int> || std::invocable<F&, int, int, bool>)
-  void path_vertex(int u, int v, F f) const {
+  [[gnu::always_inline]] void path_vertex(int u, int v, F f) const {
     path_impl<false>(u, v, f);
   }
 
   template <typename F>
     requires(std::invocable<F&, int, int> || std::invocable<F&, int, int, bool>)
-  void path_edge(int u, int v, F f) const {
+  [[gnu::always_inline]] void path_edge(int u, int v, F f) const {
     path_impl<true>(u, v, f);
   }
 
-  std::pair<int, int> subtree(int v) const {
-    assert(built_);
-    assert(0 <= v && v < n_);
-    assert(id_[v] != -1);
-    return {id_[v], out_[v]};
+  [[gnu::always_inline]] std::pair<int, int> subtree(int v) const {
+    assert(valid_vertex(v));
+    return {nodes_[v].id, nodes_[v].out};
   }
 
  private:
-  template <typename F> static void emit(F& f, int l, int r, bool rev) {
+  struct Node {
+    int id;
+    int out;
+    int head;
+    int parent;
+  };
+
+  [[gnu::noinline]] bool valid_vertex_slow(int v) const {
+    return built_ && (unsigned int)v < (unsigned int)n_ && nodes_[v].id != -1;
+  }
+
+  [[gnu::noinline]] bool valid_vertex_index_slow(int i) const {
+    return built_ && (unsigned int)i < (unsigned int)vertex_.size();
+  }
+
+  [[gnu::noinline]] bool valid_edge_slow(int i) const {
+    if (!built_ || (unsigned int)i >= (unsigned int)edges_.size()) {
+      return false;
+    }
+    auto [u, v] = edges_[i];
+    return nodes_[u].id != -1 && nodes_[v].id != -1;
+  }
+
+  [[gnu::noinline]] bool valid_pair_slow(int u, int v) const {
+    return built_ && (unsigned int)u < (unsigned int)n_ &&
+           (unsigned int)v < (unsigned int)n_ && nodes_[u].id != -1 &&
+           nodes_[v].id != -1;
+  }
+
+  [[gnu::always_inline]] bool valid_vertex(int v) const {
+    if (single_tree_) return (unsigned int)v < (unsigned int)n_;
+    return valid_vertex_slow(v);
+  }
+
+  [[gnu::always_inline]] bool valid_vertex_index(int i) const {
+    if (single_tree_) return (unsigned int)i < (unsigned int)n_;
+    return valid_vertex_index_slow(i);
+  }
+
+  [[gnu::always_inline]] bool valid_edge(int i) const {
+    if (single_tree_) return (unsigned int)i < (unsigned int)edges_.size();
+    return valid_edge_slow(i);
+  }
+
+  [[gnu::always_inline]] bool valid_pair(int u, int v) const {
+    if (single_tree_) {
+      return (unsigned int)u < (unsigned int)n_ &&
+             (unsigned int)v < (unsigned int)n_;
+    }
+    return valid_pair_slow(u, v);
+  }
+
+  template <typename F>
+  [[gnu::always_inline]] static void emit(F& f, int l, int r, bool rev) {
     if constexpr (std::invocable<F&, int, int, bool>) {
       f(l, r, rev);
     } else {
@@ -126,19 +166,19 @@ class HeavyLightDecomposition {
   }
 
   int assign_node(int u, int id, int h, const int* heavy, int* next_pos) {
-    int sz = out_[u];
+    int sz = nodes_[u].out;
     int hv = heavy[u];
-    id_[u] = id;
-    head_[u] = h;
+    nodes_[u].id = id;
+    nodes_[u].head = h;
     vertex_[id] = u;
-    next_pos[u] = id + 1 + (hv != -1 ? out_[hv] : 0);
-    out_[u] = id + sz;
+    next_pos[u] = id + 1 + (hv != -1 ? nodes_[hv].out : 0);
+    nodes_[u].out = id + sz;
     return sz;
   }
 
   void assign_child(int u, int p, const int* heavy, int* next_pos) {
     if (u == heavy[p]) {
-      assign_node(u, id_[p] + 1, head_[p], heavy, next_pos);
+      assign_node(u, nodes_[p].id + 1, nodes_[p].head, heavy, next_pos);
     } else {
       next_pos[p] += assign_node(u, next_pos[p], u, heavy, next_pos);
     }
@@ -149,7 +189,7 @@ class HeavyLightDecomposition {
       built_ = true;
       return;
     }
-    if (single_root != -1) assert(id_[single_root] == -1);
+    if (single_root != -1) assert(nodes_[single_root].id == -1);
     if ((int)vertex_.size() == n_) return;
 
     if (!built_ && (single_root == -1 || (int)edges_.size() == n_ - 1)) {
@@ -176,14 +216,18 @@ class HeavyLightDecomposition {
       decompose_incremental(single_root, order);
     } else {
       while (scan_pos_ < n_ && (int)vertex_.size() < n_) {
-        if (id_[scan_pos_] == -1) decompose_incremental(scan_pos_, order);
+        if (nodes_[scan_pos_].id == -1) {
+          decompose_incremental(scan_pos_, order);
+        }
         ++scan_pos_;
       }
     }
   }
 
   void build_peel(int single_root) {
-    out_.assign(n_, 1);
+    for (int i = 0; i < n_; ++i) {
+      nodes_[i].out = 1;
+    }
 
     std::vector<int> deg(n_, 0);
     std::vector<int> xor_adj(n_, 0);
@@ -202,11 +246,11 @@ class HeavyLightDecomposition {
       while (deg[u] == 1) {
         int p = xor_adj[u];
         deg[u] = 0;
-        parent_[u] = p;
+        nodes_[u].parent = p;
         order.push_back(u);
-        int sz_u = out_[u];
-        out_[p] += sz_u;
-        if (heavy_[p] == -1 || sz_u > out_[heavy_[p]]) heavy_[p] = u;
+        int sz_u = nodes_[u].out;
+        nodes_[p].out += sz_u;
+        if (heavy_[p] == -1 || sz_u > nodes_[heavy_[p]].out) heavy_[p] = u;
         xor_adj[p] ^= u;
         --deg[p];
         u = p;
@@ -221,31 +265,32 @@ class HeavyLightDecomposition {
     } else {
       int timer = 0;
       for (int r = 0; r < n_; ++r) {
-        if (parent_[r] == -1) {
+        if (nodes_[r].parent == -1) {
           timer += assign_node(r, timer, r, hv_ptr, np_ptr);
         }
       }
     }
     for (int i = (int)order.size() - 1; i >= 0; --i) {
       int u = order[i];
-      assign_child(u, parent_[u], hv_ptr, np_ptr);
+      assign_child(u, nodes_[u].parent, hv_ptr, np_ptr);
     }
     built_ = true;
+    if (single_root != -1 && (int)order.size() == n_ - 1) single_tree_ = true;
   }
 
   void decompose_incremental(int root, std::vector<int>& order) {
     order.clear();
     order.push_back(root);
-    out_[root] = 1;
-    parent_[root] = -1;
+    nodes_[root].out = 1;
+    nodes_[root].parent = -1;
     for (int i = 0; i < (int)order.size(); ++i) {
       int u = order[i];
-      int p = parent_[u];
+      int p = nodes_[u].parent;
       for (int e = adj_head_[u]; e != -1; e = adj_next_[e]) {
         int v = edges_[e >> 1].first ^ edges_[e >> 1].second ^ u;
         if (v == p) continue;
-        parent_[v] = u;
-        out_[v] = 1;
+        nodes_[v].parent = u;
+        nodes_[v].out = 1;
         order.push_back(v);
       }
     }
@@ -253,9 +298,11 @@ class HeavyLightDecomposition {
     int comp_sz = (int)order.size();
     for (int i = comp_sz - 1; i >= 1; --i) {
       int u = order[i];
-      int p = parent_[u];
-      out_[p] += out_[u];
-      if (heavy_[p] == -1 || out_[u] > out_[heavy_[p]]) heavy_[p] = u;
+      int p = nodes_[u].parent;
+      nodes_[p].out += nodes_[u].out;
+      if (heavy_[p] == -1 || nodes_[u].out > nodes_[heavy_[p]].out) {
+        heavy_[p] = u;
+      }
     }
 
     int base = (int)vertex_.size();
@@ -265,38 +312,36 @@ class HeavyLightDecomposition {
     assign_node(root, base, root, hv_ptr, np_ptr);
     for (int i = 1; i < comp_sz; ++i) {
       int u = order[i];
-      assign_child(u, parent_[u], hv_ptr, np_ptr);
+      assign_child(u, nodes_[u].parent, hv_ptr, np_ptr);
     }
+    if (base == 0 && comp_sz == n_) single_tree_ = true;
   }
 
-  template <bool is_edge, typename F> void path_impl(int u, int v, F& f) const {
-    assert(built_);
-    assert(0 <= u && u < n_);
-    assert(0 <= v && v < n_);
-    assert(id_[u] != -1 && id_[v] != -1);
-    if constexpr (std::is_pointer_v<F>) assert(f != nullptr);
-
+  template <bool is_edge, bool check_parent, typename F>
+  [[gnu::always_inline]] void path_loop_impl(int u, int v, F& f) const {
     std::array<std::pair<int, int>, 32> down;
     int down_cnt = 0;
-    while (head_[u] != head_[v]) {
-      if (id_[head_[u]] > id_[head_[v]]) {
-        emit(f, id_[head_[u]], id_[u] + 1, true);
-        u = parent_[head_[u]];
-        assert(u != -1);
+    while (nodes_[u].head != nodes_[v].head) {
+      int hu = nodes_[u].head;
+      int hv = nodes_[v].head;
+      if (nodes_[hu].id > nodes_[hv].id) {
+        emit(f, nodes_[hu].id, nodes_[u].id + 1, true);
+        u = nodes_[hu].parent;
+        if constexpr (check_parent) assert(u != -1);
       } else {
-        down[down_cnt++] = {id_[head_[v]], id_[v] + 1};
-        v = parent_[head_[v]];
-        assert(v != -1);
+        down[down_cnt++] = {nodes_[hv].id, nodes_[v].id + 1};
+        v = nodes_[hv].parent;
+        if constexpr (check_parent) assert(v != -1);
       }
     }
 
-    if (id_[u] <= id_[v]) {
-      int l = id_[u] + (is_edge ? 1 : 0);
-      int r = id_[v] + 1;
+    if (nodes_[u].id <= nodes_[v].id) {
+      int l = nodes_[u].id + (is_edge ? 1 : 0);
+      int r = nodes_[v].id + 1;
       if (l < r) emit(f, l, r, false);
     } else {
-      int l = id_[v] + (is_edge ? 1 : 0);
-      int r = id_[u] + 1;
+      int l = nodes_[v].id + (is_edge ? 1 : 0);
+      int r = nodes_[u].id + 1;
       if (l < r) emit(f, l, r, true);
     }
 
@@ -305,15 +350,29 @@ class HeavyLightDecomposition {
     }
   }
 
+  template <bool is_edge, typename F>
+  [[gnu::noinline]] void path_loop_slow(int u, int v, F& f) const {
+    path_loop_impl<is_edge, true>(u, v, f);
+  }
+
+  template <bool is_edge, typename F>
+  [[gnu::always_inline]] void path_impl(int u, int v, F& f) const {
+    assert(valid_pair(u, v));
+    if constexpr (std::is_pointer_v<F>) assert(f != nullptr);
+    if (single_tree_) {
+      path_loop_impl<is_edge, false>(u, v, f);
+    } else {
+      path_loop_slow<is_edge>(u, v, f);
+    }
+  }
+
   int n_ = 0;
   bool built_ = false;
+  bool single_tree_ = false;
   int synced_edges_ = 0;
   int scan_pos_ = 0;
   std::vector<std::pair<int, int>> edges_;
-  std::vector<int> id_;
-  std::vector<int> out_;
-  std::vector<int> head_;
-  std::vector<int> parent_;
+  std::vector<Node> nodes_;
   std::vector<int> vertex_;
   std::vector<int> adj_head_;
   std::vector<int> adj_next_;
