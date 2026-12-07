@@ -17,7 +17,6 @@
 #endif
 #else
 #include <fcntl.h>
-#include <sys/resource.h>
 #include <sys/wait.h>
 #include <unistd.h>
 #endif
@@ -97,25 +96,30 @@ template <typename F> void expect_abort(F&& f) {
   assert(exit_code != 0);
 }
 #else
+inline void sigabrt_handler(int) { _exit(77); }
+
 template <typename F> void expect_abort(F&& f) {
   std::fflush(nullptr);
   pid_t pid = fork();
   assert(pid >= 0);
   if (pid == 0) {
-    struct rlimit rl = {0, 0};
-    setrlimit(RLIMIT_CORE, &rl);
     int devnull = open("/dev/null", O_WRONLY);
     if (devnull >= 0) {
       dup2(devnull, STDOUT_FILENO);
       dup2(devnull, STDERR_FILENO);
       if (devnull > STDERR_FILENO) close(devnull);
     }
+    struct sigaction sa{};
+    sa.sa_handler = sigabrt_handler;
+    sigemptyset(&sa.sa_mask);
+    sa.sa_flags = 0;
+    sigaction(SIGABRT, &sa, nullptr);
     f();
     _exit(0);
   }
   int status = 0;
   assert(waitpid(pid, &status, 0) == pid);
-  assert(WIFSIGNALED(status) && WTERMSIG(status) == SIGABRT);
+  assert(WIFEXITED(status) && WEXITSTATUS(status) == 77);
 }
 #endif
 
