@@ -14,6 +14,8 @@
 
 namespace {
 
+constexpr unsigned long long mod = 998244353ULL;
+
 struct Affine {
   unsigned int a;
   unsigned int b;
@@ -33,13 +35,14 @@ int main() {
   std::ios::sync_with_stdio(false);
   std::cin.tie(nullptr);
 
-  int n, m, q, root;
-  std::cin >> n >> m >> q >> root;
+  int n, q;
+  std::cin >> n >> q;
   if (n > 2000 || q > 5000) {
     std::cout << "skip N > 2000 or Q > 5000\n";
     return 0;
   }
 
+  int m = n - 1;
   std::vector<std::pair<int, int>> raw_edges(m);
   for (int i = 0; i < m; ++i) {
     std::cin >> raw_edges[i].first >> raw_edges[i].second;
@@ -59,10 +62,8 @@ int main() {
     std::cin >> qry.type;
     if (qry.type == 0 || qry.type == 1) {
       std::cin >> qry.a >> qry.c >> qry.d;
-    } else if (qry.type == 2 || qry.type == 3) {
-      std::cin >> qry.a >> qry.b >> qry.c;
     } else {
-      std::cin >> qry.a;
+      std::cin >> qry.a >> qry.b >> qry.c;
     }
   }
 
@@ -76,27 +77,18 @@ int main() {
   std::vector<int> parent(n, -1);
   std::vector<int> parent_edge(n, -1);
   std::vector<int> depth(n, -1);
-  auto root_comp = [&](int r) {
-    std::vector<int> stk = {r};
-    depth[r] = 0;
-    while (!stk.empty()) {
-      int u = stk.back();
-      stk.pop_back();
-      for (auto [v, eid] : adj[u]) {
-        if (v == parent[u]) continue;
-        parent[v] = u;
-        parent_edge[v] = eid;
-        depth[v] = depth[u] + 1;
-        stk.push_back(v);
-      }
+  std::vector<int> stk = {0};
+  depth[0] = 0;
+  while (!stk.empty()) {
+    int u = stk.back();
+    stk.pop_back();
+    for (auto [v, eid] : adj[u]) {
+      if (v == parent[u]) continue;
+      parent[v] = u;
+      parent_edge[v] = eid;
+      depth[v] = depth[u] + 1;
+      stk.push_back(v);
     }
-  };
-  if (root == -1) {
-    for (int r = 0; r < n; ++r) {
-      if (depth[r] == -1) root_comp(r);
-    }
-  } else {
-    root_comp(root);
   }
   double build_sec = timer.elapsed();
 
@@ -107,10 +99,10 @@ int main() {
       val_v[qry.a] = {qry.c, qry.d};
     } else if (qry.type == 1) {
       val_e[qry.a] = {qry.c, qry.d};
-    } else if (qry.type == 2 || qry.type == 3) {
+    } else {
       int u = qry.a;
       int v = qry.b;
-      unsigned int x = qry.c;
+      unsigned int x = (unsigned int)(qry.c % mod);
       std::vector<int> up_vs, down_vs, up_es, down_es;
       while (depth[u] > depth[v]) {
         up_vs.push_back(u);
@@ -130,40 +122,27 @@ int main() {
         down_es.push_back(parent_edge[v]);
         v = parent[v];
       }
+      auto apply_fn = [&](const Affine& fn, unsigned int cur) {
+        return (unsigned int)(((unsigned long long)fn.a * cur + fn.b) % mod);
+      };
       if (qry.type == 2) {
         for (int w : up_vs) {
-          x = val_v[w].a * x + val_v[w].b;
+          x = apply_fn(val_v[w], x);
         }
-        x = val_v[u].a * x + val_v[u].b;
+        x = apply_fn(val_v[u], x);
         for (int i = (int)down_vs.size() - 1; i >= 0; --i) {
-          int w = down_vs[i];
-          x = val_v[w].a * x + val_v[w].b;
+          x = apply_fn(val_v[down_vs[i]], x);
         }
       } else {
         for (int eid : up_es) {
-          x = val_e[eid].a * x + val_e[eid].b;
+          x = apply_fn(val_e[eid], x);
         }
         for (int i = (int)down_es.size() - 1; i >= 0; --i) {
-          int eid = down_es[i];
-          x = val_e[eid].a * x + val_e[eid].b;
+          x = apply_fn(val_e[down_es[i]], x);
         }
       }
       ans_hash =
           library3372::internal::hash_combine(ans_hash, (unsigned long long)x);
-    } else {
-      unsigned long long sum = 0;
-      std::vector<int> stk = {qry.a};
-      while (!stk.empty()) {
-        int u = stk.back();
-        stk.pop_back();
-        if (qry.type == 4) sum += val_v[u].b;
-        for (auto [v, eid] : adj[u]) {
-          if (v == parent[u]) continue;
-          if (qry.type == 5) sum += val_e[eid].b;
-          stk.push_back(v);
-        }
-      }
-      ans_hash = library3372::internal::hash_combine(ans_hash, sum);
     }
   }
   double queries_sec = timer.elapsed();

@@ -28,7 +28,7 @@ int main(int, char* argv[]) {
   for (int i = 0; i < n; ++i) {
     perm[i] = i;
   }
-  std::shuffle(perm.begin(), perm.end(), rng);
+  std::shuffle(perm.begin() + 1, perm.end(), rng);
 
   int m = n - 1;
   std::vector<std::pair<int, int>> edges;
@@ -38,8 +38,7 @@ int main(int, char* argv[]) {
   }
   std::shuffle(edges.begin(), edges.end(), rng);
 
-  int root = perm[0];
-  std::cout << n << " " << m << " " << q << " " << root << "\n";
+  std::cout << n << " " << q << "\n";
   for (const auto& [u, v] : edges) {
     std::cout << u << " " << v << "\n";
   }
@@ -53,10 +52,16 @@ int main(int, char* argv[]) {
       std::cout << t << " " << vdist(rng) << " " << vdist(rng) << " "
                 << vdist(rng) << "\n";
     } else if (t == 4) {
-      std::cout << "4 " << vdist(rng) << " " << (int)(rng() % 3ULL) << "\n";
+      int v = vdist(rng);
+      int d = (v == 0) ? 0 : 1;
+      std::cout << "4 " << v << " "
+                << (int)(rng() % (unsigned long long)(d + 1)) << "\n";
     } else {
-      std::cout << "5 " << vdist(rng) << " " << vdist(rng) << " "
-                << (int)(rng() % 4ULL) << "\n";
+      int u = vdist(rng);
+      int v = vdist(rng);
+      int d = (u == v) ? 0 : ((u == 0 || v == 0) ? 1 : 2);
+      std::cout << "5 " << u << " " << v << " "
+                << (int)(rng() % (unsigned long long)(d + 1)) << "\n";
     }
   }
   return 0;

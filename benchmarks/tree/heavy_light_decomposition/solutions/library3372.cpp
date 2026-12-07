@@ -8,13 +8,14 @@
 #include <utility>
 #include <vector>
 
-#include "library3372/data_structure/fenwick_tree.hpp"
 #include "library3372/data_structure/segment_tree.hpp"
 #include "library3372/internal/chrono/timer.hpp"
 #include "library3372/internal/hash/hash_combine.hpp"
 #include "library3372/tree/heavy_light_decomposition.hpp"
 
 namespace {
+
+constexpr unsigned long long mod = 998244353ULL;
 
 struct Affine {
   unsigned int a;
@@ -27,7 +28,8 @@ struct BiAffine {
 };
 
 Affine op_affine(const Affine& x, const Affine& y) {
-  return {x.a * y.a, x.b * y.a + y.b};
+  return {(unsigned int)((unsigned long long)x.a * y.a % mod),
+          (unsigned int)(((unsigned long long)x.b * y.a + y.b) % mod)};
 }
 
 BiAffine op_bi(const BiAffine& x, const BiAffine& y) {
@@ -50,8 +52,9 @@ int main() {
   std::ios::sync_with_stdio(false);
   std::cin.tie(nullptr);
 
-  int n, m, q, root;
-  std::cin >> n >> m >> q >> root;
+  int n, q;
+  std::cin >> n >> q;
+  int m = n - 1;
   std::vector<std::pair<int, int>> edges(m);
   for (int i = 0; i < m; ++i) {
     std::cin >> edges[i].first >> edges[i].second;
@@ -70,10 +73,8 @@ int main() {
     std::cin >> qry.type;
     if (qry.type == 0 || qry.type == 1) {
       std::cin >> qry.a >> qry.c >> qry.d;
-    } else if (qry.type == 2 || qry.type == 3) {
-      std::cin >> qry.a >> qry.b >> qry.c;
     } else {
-      std::cin >> qry.a;
+      std::cin >> qry.a >> qry.b >> qry.c;
     }
   }
 
@@ -82,40 +83,22 @@ int main() {
   for (const auto& [u, v] : edges) {
     hld.add_edge(u, v);
   }
-  if (root == -1) {
-    hld.build();
-  } else {
-    hld.build(root);
-  }
+  hld.build(0);
   double build_sec = timer.elapsed();
 
   timer.reset();
-  int built_cnt = (root == -1) ? n : hld.subtree(root).second;
-  std::vector<signed char> in_comp(n, (root == -1) ? 1 : 0);
-  if (root != -1) {
-    for (int i = 0; i < built_cnt; ++i) {
-      in_comp[hld.vertex(i)] = 1;
-    }
-  }
-  std::vector<BiAffine> seg_v_init(built_cnt);
-  std::vector<BiAffine> seg_e_init(built_cnt, e_bi());
-  std::vector<unsigned long long> ft_v_init(built_cnt);
-  std::vector<unsigned long long> ft_e_init(built_cnt, 0ULL);
-  for (int i = 0; i < built_cnt; ++i) {
+  std::vector<BiAffine> seg_v_init(n);
+  std::vector<BiAffine> seg_e_init(n, e_bi());
+  for (int i = 0; i < n; ++i) {
     int v = hld.vertex(i);
     seg_v_init[i] = {init_v[v], init_v[v]};
-    ft_v_init[i] = init_v[v].b;
   }
   for (int e = 0; e < m; ++e) {
-    if (in_comp[edges[e].first] == 0) continue;
     int p = hld.edge_id(e);
     seg_e_init[p] = {init_e[e], init_e[e]};
-    ft_e_init[p] = init_e[e].b;
   }
   library3372::SegmentTree<BiAffine, op_bi, e_bi> seg_v(seg_v_init);
   library3372::SegmentTree<BiAffine, op_bi, e_bi> seg_e(seg_e_init);
-  library3372::FenwickTree<unsigned long long> ft_v(ft_v_init);
-  library3372::FenwickTree<unsigned long long> ft_e(ft_e_init);
   double init_sec = timer.elapsed();
 
   timer.reset();
@@ -125,38 +108,30 @@ int main() {
       int p = hld.id(qry.a);
       Affine fn{qry.c, qry.d};
       seg_v.set(p, {fn, fn});
-      ft_v.set(p, (unsigned long long)qry.d);
     } else if (qry.type == 1) {
       int p = hld.edge_id(qry.a);
       Affine fn{qry.c, qry.d};
       seg_e.set(p, {fn, fn});
-      ft_e.set(p, (unsigned long long)qry.d);
     } else if (qry.type == 2) {
       Affine comp{1U, 0U};
       hld.path_vertex(qry.a, qry.b, [&](int l, int r, bool rev) {
         BiAffine prod = seg_v.prod(l, r);
         comp = op_affine(comp, rev ? prod.bwd : prod.fwd);
       });
-      unsigned int res = comp.a * qry.c + comp.b;
+      unsigned int res =
+          (unsigned int)(((unsigned long long)comp.a * qry.c + comp.b) % mod);
       ans_hash = library3372::internal::hash_combine(ans_hash,
                                                      (unsigned long long)res);
-    } else if (qry.type == 3) {
+    } else {
       Affine comp{1U, 0U};
       hld.path_edge(qry.a, qry.b, [&](int l, int r, bool rev) {
         BiAffine prod = seg_e.prod(l, r);
         comp = op_affine(comp, rev ? prod.bwd : prod.fwd);
       });
-      unsigned int res = comp.a * qry.c + comp.b;
+      unsigned int res =
+          (unsigned int)(((unsigned long long)comp.a * qry.c + comp.b) % mod);
       ans_hash = library3372::internal::hash_combine(ans_hash,
                                                      (unsigned long long)res);
-    } else if (qry.type == 4) {
-      auto [l, r] = hld.subtree(qry.a);
-      unsigned long long res = ft_v.sum(l, r);
-      ans_hash = library3372::internal::hash_combine(ans_hash, res);
-    } else {
-      auto [l, r] = hld.subtree(qry.a);
-      unsigned long long res = ft_e.sum(l + 1, r);
-      ans_hash = library3372::internal::hash_combine(ans_hash, res);
     }
   }
   double queries_sec = timer.elapsed();

@@ -54,16 +54,6 @@
       "name": "star_large",
       "generator": "star.cpp",
       "args": ["500000", "500000"]
-    },
-    {
-      "name": "forest_small",
-      "generator": "forest.cpp",
-      "args": ["1000", "2000"]
-    },
-    {
-      "name": "forest_large",
-      "generator": "forest.cpp",
-      "args": ["500000", "500000"]
     }
   ]
 }
