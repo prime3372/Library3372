@@ -96,16 +96,15 @@ def discover_test_files(targets: list[str]) -> list[Path]:
     return sorted(dict.fromkeys(found))
 
 
-def compile_and_run(
+def compile_test(
     idx: int,
     cpp_file: Path,
     bin_dir: Path,
     sanitize: bool,
     debug: bool,
-    timeout_sec: float,
-) -> bool:
+) -> Path | None:
     if abort_event.is_set():
-        return False
+        return None
 
     ext = ".exe" if os.name == "nt" else ".out"
     out_exe = bin_dir / f"test_{idx}_{cpp_file.stem}{ext}"
@@ -127,12 +126,16 @@ def compile_and_run(
                 comp_res.stdout,
                 comp_res.stderr,
             )
-            return False
+            return None
     except Exception as exc:
         abort_event.set()
         write_error_log(cpp_file, "Compilation", str(exc), "", "")
-        return False
+        return None
 
+    return out_exe
+
+
+def run_test(cpp_file: Path, out_exe: Path, timeout_sec: float) -> bool:
     if abort_event.is_set():
         return False
 
@@ -232,19 +235,20 @@ def main() -> int:
         mode = "standard mode"
     print(f"Found {len(cpp_files)} .cpp files. Starting execution ({mode})...")
 
+    compile_workers = min(MAX_WORKERS, os.cpu_count() or 4)
     success_count = 0
     with tempfile.TemporaryDirectory() as tmp_dir:
         bin_dir = Path(tmp_dir)
-        with ThreadPoolExecutor(max_workers=MAX_WORKERS) as executor:
+        compiled: list[tuple[Path, Path]] = []
+        with ThreadPoolExecutor(max_workers=compile_workers) as executor:
             futures = {
                 executor.submit(
-                    compile_and_run,
+                    compile_test,
                     idx,
                     f,
                     bin_dir,
                     args.sanitize,
                     args.debug,
-                    timeout_sec,
                 ): f
                 for idx, f in enumerate(cpp_files)
             }
@@ -253,8 +257,16 @@ def main() -> int:
                 if abort_event.is_set():
                     break
 
-                if future.result():
-                    success_count += 1
+                out_exe = future.result()
+                if out_exe is not None:
+                    compiled.append((futures[future], out_exe))
+
+        if not abort_event.is_set():
+            compiled.sort(key=lambda item: item[0])
+            for cpp_file, out_exe in compiled:
+                if not run_test(cpp_file, out_exe, timeout_sec):
+                    break
+                success_count += 1
 
     if abort_event.is_set():
         print("\n[FATAL] Error occurred. Execution aborted.")
