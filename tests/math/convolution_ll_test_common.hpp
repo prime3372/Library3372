@@ -121,6 +121,19 @@ inline void test_invalid_inputs() {
     std::vector<long long> b(128, 1000000000LL);
     (void)convolution_ll(a, b);
   });
+  expect_abort([] {
+    std::vector<long long> a{LLONG_MAX}, b{2};
+    (void)convolution_ll(a, b);
+  });
+  expect_abort([] {
+    std::vector<long long> a{LLONG_MIN}, b{-1};
+    (void)convolution_ll(a, b);
+  });
+  expect_abort([] {
+    std::vector<long long> a{10000000000LL, 10000000000LL};
+    std::vector<long long> b{1000000000LL, 1000000000LL};
+    (void)convolution_ll(a, b);
+  });
 #endif
 #endif
 }

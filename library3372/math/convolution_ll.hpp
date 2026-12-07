@@ -12,6 +12,7 @@
 
 #include "library3372/internal/debug/debug.hpp"
 #include "library3372/internal/math/convolution_exact.hpp"
+#include "library3372/internal/random/xorshift.hpp"
 
 namespace library3372 {
 
@@ -31,19 +32,32 @@ inline std::vector<long long> convolution_ll(const std::vector<long long>& a,
             return val > m01_half ? val - m01 : val;
           });
 #ifdef LIBRARY3372_INTERNAL_DEBUG
-  // When |c_k| exceeds floor(m0 * m1 / 2), CRT wraps by a non-zero multiple of
-  // m0 * m1. Since m0 * m1 is odd, evaluating A(r) * B(r) == C(r) (mod 2^64)
-  // at an odd r detects the wraparound in O(n) without an extra NTT.
+  // Evaluate A(r) * B(r) == C(r) mod (2^61 - 1) at a random r to detect
+  // wraparound in both the 2-prime CRT path and the naive 64-bit path.
   if (!c.empty()) {
-    auto eval = [](const std::vector<long long>& v) {
-      constexpr unsigned long long r = 1315423911ULL;
+    constexpr unsigned long long p = (1ULL << 61) - 1;
+    static thread_local internal::Xorshift64 rng;
+    unsigned long long r = rng() % p;
+    auto mul_mod = [](unsigned long long x, unsigned long long y) {
+      unsigned __int128 prod = (unsigned __int128)x * y;
+      unsigned long long res =
+          ((unsigned long long)prod & p) + (unsigned long long)(prod >> 61);
+      return res >= p ? res - p : res;
+    };
+    auto eval = [&](const std::vector<long long>& v) {
       unsigned long long res = 0;
       for (int i = (int)v.size() - 1; i >= 0; --i) {
-        res = res * r + (unsigned long long)v[i];
+        unsigned long long u =
+            v[i] >= 0 ? (unsigned long long)v[i]
+                      : (unsigned long long)(-(unsigned long long)v[i]);
+        u %= p;
+        if (v[i] < 0 && u != 0) u = p - u;
+        res = mul_mod(res, r) + u;
+        if (res >= p) res -= p;
       }
       return res;
     };
-    assert(eval(a) * eval(b) == eval(c));
+    assert(mul_mod(eval(a), eval(b)) == eval(c));
   }
 #endif
   return c;
