@@ -2,7 +2,7 @@
 
 ## 問題文
 
-長さ $Q$ の非負整数列 $A = (A_0, A_1, \dots, A_{Q - 1})$ が与えられます。各 $i = 0, 1, \dots, Q - 1$ について、 $1 \leq x \leq A_i$ における $\lfloor A_i / x \rfloor$ のとり得るすべての値 $q$ と、 $\lfloor A_i / x \rfloor = q$ となる半開区間 $[l, r)$ の組 $(q, l, r)$ を $q$ の昇順ですべて求めてください。
+長さ $Q$ の非負整数列 $A = (A_0, A_1, \dots, A_{Q - 1})$ が与えられます。各 $i = 0, 1, \dots, Q - 1$ について、 $1 \leq x \leq A_i$ における $\lfloor A_i / x \rfloor$ のとり得るすべての値 $q$ と $\lfloor A_i / x \rfloor = q$ となる半開区間 $[l, r)$ の組 $(q, l, r)$ を $q$ の昇順ですべて求めてください。
 
 ## 制約
 
