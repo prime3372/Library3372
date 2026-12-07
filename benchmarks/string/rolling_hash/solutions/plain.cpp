@@ -84,10 +84,8 @@ class PlainRollingHash {
   std::vector<U64> pow_;
 };
 
-// Keep the query loop out of main so that its code generation does not
-// depend on the surrounding input handling.
-__attribute__((noinline)) unsigned long long run_queries(
-    const PlainRollingHash& rh, const std::vector<Query>& queries) {
+unsigned long long run_queries(const PlainRollingHash& rh,
+                               const std::vector<Query>& queries) {
   unsigned long long ans_hash = 0ULL;
   for (const Query& qry : queries) {
     int res = 0;
