@@ -3,12 +3,17 @@
 
 import argparse
 from concurrent.futures import ThreadPoolExecutor, as_completed
+import os
 from pathlib import Path
-import resource
 import subprocess
 import sys
 import tempfile
 import threading
+
+try:
+    import resource
+except ImportError:
+    resource = None
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 TESTS_DIR = REPO_ROOT / "tests"
@@ -58,6 +63,8 @@ def write_error_log(
 
 def unlimit_stack() -> None:
     """Raise stack size limit to the hard limit for deep recursion in tests."""
+    if resource is None:
+        return
     soft, hard = resource.getrlimit(resource.RLIMIT_STACK)
     if soft != hard:
         resource.setrlimit(resource.RLIMIT_STACK, (hard, hard))
@@ -89,18 +96,23 @@ def discover_test_files(targets: list[str]) -> list[Path]:
     return sorted(dict.fromkeys(found))
 
 
-def compile_and_run(
+def compile_test(
     idx: int,
     cpp_file: Path,
     bin_dir: Path,
     sanitize: bool,
-    timeout_sec: float,
-) -> bool:
+    debug: bool,
+) -> Path | None:
     if abort_event.is_set():
-        return False
+        return None
 
-    out_exe = bin_dir / f"test_{idx}_{cpp_file.stem}.out"
-    flags = SANITIZE_FLAGS if sanitize else NORMAL_FLAGS
+    ext = ".exe" if os.name == "nt" else ".out"
+    out_exe = bin_dir / f"test_{idx}_{cpp_file.stem}{ext}"
+    flags = list(SANITIZE_FLAGS if sanitize else NORMAL_FLAGS)
+    if debug:
+        flags.append("-DLIBRARY3372_DEBUG")
+    if os.name == "nt":
+        flags.append("-Wl,--stack,268435456")
     compile_args = BASE_COMPILE_CMD + flags + [str(cpp_file), "-o", str(out_exe)]
 
     try:
@@ -114,12 +126,16 @@ def compile_and_run(
                 comp_res.stdout,
                 comp_res.stderr,
             )
-            return False
+            return None
     except Exception as exc:
         abort_event.set()
         write_error_log(cpp_file, "Compilation", str(exc), "", "")
-        return False
+        return None
 
+    return out_exe
+
+
+def run_test(cpp_file: Path, out_exe: Path, timeout_sec: float) -> bool:
     if abort_event.is_set():
         return False
 
@@ -129,7 +145,7 @@ def compile_and_run(
             capture_output=True,
             text=True,
             timeout=timeout_sec,
-            preexec_fn=unlimit_stack,
+            preexec_fn=unlimit_stack if resource is not None else None,
         )
         if run_res.returncode != 0:
             abort_event.set()
@@ -174,6 +190,11 @@ def main() -> int:
         help="Enable AddressSanitizer, LeakSanitizer, and UndefinedBehaviorSanitizer.",
     )
     parser.add_argument(
+        "--debug",
+        action="store_true",
+        help="Define LIBRARY3372_DEBUG to enable extended debug assertions.",
+    )
+    parser.add_argument(
         "--timeout",
         type=float,
         default=None,
@@ -204,16 +225,30 @@ def main() -> int:
         print("No .cpp files found.")
         return 0
 
-    mode = "with sanitizers" if args.sanitize else "standard mode"
+    if args.sanitize and args.debug:
+        mode = "with sanitizers + LIBRARY3372_DEBUG"
+    elif args.sanitize:
+        mode = "with sanitizers"
+    elif args.debug:
+        mode = "with LIBRARY3372_DEBUG"
+    else:
+        mode = "standard mode"
     print(f"Found {len(cpp_files)} .cpp files. Starting execution ({mode})...")
 
+    compile_workers = min(MAX_WORKERS, os.cpu_count() or 4)
     success_count = 0
     with tempfile.TemporaryDirectory() as tmp_dir:
         bin_dir = Path(tmp_dir)
-        with ThreadPoolExecutor(max_workers=MAX_WORKERS) as executor:
+        compiled: list[tuple[Path, Path]] = []
+        with ThreadPoolExecutor(max_workers=compile_workers) as executor:
             futures = {
                 executor.submit(
-                    compile_and_run, idx, f, bin_dir, args.sanitize, timeout_sec
+                    compile_test,
+                    idx,
+                    f,
+                    bin_dir,
+                    args.sanitize,
+                    args.debug,
                 ): f
                 for idx, f in enumerate(cpp_files)
             }
@@ -222,8 +257,16 @@ def main() -> int:
                 if abort_event.is_set():
                     break
 
-                if future.result():
-                    success_count += 1
+                out_exe = future.result()
+                if out_exe is not None:
+                    compiled.append((futures[future], out_exe))
+
+        if not abort_event.is_set():
+            compiled.sort(key=lambda item: item[0])
+            for cpp_file, out_exe in compiled:
+                if not run_test(cpp_file, out_exe, timeout_sec):
+                    break
+                success_count += 1
 
     if abort_event.is_set():
         print("\n[FATAL] Error occurred. Execution aborted.")

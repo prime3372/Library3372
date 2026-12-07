@@ -13,6 +13,7 @@
 #include <utility>
 #include <vector>
 
+#include "library3372/internal/test/death_test.hpp"
 #include "library3372/math/convolution_ll.hpp"
 
 namespace library3372_test {
@@ -104,7 +105,41 @@ inline void test_convolution_ll_random_and_boundary(std::mt19937_64& rng) {
   }
 }
 
+inline void test_invalid_inputs() {
+#ifndef NDEBUG
+#ifdef LIBRARY3372_DEBUG
+  using library3372::internal::expect_abort;
+  expect_abort([] {
+    constexpr long long over = 2252081290784276481LL;
+    std::vector<long long> a(128, 0), b(128, 0);
+    a[0] = over;
+    b[0] = 1;
+    (void)convolution_ll(a, b);
+  });
+  expect_abort([] {
+    std::vector<long long> a(128, 1000000000LL);
+    std::vector<long long> b(128, 1000000000LL);
+    (void)convolution_ll(a, b);
+  });
+  expect_abort([] {
+    std::vector<long long> a{LLONG_MAX}, b{2};
+    (void)convolution_ll(a, b);
+  });
+  expect_abort([] {
+    std::vector<long long> a{LLONG_MIN}, b{-1};
+    (void)convolution_ll(a, b);
+  });
+  expect_abort([] {
+    std::vector<long long> a{10000000000LL, 10000000000LL};
+    std::vector<long long> b{1000000000LL, 1000000000LL};
+    (void)convolution_ll(a, b);
+  });
+#endif
+#endif
+}
+
 inline void run_all_convolution_ll_tests() {
+  test_invalid_inputs();
   std::mt19937_64 rng(0x9e3779b97f4a7c15ULL);
   test_convolution_ll_empty_and_small();
   test_convolution_ll_random_and_boundary(rng);

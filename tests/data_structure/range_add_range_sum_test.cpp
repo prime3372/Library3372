@@ -18,6 +18,7 @@
 #include <utility>
 #include <vector>
 
+#include "library3372/internal/test/death_test.hpp"
 #include "library3372/math/dynamic_modint.hpp"
 #include "library3372/math/static_modint.hpp"
 
@@ -544,9 +545,86 @@ void test_random_binary_search(std::mt19937_64& rng, int n, int ops) {
   }
 }
 
+void test_invalid_inputs() {
+#ifndef NDEBUG
+  using library3372::internal::expect_abort;
+  expect_abort([] { (void)RangeAddRangeSum<long long>(-1); });
+  expect_abort([] {
+    RangeAddRangeSum<long long> fw(3);
+    fw.add(2, 1, 5);
+  });
+  expect_abort([] {
+    RangeAddRangeSum<long long> fw(3);
+    (void)fw.sum(2, 1);
+  });
+  expect_abort([] {
+    RangeAddRangeSum<long long> fw(3);
+    (void)fw.max_right(0, -1);
+  });
+  expect_abort([] {
+    RangeAddRangeSum<long long> fw(3);
+    (void)fw.min_left(3, -1);
+  });
+#ifdef LIBRARY3372_DEBUG
+  expect_abort([] {
+    RangeAddRangeSum<long long> fw({5, 0, 3, 4});
+    fw.add(1, 2, -2);
+    (void)fw.max_right(0, 4);
+  });
+  expect_abort([] {
+    RangeAddRangeSum<long long> fw({5, 0, 10, 1});
+    fw.add(1, 2, -8);
+    (void)fw.max_right(0, 10);
+  });
+  expect_abort([] {
+    RangeAddRangeSum<long long> fw({1, 2, 0, 10});
+    fw.add(2, 3, -5);
+    (void)fw.max_right(1, 2);
+  });
+  expect_abort([] {
+    RangeAddRangeSum<long long> fw({5, 0, 3, 4});
+    fw.add(1, 2, -2);
+    (void)fw.min_left(4, 8);
+  });
+  expect_abort([] {
+    RangeAddRangeSum<long long> fw({5, 0, 10, 1});
+    fw.add(1, 2, -8);
+    (void)fw.min_left(4, 10);
+  });
+  expect_abort([] {
+    RangeAddRangeSum<signed char> fw({(signed char)100, (signed char)50});
+    (void)fw.max_right(0, (signed char)50);
+  });
+  expect_abort([] {
+    RangeAddRangeSum<unsigned char> fw(
+        {(unsigned char)200, (unsigned char)100});
+    (void)fw.max_right(0, (unsigned char)100);
+  });
+  expect_abort([] {
+    RangeAddRangeSum<long long> fw({LLONG_MAX, 1});
+    (void)fw.max_right(0, 10);
+  });
+  expect_abort([] {
+    RangeAddRangeSum<signed char> fw({(signed char)100, (signed char)50});
+    (void)fw.min_left(2, (signed char)50);
+  });
+  expect_abort([] {
+    RangeAddRangeSum<unsigned char> fw(
+        {(unsigned char)200, (unsigned char)100});
+    (void)fw.min_left(2, (unsigned char)100);
+  });
+  expect_abort([] {
+    RangeAddRangeSum<long long> fw({LLONG_MAX, 1});
+    (void)fw.min_left(2, 10);
+  });
+#endif
+#endif
+}
+
 }  // namespace
 
 int main() {
+  test_invalid_inputs();
   std::mt19937_64 rng(0x9e3779b97f4a7c15ULL);
 
   test_integer_type<char>(rng);

@@ -14,6 +14,8 @@
 #include <utility>
 #include <vector>
 
+#include "library3372/internal/test/death_test.hpp"
+
 namespace {
 
 using library3372::TreeDiameter;
@@ -440,9 +442,53 @@ void test_large_tree_and_many_small_components() {
   }
 }
 
+void test_invalid_inputs() {
+#ifndef NDEBUG
+  using library3372::internal::expect_abort;
+  expect_abort([] { TreeDiameter td(-1); });
+  expect_abort([] {
+    TreeDiameter td(3);
+    td.add_edge(-1, 0);
+  });
+  expect_abort([] {
+    TreeDiameter td(3);
+    td.add_edge(0, 3);
+  });
+  expect_abort([] {
+    TreeDiameter td(3);
+    td.add_edge(1, 1);
+  });
+  expect_abort([] {
+    TreeDiameter td(3);
+    (void)td.diameter(0);
+  });
+  expect_abort([] {
+    TreeDiameter td(3);
+    td.add_edge(0, 1);
+    td.build(0);
+    td.add_edge(1, 2);
+    (void)td.diameter(0);
+  });
+#ifdef LIBRARY3372_DEBUG
+  expect_abort([] {
+    TreeDiameter td(4);
+    td.add_edge(0, 1);
+    td.add_edge(1, 0);
+  });
+  expect_abort([] {
+    TreeDiameter td(5);
+    td.add_edge(0, 1);
+    td.add_edge(1, 2);
+    td.add_edge(2, 0);
+  });
+#endif
+#endif
+}
+
 }  // namespace
 
 int main() {
+  test_invalid_inputs();
   test_edge_cases();
   test_standard_shapes();
   test_partial_and_incremental_build();

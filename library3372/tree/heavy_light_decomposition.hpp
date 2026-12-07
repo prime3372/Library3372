@@ -15,6 +15,11 @@
 #include <utility>
 #include <vector>
 
+#include "library3372/internal/debug/debug.hpp"
+#ifdef LIBRARY3372_INTERNAL_DEBUG
+#include "library3372/data_structure/union_find.hpp"
+#endif
+
 namespace library3372 {
 
 // Heavy-Light Decomposition via XOR-based leaf peeling and incremental BFS
@@ -26,6 +31,9 @@ class HeavyLightDecomposition {
 
   explicit HeavyLightDecomposition(int n) : n_(n) {
     assert(n >= 0);
+#ifdef LIBRARY3372_INTERNAL_DEBUG
+    uf_ = UnionFind(n);
+#endif
     if (n == 0) return;
     nodes_.assign(n, {-1, 0, -1, -1});
     vertex_.reserve(n);
@@ -41,6 +49,9 @@ class HeavyLightDecomposition {
     assert((int)edges_.size() < n_ - 1);
     assert(nodes_[u].id == -1 && nodes_[v].id == -1);
     single_tree_ = false;
+#ifdef LIBRARY3372_INTERNAL_DEBUG
+    assert(uf_.unite(u, v).has_value());
+#endif
     int id = (int)edges_.size();
     edges_.emplace_back(u, v);
     return id;
@@ -378,6 +389,9 @@ class HeavyLightDecomposition {
   std::vector<int> adj_next_;
   std::vector<int> heavy_;
   std::vector<int> next_pos_;
+#ifdef LIBRARY3372_INTERNAL_DEBUG
+  UnionFind uf_;
+#endif
 };
 
 }  // namespace library3372

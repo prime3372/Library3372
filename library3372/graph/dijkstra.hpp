@@ -18,6 +18,7 @@
 #include <vector>
 
 #include "library3372/internal/data_structure/radix_heap.hpp"
+#include "library3372/internal/debug/debug.hpp"
 #include "library3372/internal/type_traits/is_integer.hpp"
 #include "library3372/internal/type_traits/to_unsigned.hpp"
 
@@ -208,16 +209,26 @@ class Dijkstra {
       run_zero_one_bfs(sources, num_sources, d, p);
     } else if (should_use_dial()) {
       run_dial(sources, num_sources, d, p);
-    } else {
-      if constexpr (sizeof(Cost) <= 8) {
-        if (should_use_radix_heap()) {
-          run_radix_heap(sources, num_sources, d, p);
-          solved_ = true;
-          return;
-        }
+    } else if constexpr (sizeof(Cost) <= 8) {
+      if (should_use_radix_heap()) {
+        run_radix_heap(sources, num_sources, d, p);
+      } else {
+        run_heap(sources, num_sources, d, p);
       }
+    } else {
       run_heap(sources, num_sources, d, p);
     }
+#ifdef LIBRARY3372_INTERNAL_DEBUG
+    const int* start = start_.data();
+    const Edge* elist = elist_.data();
+    for (int u = 0; u < n_; ++u) {
+      if (d[u] < inf) {
+        for (int i = start[u], end = start[u + 1]; i < end; ++i) {
+          assert(d[elist[i].to] < inf);
+        }
+      }
+    }
+#endif
     solved_ = true;
   }
 

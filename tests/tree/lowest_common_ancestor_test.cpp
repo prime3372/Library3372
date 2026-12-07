@@ -13,6 +13,8 @@
 #include <utility>
 #include <vector>
 
+#include "library3372/internal/test/death_test.hpp"
+
 namespace {
 
 using library3372::LowestCommonAncestor;
@@ -437,9 +439,123 @@ void test_deep_line_and_star() {
   }
 }
 
+void test_invalid_inputs() {
+#ifndef NDEBUG
+  using library3372::internal::expect_abort;
+  expect_abort([] { LowestCommonAncestor lca(-1); });
+  expect_abort([] {
+    LowestCommonAncestor lca(3);
+    lca.add_edge(-1, 0);
+  });
+  expect_abort([] {
+    LowestCommonAncestor lca(3);
+    lca.add_edge(0, 3);
+  });
+  expect_abort([] {
+    LowestCommonAncestor lca(3);
+    lca.add_edge(1, 1);
+  });
+  expect_abort([] {
+    LowestCommonAncestor lca(3);
+    lca.build(-1);
+  });
+  expect_abort([] {
+    LowestCommonAncestor lca(2);
+    lca.add_edge(0, 1);
+    lca.build(0);
+    (void)lca.lca(-1, 0);
+  });
+  expect_abort([] {
+    LowestCommonAncestor lca(2);
+    lca.add_edge(0, 1);
+    lca.build(0);
+    (void)lca.up(0, -1);
+  });
+  expect_abort([] {
+    LowestCommonAncestor lca(2);
+    lca.add_edge(0, 1);
+    lca.build(0);
+    (void)lca.jump(0, 1, -1);
+  });
+#ifdef LIBRARY3372_DEBUG
+  expect_abort([] {
+    LowestCommonAncestor lca(4);
+    lca.add_edge(0, 1);
+    lca.add_edge(1, 0);
+  });
+  expect_abort([] {
+    LowestCommonAncestor lca(5);
+    lca.add_edge(0, 1);
+    lca.add_edge(1, 2);
+    lca.add_edge(2, 0);
+  });
+  expect_abort([] {
+    LowestCommonAncestor lca(3);
+    (void)lca.lca(0, 0);
+  });
+  expect_abort([] {
+    LowestCommonAncestor lca(3);
+    (void)lca.parent(0);
+  });
+  expect_abort([] {
+    LowestCommonAncestor lca(3);
+    (void)lca.depth(0);
+  });
+  expect_abort([] {
+    LowestCommonAncestor lca(4);
+    lca.add_edge(0, 1);
+    lca.add_edge(2, 3);
+    lca.build(0);
+    lca.build(2);
+    (void)lca.lca(0, 2);
+  });
+  expect_abort([] {
+    LowestCommonAncestor lca(4);
+    lca.add_edge(0, 1);
+    lca.add_edge(2, 3);
+    lca.build(0);
+    lca.build(2);
+    (void)lca.lca(0, 1, 2);
+  });
+  expect_abort([] {
+    LowestCommonAncestor lca(4);
+    lca.add_edge(0, 1);
+    lca.add_edge(2, 3);
+    lca.build(0);
+    lca.build(2);
+    (void)lca.jump(0, 2, 1);
+  });
+  expect_abort([] {
+    LowestCommonAncestor lca(4);
+    lca.add_edge(0, 1);
+    lca.add_edge(2, 3);
+    lca.build(0);
+    lca.build(2);
+    (void)lca.is_ancestor(0, 2);
+  });
+  expect_abort([] {
+    LowestCommonAncestor lca(4);
+    lca.add_edge(0, 1);
+    lca.add_edge(2, 3);
+    lca.build(0);
+    lca.build(2);
+    (void)lca.on_path(2, 0, 1);
+  });
+  expect_abort([] {
+    LowestCommonAncestor lca(3);
+    lca.add_edge(0, 1);
+    lca.build(0);
+    lca.add_edge(1, 2);
+    (void)lca.lca(0, 1);
+  });
+#endif
+#endif
+}
+
 }  // namespace
 
 int main() {
+  test_invalid_inputs();
   test_empty_and_single();
   test_bit_boundaries();
   test_random_trees_and_forests();

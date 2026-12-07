@@ -16,6 +16,7 @@
 
 #include "library3372/data_structure/fenwick_tree.hpp"
 #include "library3372/data_structure/segment_tree.hpp"
+#include "library3372/internal/test/death_test.hpp"
 
 namespace {
 
@@ -639,9 +640,64 @@ void test_deep_line_and_star() {
   }
 }
 
+void test_invalid_inputs() {
+#ifndef NDEBUG
+  using library3372::internal::expect_abort;
+  expect_abort([] { HeavyLightDecomposition hld(-1); });
+  expect_abort([] {
+    HeavyLightDecomposition hld(3);
+    hld.add_edge(-1, 0);
+  });
+  expect_abort([] {
+    HeavyLightDecomposition hld(3);
+    hld.add_edge(0, 3);
+  });
+  expect_abort([] {
+    HeavyLightDecomposition hld(3);
+    hld.add_edge(1, 1);
+  });
+  expect_abort([] {
+    HeavyLightDecomposition hld(2);
+    hld.add_edge(0, 1);
+    hld.add_edge(0, 1);
+  });
+  expect_abort([] {
+    HeavyLightDecomposition hld(3);
+    hld.add_edge(0, 1);
+    hld.build(0);
+    hld.add_edge(1, 2);
+  });
+  expect_abort([] {
+    HeavyLightDecomposition hld(2);
+    (void)hld.id(0);
+  });
+  expect_abort([] {
+    HeavyLightDecomposition hld(4);
+    hld.add_edge(0, 1);
+    hld.add_edge(2, 3);
+    hld.build();
+    hld.path_vertex(0, 2, [](int, int) {});
+  });
+#ifdef LIBRARY3372_DEBUG
+  expect_abort([] {
+    HeavyLightDecomposition hld(4);
+    hld.add_edge(0, 1);
+    hld.add_edge(1, 0);
+  });
+  expect_abort([] {
+    HeavyLightDecomposition hld(5);
+    hld.add_edge(0, 1);
+    hld.add_edge(1, 2);
+    hld.add_edge(2, 0);
+  });
+#endif
+#endif
+}
+
 }  // namespace
 
 int main() {
+  test_invalid_inputs();
   test_empty_and_single();
   test_callables();
   test_random_trees_and_forests();

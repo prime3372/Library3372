@@ -8,6 +8,7 @@
 
 #include <algorithm>
 #include <cassert>
+#include <climits>
 #include <cmath>
 #include <limits>
 #include <queue>
@@ -16,6 +17,8 @@
 #include <type_traits>
 #include <utility>
 #include <vector>
+
+#include "library3372/internal/test/death_test.hpp"
 
 namespace {
 
@@ -454,9 +457,32 @@ void test_random(std::mt19937_64& rng, int n, int m) {
   verify_both(n, dedges, gd);
 }
 
+void test_invalid_inputs() {
+#ifndef NDEBUG
+  using library3372::internal::expect_abort;
+  expect_abort([] {
+    Kruskal<double> g(2);
+    g.add_edge(0, 1, std::numeric_limits<double>::quiet_NaN());
+  });
+  expect_abort([] {
+    Kruskal<int> g(3);
+    g.add_edge(0, 1, INT_MAX);
+    g.add_edge(1, 2, 1);
+    (void)g.build_min();
+  });
+  expect_abort([] {
+    Kruskal<int> g(3);
+    g.add_edge(0, 1, INT_MIN);
+    g.add_edge(1, 2, -1);
+    (void)g.build_max();
+  });
+#endif
+}
+
 }  // namespace
 
 int main() {
+  test_invalid_inputs();
   test_empty_and_single();
   test_edge_cases_and_incremental();
   test_integer_types();

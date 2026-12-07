@@ -22,8 +22,12 @@ jobs:
         include:
           - mode: standard
             args: ""
+          - mode: debug
+            args: "--debug"
           - mode: sanitize
             args: "--sanitize"
+          - mode: sanitize-debug
+            args: "--sanitize --debug"
     steps:
       - uses: actions/checkout@v4
 

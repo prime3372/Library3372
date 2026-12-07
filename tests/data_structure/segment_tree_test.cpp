@@ -19,6 +19,7 @@
 #include <utility>
 #include <vector>
 
+#include "library3372/internal/test/death_test.hpp"
 #include "library3372/math/static_modint.hpp"
 
 namespace {
@@ -611,9 +612,74 @@ void test_random_binary_search_medium(std::mt19937_64& rng) {
   }
 }
 
+[[maybe_unused]] long long add_ll(long long a, long long b) { return a + b; }
+[[maybe_unused]] long long non_assoc_op(long long a, long long b) {
+  if (a == 0) return b;
+  if (b == 0) return a;
+  if (a == 10 || b == 10 || (a == 2 && b == 2)) return 10;
+  return 1;
+}
+[[maybe_unused]] long long zero_e() { return 0; }
+
+void test_invalid_inputs() {
+#ifndef NDEBUG
+  using library3372::internal::expect_abort;
+  using Seg = SegmentTree<long long, add_ll, zero_e>;
+  expect_abort([] { (void)Seg(-1); });
+  expect_abort([] {
+    Seg seg(3);
+    seg.set(-1, 1);
+  });
+  expect_abort([] {
+    Seg seg(3);
+    (void)seg.get(3);
+  });
+  expect_abort([] {
+    Seg seg(3);
+    (void)seg.prod(2, 1);
+  });
+  expect_abort([] {
+    Seg seg(3);
+    (void)seg.max_right(0, [](long long) { return false; });
+  });
+  expect_abort([] {
+    Seg seg(3);
+    (void)seg.min_left(3, [](long long) { return false; });
+  });
+#ifdef LIBRARY3372_DEBUG
+  expect_abort([] {
+    Seg seg({10, 0, -10, 0});
+    (void)seg.max_right(0, [](long long x) { return x <= 5; });
+  });
+  expect_abort([] {
+    Seg seg({0, -10, 0, 10});
+    (void)seg.min_left(4, [](long long x) { return x <= 5; });
+  });
+  expect_abort([] {
+    Seg seg({1, 2, 0, 1});
+    (void)seg.max_right(0, [](long long x) { return x % 3 == 0; });
+  });
+  expect_abort([] {
+    Seg seg({1, 0, 2, 1});
+    (void)seg.min_left(4, [](long long x) { return x % 3 == 0; });
+  });
+  using BadSeg = SegmentTree<long long, non_assoc_op, zero_e>;
+  expect_abort([] {
+    BadSeg seg({0, 1, 2, 2});
+    (void)seg.max_right(1, [](long long x) { return x < 5; });
+  });
+  expect_abort([] {
+    BadSeg seg({2, 2, 1, 0});
+    (void)seg.min_left(3, [](long long x) { return x < 5; });
+  });
+#endif
+#endif
+}
+
 }  // namespace
 
 int main() {
+  test_invalid_inputs();
   std::mt19937_64 rng(0x9e3779b97f4a7c15ULL);
 
   test_empty_and_small_exhaustive(rng);

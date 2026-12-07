@@ -15,6 +15,7 @@
 #include <utility>
 #include <vector>
 
+#include "library3372/internal/test/death_test.hpp"
 #include "library3372/math/convolution.hpp"
 #include "library3372/math/static_modint.hpp"
 
@@ -359,7 +360,29 @@ inline void test_64bit_primes(std::mt19937_64& rng) {
          naive_convolution_mod64<9223372036737335297LL>(a, b));
 }
 
+inline void test_invalid_inputs() {
+#ifndef NDEBUG
+  using library3372::internal::expect_abort;
+  expect_abort([] {
+    std::vector<int> a{1, 2};
+    std::vector<int> b{3, 4};
+    (void)convolution<3>(a, b);
+  });
+  expect_abort([] {
+    std::vector<StaticModInt<1000000007>> a{1, 2};
+    std::vector<StaticModInt<1000000007>> b{3, 4};
+    (void)convolution(a, b);
+  });
+  expect_abort([] {
+    std::vector<long long> a{1, 2};
+    std::vector<long long> b{3, 4};
+    (void)convolution<1000000000000000003LL>(a, b);
+  });
+#endif
+}
+
 inline void run_all_convolution_tests() {
+  test_invalid_inputs();
   std::mt19937_64 rng(0x9e3779b97f4a7c15ULL);
   test_empty_and_small();
   test_default_mod_and_types(rng);

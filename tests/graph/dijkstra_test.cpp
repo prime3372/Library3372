@@ -14,6 +14,8 @@
 #include <utility>
 #include <vector>
 
+#include "library3372/internal/test/death_test.hpp"
+
 namespace {
 
 using library3372::Dijkstra;
@@ -490,9 +492,57 @@ void test_doc_example() {
   verify_all<long long, inf>(5, edges, g, {0});
 }
 
+void test_invalid_inputs() {
+#ifndef NDEBUG
+  using library3372::internal::expect_abort;
+  expect_abort([] { Dijkstra<int, 100> g(-1); });
+  expect_abort([] {
+    Dijkstra<int, 100> g(2);
+    g.add_edge(-1, 0, 1);
+  });
+  expect_abort([] {
+    Dijkstra<int, 100> g(2);
+    g.add_edge(0, 2, 1);
+  });
+  expect_abort([] {
+    Dijkstra<int, 100> g(2);
+    g.add_edge(0, 1, -1);
+  });
+  expect_abort([] {
+    Dijkstra<int, 100> g(2);
+    g.add_edge(0, 1, 100);
+  });
+  expect_abort([] {
+    Dijkstra<int, 100> g(2);
+    (void)g.dist(0);
+  });
+#ifdef LIBRARY3372_DEBUG
+  expect_abort([] {
+    Dijkstra<int, 10> g(3);
+    g.add_edge(0, 1, 6);
+    g.add_edge(1, 2, 4);
+    g.build(0);
+  });
+  expect_abort([] {
+    Dijkstra<int, 2> g(4);
+    g.add_edge(0, 1, 1);
+    g.add_edge(1, 2, 1);
+    g.build(0);
+  });
+  expect_abort([] {
+    Dijkstra<__int128, 100> g(3);
+    g.add_edge(0, 1, 60);
+    g.add_edge(1, 2, 50);
+    g.build(0);
+  });
+#endif
+#endif
+}
+
 }  // namespace
 
 int main() {
+  test_invalid_inputs();
   test_empty_and_single();
   test_edge_cases_and_overflow_guard();
   test_incremental();

@@ -11,7 +11,11 @@
 #include <cassert>
 #include <optional>
 
+#include "library3372/internal/debug/debug.hpp"
 #include "library3372/internal/math/montgomery.hpp"
+#ifdef LIBRARY3372_INTERNAL_DEBUG
+#include "library3372/math/is_prime.hpp"
+#endif
 
 namespace library3372 {
 namespace internal_sqrt_mod {
@@ -39,6 +43,9 @@ constexpr int jacobi_bin(U64 a, U64 n) {
 
 constexpr std::optional<I64> sqrt_mod(I64 a, I64 p) {
   assert(p == 2 || (p >= 3 && (p & 1) == 1));
+#ifdef LIBRARY3372_INTERNAL_DEBUG
+  assert(is_prime(p));
+#endif
   I64 rem = a % p;
   if (rem < 0) rem += p;
   if (rem <= 1) return rem;

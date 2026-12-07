@@ -17,6 +17,7 @@
 #include <utility>
 #include <vector>
 
+#include "library3372/internal/test/death_test.hpp"
 #include "library3372/math/dynamic_modint.hpp"
 #include "library3372/math/static_modint.hpp"
 
@@ -476,9 +477,25 @@ void test_special_shapes(std::mt19937_64& rng) {
   }
 }
 
+void test_invalid_inputs() {
+#ifndef NDEBUG
+  using library3372::internal::expect_abort;
+  expect_abort([] {
+    WeightedUnionFind<long long> uf(3);
+    (void)uf.diff(0, 1);
+  });
+  expect_abort([] {
+    WeightedUnionFind<long long> uf(3);
+    uf.unite(0, 1, 5);
+    (void)uf.diff(0, 2);
+  });
+#endif
+}
+
 }  // namespace
 
 int main() {
+  test_invalid_inputs();
   std::mt19937_64 rng(0xc3a5c85c97cb3127ULL);
 
   test_empty_and_single();

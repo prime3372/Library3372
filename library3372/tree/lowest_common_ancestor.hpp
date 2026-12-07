@@ -12,6 +12,11 @@
 #include <utility>
 #include <vector>
 
+#include "library3372/internal/debug/debug.hpp"
+#ifdef LIBRARY3372_INTERNAL_DEBUG
+#include "library3372/data_structure/union_find.hpp"
+#endif
+
 namespace library3372 {
 
 // Lowest Common Ancestor via Schieber-Vishkin algorithm and HLD
@@ -23,6 +28,9 @@ class LowestCommonAncestor {
 
   explicit LowestCommonAncestor(int n) : n_(n) {
     assert(n >= 0);
+#ifdef LIBRARY3372_INTERNAL_DEBUG
+    uf_ = UnionFind(n);
+#endif
     if (n == 0) return;
     comp_id_.assign(n, -1);
     adj_head_.assign(n, -1);
@@ -44,6 +52,9 @@ class LowestCommonAncestor {
     assert(u != v);
     assert((int)edges_.size() < n_ - 1);
     single_tree_ = false;
+#ifdef LIBRARY3372_INTERNAL_DEBUG
+    assert(uf_.unite(u, v).has_value());
+#endif
     int eid = (int)edges_.size();
     edges_.emplace_back(u, v);
     adj_next_.push_back(adj_head_[u]);
@@ -147,8 +158,12 @@ class LowestCommonAncestor {
 
   [[gnu::noinline]] bool valid_vertex_slow(int v) const {
     if ((unsigned int)v >= (unsigned int)n_) return false;
+#ifdef LIBRARY3372_INTERNAL_DEBUG
     int cid = comp_id_[v];
     return cid != -1 && !comps_[cid].stale;
+#else
+    return true;
+#endif
   }
 
   [[gnu::noinline]] bool valid_pair_slow(int u, int v) const {
@@ -156,8 +171,12 @@ class LowestCommonAncestor {
         (unsigned int)v >= (unsigned int)n_) {
       return false;
     }
+#ifdef LIBRARY3372_INTERNAL_DEBUG
     int cid = comp_id_[u];
     return cid != -1 && !comps_[cid].stale && cid == comp_id_[v];
+#else
+    return true;
+#endif
   }
 
   [[gnu::noinline]] bool valid_triple_slow(int u, int v, int w) const {
@@ -166,9 +185,13 @@ class LowestCommonAncestor {
         (unsigned int)w >= (unsigned int)n_) {
       return false;
     }
+#ifdef LIBRARY3372_INTERNAL_DEBUG
     int cid = comp_id_[u];
     return cid != -1 && !comps_[cid].stale && cid == comp_id_[v] &&
            cid == comp_id_[w];
+#else
+    return true;
+#endif
   }
 
   [[gnu::always_inline]] bool valid_vertex(int v) const {
@@ -384,6 +407,9 @@ class LowestCommonAncestor {
   std::vector<int> heavy_;
   std::vector<int> next_pos_;
   std::vector<Component> comps_;
+#ifdef LIBRARY3372_INTERNAL_DEBUG
+  UnionFind uf_;
+#endif
 };
 
 }  // namespace library3372

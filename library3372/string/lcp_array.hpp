@@ -14,6 +14,7 @@
 #include <type_traits>
 #include <vector>
 
+#include "library3372/internal/debug/debug.hpp"
 #include "library3372/string/suffix_array.hpp"
 
 namespace library3372 {
@@ -66,6 +67,30 @@ std::vector<int> lcp_array_impl(const Seq& s, const std::vector<int>& sa,
   return lcp;
 }
 
+#ifdef LIBRARY3372_INTERNAL_DEBUG
+template <typename Seq, typename Less>
+void verify_sa_order(const Seq& s, const std::vector<int>& sa,
+                     const std::vector<int>& lcp, Less less) {
+  int n = (int)s.size();
+  for (int i = 0; i < n - 1; ++i) {
+    int h = lcp[i];
+    assert(sa[i + 1] + h < n);
+    if (sa[i] + h < n) {
+      assert(less(s[sa[i] + h], s[sa[i + 1] + h]));
+    }
+  }
+}
+
+template <typename Seq>
+void verify_sa_prefix_order(const Seq& s, const std::vector<int>& sa,
+                            const std::vector<int>& lcp) {
+  int n = (int)s.size();
+  for (int i = 0; i < n - 1; ++i) {
+    assert(sa[i + 1] + lcp[i] < n);
+  }
+}
+#endif
+
 template <typename Seq>
 std::vector<int> lcp_array_default_eq(const Seq& s,
                                       const std::vector<int>& sa) {
@@ -116,7 +141,13 @@ std::vector<int> lcp_array(const std::vector<T>& s,
 
 inline std::vector<int> lcp_array_from_sa(std::string_view s,
                                           const std::vector<int>& sa) {
-  return internal_lcp_array::lcp_array_default_eq(s, sa);
+  std::vector<int> lcp = internal_lcp_array::lcp_array_default_eq(s, sa);
+#ifdef LIBRARY3372_INTERNAL_DEBUG
+  internal_lcp_array::verify_sa_order(s, sa, lcp, [](char a, char b) {
+    return (unsigned char)a < (unsigned char)b;
+  });
+#endif
+  return lcp;
 }
 
 template <typename T>
@@ -124,7 +155,15 @@ template <typename T>
            std::predicate<std::less<>, const T&, const T&>)
 std::vector<int> lcp_array_from_sa(const std::vector<T>& s,
                                    const std::vector<int>& sa) {
-  return internal_lcp_array::lcp_array_default_eq(s, sa);
+  std::vector<int> lcp = internal_lcp_array::lcp_array_default_eq(s, sa);
+#ifdef LIBRARY3372_INTERNAL_DEBUG
+  if constexpr (std::predicate<std::less<>, const T&, const T&>) {
+    internal_lcp_array::verify_sa_order(s, sa, lcp, std::less<>{});
+  } else {
+    internal_lcp_array::verify_sa_prefix_order(s, sa, lcp);
+  }
+#endif
+  return lcp;
 }
 
 template <typename T, typename Compare>
@@ -132,7 +171,12 @@ template <typename T, typename Compare>
 std::vector<int> lcp_array_from_sa(const std::vector<T>& s,
                                    const std::vector<int>& sa,
                                    Compare compare) {
-  return internal_lcp_array::lcp_array_with_compare(s, sa, compare);
+  std::vector<int> lcp =
+      internal_lcp_array::lcp_array_with_compare(s, sa, compare);
+#ifdef LIBRARY3372_INTERNAL_DEBUG
+  internal_lcp_array::verify_sa_order(s, sa, lcp, compare);
+#endif
+  return lcp;
 }
 
 }  // namespace library3372

@@ -15,6 +15,8 @@
 #include <type_traits>
 #include <utility>
 
+#include "library3372/internal/test/death_test.hpp"
+
 namespace {
 
 using library3372::StaticModInt;
@@ -312,9 +314,34 @@ void test_type_constraints() {
   static_assert(test_constexpr());
 }
 
+void test_invalid_inputs() {
+#ifndef NDEBUG
+  using library3372::internal::expect_abort;
+  expect_abort([] { (void)StaticModInt<998244353>(2).pow(-1); });
+  expect_abort([] { (void)StaticModInt<12>(4).inv(); });
+  expect_abort([] { (void)(StaticModInt<12>(1) / StaticModInt<12>(6)); });
+  expect_abort([] {
+    std::istringstream iss("abc");
+    StaticModInt<998244353> x;
+    iss >> x;
+  });
+#ifdef LIBRARY3372_DEBUG
+  expect_abort([] { (void)StaticModInt<1>::raw(true); });
+  expect_abort([] { (void)StaticModInt<1>::raw(1); });
+  expect_abort([] { (void)StaticModInt<998244353>::raw(-1); });
+  expect_abort([] { (void)StaticModInt<998244353>::raw(998244353); });
+  expect_abort([] { (void)StaticModInt<998244353>::raw(998244354LL); });
+  expect_abort([] { (void)StaticModInt<998244353>::raw((signed char)-1); });
+  expect_abort(
+      [] { (void)StaticModInt<998244353>::raw((unsigned __int128)998244353); });
+#endif
+#endif
+}
+
 }  // namespace
 
 int main() {
+  test_invalid_inputs();
   test_type_constraints();
 
   test_all_integer_types<1>();
