@@ -17,6 +17,7 @@
 #endif
 #else
 #include <fcntl.h>
+#include <sys/resource.h>
 #include <sys/wait.h>
 #include <unistd.h>
 #endif
@@ -101,6 +102,8 @@ template <typename F> void expect_abort(F&& f) {
   pid_t pid = fork();
   assert(pid >= 0);
   if (pid == 0) {
+    struct rlimit rl = {0, 0};
+    setrlimit(RLIMIT_CORE, &rl);
     int devnull = open("/dev/null", O_WRONLY);
     if (devnull >= 0) {
       dup2(devnull, STDOUT_FILENO);
