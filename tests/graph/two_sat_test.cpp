@@ -11,6 +11,8 @@
 #include <utility>
 #include <vector>
 
+#include "library3372/internal/test/death_test.hpp"
+
 namespace {
 
 using library3372::TwoSat;
@@ -238,9 +240,34 @@ void test_random_planted(std::mt19937_64& rng, int n, int m) {
   assert(satisfies_all(ans, clauses));
 }
 
+void test_invalid_inputs() {
+#ifndef NDEBUG
+  using library3372::internal::expect_abort;
+  expect_abort([] {
+    TwoSat ts(2);
+    (void)ts.answer();
+  });
+  expect_abort([] {
+    TwoSat ts(1);
+    ts.add_clause(0, true, 0, true);
+    ts.add_clause(0, false, 0, false);
+    assert(!ts.satisfiable());
+    (void)ts.answer();
+  });
+  expect_abort([] {
+    TwoSat ts(2);
+    ts.add_clause(0, true, 1, true);
+    assert(ts.satisfiable());
+    ts.add_clause(0, false, 1, false);
+    (void)ts.answer();
+  });
+#endif
+}
+
 }  // namespace
 
 int main() {
+  test_invalid_inputs();
   test_empty_and_single();
   test_incremental();
   test_special_shapes();

@@ -18,6 +18,7 @@
 #include <string_view>
 #include <vector>
 
+#include "library3372/internal/test/death_test.hpp"
 #include "library3372/string/suffix_array.hpp"
 
 namespace library3372_test {
@@ -533,7 +534,26 @@ inline void test_custom_compare() {
   }
 }
 
+inline void test_invalid_inputs() {
+#ifndef NDEBUG
+  using library3372::internal::expect_abort;
+  expect_abort([] {
+    std::vector<int> s{0, -1, 1};
+    (void)library3372::suffix_array(s, 2);
+  });
+  expect_abort([] {
+    std::vector<int> s{0, 3, 1};
+    (void)library3372::suffix_array(s, 2);
+  });
+  expect_abort([] {
+    std::vector<int> s{0, 1};
+    (void)library3372::suffix_array(s, -1);
+  });
+#endif
+}
+
 inline void run_all_suffix_array_tests() {
+  test_invalid_inputs();
   test_empty_and_tiny();
   test_signed_and_unsigned_bytes();
   test_threshold_and_exhaustive_small();

@@ -15,6 +15,8 @@
 #include <utility>
 #include <vector>
 
+#include "library3372/internal/test/death_test.hpp"
+
 namespace {
 
 using library3372::MaxFlow;
@@ -549,9 +551,40 @@ void test_random_medium(std::mt19937_64& rng, int n, int m, long long max_c) {
   verify_flow_and_cut(n, 0, n - 1, added, mf, total);
 }
 
+void test_invalid_inputs() {
+#ifndef NDEBUG
+  using library3372::internal::expect_abort;
+  expect_abort([] {
+    MaxFlow<int> mf(2);
+    mf.add_edge(0, 1, 1);
+    (void)mf.flow(0, 1);
+    mf.add_edge(0, 1, 1);
+  });
+  expect_abort([] {
+    MaxFlow<int> mf(2);
+    mf.add_edge(0, 1, 1);
+    (void)mf.min_cut(0, 1);
+  });
+  expect_abort([] {
+    MaxFlow<int> mf(3);
+    mf.add_edge(0, 1, 1);
+    (void)mf.flow(0, 1);
+    (void)mf.min_cut(0, 2);
+  });
+  expect_abort([] {
+    MaxFlow<signed char> mf(2);
+    for (int i = 0; i < 128; ++i) {
+      mf.add_edge(0, 1, (signed char)1);
+    }
+    (void)mf.flow(0, 1);
+  });
+#endif
+}
+
 }  // namespace
 
 int main() {
+  test_invalid_inputs();
   test_type_constraints();
   test_all_integer_types();
   test_empty_and_single();
