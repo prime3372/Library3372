@@ -12,6 +12,7 @@
 #include <vector>
 
 #include "library3372/internal/hash/hash_combine.hpp"
+#include "library3372/tree/lowest_common_ancestor.hpp"
 
 int main(int, char* argv[]) {
   int n = std::atoi(argv[1]);
@@ -29,7 +30,7 @@ int main(int, char* argv[]) {
   for (int i = 0; i < n; ++i) {
     perm[i] = i;
   }
-  std::shuffle(perm.begin(), perm.end(), rng);
+  std::shuffle(perm.begin() + 1, perm.end(), rng);
 
   int spine = std::max(1, n / 4);
   int m = n - 1;
@@ -44,8 +45,13 @@ int main(int, char* argv[]) {
   }
   std::shuffle(edges.begin(), edges.end(), rng);
 
-  int root = perm[0];
-  std::cout << n << " " << m << " " << q << " " << root << "\n";
+  library3372::LowestCommonAncestor lca(n);
+  for (const auto& [u, v] : edges) {
+    lca.add_edge(u, v);
+  }
+  lca.build(0);
+
+  std::cout << n << " " << q << "\n";
   for (const auto& [u, v] : edges) {
     std::cout << u << " " << v << "\n";
   }
@@ -59,11 +65,16 @@ int main(int, char* argv[]) {
       std::cout << t << " " << (int)(rng() % n) << " " << (int)(rng() % n)
                 << " " << (int)(rng() % n) << "\n";
     } else if (t == 4) {
-      std::cout << "4 " << (int)(rng() % n) << " " << (int)(rng() % (spine + 2))
-                << "\n";
+      int v = (int)(rng() % n);
+      int d = lca.depth(v);
+      std::cout << "4 " << v << " "
+                << (int)(rng() % (unsigned long long)(d + 1)) << "\n";
     } else {
-      std::cout << "5 " << (int)(rng() % n) << " " << (int)(rng() % n) << " "
-                << (int)(rng() % (spine + 2)) << "\n";
+      int u = (int)(rng() % n);
+      int v = (int)(rng() % n);
+      int d = lca.dist(u, v);
+      std::cout << "5 " << u << " " << v << " "
+                << (int)(rng() % (unsigned long long)(d + 1)) << "\n";
     }
   }
   return 0;

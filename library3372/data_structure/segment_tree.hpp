@@ -62,7 +62,7 @@ class SegmentTree {
     }
   }
 
-  void set(int p, const S& x) {
+  [[gnu::always_inline]] void set(int p, const S& x) {
     assert(0 <= p && p < n_);
     unsigned int k = (unsigned int)(p + size_);
     data_[k] = Adapter::to_storage(x);
@@ -72,12 +72,12 @@ class SegmentTree {
     }
   }
 
-  S get(int p) const {
+  [[gnu::always_inline]] S get(int p) const {
     assert(0 <= p && p < n_);
     return Adapter::to_s(data_[p + size_]);
   }
 
-  S prod(int l, int r) const {
+  [[gnu::always_inline]] S prod(int l, int r) const {
     assert(0 <= l && l <= r && r <= n_);
     if (l == r) return Adapter::call_e();
     if (l + 1 == r) return Adapter::to_s(data_[l + size_]);

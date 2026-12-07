@@ -4,6 +4,7 @@
 // Author: prime3372
 // License: CC0 1.0 Universal
 
+#pragma GCC push_options
 #pragma GCC target("no-avx2")
 #undef __AVX2__
 
@@ -42,3 +43,5 @@ int main() {
   std::cout << "time run " << run_sec << '\n';
   return 0;
 }
+
+#pragma GCC pop_options

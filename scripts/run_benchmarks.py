@@ -6,6 +6,7 @@ import fnmatch
 import json
 import math
 import os
+import random
 import resource
 import statistics
 import subprocess
@@ -254,7 +255,7 @@ def unlimit_stack() -> None:
 
 
 def select_pinned_cpu() -> int | None:
-    """Select a single CPU core from the current process affinity mask."""
+    """Select one CPU core randomly from highest-capacity non-zero cores."""
     if not hasattr(os, "sched_getaffinity") or not hasattr(os, "sched_setaffinity"):
         return None
     try:
@@ -263,7 +264,26 @@ def select_pinned_cpu() -> int | None:
         return None
     if not allowed:
         return None
-    return allowed[0]
+
+    def read_sysfs_int(cpu: int, rel: str) -> int | None:
+        path = Path(f"/sys/devices/system/cpu/cpu{cpu}/{rel}")
+        try:
+            return int(path.read_text(encoding="utf-8").strip())
+        except (OSError, ValueError):
+            return None
+
+    candidates = allowed
+    for metric in ("cpu_capacity", "cpufreq/cpuinfo_max_freq"):
+        scored = [(c, read_sysfs_int(c, metric)) for c in candidates]
+        vals = [val for _, val in scored if val is not None]
+        if len(vals) == len(candidates) and vals:
+            best = max(vals)
+            candidates = [c for c, val in scored if val == best]
+            break
+
+    non_zero = [c for c in candidates if c != 0]
+    pool = non_zero if non_zero else candidates
+    return random.choice(pool)
 
 
 def make_solution_preexec(pinned_cpu: int | None) -> Callable[[], None]:
@@ -574,7 +594,8 @@ def run_task(
     """Compile, generate inputs, execute benchmarks, and return a JSON report for one task."""
     task_ok = True
     case_reports: list[dict[str, Any]] = []
-    with tempfile.TemporaryDirectory(prefix="library3372_bench_") as tmp:
+    temp_base = "/dev/shm" if Path("/dev/shm").is_dir() and os.access("/dev/shm", os.W_OK) else None
+    with tempfile.TemporaryDirectory(prefix="library3372_bench_", dir=temp_base) as tmp:
         tmp_path = Path(tmp)
         bin_dir = tmp_path / "bin"
         cases_dir = tmp_path / "cases"

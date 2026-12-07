@@ -2,7 +2,7 @@
 
 ## 問題文
 
-長さ $N$ の非負整数列 $A = (A_0, A_1, \dots, A_{N - 1})$ が与えられます。すべての $0 \leq i < N$ について、$A$ と $(A_i, A_{i + 1}, \dots, A_{N - 1})$ の最長共通接頭辞の長さ $Z_i$ を求めてください。
+長さ $N$ の非負整数列 $A = (A_0, A_1, \dots, A_{N - 1})$ が与えられます。すべての $0 \leq i < N$ について $A$ と $(A_i, A_{i + 1}, \dots, A_{N - 1})$ の最長共通接頭辞の長さ $Z_i$ を求めてください。
 
 ## 制約
 
@@ -19,7 +19,4 @@ A_0 A_1 ... A_{N-1}
 
 ## 出力
 
-`library3372/internal/hash/hash_combine.hpp` の `hash_combine` を用いて、以下の手順で計算した 64 bit 符号なし整数値 `ans_hash` を出力する。
-
-1. `ans_hash = 0ULL` と初期化する。
-2. $i = 0, 1, \dots, N - 1$ の順に `ans_hash = hash_combine(ans_hash, (unsigned long long)Z_i)` で結合する。
+初期値 $h = 0$ から始め、 $i = 0, 1, \dots, N - 1$ の順に `library3372/internal/hash/hash_combine.hpp` の `hash_combine(h, Z_i)` を適用して得られる 64 bit 符号なし整数を出力してください。

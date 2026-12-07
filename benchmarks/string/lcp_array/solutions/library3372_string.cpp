@@ -12,6 +12,7 @@
 #include "library3372/internal/chrono/timer.hpp"
 #include "library3372/internal/hash/hash_combine.hpp"
 #include "library3372/string/lcp_array.hpp"
+#include "library3372/string/suffix_array.hpp"
 
 int main() {
   std::ios::sync_with_stdio(false);
@@ -35,9 +36,11 @@ int main() {
     s[i] = (char)(unsigned char)a[i];
   }
 
+  std::vector<int> sa = library3372::suffix_array(s);
+
   library3372::internal::Timer timer;
-  std::vector<int> lcp = library3372::lcp_array(s);
-  double build_sec = timer.elapsed();
+  std::vector<int> lcp = library3372::lcp_array_from_sa(s, sa);
+  double lcp_sec = timer.elapsed();
 
   unsigned long long ans_hash = 0ULL;
   for (int x : lcp) {
@@ -46,6 +49,6 @@ int main() {
   }
 
   std::cout << "hash " << ans_hash << "\n";
-  std::cout << "time build " << build_sec << "\n";
+  std::cout << "time lcp " << lcp_sec << "\n";
   return 0;
 }

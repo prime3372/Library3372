@@ -39,12 +39,11 @@ class LowestCommonAncestor {
     head_.resize(n);
     parent_.resize(n);
     depth_.resize(n);
-    inlabel_.resize(n);
-    ascendant_.resize(n);
+    sv_.resize(n);
     heavy_.resize(n);
     next_pos_.resize(n);
     vertex_.reserve(n);
-    sv_head_.reserve(n);
+    sv_parent_.reserve(n + 1);
   }
 
   void add_edge(int u, int v) {
@@ -52,6 +51,7 @@ class LowestCommonAncestor {
     assert(0 <= v && v < n_);
     assert(u != v);
     assert((int)edges_.size() < n_ - 1);
+    single_tree_ = false;
 #ifdef LIBRARY3372_INTERNAL_DEBUG
     assert(uf_.unite(u, v).has_value());
 #endif
@@ -71,9 +71,10 @@ class LowestCommonAncestor {
     if (old_cid != -1 && !comps_[old_cid].stale) {
       if (comps_[old_cid].root == root) return;
       if ((int)edges_.size() == n_ - 1) {
+        single_tree_ = false;
         comps_.clear();
         vertex_.clear();
-        sv_head_.clear();
+        sv_parent_.clear();
         build_peel(root);
         return;
       }
@@ -88,89 +89,57 @@ class LowestCommonAncestor {
     build_bfs(root, -1);
   }
 
-  int lca(int u, int v) const {
-    int cid = checked_comp(u);
-    assert(0 <= v && v < n_);
-#ifdef LIBRARY3372_INTERNAL_DEBUG
-    assert(cid == comp_id_[v]);
-#endif
-    return lca_unchecked(u, v, cid);
+  [[gnu::always_inline]] int lca(int u, int v) const {
+    assert(valid_pair(u, v));
+    return lca_unchecked(u, v);
   }
 
-  int lca(int u, int v, int root) const {
-    int cid = checked_comp(u);
-    assert(0 <= v && v < n_);
-    assert(0 <= root && root < n_);
-#ifdef LIBRARY3372_INTERNAL_DEBUG
-    assert(cid == comp_id_[v] && cid == comp_id_[root]);
-#endif
-    return lca_unchecked(u, v, cid) ^ lca_unchecked(u, root, cid) ^
-           lca_unchecked(v, root, cid);
+  [[gnu::always_inline]] int lca(int u, int v, int root) const {
+    assert(valid_triple(u, v, root));
+    return lca_unchecked(u, v) ^ lca_unchecked(u, root) ^
+           lca_unchecked(v, root);
   }
 
-  int dist(int u, int v) const {
+  [[gnu::always_inline]] int dist(int u, int v) const {
     int w = lca(u, v);
     return (int)((long long)depth_[u] + depth_[v] - 2LL * depth_[w]);
   }
 
-  int up(int v, int k) const {
-    int cid = checked_comp(v);
-    assert(k >= 0);
+  [[gnu::always_inline]] int up(int v, int k) const {
+    assert(valid_vertex(v) && k >= 0);
     if (k > depth_[v]) return -1;
     if (k == 0) return v;
-    return up_unchecked(v, k, comps_[cid].v_base);
+    return up_unchecked(v, k);
   }
 
-  int jump(int u, int v, int k) const {
-    int cid = checked_comp(u);
-    assert(0 <= v && v < n_);
-#ifdef LIBRARY3372_INTERNAL_DEBUG
-    assert(cid == comp_id_[v]);
-#endif
-    assert(k >= 0);
-    int w = lca_unchecked(u, v, cid);
+  [[gnu::always_inline]] int jump(int u, int v, int k) const {
+    assert(valid_pair(u, v) && k >= 0);
+    int w = lca_unchecked(u, v);
     int d1 = depth_[u] - depth_[w];
-    int v_base = comps_[cid].v_base;
-    if (k <= d1) return up_unchecked(u, k, v_base);
+    if (k <= d1) return up_unchecked(u, k);
     long long d = (long long)d1 + (depth_[v] - depth_[w]);
     if (k > d) return -1;
-    return up_unchecked(v, (int)(d - k), v_base);
+    return up_unchecked(v, (int)(d - k));
   }
 
-  int parent(int v) const {
-    assert(0 <= v && v < n_);
-#ifdef LIBRARY3372_INTERNAL_DEBUG
-    checked_comp(v);
-#endif
+  [[gnu::always_inline]] int parent(int v) const {
+    assert(valid_vertex(v));
     return parent_[v];
   }
 
-  int depth(int v) const {
-    assert(0 <= v && v < n_);
-#ifdef LIBRARY3372_INTERNAL_DEBUG
-    checked_comp(v);
-#endif
+  [[gnu::always_inline]] int depth(int v) const {
+    assert(valid_vertex(v));
     return depth_[v];
   }
 
-  bool is_ancestor(int u, int v) const {
-    assert(0 <= u && u < n_);
-    assert(0 <= v && v < n_);
-#ifdef LIBRARY3372_INTERNAL_DEBUG
-    int cid = checked_comp(u);
-    assert(cid == comp_id_[v]);
-#endif
+  [[gnu::always_inline]] bool is_ancestor(int u, int v) const {
+    assert(valid_pair(u, v));
     return is_ancestor_unchecked(u, v);
   }
 
-  bool on_path(int u, int v, int w) const {
-    int cid = checked_comp(u);
-    assert(0 <= v && v < n_);
-    assert(0 <= w && w < n_);
-#ifdef LIBRARY3372_INTERNAL_DEBUG
-    assert(cid == comp_id_[v] && cid == comp_id_[w]);
-#endif
-    int x = lca_unchecked(v, w, cid);
+  [[gnu::always_inline]] bool on_path(int u, int v, int w) const {
+    assert(valid_triple(u, v, w));
+    int x = lca_unchecked(v, w);
     return is_ancestor_unchecked(x, u) &&
            (is_ancestor_unchecked(u, v) || is_ancestor_unchecked(u, w));
   }
@@ -182,13 +151,69 @@ class LowestCommonAncestor {
     bool stale;
   };
 
-  int checked_comp(int v) const {
-    assert(0 <= v && v < n_);
-    int cid = comp_id_[v];
+  struct SvLabel {
+    unsigned int inlabel;
+    unsigned int ascendant;
+  };
+
+  [[gnu::noinline]] bool valid_vertex_slow(int v) const {
+    if ((unsigned int)v >= (unsigned int)n_) return false;
 #ifdef LIBRARY3372_INTERNAL_DEBUG
-    assert(cid != -1 && !comps_[cid].stale);
+    int cid = comp_id_[v];
+    return cid != -1 && !comps_[cid].stale;
+#else
+    return true;
 #endif
-    return cid;
+  }
+
+  [[gnu::noinline]] bool valid_pair_slow(int u, int v) const {
+    if ((unsigned int)u >= (unsigned int)n_ ||
+        (unsigned int)v >= (unsigned int)n_) {
+      return false;
+    }
+#ifdef LIBRARY3372_INTERNAL_DEBUG
+    int cid = comp_id_[u];
+    return cid != -1 && !comps_[cid].stale && cid == comp_id_[v];
+#else
+    return true;
+#endif
+  }
+
+  [[gnu::noinline]] bool valid_triple_slow(int u, int v, int w) const {
+    if ((unsigned int)u >= (unsigned int)n_ ||
+        (unsigned int)v >= (unsigned int)n_ ||
+        (unsigned int)w >= (unsigned int)n_) {
+      return false;
+    }
+#ifdef LIBRARY3372_INTERNAL_DEBUG
+    int cid = comp_id_[u];
+    return cid != -1 && !comps_[cid].stale && cid == comp_id_[v] &&
+           cid == comp_id_[w];
+#else
+    return true;
+#endif
+  }
+
+  [[gnu::always_inline]] bool valid_vertex(int v) const {
+    if (single_tree_) return (unsigned int)v < (unsigned int)n_;
+    return valid_vertex_slow(v);
+  }
+
+  [[gnu::always_inline]] bool valid_pair(int u, int v) const {
+    if (single_tree_) {
+      return (unsigned int)u < (unsigned int)n_ &&
+             (unsigned int)v < (unsigned int)n_;
+    }
+    return valid_pair_slow(u, v);
+  }
+
+  [[gnu::always_inline]] bool valid_triple(int u, int v, int w) const {
+    if (single_tree_) {
+      return (unsigned int)u < (unsigned int)n_ &&
+             (unsigned int)v < (unsigned int)n_ &&
+             (unsigned int)w < (unsigned int)n_;
+    }
+    return valid_triple_slow(u, v, w);
   }
 
   unsigned int calc_inlabel(int u) const {
@@ -198,38 +223,37 @@ class LowestCommonAncestor {
     return tout & (~0U << h);
   }
 
-  void assign_node(int u, int local_id, int h, int v_base, int* next_pos) {
+  void assign_node(int u, int global_id, int h, int* next_pos) {
     int sz = out_[u];
     int hv = heavy_[u];
-    id_[u] = local_id;
+    id_[u] = global_id;
     head_[u] = h;
-    vertex_[v_base + local_id] = u;
-    next_pos[u] = local_id + 1 + (hv != -1 ? out_[hv] : 0);
-    out_[u] = local_id + sz;
+    vertex_[global_id] = u;
+    next_pos[u] = global_id + 1 + (hv != -1 ? out_[hv] : 0);
+    out_[u] = global_id + sz;
   }
 
   void init_root(int root, int v_base, int* next_pos) {
-    assign_node(root, 0, root, v_base, next_pos);
+    assign_node(root, v_base, root, next_pos);
     unsigned int r_in = calc_inlabel(root);
-    inlabel_[root] = r_in;
-    ascendant_[root] = r_in & (0U - r_in);
-    sv_head_[v_base + (int)r_in - 1] = root;
+    sv_[root] = {r_in, r_in & (0U - r_in)};
+    sv_parent_[r_in] = -1;
   }
 
-  void init_child(int u, int v_base, int* next_pos) {
+  void init_child(int u, int* next_pos) {
     int p = parent_[u];
     if (u == heavy_[p]) {
-      assign_node(u, id_[p] + 1, head_[p], v_base, next_pos);
+      assign_node(u, id_[p] + 1, head_[p], next_pos);
     } else {
       int csz = out_[u];
-      assign_node(u, next_pos[p], u, v_base, next_pos);
+      assign_node(u, next_pos[p], u, next_pos);
       next_pos[p] += csz;
     }
     depth_[u] = depth_[p] + 1;
     unsigned int inl = calc_inlabel(u);
-    inlabel_[u] = inl;
-    ascendant_[u] = ascendant_[p] | (inl & (0U - inl));
-    if (inl != inlabel_[p]) sv_head_[v_base + (int)inl - 1] = u;
+    unsigned int p_inl = sv_[p].inlabel;
+    sv_[u] = {inl, sv_[p].ascendant | (inl & (0U - inl))};
+    if (inl != p_inl) sv_parent_[inl] = p;
   }
 
   void build_peel(int root) {
@@ -268,15 +292,16 @@ class LowestCommonAncestor {
     parent_[root] = -1;
     depth_[root] = 0;
     vertex_.resize(n_);
-    sv_head_.resize(n_);
+    sv_parent_.resize(n_ + 1);
 
     int* np = deg.data();
     init_root(root, 0, np);
     for (int i = n_ - 2; i >= 0; --i) {
-      init_child(order[i], 0, np);
+      init_child(order[i], np);
     }
 
     comps_.push_back({root, 0, false});
+    single_tree_ = true;
   }
 
   void build_bfs(int root, int reuse_v_base) {
@@ -316,54 +341,57 @@ class LowestCommonAncestor {
     if (v_base == -1) {
       v_base = (int)vertex_.size();
       vertex_.resize(v_base + comp_sz);
-      sv_head_.resize(v_base + comp_sz);
+      sv_parent_.resize(v_base + comp_sz + 1);
     }
     int* np = next_pos_.data();
 
     init_root(root, v_base, np);
     for (int i = 1; i < comp_sz; ++i) {
-      init_child(order[i], v_base, np);
+      init_child(order[i], np);
     }
 
     comps_.push_back({root, v_base, false});
+    if (comp_sz == n_) single_tree_ = true;
   }
 
-  int lca_unchecked(int u, int v, int cid) const {
-    unsigned int iu = inlabel_[u];
-    unsigned int iv = inlabel_[v];
+  [[gnu::always_inline]] int lca_unchecked(int u, int v) const {
+    unsigned int iu = sv_[u].inlabel;
+    unsigned int iv = sv_[v].inlabel;
     if (iu == iv) return depth_[u] < depth_[v] ? u : v;
+    unsigned int au = sv_[u].ascendant;
+    unsigned int av = sv_[v].ascendant;
     int b = std::bit_width((iu ^ iv) | (iu & (0U - iu)) | (iv & (0U - iv))) - 1;
-    int j = std::countr_zero((ascendant_[u] & ascendant_[v]) & (~0U << b));
+    int j = std::countr_zero((au & av) & (~0U << b));
     unsigned int iz = ((iu >> j) | 1U) << j;
-    int sv_base = comps_[cid].v_base - 1;
     int xu = u;
     if (iu != iz) {
-      int k = std::bit_width(ascendant_[u] & ((1U << j) - 1U)) - 1;
+      int k = std::bit_width(au & ((1U << j) - 1U)) - 1;
       unsigned int w = ((iu >> k) | 1U) << k;
-      xu = parent_[sv_head_[sv_base + (int)w]];
+      xu = sv_parent_[w];
     }
     int xv = v;
     if (iv != iz) {
-      int k = std::bit_width(ascendant_[v] & ((1U << j) - 1U)) - 1;
+      int k = std::bit_width(av & ((1U << j) - 1U)) - 1;
       unsigned int w = ((iv >> k) | 1U) << k;
-      xv = parent_[sv_head_[sv_base + (int)w]];
+      xv = sv_parent_[w];
     }
     return depth_[xu] < depth_[xv] ? xu : xv;
   }
 
-  bool is_ancestor_unchecked(int u, int v) const {
+  [[gnu::always_inline]] bool is_ancestor_unchecked(int u, int v) const {
     return id_[u] <= id_[v] && id_[v] < out_[u];
   }
 
-  int up_unchecked(int v, int k, int v_base) const {
+  [[gnu::always_inline]] int up_unchecked(int v, int k) const {
     int target_depth = depth_[v] - k;
     while (depth_[head_[v]] > target_depth) {
       v = parent_[head_[v]];
     }
-    return vertex_[v_base + id_[v] - (depth_[v] - target_depth)];
+    return vertex_[id_[v] - (depth_[v] - target_depth)];
   }
 
   int n_ = 0;
+  bool single_tree_ = false;
   std::vector<std::pair<int, int>> edges_;
   std::vector<int> adj_head_;
   std::vector<int> adj_next_;
@@ -373,9 +401,8 @@ class LowestCommonAncestor {
   std::vector<int> head_;
   std::vector<int> parent_;
   std::vector<int> depth_;
-  std::vector<unsigned int> inlabel_;
-  std::vector<unsigned int> ascendant_;
-  std::vector<int> sv_head_;
+  std::vector<SvLabel> sv_;
+  std::vector<int> sv_parent_;
   std::vector<int> vertex_;
   std::vector<int> heavy_;
   std::vector<int> next_pos_;

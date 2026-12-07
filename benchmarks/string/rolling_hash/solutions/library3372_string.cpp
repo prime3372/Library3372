@@ -22,10 +22,8 @@ struct Query {
   int r2;
 };
 
-// Keep the query loop out of main so that its code generation does not
-// depend on the surrounding input handling.
-__attribute__((noinline)) unsigned long long run_queries(
-    const library3372::RollingHash& rh, const std::vector<Query>& queries) {
+unsigned long long run_queries(const library3372::RollingHash& rh,
+                               const std::vector<Query>& queries) {
   unsigned long long ans_hash = 0ULL;
   for (const Query& qry : queries) {
     int res = 0;

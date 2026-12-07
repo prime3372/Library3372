@@ -27,8 +27,9 @@ int main() {
   std::ios::sync_with_stdio(false);
   std::cin.tie(nullptr);
 
-  int n, m, q, root;
-  std::cin >> n >> m >> q >> root;
+  int n, q;
+  std::cin >> n >> q;
+  int m = n - 1;
   std::vector<std::pair<int, int>> edges(m);
   for (int i = 0; i < m; ++i) {
     std::cin >> edges[i].first >> edges[i].second;
@@ -49,7 +50,7 @@ int main() {
   for (const auto& [u, v] : edges) {
     lca.add_edge(u, v);
   }
-  lca.build(root);
+  lca.build(0);
   double build_sec = timer.elapsed();
 
   timer.reset();
@@ -69,8 +70,8 @@ int main() {
     } else {
       res = lca.jump(qry.a, qry.b, qry.c);
     }
-    ans_hash = library3372::internal::hash_combine(
-        ans_hash, (unsigned long long)(res + 1));
+    ans_hash =
+        library3372::internal::hash_combine(ans_hash, (unsigned long long)res);
   }
   double queries_sec = timer.elapsed();
 

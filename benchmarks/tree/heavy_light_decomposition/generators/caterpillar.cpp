@@ -29,7 +29,7 @@ int main(int, char* argv[]) {
   for (int i = 0; i < n; ++i) {
     perm[i] = i;
   }
-  std::shuffle(perm.begin(), perm.end(), rng);
+  std::shuffle(perm.begin() + 1, perm.end(), rng);
 
   int spine = std::max(1, n / 4);
   int m = n - 1;
@@ -44,32 +44,33 @@ int main(int, char* argv[]) {
   }
   std::shuffle(edges.begin(), edges.end(), rng);
 
-  int root = perm[0];
-  std::cout << n << " " << m << " " << q << " " << root << "\n";
+  constexpr unsigned long long mod = 998244353ULL;
+  auto rand_mod = [&]() { return (unsigned int)(rng() % mod); };
+
+  std::cout << n << " " << q << "\n";
   for (const auto& [u, v] : edges) {
     std::cout << u << " " << v << "\n";
   }
 
   for (int i = 0; i < n; ++i) {
-    std::cout << (unsigned int)rng() << " " << (unsigned int)rng() << "\n";
+    std::cout << rand_mod() << " " << rand_mod() << "\n";
   }
   for (int i = 0; i < m; ++i) {
-    std::cout << (unsigned int)rng() << " " << (unsigned int)rng() << "\n";
+    std::cout << rand_mod() << " " << rand_mod() << "\n";
   }
 
   for (int i = 0; i < q; ++i) {
-    int t = (int)(rng() % 6);
+    int t = (int)(rng() % 4);
+    if (m == 0 && (t == 1 || t == 3)) t = 2;
     if (t == 0) {
-      std::cout << "0 " << (int)(rng() % n) << " " << (unsigned int)rng() << " "
-                << (unsigned int)rng() << "\n";
+      std::cout << "0 " << (int)(rng() % n) << " " << rand_mod() << " "
+                << rand_mod() << "\n";
     } else if (t == 1) {
-      std::cout << "1 " << (int)(rng() % m) << " " << (unsigned int)rng() << " "
-                << (unsigned int)rng() << "\n";
-    } else if (t == 2 || t == 3) {
-      std::cout << t << " " << (int)(rng() % n) << " " << (int)(rng() % n)
-                << " " << (unsigned int)rng() << "\n";
+      std::cout << "1 " << (int)(rng() % m) << " " << rand_mod() << " "
+                << rand_mod() << "\n";
     } else {
-      std::cout << t << " " << (int)(rng() % n) << "\n";
+      std::cout << t << " " << (int)(rng() % n) << " " << (int)(rng() % n)
+                << " " << rand_mod() << "\n";
     }
   }
   return 0;
