@@ -2,7 +2,7 @@
 
 ## 問題文
 
-長さ $Q$ の整数の $4$ つ組の列 $((N_0, M_0, A_0, B_0), \dots, (N_{Q - 1}, M_{Q - 1}, A_{Q - 1}, B_{Q - 1}))$ が与えられます。各 $i = 0, 1, \dots, Q - 1$ について、 $R_i = \left(\sum_{k = 0}^{N_i - 1} \lfloor (A_i k + B_i) / M_i \rfloor\right) \bmod 2^{64}$ を求めてください。
+長さ $Q$ の整数の $4$ つ組の列 $((N_0, M_0, A_0, B_0), \dots, (N_{Q - 1}, M_{Q - 1}, A_{Q - 1}, B_{Q - 1}))$ が与えられます。各 $i = 0, 1, \dots, Q - 1$ について $R_i = \left(\sum_{k = 0}^{N_i - 1} \lfloor (A_i k + B_i) / M_i \rfloor\right) \bmod 2^{64}$ を求めてください。
 
 ## 制約
 
