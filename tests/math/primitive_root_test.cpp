@@ -11,6 +11,7 @@
 #include <random>
 #include <vector>
 
+#include "library3372/internal/test/death_test.hpp"
 #include "library3372/math/factorize.hpp"
 #include "library3372/math/is_prime.hpp"
 
@@ -170,9 +171,27 @@ void test_random(std::mt19937_64& rng) {
   }
 }
 
+void test_invalid_inputs() {
+#ifndef NDEBUG
+  using library3372::internal::expect_abort;
+  expect_abort([] { (void)primitive_root(-5); });
+  expect_abort([] { (void)primitive_root(0); });
+  expect_abort([] { (void)primitive_root(1); });
+  expect_abort([] { (void)primitive_root(4); });
+  expect_abort([] { (void)primitive_root(100); });
+#ifdef LIBRARY3372_DEBUG
+  expect_abort([] { (void)primitive_root(9); });
+  expect_abort([] { (void)primitive_root(15); });
+  expect_abort([] { (void)primitive_root(561); });
+  expect_abort([] { (void)primitive_root(1000000007LL * 1000000009LL); });
+#endif
+#endif
+}
+
 }  // namespace
 
 int main() {
+  test_invalid_inputs();
   test_small_exhaustive();
   test_special_cases();
 

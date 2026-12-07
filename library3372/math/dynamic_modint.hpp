@@ -11,6 +11,7 @@
 #include <istream>
 #include <ostream>
 
+#include "library3372/internal/debug/debug.hpp"
 #include "library3372/internal/math/barrett.hpp"
 #include "library3372/internal/math/modint_common.hpp"
 #include "library3372/internal/type_traits/is_integer.hpp"
@@ -36,6 +37,10 @@ template <int id> class DynamicModInt {
     requires internal::is_integer_v<T>
   static DynamicModInt raw(T v) {
     assert(is_mod_set_);
+#ifdef LIBRARY3372_INTERNAL_DEBUG
+    if constexpr (internal::is_signed_integer_v<T>) assert(v >= (T)0);
+    assert((unsigned __int128)v < (unsigned __int128)barrett_.mod());
+#endif
     DynamicModInt res;
     res.val_ = (unsigned int)v;
     return res;

@@ -9,10 +9,12 @@
 
 #include <bit>
 #include <cassert>
+#include <limits>
 #include <utility>
 #include <vector>
 
 #include "library3372/internal/algebra/abelian_group.hpp"
+#include "library3372/internal/debug/debug.hpp"
 #include "library3372/internal/type_traits/is_integer.hpp"
 
 namespace library3372 {
@@ -119,6 +121,9 @@ class RangeAddRangeSum {
     Storage base = (l > 0) ? prefix_sum(l) : Storage{};
     Storage s0{};
     Storage s1{};
+#ifdef LIBRARY3372_INTERNAL_DEBUG
+    T cur{};
+#endif
     int r = 0;
     for (int d = 1 << (std::bit_width((unsigned int)n_) - 1); d > 0; d >>= 1) {
       if (r <= n_ - d) {
@@ -126,14 +131,42 @@ class RangeAddRangeSum {
         Storage next_s1 = Adapter::add_val(s1, data_[r + d].d1);
         Storage next_pref =
             Adapter::sub_val(Adapter::mul_int(r + d, next_s0), next_s1);
-        if (r + d <= l ||
-            Adapter::from_storage(Adapter::sub_val(next_pref, base)) <= x) {
+        if (r + d <= l) {
           r += d;
           s0 = std::move(next_s0);
           s1 = std::move(next_s1);
+        } else {
+          T cand = Adapter::from_storage(Adapter::sub_val(next_pref, base));
+#ifdef LIBRARY3372_INTERNAL_DEBUG
+          assert(cur <= cand);
+          if (d >= 2 && r + (d >> 1) > l) {
+            T mid_cand = Adapter::from_storage(
+                Adapter::sub_val(prefix_sum(r + (d >> 1)), base));
+            assert(cur <= mid_cand && mid_cand <= cand);
+          }
+#endif
+          if (cand <= x) {
+            r += d;
+            s0 = std::move(next_s0);
+            s1 = std::move(next_s1);
+#ifdef LIBRARY3372_INTERNAL_DEBUG
+            cur = cand;
+#endif
+          }
         }
       }
     }
+#ifdef LIBRARY3372_INTERNAL_DEBUG
+    if (r < n_) {
+      T last_elem = get(r);
+      assert(T{} <= last_elem);
+      assert(last_elem <= (T)(std::numeric_limits<T>::max() - cur));
+      assert(x < (T)(cur + last_elem));
+    }
+    T rem = sum(r, n_);
+    assert(T{} <= rem);
+    assert(rem <= (T)(std::numeric_limits<T>::max() - cur));
+#endif
     return r;
   }
 
@@ -144,9 +177,22 @@ class RangeAddRangeSum {
     assert(T{} <= x);
     if (r == 0) return 0;
     Storage s_r = prefix_sum(r);
-    if (Adapter::from_storage(s_r) <= x) return 0;
+    T total = Adapter::from_storage(s_r);
+#ifdef LIBRARY3372_INTERNAL_DEBUG
+    assert(T{} <= total);
+    if (r >= 2) {
+      int half = 1 << (std::bit_width((unsigned int)r) - 1);
+      if (half == r) half >>= 1;
+      T half_sum = Adapter::from_storage(prefix_sum(half));
+      assert(T{} <= half_sum && half_sum <= total);
+    }
+#endif
+    if (total <= x) return 0;
     Storage s0{};
     Storage s1{};
+#ifdef LIBRARY3372_INTERNAL_DEBUG
+    T cur{};
+#endif
     int l = 0;
     for (int d = 1 << (std::bit_width((unsigned int)r) - 1); d > 0; d >>= 1) {
       if (l < r - d) {
@@ -154,13 +200,34 @@ class RangeAddRangeSum {
         Storage next_s1 = Adapter::add_val(s1, data_[l + d].d1);
         Storage next_pref =
             Adapter::sub_val(Adapter::mul_int(l + d, next_s0), next_s1);
+#ifdef LIBRARY3372_INTERNAL_DEBUG
+        T cand = Adapter::from_storage(next_pref);
+        assert(cur <= cand && cand <= total);
+        if (d >= 2) {
+          T mid_cand = Adapter::from_storage(prefix_sum(l + (d >> 1)));
+          assert(cur <= mid_cand && mid_cand <= cand);
+        }
+#endif
         if (!(Adapter::from_storage(Adapter::sub_val(s_r, next_pref)) <= x)) {
           l += d;
           s0 = std::move(next_s0);
           s1 = std::move(next_s1);
+#ifdef LIBRARY3372_INTERNAL_DEBUG
+          cur = cand;
+#endif
         }
       }
     }
+#ifdef LIBRARY3372_INTERNAL_DEBUG
+    int ans = l + 1;
+    T tail = sum(ans, r);
+    assert(T{} <= tail && tail <= x);
+    assert(tail <= total);
+    T elem = get(ans - 1);
+    assert(T{} <= elem);
+    assert(elem <= (T)(total - tail));
+    assert(x < (T)(tail + elem));
+#endif
     return l + 1;
   }
 

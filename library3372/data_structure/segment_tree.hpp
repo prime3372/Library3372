@@ -15,6 +15,7 @@
 #include <vector>
 
 #include "library3372/internal/algebra/monoid.hpp"
+#include "library3372/internal/debug/debug.hpp"
 
 namespace library3372 {
 
@@ -112,12 +113,25 @@ class SegmentTree {
         while (ul < (unsigned int)size_) {
           ul <<= 1;
           if (pred(Adapter::call_op(sm, data_[ul]))) {
+#ifdef LIBRARY3372_INTERNAL_DEBUG
+            if (ul < (unsigned int)size_) {
+              assert(pred(Adapter::call_op(sm, data_[ul << 1])));
+            }
+#endif
             sm = Adapter::op_storage(sm, data_[ul]);
             ++ul;
+#ifdef LIBRARY3372_INTERNAL_DEBUG
+            assert(!pred(Adapter::call_op(sm, data_[ul])));
+#endif
           }
         }
         return (int)ul - size_;
       }
+#ifdef LIBRARY3372_INTERNAL_DEBUG
+      if (ul < (unsigned int)size_) {
+        assert(pred(Adapter::call_op(sm, data_[ul << 1])));
+      }
+#endif
       sm = Adapter::op_storage(sm, data_[ul]);
       ++ul;
     } while (!std::has_single_bit(ul));
@@ -141,12 +155,25 @@ class SegmentTree {
         while (ur < (unsigned int)size_) {
           ur = (ur << 1) + 1;
           if (pred(Adapter::call_op(data_[ur], sm))) {
+#ifdef LIBRARY3372_INTERNAL_DEBUG
+            if (ur < (unsigned int)size_) {
+              assert(pred(Adapter::call_op(data_[(ur << 1) + 1], sm)));
+            }
+#endif
             sm = Adapter::op_storage(data_[ur], sm);
             --ur;
+#ifdef LIBRARY3372_INTERNAL_DEBUG
+            assert(!pred(Adapter::call_op(data_[ur], sm)));
+#endif
           }
         }
         return (int)ur + 1 - size_;
       }
+#ifdef LIBRARY3372_INTERNAL_DEBUG
+      if (ur < (unsigned int)size_) {
+        assert(pred(Adapter::call_op(data_[(ur << 1) + 1], sm)));
+      }
+#endif
       sm = Adapter::op_storage(data_[ur], sm);
     } while (!std::has_single_bit(ur));
     return 0;

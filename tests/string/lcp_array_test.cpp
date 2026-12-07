@@ -16,6 +16,7 @@
 #include <string_view>
 #include <vector>
 
+#include "library3372/internal/test/death_test.hpp"
 #include "library3372/string/suffix_array.hpp"
 
 namespace {
@@ -550,9 +551,39 @@ void test_large() {
   }
 }
 
+void test_invalid_inputs() {
+#ifndef NDEBUG
+  using library3372::internal::expect_abort;
+  expect_abort([] { (void)library3372::lcp_array_from_sa("abc", {0, 1}); });
+  expect_abort([] { (void)library3372::lcp_array_from_sa("abc", {0, 1, 3}); });
+  expect_abort([] { (void)library3372::lcp_array_from_sa("abc", {0, 1, 1}); });
+#ifdef LIBRARY3372_DEBUG
+  expect_abort([] { (void)library3372::lcp_array_from_sa("ab", {1, 0}); });
+  expect_abort([] { (void)library3372::lcp_array_from_sa("aa", {0, 1}); });
+  expect_abort([] {
+    std::string s = {'a', (char)0x80};
+    (void)library3372::lcp_array_from_sa(s, {1, 0});
+  });
+  expect_abort([] {
+    std::vector<int> v = {1, 2, 3};
+    (void)library3372::lcp_array_from_sa(v, {0, 2, 1});
+  });
+  expect_abort([] {
+    std::vector<EqOnly> v = {{1}, {1}};
+    (void)library3372::lcp_array_from_sa(v, {0, 1});
+  });
+  expect_abort([] {
+    std::vector<int> v = {1, 2};
+    (void)library3372::lcp_array_from_sa(v, {0, 1}, std::greater<>{});
+  });
+#endif
+#endif
+}
+
 }  // namespace
 
 int main() {
+  test_invalid_inputs();
   test_empty_and_tiny();
   test_exhaustive_small();
   test_special_patterns();

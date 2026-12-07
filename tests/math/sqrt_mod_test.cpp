@@ -13,6 +13,7 @@
 #include <random>
 #include <vector>
 
+#include "library3372/internal/test/death_test.hpp"
 #include "library3372/math/is_prime.hpp"
 
 namespace {
@@ -228,9 +229,27 @@ void test_random_primes(std::mt19937_64& rng) {
   }
 }
 
+void test_invalid_inputs() {
+#ifndef NDEBUG
+  using library3372::internal::expect_abort;
+  expect_abort([] { (void)sqrt_mod(1, -3); });
+  expect_abort([] { (void)sqrt_mod(1, 0); });
+  expect_abort([] { (void)sqrt_mod(1, 1); });
+  expect_abort([] { (void)sqrt_mod(1, 4); });
+  expect_abort([] { (void)sqrt_mod(1, 100); });
+#ifdef LIBRARY3372_DEBUG
+  expect_abort([] { (void)sqrt_mod(1, 9); });
+  expect_abort([] { (void)sqrt_mod(2, 15); });
+  expect_abort([] { (void)sqrt_mod(3, 561); });
+  expect_abort([] { (void)sqrt_mod(5, 1000000009LL * 1000000007LL); });
+#endif
+#endif
+}
+
 }  // namespace
 
 int main() {
+  test_invalid_inputs();
   test_exhaustive_small();
 
   std::mt19937_64 rng(0x243f6a8885a308d3ULL);

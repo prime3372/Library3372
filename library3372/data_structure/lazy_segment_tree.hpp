@@ -15,6 +15,7 @@
 #include <vector>
 
 #include "library3372/internal/algebra/acted_monoid.hpp"
+#include "library3372/internal/debug/debug.hpp"
 
 namespace library3372 {
 
@@ -174,12 +175,27 @@ class LazySegmentTree {
           push(ul);
           ul <<= 1;
           if (pred(SAdapter::call_op(sm, data_[ul]))) {
+#ifdef LIBRARY3372_INTERNAL_DEBUG
+            if (ul < (U32)size_) {
+              push(ul);
+              assert(pred(SAdapter::call_op(sm, data_[ul << 1])));
+            }
+#endif
             sm = SAdapter::op_storage(sm, data_[ul]);
             ++ul;
+#ifdef LIBRARY3372_INTERNAL_DEBUG
+            assert(!pred(SAdapter::call_op(sm, data_[ul])));
+#endif
           }
         }
         return (int)ul - size_;
       }
+#ifdef LIBRARY3372_INTERNAL_DEBUG
+      if (ul < (U32)size_) {
+        push(ul);
+        assert(pred(SAdapter::call_op(sm, data_[ul << 1])));
+      }
+#endif
       sm = SAdapter::op_storage(sm, data_[ul]);
       ++ul;
     } while (!std::has_single_bit(ul));
@@ -207,12 +223,27 @@ class LazySegmentTree {
           push(ur);
           ur = (ur << 1) + 1;
           if (pred(SAdapter::call_op(data_[ur], sm))) {
+#ifdef LIBRARY3372_INTERNAL_DEBUG
+            if (ur < (U32)size_) {
+              push(ur);
+              assert(pred(SAdapter::call_op(data_[(ur << 1) + 1], sm)));
+            }
+#endif
             sm = SAdapter::op_storage(data_[ur], sm);
             --ur;
+#ifdef LIBRARY3372_INTERNAL_DEBUG
+            assert(!pred(SAdapter::call_op(data_[ur], sm)));
+#endif
           }
         }
         return (int)ur + 1 - size_;
       }
+#ifdef LIBRARY3372_INTERNAL_DEBUG
+      if (ur < (U32)size_) {
+        push(ur);
+        assert(pred(SAdapter::call_op(data_[(ur << 1) + 1], sm)));
+      }
+#endif
       sm = SAdapter::op_storage(data_[ur], sm);
     } while (!std::has_single_bit(ur));
     return 0;

@@ -15,6 +15,8 @@
 #include <type_traits>
 #include <utility>
 
+#include "library3372/internal/test/death_test.hpp"
+
 namespace {
 
 using library3372::DynamicModInt;
@@ -308,9 +310,43 @@ void test_type_constraints() {
   static_assert(std::is_assignable_v<Mint&, long long>);
 }
 
+void test_invalid_inputs() {
+#ifndef NDEBUG
+  using library3372::internal::expect_abort;
+  using UnsetMint = DynamicModInt<200>;
+  expect_abort([] { (void)UnsetMint::mod(); });
+  expect_abort([] { (void)UnsetMint::raw(0); });
+  expect_abort([] { (void)UnsetMint(); });
+  expect_abort([] { (void)UnsetMint(1); });
+  expect_abort([] { (void)UnsetMint(1U); });
+  expect_abort([] { UnsetMint::set_mod(0); });
+  expect_abort([] { UnsetMint::set_mod(-5); });
+
+  using DebugMint = DynamicModInt<201>;
+  DebugMint::set_mod(12);
+  expect_abort([] { DebugMint::set_mod(13); });
+  expect_abort([] { (void)DebugMint(2).pow(-1); });
+  expect_abort([] { (void)DebugMint(4).inv(); });
+  expect_abort([] { (void)(DebugMint(1) / DebugMint(6)); });
+
+  using DebugMint1 = DynamicModInt<202>;
+  DebugMint1::set_mod(1);
+#ifdef LIBRARY3372_DEBUG
+  expect_abort([] { (void)DebugMint1::raw(true); });
+  expect_abort([] { (void)DebugMint1::raw(1); });
+  expect_abort([] { (void)DebugMint::raw(-1); });
+  expect_abort([] { (void)DebugMint::raw(12); });
+  expect_abort([] { (void)DebugMint::raw(100ULL); });
+  expect_abort([] { (void)DebugMint::raw((signed char)-1); });
+  expect_abort([] { (void)DebugMint::raw((__int128)-1); });
+#endif
+#endif
+}
+
 }  // namespace
 
 int main() {
+  test_invalid_inputs();
   test_type_constraints();
   test_multiple_ids();
 

@@ -19,6 +19,7 @@
 #include <utility>
 #include <vector>
 
+#include "library3372/internal/test/death_test.hpp"
 #include "library3372/math/dynamic_modint.hpp"
 #include "library3372/math/static_modint.hpp"
 
@@ -638,9 +639,79 @@ void test_random_binary_search(std::mt19937_64& rng, int n, int ops) {
   }
 }
 
+void test_invalid_inputs() {
+#ifndef NDEBUG
+  using library3372::internal::expect_abort;
+  expect_abort([] { (void)FenwickTree<long long>(-1); });
+  expect_abort([] {
+    FenwickTree<long long> fw(3);
+    fw.add(-1, 1);
+  });
+  expect_abort([] {
+    FenwickTree<long long> fw(3);
+    (void)fw.sum(2, 1);
+  });
+  expect_abort([] {
+    FenwickTree<long long> fw(3);
+    (void)fw.max_right(0, -1);
+  });
+  expect_abort([] {
+    FenwickTree<long long> fw(3);
+    (void)fw.min_left(3, -1);
+  });
+#ifdef LIBRARY3372_DEBUG
+  expect_abort([] {
+    FenwickTree<long long> fw({5, -2, 3, 4});
+    (void)fw.max_right(0, 4);
+  });
+  expect_abort([] {
+    FenwickTree<long long> fw({5, -8, 10, 1});
+    (void)fw.max_right(0, 10);
+  });
+  expect_abort([] {
+    FenwickTree<long long> fw({1, 2, -5, 10});
+    (void)fw.max_right(1, 2);
+  });
+  expect_abort([] {
+    FenwickTree<long long> fw({5, -2, 3, 4});
+    (void)fw.min_left(4, 8);
+  });
+  expect_abort([] {
+    FenwickTree<long long> fw({5, -8, 10, 1});
+    (void)fw.min_left(4, 10);
+  });
+  expect_abort([] {
+    FenwickTree<signed char> fw({(signed char)100, (signed char)50});
+    (void)fw.max_right(0, (signed char)50);
+  });
+  expect_abort([] {
+    FenwickTree<unsigned char> fw({(unsigned char)200, (unsigned char)100});
+    (void)fw.max_right(0, (unsigned char)100);
+  });
+  expect_abort([] {
+    FenwickTree<long long> fw({LLONG_MAX, 1});
+    (void)fw.max_right(0, 10);
+  });
+  expect_abort([] {
+    FenwickTree<signed char> fw({(signed char)100, (signed char)50});
+    (void)fw.min_left(2, (signed char)50);
+  });
+  expect_abort([] {
+    FenwickTree<unsigned char> fw({(unsigned char)200, (unsigned char)100});
+    (void)fw.min_left(2, (unsigned char)100);
+  });
+  expect_abort([] {
+    FenwickTree<long long> fw({LLONG_MAX, 1});
+    (void)fw.min_left(2, 10);
+  });
+#endif
+#endif
+}
+
 }  // namespace
 
 int main() {
+  test_invalid_inputs();
   std::mt19937_64 rng(0x517cc1b727220a95ULL);
 
   test_empty_and_single();

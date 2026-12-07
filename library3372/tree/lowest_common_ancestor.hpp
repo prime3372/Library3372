@@ -12,6 +12,11 @@
 #include <utility>
 #include <vector>
 
+#include "library3372/internal/debug/debug.hpp"
+#ifdef LIBRARY3372_INTERNAL_DEBUG
+#include "library3372/data_structure/union_find.hpp"
+#endif
+
 namespace library3372 {
 
 // Lowest Common Ancestor via Schieber-Vishkin algorithm and HLD
@@ -23,6 +28,9 @@ class LowestCommonAncestor {
 
   explicit LowestCommonAncestor(int n) : n_(n) {
     assert(n >= 0);
+#ifdef LIBRARY3372_INTERNAL_DEBUG
+    uf_ = UnionFind(n);
+#endif
     if (n == 0) return;
     comp_id_.assign(n, -1);
     adj_head_.assign(n, -1);
@@ -44,6 +52,9 @@ class LowestCommonAncestor {
     assert(0 <= v && v < n_);
     assert(u != v);
     assert((int)edges_.size() < n_ - 1);
+#ifdef LIBRARY3372_INTERNAL_DEBUG
+    assert(uf_.unite(u, v).has_value());
+#endif
     int eid = (int)edges_.size();
     edges_.emplace_back(u, v);
     adj_next_.push_back(adj_head_[u]);
@@ -80,7 +91,9 @@ class LowestCommonAncestor {
   int lca(int u, int v) const {
     int cid = checked_comp(u);
     assert(0 <= v && v < n_);
+#ifdef LIBRARY3372_INTERNAL_DEBUG
     assert(cid == comp_id_[v]);
+#endif
     return lca_unchecked(u, v, cid);
   }
 
@@ -88,7 +101,9 @@ class LowestCommonAncestor {
     int cid = checked_comp(u);
     assert(0 <= v && v < n_);
     assert(0 <= root && root < n_);
+#ifdef LIBRARY3372_INTERNAL_DEBUG
     assert(cid == comp_id_[v] && cid == comp_id_[root]);
+#endif
     return lca_unchecked(u, v, cid) ^ lca_unchecked(u, root, cid) ^
            lca_unchecked(v, root, cid);
   }
@@ -109,7 +124,9 @@ class LowestCommonAncestor {
   int jump(int u, int v, int k) const {
     int cid = checked_comp(u);
     assert(0 <= v && v < n_);
+#ifdef LIBRARY3372_INTERNAL_DEBUG
     assert(cid == comp_id_[v]);
+#endif
     assert(k >= 0);
     int w = lca_unchecked(u, v, cid);
     int d1 = depth_[u] - depth_[w];
@@ -121,19 +138,28 @@ class LowestCommonAncestor {
   }
 
   int parent(int v) const {
+    assert(0 <= v && v < n_);
+#ifdef LIBRARY3372_INTERNAL_DEBUG
     checked_comp(v);
+#endif
     return parent_[v];
   }
 
   int depth(int v) const {
+    assert(0 <= v && v < n_);
+#ifdef LIBRARY3372_INTERNAL_DEBUG
     checked_comp(v);
+#endif
     return depth_[v];
   }
 
   bool is_ancestor(int u, int v) const {
-    int cid = checked_comp(u);
+    assert(0 <= u && u < n_);
     assert(0 <= v && v < n_);
+#ifdef LIBRARY3372_INTERNAL_DEBUG
+    int cid = checked_comp(u);
     assert(cid == comp_id_[v]);
+#endif
     return is_ancestor_unchecked(u, v);
   }
 
@@ -141,7 +167,9 @@ class LowestCommonAncestor {
     int cid = checked_comp(u);
     assert(0 <= v && v < n_);
     assert(0 <= w && w < n_);
+#ifdef LIBRARY3372_INTERNAL_DEBUG
     assert(cid == comp_id_[v] && cid == comp_id_[w]);
+#endif
     int x = lca_unchecked(v, w, cid);
     return is_ancestor_unchecked(x, u) &&
            (is_ancestor_unchecked(u, v) || is_ancestor_unchecked(u, w));
@@ -157,7 +185,9 @@ class LowestCommonAncestor {
   int checked_comp(int v) const {
     assert(0 <= v && v < n_);
     int cid = comp_id_[v];
+#ifdef LIBRARY3372_INTERNAL_DEBUG
     assert(cid != -1 && !comps_[cid].stale);
+#endif
     return cid;
   }
 
@@ -350,6 +380,9 @@ class LowestCommonAncestor {
   std::vector<int> heavy_;
   std::vector<int> next_pos_;
   std::vector<Component> comps_;
+#ifdef LIBRARY3372_INTERNAL_DEBUG
+  UnionFind uf_;
+#endif
 };
 
 }  // namespace library3372
