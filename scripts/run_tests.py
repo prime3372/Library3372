@@ -177,6 +177,23 @@ def run_test(cpp_file: Path, out_exe: Path, timeout_sec: float) -> bool:
     return True
 
 
+def parse_shard(raw: str) -> tuple[int, int]:
+    """Parse a 1-based shard specification of the form 'K/N'."""
+    parts = raw.split("/")
+    if len(parts) != 2:
+        raise ValueError(f"Invalid --shard '{raw}': expected 'K/N' (e.g., '1/4').")
+    try:
+        index = int(parts[0])
+        total = int(parts[1])
+    except ValueError as exc:
+        raise ValueError(f"Invalid --shard '{raw}': expected integers 'K/N'.") from exc
+    if total < 1 or not (1 <= index <= total):
+        raise ValueError(
+            f"Invalid --shard '{raw}': require 1 <= K <= N and N >= 1."
+        )
+    return index, total
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Compile and run C++ unit tests.")
     parser.add_argument(
@@ -203,6 +220,12 @@ def main() -> int:
             f"or {DEFAULT_SANITIZE_TIMEOUT_SEC:g} with --sanitize)."
         ),
     )
+    parser.add_argument(
+        "--shard",
+        type=str,
+        default=None,
+        help="Run only the K-th of N shards using round-robin distribution (format: K/N, 1-indexed).",
+    )
     args = parser.parse_args()
 
     if args.timeout is not None and args.timeout <= 0:
@@ -215,6 +238,14 @@ def main() -> int:
         else (DEFAULT_SANITIZE_TIMEOUT_SEC if args.sanitize else DEFAULT_TIMEOUT_SEC)
     )
 
+    shard: tuple[int, int] | None = None
+    if args.shard is not None:
+        try:
+            shard = parse_shard(args.shard)
+        except ValueError as exc:
+            print(f"Error: {exc}", file=sys.stderr)
+            return 1
+
     try:
         cpp_files = discover_test_files(args.targets)
     except (FileNotFoundError, ValueError) as exc:
@@ -225,6 +256,16 @@ def main() -> int:
         print("No .cpp files found.")
         return 0
 
+    total_files = len(cpp_files)
+    if shard is not None:
+        shard_index, shard_total = shard
+        cpp_files = cpp_files[shard_index - 1 :: shard_total]
+        if not cpp_files:
+            print(
+                f"Found {total_files} .cpp files; shard {shard_index}/{shard_total} has no files to run."
+            )
+            return 0
+
     if args.sanitize and args.debug:
         mode = "with sanitizers + LIBRARY3372_DEBUG"
     elif args.sanitize:
@@ -233,7 +274,14 @@ def main() -> int:
         mode = "with LIBRARY3372_DEBUG"
     else:
         mode = "standard mode"
-    print(f"Found {len(cpp_files)} .cpp files. Starting execution ({mode})...")
+    if shard is not None:
+        shard_index, shard_total = shard
+        print(
+            f"Found {total_files} .cpp files. Running shard {shard_index}/{shard_total} "
+            f"({len(cpp_files)} files, {mode})..."
+        )
+    else:
+        print(f"Found {len(cpp_files)} .cpp files. Starting execution ({mode})...")
 
     compile_workers = min(MAX_WORKERS, os.cpu_count() or 4)
     success_count = 0
