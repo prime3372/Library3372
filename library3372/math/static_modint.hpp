@@ -11,7 +11,6 @@
 #include <istream>
 #include <ostream>
 
-#include "library3372/internal/debug/debug.hpp"
 #include "library3372/internal/math/modint_common.hpp"
 #include "library3372/internal/type_traits/is_integer.hpp"
 #include "library3372/internal/type_traits/is_modint.hpp"
@@ -28,7 +27,7 @@ template <int m> class StaticModInt {
   template <typename T>
     requires internal::is_integer_v<T>
   static constexpr StaticModInt raw(T v) {
-#ifdef LIBRARY3372_INTERNAL_DEBUG
+#if defined(LIBRARY3372_DEBUG) && !defined(NDEBUG)
     if constexpr (internal::is_signed_integer_v<T>) assert(v >= (T)0);
     assert((unsigned __int128)v < (unsigned __int128)m);
 #endif

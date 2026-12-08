@@ -10,7 +10,6 @@
 #include <cassert>
 #include <vector>
 
-#include "library3372/internal/debug/debug.hpp"
 #include "library3372/internal/math/convolution_exact.hpp"
 #include "library3372/internal/random/xorshift.hpp"
 
@@ -31,7 +30,7 @@ inline std::vector<long long> convolution_ll(const std::vector<long long>& a,
             unsigned long long val = x[0] + (unsigned long long)m0 * x[1];
             return val > m01_half ? val - m01 : val;
           });
-#ifdef LIBRARY3372_INTERNAL_DEBUG
+#if defined(LIBRARY3372_DEBUG) && !defined(NDEBUG)
   // Evaluate A(r) * B(r) == C(r) mod (2^61 - 1) at a random r to detect
   // wraparound in both the 2-prime CRT path and the naive 64-bit path.
   if (!c.empty()) {
