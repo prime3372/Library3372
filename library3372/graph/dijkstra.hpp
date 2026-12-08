@@ -18,7 +18,6 @@
 #include <vector>
 
 #include "library3372/internal/data_structure/radix_heap.hpp"
-#include "library3372/internal/debug/debug.hpp"
 #include "library3372/internal/type_traits/is_integer.hpp"
 #include "library3372/internal/type_traits/to_unsigned.hpp"
 
@@ -218,7 +217,7 @@ class Dijkstra {
     } else {
       run_heap(sources, num_sources, d, p);
     }
-#ifdef LIBRARY3372_INTERNAL_DEBUG
+#if defined(LIBRARY3372_DEBUG) && !defined(NDEBUG)
     const int* start = start_.data();
     const Edge* elist = elist_.data();
     for (int u = 0; u < n_; ++u) {

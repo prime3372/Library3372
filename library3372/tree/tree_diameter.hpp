@@ -12,8 +12,7 @@
 #include <utility>
 #include <vector>
 
-#include "library3372/internal/debug/debug.hpp"
-#ifdef LIBRARY3372_INTERNAL_DEBUG
+#if defined(LIBRARY3372_DEBUG) && !defined(NDEBUG)
 #include "library3372/data_structure/union_find.hpp"
 #endif
 
@@ -27,7 +26,7 @@ class TreeDiameter {
 
   explicit TreeDiameter(int n) : n_(n) {
     assert(n >= 0);
-#ifdef LIBRARY3372_INTERNAL_DEBUG
+#if defined(LIBRARY3372_DEBUG) && !defined(NDEBUG)
     uf_ = UnionFind(n);
 #endif
     if (n == 0) return;
@@ -44,7 +43,7 @@ class TreeDiameter {
     assert(0 <= v && v < n_);
     assert(u != v);
     assert((int)edges_.size() < n_ - 1);
-#ifdef LIBRARY3372_INTERNAL_DEBUG
+#if defined(LIBRARY3372_DEBUG) && !defined(NDEBUG)
     assert(uf_.unite(u, v).has_value());
 #endif
     int id = (int)edges_.size();
@@ -287,7 +286,7 @@ class TreeDiameter {
   std::vector<int> dist_a_;
   std::vector<int> dist_b_;
   std::vector<CompInfo> comps_;
-#ifdef LIBRARY3372_INTERNAL_DEBUG
+#if defined(LIBRARY3372_DEBUG) && !defined(NDEBUG)
   UnionFind uf_;
 #endif
 };
