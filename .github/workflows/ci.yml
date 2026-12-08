@@ -14,7 +14,7 @@ permissions:
 
 jobs:
   unit-test:
-    name: Unit Tests (${{ matrix.mode.name }}, shard ${{ matrix.shard }}/4)
+    name: Unit Tests (${{ matrix.mode.name }} ${{ matrix.shard }}/4)
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
@@ -35,7 +35,7 @@ jobs:
       - name: Check compiler version
         run: g++ --version
 
-      - name: Run unit tests (${{ matrix.mode.name }}, shard ${{ matrix.shard }}/4)
+      - name: Run unit tests (${{ matrix.mode.name }} ${{ matrix.shard }}/4)
         run: python3 scripts/run_tests.py ${{ matrix.mode.args }} --shard ${{ matrix.shard }}/4
 
   clang-format:
