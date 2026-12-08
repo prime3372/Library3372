@@ -318,6 +318,12 @@ void test_invalid_inputs() {
 #ifndef NDEBUG
   using library3372::internal::expect_abort;
   expect_abort([] { (void)StaticModInt<998244353>(2).pow(-1); });
+  expect_abort([] { (void)StaticModInt<998244353>(0).inv(); });
+  expect_abort(
+      [] { (void)(StaticModInt<998244353>(1) / StaticModInt<998244353>(0)); });
+  expect_abort([] { (void)StaticModInt<998244353>(0).inv(); });
+  expect_abort(
+      [] { (void)(StaticModInt<998244353>(1) / StaticModInt<998244353>(0)); });
   expect_abort([] { (void)StaticModInt<12>(4).inv(); });
   expect_abort([] { (void)(StaticModInt<12>(1) / StaticModInt<12>(6)); });
   expect_abort([] {

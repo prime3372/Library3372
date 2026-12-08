@@ -1,0 +1,64 @@
+{
+  "cases": [
+    {
+      "name": "latency_998244353",
+      "generator": "random.cpp",
+      "args": ["998244353", "1", "2000000"]
+    },
+    {
+      "name": "latency_1000000007",
+      "generator": "random.cpp",
+      "args": ["1000000007", "1", "2000000"]
+    },
+    {
+      "name": "latency_2147483647",
+      "generator": "random.cpp",
+      "args": ["2147483647", "1", "2000000"]
+    },
+    {
+      "name": "worst_latency_998244353",
+      "generator": "worst_extgcd.cpp",
+      "args": ["998244353", "1", "2000000"]
+    },
+    {
+      "name": "worst_latency_1000000007",
+      "generator": "worst_extgcd.cpp",
+      "args": ["1000000007", "1", "2000000"]
+    },
+    {
+      "name": "worst_latency_2147483647",
+      "generator": "worst_extgcd.cpp",
+      "args": ["2147483647", "1", "2000000"]
+    },
+    {
+      "name": "throughput_998244353",
+      "generator": "random.cpp",
+      "args": ["998244353", "100000", "20"]
+    },
+    {
+      "name": "throughput_1000000007",
+      "generator": "random.cpp",
+      "args": ["1000000007", "100000", "20"]
+    },
+    {
+      "name": "throughput_2147483647",
+      "generator": "random.cpp",
+      "args": ["2147483647", "100000", "20"]
+    },
+    {
+      "name": "worst_throughput_998244353",
+      "generator": "worst_extgcd.cpp",
+      "args": ["998244353", "100000", "20"]
+    },
+    {
+      "name": "worst_throughput_1000000007",
+      "generator": "worst_extgcd.cpp",
+      "args": ["1000000007", "100000", "20"]
+    },
+    {
+      "name": "worst_throughput_2147483647",
+      "generator": "worst_extgcd.cpp",
+      "args": ["2147483647", "100000", "20"]
+    }
+  ]
+}
