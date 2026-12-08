@@ -15,6 +15,7 @@
 #include "library3372/internal/math/modint_common.hpp"
 #include "library3372/internal/type_traits/is_integer.hpp"
 #include "library3372/internal/type_traits/is_modint.hpp"
+#include "library3372/math/is_prime.hpp"
 
 namespace library3372 {
 
@@ -75,7 +76,12 @@ template <int m> class StaticModInt {
   }
 
   constexpr StaticModInt inv() const {
-    return internal::modint_inv<StaticModInt>((int)val_, m);
+    if constexpr (is_prime(m)) {
+      assert(val_ != 0);
+      return pow(m - 2);
+    } else {
+      return internal::modint_inv<StaticModInt>((int)val_, m);
+    }
   }
 
   constexpr StaticModInt operator+() const { return *this; }
