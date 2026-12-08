@@ -1,4 +1,4 @@
-# 商列挙
+# Enumerate Quotients
 
 非負整数 $n$ に対して $\lfloor n / x \rfloor$ がとり得るすべての値とその値に対応する $x$ の範囲を $O(\sqrt{n})$ で列挙します。
 

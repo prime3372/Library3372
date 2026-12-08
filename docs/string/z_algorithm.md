@@ -43,3 +43,8 @@ int main() {
   return 0;
 }
 ```
+
+## 関連項目
+
+- [Rolling Hash](https://github.com/prime3372/Library3372/blob/main/docs/string/rolling_hash.md)
+- [LCP Array](https://github.com/prime3372/Library3372/blob/main/docs/string/lcp_array.md)

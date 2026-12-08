@@ -1,4 +1,4 @@
-# 素数判定
+# Is Prime
 
 整数が素数であるかを判定します。64 bit 符号付き整数全体に対して正確な判定を $O(\log n)$ で行えます。
 
@@ -34,3 +34,9 @@ int main() {
   return 0;
 }
 ```
+
+## 関連項目
+
+- [Factorize](https://github.com/prime3372/Library3372/blob/main/docs/math/factorize.md)
+- [Enumerate Primes](https://github.com/prime3372/Library3372/blob/main/docs/math/enumerate_primes.md)
+- [Enumerate Primes Range](https://github.com/prime3372/Library3372/blob/main/docs/math/enumerate_primes_range.md)

@@ -157,3 +157,9 @@ int main() {
   return 0;
 }
 ```
+
+## 関連項目
+
+- [Z Algorithm](https://github.com/prime3372/Library3372/blob/main/docs/string/z_algorithm.md)
+- [Suffix Array](https://github.com/prime3372/Library3372/blob/main/docs/string/suffix_array.md)
+- [LCP Array](https://github.com/prime3372/Library3372/blob/main/docs/string/lcp_array.md)

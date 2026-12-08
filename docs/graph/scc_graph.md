@@ -132,3 +132,8 @@ int main() {
   return 0;
 }
 ```
+
+## 関連項目
+
+- [Cycle Detection](https://github.com/prime3372/Library3372/blob/main/docs/graph/cycle_detection.md)
+- [2-SAT](https://github.com/prime3372/Library3372/blob/main/docs/graph/two_sat.md)

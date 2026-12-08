@@ -1,4 +1,4 @@
-# 素数列挙
+# Enumerate Primes
 
 $n$ 以下のすべての素数を $O(n \log \log n)$ で列挙します。
 
@@ -33,3 +33,8 @@ int main() {
   return 0;
 }
 ```
+
+## 関連項目
+
+- [Enumerate Primes Range](https://github.com/prime3372/Library3372/blob/main/docs/math/enumerate_primes_range.md)
+- [Is Prime](https://github.com/prime3372/Library3372/blob/main/docs/math/is_prime.md)

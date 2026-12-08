@@ -1,4 +1,4 @@
-# 平方剰余
+# Sqrt Mod
 
 素数 $p$ を法として $x^2 \equiv a \pmod p$ を満たす $x$ を期待 $O(\log p)$ で求めます。
 
@@ -43,3 +43,7 @@ int main() {
   return 0;
 }
 ```
+
+## 関連項目
+
+- [Is Prime](https://github.com/prime3372/Library3372/blob/main/docs/math/is_prime.md)

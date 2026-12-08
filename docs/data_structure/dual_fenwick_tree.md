@@ -130,3 +130,11 @@ int main() {
   return 0;
 }
 ```
+
+## 関連項目
+
+- [Fenwick Tree](https://github.com/prime3372/Library3372/blob/main/docs/data_structure/fenwick_tree.md)
+- [Range Add Range Sum](https://github.com/prime3372/Library3372/blob/main/docs/data_structure/range_add_range_sum.md)
+- [Lazy Segment Tree](https://github.com/prime3372/Library3372/blob/main/docs/data_structure/lazy_segment_tree.md)
+- [Static Modint](https://github.com/prime3372/Library3372/blob/main/docs/math/static_modint.md)
+- [Dynamic Modint](https://github.com/prime3372/Library3372/blob/main/docs/math/dynamic_modint.md)

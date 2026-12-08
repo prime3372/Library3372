@@ -1,4 +1,4 @@
-# 整数平方根
+# Isqrt
 
 非負整数 $n$ に対して $\lfloor \sqrt{n} \rfloor$ を $O(1)$ で求めます。
 
@@ -39,3 +39,7 @@ int main() {
   return 0;
 }
 ```
+
+## 関連項目
+
+- [Kth Root](https://github.com/prime3372/Library3372/blob/main/docs/math/kth_root.md)

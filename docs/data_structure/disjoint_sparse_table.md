@@ -124,3 +124,7 @@ int main() {
   return 0;
 }
 ```
+
+## 関連項目
+
+- [Segment Tree](https://github.com/prime3372/Library3372/blob/main/docs/data_structure/segment_tree.md)
