@@ -14,28 +14,29 @@ permissions:
 
 jobs:
   unit-test:
-    name: Unit Tests (${{ matrix.mode }})
+    name: Unit Tests (${{ matrix.mode.name }} ${{ matrix.shard }}/4)
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - mode: standard
+        mode:
+          - name: standard
             args: ""
-          - mode: debug
+          - name: debug
             args: "--debug"
-          - mode: sanitize
+          - name: sanitize
             args: "--sanitize"
-          - mode: sanitize-debug
+          - name: sanitize-debug
             args: "--sanitize --debug"
+        shard: [1, 2, 3, 4]
     steps:
       - uses: actions/checkout@v4
 
       - name: Check compiler version
         run: g++ --version
 
-      - name: Run unit tests (${{ matrix.mode }})
-        run: python3 scripts/run_tests.py ${{ matrix.args }}
+      - name: Run unit tests (${{ matrix.mode.name }} ${{ matrix.shard }}/4)
+        run: python3 scripts/run_tests.py ${{ matrix.mode.args }} --shard ${{ matrix.shard }}/4
 
   clang-format:
     name: clang-format
