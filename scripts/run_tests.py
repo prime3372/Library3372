@@ -5,6 +5,7 @@ import argparse
 from collections.abc import Iterator
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from contextlib import contextmanager
+import json
 import os
 from pathlib import Path
 import subprocess
@@ -24,6 +25,7 @@ except ImportError:
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 TESTS_DIR = REPO_ROOT / "tests"
+TIMEOUTS_CONFIG_FILE = TESTS_DIR / "timeouts.json"
 LOCK_FILE = REPO_ROOT / ".cache" / "runner.lock"
 MAX_WORKERS = 16
 DEFAULT_TIMEOUT_SEC = 2.0
@@ -185,6 +187,50 @@ def run_test(cpp_file: Path, out_exe: Path, timeout_sec: float) -> bool:
     return True
 
 
+def load_timeout_overrides() -> dict[Path, dict[str, float]]:
+    """Load per-file timeout overrides from tests/timeouts.json."""
+    if not TIMEOUTS_CONFIG_FILE.is_file():
+        return {}
+
+    raw = json.loads(TIMEOUTS_CONFIG_FILE.read_text(encoding="utf-8"))
+    if not isinstance(raw, dict):
+        raise ValueError(f"{TIMEOUTS_CONFIG_FILE}: top-level value must be a JSON object.")
+
+    overrides: dict[Path, dict[str, float]] = {}
+    for rel_path, entry in raw.items():
+        if not isinstance(rel_path, str):
+            raise ValueError(f"{TIMEOUTS_CONFIG_FILE}: keys must be strings.")
+        target = (TESTS_DIR / rel_path).resolve()
+        try:
+            target.relative_to(TESTS_DIR.resolve())
+        except ValueError as exc:
+            raise ValueError(
+                f"{TIMEOUTS_CONFIG_FILE}: '{rel_path}' must be inside tests/."
+            ) from exc
+        if not target.is_file() or target.suffix != ".cpp":
+            raise ValueError(
+                f"{TIMEOUTS_CONFIG_FILE}: '{rel_path}' does not point to an existing .cpp test file."
+            )
+        if not isinstance(entry, dict):
+            raise ValueError(
+                f"{TIMEOUTS_CONFIG_FILE}: value for '{rel_path}' must be an object."
+            )
+        parsed: dict[str, float] = {}
+        for mode_key, sec in entry.items():
+            if mode_key not in ("standard", "sanitize"):
+                raise ValueError(
+                    f"{TIMEOUTS_CONFIG_FILE}: unknown key '{mode_key}' for '{rel_path}' "
+                    "(expected 'standard' or 'sanitize')."
+                )
+            if isinstance(sec, bool) or not isinstance(sec, (int, float)) or sec <= 0:
+                raise ValueError(
+                    f"{TIMEOUTS_CONFIG_FILE}: '{mode_key}' for '{rel_path}' must be a positive number."
+                )
+            parsed[mode_key] = float(sec)
+        overrides[target] = parsed
+    return overrides
+
+
 def parse_shard(raw: str) -> tuple[int, int]:
     """Parse a 1-based shard specification of the form 'K/N'."""
     parts = raw.split("/")
@@ -264,11 +310,15 @@ def main() -> int:
         print("Error: --timeout must be > 0.", file=sys.stderr)
         return 1
 
-    timeout_sec = (
-        args.timeout
-        if args.timeout is not None
-        else (DEFAULT_SANITIZE_TIMEOUT_SEC if args.sanitize else DEFAULT_TIMEOUT_SEC)
+    default_timeout_sec = (
+        DEFAULT_SANITIZE_TIMEOUT_SEC if args.sanitize else DEFAULT_TIMEOUT_SEC
     )
+    timeout_mode_key = "sanitize" if args.sanitize else "standard"
+    try:
+        timeout_overrides = load_timeout_overrides()
+    except (OSError, ValueError, json.JSONDecodeError) as exc:
+        print(f"Error: {exc}", file=sys.stderr)
+        return 1
 
     shard: tuple[int, int] | None = None
     if args.shard is not None:
@@ -345,7 +395,13 @@ def main() -> int:
             if not abort_event.is_set():
                 compiled.sort(key=lambda item: item[0])
                 for cpp_file, out_exe in compiled:
-                    if not run_test(cpp_file, out_exe, timeout_sec):
+                    if args.timeout is not None:
+                        file_timeout = args.timeout
+                    else:
+                        file_timeout = timeout_overrides.get(
+                            cpp_file.resolve(), {}
+                        ).get(timeout_mode_key, default_timeout_sec)
+                    if not run_test(cpp_file, out_exe, file_timeout):
                         break
                     success_count += 1
 
