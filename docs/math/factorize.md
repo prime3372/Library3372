@@ -5,7 +5,7 @@
 ## factorize
 
 ```cpp
-std::vector<std::pair<long long, int>> factorize(long long n);
+constexpr std::vector<std::pair<long long, int>> factorize(long long n);
 ```
 
 正の整数 $n$ を素因数分解し、素因数と指数のペアを素因数の昇順で格納した配列を返します。 $n = 1$ のときは空配列を返します。

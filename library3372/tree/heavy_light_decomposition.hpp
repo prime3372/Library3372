@@ -28,8 +28,9 @@ class HeavyLightDecomposition {
  public:
   HeavyLightDecomposition() = default;
 
-  explicit HeavyLightDecomposition(int n) : n_(n) {
-    assert(n >= 0);
+  explicit HeavyLightDecomposition(int n)
+      : n_(0 <= n && n <= (1 << 30) ? n : 0) {
+    assert(0 <= n && n <= (1 << 30));
 #if defined(LIBRARY3372_DEBUG) && !defined(NDEBUG)
     uf_ = UnionFind(n);
 #endif

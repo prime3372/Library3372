@@ -110,8 +110,10 @@ concept HasLcpFromSaCmp =
 
 static_assert(HasLcp<int>);
 static_assert(HasLcpFromSa<int>);
-static_assert(HasLcp<LessOnly>);
-static_assert(HasLcpFromSa<LessOnly>);
+static_assert(!HasLcp<LessOnly>);
+static_assert(!HasLcpFromSa<LessOnly>);
+static_assert(HasLcpCmp<LessOnly, std::less<>>);
+static_assert(HasLcpFromSaCmp<LessOnly, std::less<>>);
 static_assert(!HasLcp<EqOnly>);
 static_assert(HasLcpFromSa<EqOnly>);
 static_assert(!HasLcp<NoOrder>);
@@ -137,7 +139,8 @@ void test_empty_and_tiny() {
   assert(library3372::lcp_array(std::vector<bool>{}).empty());
   assert(library3372::lcp_array_from_sa(std::vector<bool>{}, {}).empty());
   assert(library3372::lcp_array(std::vector<long long>{}).empty());
-  assert(library3372::lcp_array(std::vector<LessOnly>{}).empty());
+  assert(
+      library3372::lcp_array(std::vector<LessOnly>{}, std::less<>{}).empty());
 
   assert(library3372::lcp_array("a").empty());
   assert(library3372::lcp_array_from_sa("a", {0}).empty());
@@ -402,9 +405,9 @@ void test_types_and_upper() {
       x = LessOnly{(int)(rng() % 3), (int)(rng() % 2)};
     }
     sa = library3372::suffix_array(vlo);
-    expected = naive_lcp(vlo, sa);
-    assert(library3372::lcp_array(vlo) == expected);
-    assert(library3372::lcp_array_from_sa(vlo, sa) == expected);
+    expected = naive_lcp_cmp(vlo, sa, std::less<>{});
+    assert(library3372::lcp_array(vlo, std::less<>{}) == expected);
+    assert(library3372::lcp_array_from_sa(vlo, sa, std::less<>{}) == expected);
 
     std::vector<int> keys(120);
     std::vector<EqOnly> veo(120);

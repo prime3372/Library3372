@@ -98,8 +98,8 @@ std::vector<OutT> convolution_impl(const std::vector<InT>& a,
   int n = (int)a.size();
   int k = (int)b.size();
   I64 s = (I64)n + k - 1;
-  constexpr int max_rank2 =
-      is_32 ? internal::NttInfo<m32>::rank2 : internal::NttInfo64<m>::rank2;
+  constexpr int max_rank2 = std::min(30, is_32 ? internal::NttInfo<m32>::rank2
+                                               : internal::NttInfo64<m>::rank2);
   assert(s <= (1LL << max_rank2));
 
   auto fill_vec = [](const std::vector<InT>& v, UInt* dst) {

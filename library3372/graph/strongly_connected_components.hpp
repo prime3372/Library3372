@@ -9,6 +9,7 @@
 
 #include <algorithm>
 #include <cassert>
+#include <limits>
 #include <utility>
 #include <vector>
 
@@ -25,11 +26,14 @@ class StronglyConnectedComponents {
 
   StronglyConnectedComponents() : n_(0) {}
 
-  explicit StronglyConnectedComponents(int n) : n_(n) { assert(n >= 0); }
+  explicit StronglyConnectedComponents(int n) : n_(n) {
+    assert(0 <= n && n < std::numeric_limits<int>::max());
+  }
 
   void add_edge(int from, int to) {
     assert(0 <= from && from < n_);
     assert(0 <= to && to < n_);
+    assert(edges_.size() < (unsigned long long)std::numeric_limits<int>::max());
     edges_.emplace_back(from, to);
   }
 

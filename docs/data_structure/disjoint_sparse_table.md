@@ -32,6 +32,10 @@ DisjointSparseTable::DisjointSparseTable(const std::vector<S>& a);  // (2)
 - (1): 長さ $0$ の数列を構築します。
 - (2): 配列 `a` を初期値として長さ $n$ の数列を構築します。
 
+### 制約
+
+- (2): $\lvert a \rvert < 2^{31}$
+
 ### 計算量
 
 - (1): $O(1)$

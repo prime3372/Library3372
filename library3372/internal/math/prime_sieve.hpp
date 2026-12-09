@@ -149,9 +149,9 @@ struct SmallSievePrime {
 
 struct LargeSievePrime {
   U32 qp;
+  U32 pos;
   U8 rp;
   U8 rm;
-  U64 pos;
 };
 
 struct PushU32 {
@@ -166,7 +166,12 @@ constexpr void sieve_primes_wheel30(U64 ul, U64 ur, U32 sieve_limit,
   std::vector<LargeSievePrime> large_primes;
   const U64 start_byte = ul / 30ULL;
   const U64 end_byte = (ur - 1ULL) / 30ULL + 1ULL;
+  const U64 total_bytes = end_byte - start_byte;
+  const U64 num_segs = (total_bytes + max_seg_bytes - 1ULL) / max_seg_bytes;
   const U64 start_val = start_byte * 30ULL;
+
+  std::vector<int> bucket_head;
+  std::vector<int> next_lp;
 
   if (sieve_limit >= 17U) {
     std::vector<U32> base_primes;
@@ -194,18 +199,26 @@ constexpr void sieve_primes_wheel30(U64 ul, U64 ur, U32 sieve_limit,
       } else {
         U64 m = 30ULL * q_min + wheel[rm_start];
         U64 prod = (U64)p * m;
-        large_primes.push_back(LargeSievePrime{p / 30U, (U8)rp, (U8)rm_start,
-                                               prod / 30ULL - start_byte});
+        U64 rel_pos = prod / 30ULL - start_byte;
+        if (rel_pos < total_bytes) {
+          if (bucket_head.empty()) bucket_head.assign(num_segs, -1);
+          U64 seg_idx = rel_pos / max_seg_bytes;
+          int lp_i = (int)large_primes.size();
+          large_primes.push_back(
+              LargeSievePrime{p / 30U, (U32)(rel_pos - seg_idx * max_seg_bytes),
+                              (U8)rp, (U8)rm_start});
+          next_lp.push_back(bucket_head[seg_idx]);
+          bucket_head[seg_idx] = lp_i;
+        }
       }
     }
   }
 
-  const U32 buf_bytes =
-      (U32)std::min<U64>(end_byte - start_byte, max_seg_bytes);
+  const U32 buf_bytes = (U32)std::min<U64>(total_bytes, max_seg_bytes);
   const U32 buf_padded = (buf_bytes + 7U) & ~7U;
   std::vector<U8> seg(buf_padded);
 
-  for (U64 cur_byte = start_byte; cur_byte < end_byte;) {
+  for (U64 seg_idx = 0, cur_byte = start_byte; cur_byte < end_byte; ++seg_idx) {
     const U32 seg_bytes =
         (U32)std::min<U64>(end_byte - cur_byte, max_seg_bytes);
     const U32 seg_padded = (seg_bytes + 7U) & ~7U;
@@ -231,22 +244,29 @@ constexpr void sieve_primes_wheel30(U64 ul, U64 ur, U32 sieve_limit,
       }
     }
 
-    for (LargeSievePrime& lp : large_primes) {
-      if (lp.pos >= seg_bytes) {
-        lp.pos -= seg_bytes;
-        continue;
+    if (!bucket_head.empty()) {
+      for (int lp_i = bucket_head[seg_idx]; lp_i != -1;) {
+        int nxt = next_lp[lp_i];
+        LargeSievePrime& lp = large_primes[lp_i];
+        U32 idx = lp.pos;
+        U32 rm = lp.rm;
+        const U32 qp = lp.qp;
+        const U32 rp = lp.rp;
+        while (idx < seg_bytes) {
+          seg[idx] &= out_mask[rp][rm];
+          idx += qp * wheel_diff[rm] + carry[rp][rm];
+          rm = (rm + 1U) & 7U;
+        }
+        U64 next_abs = seg_idx * max_seg_bytes + (U64)idx;
+        if (next_abs < total_bytes) {
+          U64 next_seg = next_abs / max_seg_bytes;
+          lp.pos = (U32)(next_abs - next_seg * max_seg_bytes);
+          lp.rm = (U8)rm;
+          next_lp[lp_i] = bucket_head[next_seg];
+          bucket_head[next_seg] = lp_i;
+        }
+        lp_i = nxt;
       }
-      U32 idx = (U32)lp.pos;
-      U32 rm = lp.rm;
-      const U32 qp = lp.qp;
-      const U32 rp = lp.rp;
-      while (idx < seg_bytes) {
-        seg[idx] &= out_mask[rp][rm];
-        idx += qp * wheel_diff[rm] + carry[rp][rm];
-        rm = (rm + 1U) & 7U;
-      }
-      lp.pos = (U64)(idx - seg_bytes);
-      lp.rm = (U8)rm;
     }
 
     if (cur_byte == start_byte) seg[0] &= first_byte_mask[ul % 30ULL];

@@ -14,7 +14,7 @@ LowestCommonAncestor::LowestCommonAncestor(int n);  // (2)
 
 ### 制約
 
-- (2): $n \geq 0$
+- (2): $0 \leq n \leq 2^{30}$
 
 ### 計算量
 
@@ -73,9 +73,11 @@ int LowestCommonAncestor::lca(int u, int v, int root) const;  // (2)
 
 - $0 \leq u < n$
 - $0 \leq v < n$
+- (1): 頂点 $u, v$ は同じ連結成分に属する
+- (1): 頂点 $u, v$ を含む連結成分は最新の状態で `build` 済みである
 - (2): $0 \leq \mathrm{root} < n$
-- 頂点 $u, v, \mathrm{root}$ は同じ連結成分に属する
-- 頂点 $u, v, \mathrm{root}$ を含む連結成分は最新の状態で `build` 済みである
+- (2): 頂点 $u, v, \mathrm{root}$ は同じ連結成分に属する
+- (2): 頂点 $u, v, \mathrm{root}$ を含む連結成分は最新の状態で `build` 済みである
 
 ### 計算量
 

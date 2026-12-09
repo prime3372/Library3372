@@ -10,6 +10,7 @@
 #include <algorithm>
 #include <cassert>
 #include <concepts>
+#include <limits>
 #include <type_traits>
 #include <utility>
 #include <vector>
@@ -44,8 +45,9 @@ class Kruskal {
     assert(0 <= u && u < n_);
     assert(0 <= v && v < n_);
     if constexpr (internal::is_floating_point_v<Weight>) {
-      assert(w == w);
+      assert(w == w && w - w == (Weight)0);
     }
+    assert(edges_.size() < (unsigned long long)std::numeric_limits<int>::max());
     int id = (int)edges_.size();
     edges_.push_back({u, v, w});
     return id;
@@ -122,6 +124,19 @@ class Kruskal {
       merge_range(l, r);
     };
 
+    auto median3 = [&](Weight a, Weight b, Weight c) -> Weight {
+      if (maximize) {
+        if (a < b) std::swap(a, b);
+        if (b < c) std::swap(b, c);
+        if (a < b) std::swap(a, b);
+      } else {
+        if (b < a) std::swap(a, b);
+        if (c < b) std::swap(b, c);
+        if (b < a) std::swap(a, b);
+      }
+      return b;
+    };
+
     auto filter_kruskal = [&](auto& self, int l, int r) -> void {
       if (uf.count_groups() == 1 || l >= r) return;
       int len = r - l;
@@ -129,10 +144,14 @@ class Kruskal {
         sort_and_merge(l, r);
         return;
       }
-      int mid = l + len / 2;
-      std::nth_element(buf.begin() + l, buf.begin() + mid, buf.begin() + r,
-                       cmp);
-      Weight pivot = buf[mid].weight;
+      int step = len >> 3;
+      Weight m1 = median3(buf[l].weight, buf[l + step].weight,
+                          buf[l + 2 * step].weight);
+      Weight m2 = median3(buf[l + 3 * step].weight, buf[l + 4 * step].weight,
+                          buf[l + 5 * step].weight);
+      Weight m3 = median3(buf[l + 6 * step].weight, buf[l + 7 * step].weight,
+                          buf[r - 1].weight);
+      Weight pivot = median3(m1, m2, m3);
       int split = (int)(std::partition(buf.begin() + l, buf.begin() + r,
                                        [maximize, pivot](const SortEdge& e) {
                                          return maximize ? e.weight > pivot
@@ -147,8 +166,17 @@ class Kruskal {
                                           }) -
                            buf.begin());
         merge_range(l, split2);
+        if (uf.count_groups() == 1 || split2 == r) return;
+        if (r - split2 > len - (len >> 3)) {
+          sort_and_merge(split2, r);
+          return;
+        }
         split = split2;
       } else {
+        if (split - l < (len >> 3) || r - split < (len >> 3)) {
+          sort_and_merge(l, r);
+          return;
+        }
         self(self, l, split);
       }
       if (uf.count_groups() == 1) return;

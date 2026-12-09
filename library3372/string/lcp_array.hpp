@@ -93,13 +93,7 @@ void verify_sa_prefix_order(const Seq& s, const std::vector<int>& sa,
 template <typename Seq>
 std::vector<int> lcp_array_default_eq(const Seq& s,
                                       const std::vector<int>& sa) {
-  auto eq = [](const auto& a, const auto& b) -> bool {
-    if constexpr (std::equality_comparable<typename Seq::value_type>) {
-      return a == b;
-    } else {
-      return !(a < b) && !(b < a);
-    }
-  };
+  auto eq = [](const auto& a, const auto& b) -> bool { return a == b; };
   return lcp_array_impl(s, sa, eq);
 }
 
@@ -107,17 +101,10 @@ template <typename T, typename Compare>
 std::vector<int> lcp_array_with_compare(const std::vector<T>& s,
                                         const std::vector<int>& sa,
                                         Compare compare) {
-  constexpr bool is_default_less =
-      std::same_as<std::decay_t<Compare>, std::less<>> ||
-      std::same_as<std::decay_t<Compare>, std::less<T>>;
-  if constexpr (is_default_less) {
-    return lcp_array_default_eq(s, sa);
-  } else {
-    auto eq = [&](const T& a, const T& b) -> bool {
-      return !compare(a, b) && !compare(b, a);
-    };
-    return lcp_array_impl(s, sa, eq);
-  }
+  auto eq = [&](const T& a, const T& b) -> bool {
+    return !compare(a, b) && !compare(b, a);
+  };
+  return lcp_array_impl(s, sa, eq);
 }
 
 }  // namespace internal_lcp_array
@@ -130,10 +117,16 @@ inline std::vector<int> lcp_array(const std::vector<int>& s, int upper) {
   return internal_lcp_array::lcp_array_default_eq(s, suffix_array(s, upper));
 }
 
-template <typename T, typename Compare = std::less<>>
+template <typename T>
+  requires(std::predicate<std::less<>, const T&, const T&> &&
+           std::equality_comparable<T>)
+std::vector<int> lcp_array(const std::vector<T>& s) {
+  return internal_lcp_array::lcp_array_default_eq(s, suffix_array(s));
+}
+
+template <typename T, typename Compare>
   requires std::predicate<Compare&, const T&, const T&>
-std::vector<int> lcp_array(const std::vector<T>& s,
-                           Compare compare = Compare{}) {
+std::vector<int> lcp_array(const std::vector<T>& s, Compare compare) {
   return internal_lcp_array::lcp_array_with_compare(s, suffix_array(s, compare),
                                                     compare);
 }
@@ -150,8 +143,7 @@ inline std::vector<int> lcp_array_from_sa(std::string_view s,
 }
 
 template <typename T>
-  requires(std::equality_comparable<T> ||
-           std::predicate<std::less<>, const T&, const T&>)
+  requires std::equality_comparable<T>
 std::vector<int> lcp_array_from_sa(const std::vector<T>& s,
                                    const std::vector<int>& sa) {
   std::vector<int> lcp = internal_lcp_array::lcp_array_default_eq(s, sa);

@@ -81,7 +81,7 @@ class SegmentTree {
     if (l == r) return Adapter::call_e();
     if (l + 1 == r) return Adapter::to_s(data_[l + size_]);
     unsigned int ul = (unsigned int)(l + size_);
-    unsigned int ur = (unsigned int)(r + size_);
+    unsigned int ur = (unsigned int)r + (unsigned int)size_;
     int h = std::min(std::countr_zero(ul), std::bit_width(ur - ul) - 1);
     Storage sm = data_[ul >> h];
     ul += 1U << h;
@@ -144,7 +144,7 @@ class SegmentTree {
     if constexpr (std::is_pointer_v<Pred>) assert(pred != nullptr);
     assert(pred(Adapter::call_e()));
     if (r == 0) return 0;
-    unsigned int ur = (unsigned int)(r + size_);
+    unsigned int ur = (unsigned int)r + (unsigned int)size_;
     Storage sm = Adapter::e_storage();
     do {
       --ur;
@@ -166,7 +166,7 @@ class SegmentTree {
 #endif
           }
         }
-        return (int)ur + 1 - size_;
+        return (int)(ur + 1U - (unsigned int)size_);
       }
 #if defined(LIBRARY3372_DEBUG) && !defined(NDEBUG)
       if (ur < (unsigned int)size_) {
