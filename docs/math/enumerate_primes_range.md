@@ -1,4 +1,4 @@
-# 区間素数列挙
+# Enumerate Primes Range
 
 指定された半開区間 $[l, r)$ に含まれるすべての素数を昇順に列挙します。
 
@@ -34,3 +34,8 @@ int main() {
   return 0;
 }
 ```
+
+## 関連項目
+
+- [Enumerate Primes](https://github.com/prime3372/Library3372/blob/main/docs/math/enumerate_primes.md)
+- [Is Prime](https://github.com/prime3372/Library3372/blob/main/docs/math/is_prime.md)

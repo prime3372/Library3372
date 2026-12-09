@@ -1,4 +1,4 @@
-# 静的 modint
+# Static Modint
 
 剰余環 $\mathbb{Z}/m\mathbb{Z}$ の元を表すクラスです。環演算や比較を $O(1)$ で、べき乗や逆元の計算を $O(\log m)$ で行えます。法 $m$ はコンパイル時定数でなければいけません。
 
@@ -335,3 +335,7 @@ int main() {
   return 0;
 }
 ```
+
+## 関連項目
+
+- [Dynamic Modint](https://github.com/prime3372/Library3372/blob/main/docs/math/dynamic_modint.md)

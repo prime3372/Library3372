@@ -1,4 +1,4 @@
-# 整数累乗根
+# Kth Root
 
 非負整数 $n$ と正整数 $k$ に対して $\lfloor n^{1/k} \rfloor$ を $O(\log \min(k, \log n))$ で求めます。
 
@@ -38,3 +38,7 @@ int main() {
   return 0;
 }
 ```
+
+## 関連項目
+
+- [Isqrt](https://github.com/prime3372/Library3372/blob/main/docs/math/isqrt.md)

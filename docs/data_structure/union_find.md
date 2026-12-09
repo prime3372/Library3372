@@ -145,3 +145,7 @@ int main() {
   return 0;
 }
 ```
+
+## 関連項目
+
+- [Weighted Union Find](https://github.com/prime3372/Library3372/blob/main/docs/data_structure/weighted_union_find.md)

@@ -134,3 +134,7 @@ int main() {
   return 0;
 }
 ```
+
+## 関連項目
+
+- [Union Find](https://github.com/prime3372/Library3372/blob/main/docs/data_structure/union_find.md)
