@@ -206,8 +206,7 @@ std::vector<T> convolution_32_impl(const std::vector<T>& a,
     }
   }();
 
-  int naive_lim = s <= 2048 ? 180 : 50;
-  if (std::min(n, k) <= naive_lim) {
+  if (std::min(n, k) <= 50 || (s <= 2048 && (long long)n * k <= 180LL * 180)) {
     return convolution_naive32<T>(pa, n, pb, k, barrett, to_out);
   }
 
@@ -284,9 +283,8 @@ std::vector<T> convolution_64(const std::vector<T>& a, const std::vector<T>& b,
       same_input ? internal::NttAlignedBuffer64() : make_norm(b);
   const U64* pb_ptr = same_input ? norm_a.data : norm_b.data;
 
-  int naive_lim = s <= 2048 ? internal::ntt_naive_threshold * 2
-                            : internal::ntt_naive_threshold;
-  if (std::min(n, k) <= naive_lim) {
+  if (std::min(n, k) <= internal::ntt_naive_threshold ||
+      (s <= 2048 && (long long)n * k <= 120LL * 120)) {
     return convolution_naive64<T>(norm_a.data, n, pb_ptr, k, um);
   }
 

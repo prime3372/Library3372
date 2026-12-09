@@ -11,64 +11,75 @@
 | `total` | 全体の実行時間です。 |
 
 
+
 ## small
 
-テストケース数 $T = 1000$、長さ $N = 60$、 $M = 60$ のランダムな数列の畳み込みを行うケースです。
+テストケース数 $T = 5000$、長さ $N = 20$、 $M = 20$ のランダムな数列の畳み込みを行うケースです。
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372` | OK | 2.557 ms (1.00x) |
-| `library3372_convolution_arbitrary_mod` | OK | 2.924 ms (1.14x) |
-| `naive` | OK | 8.651 ms (3.38x) |
+| `library3372` | OK | 2.200 ms (1.00x) |
+| `library3372_convolution_arbitrary_mod` | OK | 2.217 ms (1.01x) |
+| `naive` | OK | 5.233 ms (2.38x) |
 
-## crossover_61
+## crossover_21
 
-テストケース数 $T = 1000$、長さ $N = 61$、 $M = 61$ で、素朴法から NTT への切り替え境界付近を調べるケースです。
+テストケース数 $T = 5000$、長さ $N = 21$、 $M = 21$ で、`convolution` の素朴法から NTT への切り替え境界付近を調べるケースです。
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372` | OK | 2.528 ms (1.00x) |
-| `library3372_convolution_arbitrary_mod` | OK | 2.982 ms (1.18x) |
-| `naive` | OK | 8.892 ms (3.52x) |
+| `library3372` | OK | 6.005 ms (1.00x) |
+| `library3372_convolution_arbitrary_mod` | OK | 2.363 ms (0.393x) |
+| `naive` | OK | 5.731 ms (0.954x) |
+
+## crossover_121
+
+テストケース数 $T = 500$、長さ $N = 121$、 $M = 121$ で、`convolution_arbitrary_mod` の素朴法から NTT への切り替え境界付近を調べるケースです。
+
+| solution | status | total |
+| --- | --- | ---: |
+| `library3372` | OK | 2.683 ms (1.00x) |
+| `library3372_convolution_arbitrary_mod` | OK | 6.965 ms (2.60x) |
+| `naive` | OK | 17.33 ms (6.46x) |
 
 ## medium_2048
 
-長さ $N = 2048$、 $M = 2048$ のランダムな数列の畳み込みを行うケースです。
+長さ $N = 2048$、 $M = 2048$ の中規模なランダム数列のケースです。
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372` | OK | 137.3 us (1.00x) |
-| `library3372_convolution_arbitrary_mod` | OK | 328.2 us (2.39x) |
-| `naive` | OK | 9.937 ms (72.4x) |
+| `library3372` | OK | 136.7 us (1.00x) |
+| `library3372_convolution_arbitrary_mod` | OK | 324.6 us (2.37x) |
+| `naive` | OK | 9.903 ms (72.4x) |
 
 ## medium
 
-長さ $N = 16384$、 $M = 16384$ のランダムな数列の畳み込みを行うケースです。
+長さ $N = 16384$、 $M = 16384$ の中規模なランダム数列のケースです。
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372` | OK | 1.327 ms (1.00x) |
-| `library3372_convolution_arbitrary_mod` | OK | 2.616 ms (1.97x) |
+| `library3372` | OK | 1.258 ms (1.00x) |
+| `library3372_convolution_arbitrary_mod` | OK | 2.534 ms (2.01x) |
 | `naive` | SKIP | - |
 
 ## pow2_plus1_256k
 
-長さ $N = 262145$、 $M = 262145$ で、 $2$ べきをわずかに超える長さのケースです。
+長さ $N = 262145$、 $M = 262145$ で、変換長が次の $2$ べきに繰り上がる境界のケースです。
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372` | OK | 50.23 ms (1.00x) |
-| `library3372_convolution_arbitrary_mod` | OK | 68.32 ms (1.36x) |
+| `library3372` | OK | 51.83 ms (1.00x) |
+| `library3372_convolution_arbitrary_mod` | OK | 70.55 ms (1.36x) |
 | `naive` | SKIP | - |
 
 ## large_500k
 
-長さ $N = 500000$、 $M = 500000$ のランダムな数列の畳み込みを行うケースです。
+長さ $N = 500000$、 $M = 500000$ の大規模なランダム数列のケースです。
 
 | solution | status | total |
 | --- | --- | ---: |
 | `library3372` | OK | 51.84 ms (1.00x) |
-| `library3372_convolution_arbitrary_mod` | OK | 96.82 ms (1.87x) |
+| `library3372_convolution_arbitrary_mod` | OK | 94.64 ms (1.83x) |
 | `naive` | SKIP | - |
 
 ## unbalanced_large
@@ -77,18 +88,18 @@
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372` | OK | 113.0 ms (1.00x) |
-| `library3372_convolution_arbitrary_mod` | OK | 182.4 ms (1.61x) |
+| `library3372` | OK | 116.7 ms (1.00x) |
+| `library3372_convolution_arbitrary_mod` | OK | 177.9 ms (1.52x) |
 | `naive` | SKIP | - |
 
 ## xlarge_2m
 
-長さ $N = 2000000$、 $M = 2000000$ のランダムな数列の畳み込みを行うケースです。
+長さ $N = 2000000$、 $M = 2000000$ の超大規模なランダム数列のケースです。
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372` | OK | 227.6 ms (1.00x) |
-| `library3372_convolution_arbitrary_mod` | OK | 394.5 ms (1.73x) |
+| `library3372` | OK | 221.9 ms (1.00x) |
+| `library3372_convolution_arbitrary_mod` | OK | 392.0 ms (1.77x) |
 | `naive` | SKIP | - |
 
 ## 計測環境
