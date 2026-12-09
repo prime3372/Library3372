@@ -1,0 +1,44 @@
+{
+  "cases": [
+    {
+      "name": "cache_small",
+      "generator": "random.cpp",
+      "args": [
+        "4096",
+        "100000"
+      ],
+      "runs": 3,
+      "warmups": 1
+    },
+    {
+      "name": "medium",
+      "generator": "random.cpp",
+      "args": [
+        "100000",
+        "4000"
+      ],
+      "runs": 3,
+      "warmups": 1
+    },
+    {
+      "name": "large",
+      "generator": "random.cpp",
+      "args": [
+        "1000000",
+        "400"
+      ],
+      "runs": 3,
+      "warmups": 1
+    },
+    {
+      "name": "xlarge_bw",
+      "generator": "random.cpp",
+      "args": [
+        "10000000",
+        "40"
+      ],
+      "runs": 3,
+      "warmups": 1
+    }
+  ]
+}

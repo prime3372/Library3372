@@ -1,0 +1,48 @@
+{
+  "cases": [
+    {
+      "name": "random_small",
+      "generator": "random_tree.cpp",
+      "args": [
+        "1000",
+        "2000",
+        "0"
+      ],
+      "runs": 200,
+      "warmups": 5
+    },
+    {
+      "name": "random_large",
+      "generator": "random_tree.cpp",
+      "args": [
+        "500000",
+        "500000",
+        "0"
+      ],
+      "runs": 3,
+      "warmups": 1
+    },
+    {
+      "name": "up_only_large",
+      "generator": "random_tree.cpp",
+      "args": [
+        "500000",
+        "500000",
+        "1"
+      ],
+      "runs": 3,
+      "warmups": 1
+    },
+    {
+      "name": "jump_only_large",
+      "generator": "random_tree.cpp",
+      "args": [
+        "500000",
+        "500000",
+        "2"
+      ],
+      "runs": 3,
+      "warmups": 1
+    }
+  ]
+}

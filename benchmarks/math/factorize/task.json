@@ -3,52 +3,113 @@
     {
       "name": "random_32",
       "generator": "random.cpp",
-      "args": ["10000", "1", "2147483647", "0"]
+      "args": [
+        "10000",
+        "1",
+        "2147483647",
+        "0"
+      ],
+      "runs": 15,
+      "warmups": 3
     },
     {
       "name": "random_64",
       "generator": "random.cpp",
-      "args": ["10000", "1", "9223372036854775807", "0"]
+      "args": [
+        "10000",
+        "1",
+        "9223372036854775807",
+        "0"
+      ],
+      "runs": 3,
+      "warmups": 1
     },
     {
       "name": "random_odd_64",
       "generator": "random.cpp",
-      "args": ["10000", "1", "9223372036854775807", "1"]
+      "args": [
+        "10000",
+        "1",
+        "9223372036854775807",
+        "1"
+      ],
+      "runs": 3,
+      "warmups": 1
     },
     {
       "name": "primes_32",
       "generator": "primes.cpp",
-      "args": ["10000", "1000000000", "2147483647"]
+      "args": [
+        "10000",
+        "1000000000",
+        "2147483647"
+      ],
+      "runs": 50,
+      "warmups": 5
     },
     {
       "name": "primes_64",
       "generator": "primes.cpp",
-      "args": ["10000", "4611686018427387904", "9223372036854775807"]
+      "args": [
+        "10000",
+        "4611686018427387904",
+        "9223372036854775807"
+      ],
+      "runs": 15,
+      "warmups": 3
     },
     {
       "name": "semiprimes_32",
       "generator": "semiprimes.cpp",
-      "args": ["10000", "10000", "46340"]
+      "args": [
+        "10000",
+        "10000",
+        "46340"
+      ],
+      "runs": 10,
+      "warmups": 2
     },
     {
       "name": "semiprimes_64",
       "generator": "semiprimes.cpp",
-      "args": ["1000", "1000000000", "3037000499"]
+      "args": [
+        "1000",
+        "1000000000",
+        "3037000499"
+      ],
+      "runs": 3,
+      "warmups": 1
     },
     {
       "name": "semiprimes_64_high",
       "generator": "semiprimes.cpp",
-      "args": ["1000", "2147483648", "3037000499"]
+      "args": [
+        "1000",
+        "2147483648",
+        "3037000499"
+      ],
+      "runs": 3,
+      "warmups": 1
     },
     {
       "name": "smooth_64",
       "generator": "adversarial.cpp",
-      "args": ["10000", "0"]
+      "args": [
+        "10000",
+        "0"
+      ],
+      "runs": 3,
+      "warmups": 1
     },
     {
       "name": "carmichael_and_powers",
       "generator": "adversarial.cpp",
-      "args": ["10000", "1"]
+      "args": [
+        "10000",
+        "1"
+      ],
+      "runs": 3,
+      "warmups": 1
     }
   ]
 }

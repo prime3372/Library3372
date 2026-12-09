@@ -3,72 +3,158 @@
     {
       "name": "random_small",
       "generator": "random.cpp",
-      "args": ["500", "3000", "1000000"]
+      "args": [
+        "500",
+        "3000",
+        "1000000"
+      ],
+      "runs": 200,
+      "warmups": 5
     },
     {
       "name": "random_sparse",
       "generator": "random.cpp",
-      "args": ["20000", "100000", "1000000"]
+      "args": [
+        "20000",
+        "100000",
+        "1000000"
+      ],
+      "runs": 20,
+      "warmups": 3
     },
     {
       "name": "random_dense",
       "generator": "random.cpp",
-      "args": ["2000", "200000", "1000000"]
+      "args": [
+        "2000",
+        "200000",
+        "1000000"
+      ],
+      "runs": 15,
+      "warmups": 3
     },
     {
       "name": "bipartite_unit",
       "generator": "bipartite.cpp",
-      "args": ["50000", "50000", "250000"]
+      "args": [
+        "50000",
+        "50000",
+        "250000"
+      ],
+      "runs": 3,
+      "warmups": 1
     },
     {
       "name": "unit_deep_path",
       "generator": "unit_adversarial.cpp",
-      "args": ["100000", "200000", "0"]
+      "args": [
+        "100000",
+        "200000",
+        "0"
+      ],
+      "runs": 10,
+      "warmups": 2
     },
     {
       "name": "disconnected_max",
       "generator": "unit_adversarial.cpp",
-      "args": ["200000", "500000", "1"]
+      "args": [
+        "200000",
+        "500000",
+        "1"
+      ],
+      "runs": 5,
+      "warmups": 1
     },
     {
       "name": "grid_300x300",
       "generator": "grid.cpp",
-      "args": ["300", "300", "1000"]
+      "args": [
+        "300",
+        "300",
+        "1000"
+      ],
+      "runs": 15,
+      "warmups": 3
     },
     {
       "name": "layered_deep",
       "generator": "layered_deep.cpp",
-      "args": ["10000", "4", "1000"]
+      "args": [
+        "10000",
+        "4",
+        "1000"
+      ],
+      "runs": 3,
+      "warmups": 1
     },
     {
       "name": "dinic_worst_small",
       "generator": "dinic_worst.cpp",
-      "args": ["100", "100", "90"]
+      "args": [
+        "100",
+        "100",
+        "90"
+      ],
+      "runs": 200,
+      "warmups": 5
     },
     {
       "name": "dinic_worst_large",
       "generator": "dinic_worst.cpp",
-      "args": ["2500", "2500", "20"]
+      "args": [
+        "2500",
+        "2500",
+        "20"
+      ],
+      "runs": 10,
+      "warmups": 2
     },
     {
       "name": "hlpp_worst_small",
       "generator": "hlpp_worst.cpp",
-      "args": ["70", "300", "35", "40", "60"]
+      "args": [
+        "70",
+        "300",
+        "35",
+        "40",
+        "60"
+      ],
+      "runs": 10,
+      "warmups": 2
     },
     {
       "name": "hlpp_worst_large",
       "generator": "hlpp_worst.cpp",
-      "args": ["350", "1000", "120", "120", "250"]
+      "args": [
+        "350",
+        "1000",
+        "120",
+        "120",
+        "250"
+      ],
+      "runs": 3,
+      "warmups": 1
     },
     {
       "name": "iter_killer",
       "generator": "iter_killer.cpp",
-      "args": ["20000", "40000"]
+      "args": [
+        "20000",
+        "40000"
+      ],
+      "runs": 15,
+      "warmups": 3
     },
     {
       "name": "push_back_killer",
       "generator": "push_back_killer.cpp",
-      "args": ["400", "1000000000"]
+      "args": [
+        "400",
+        "1000000000"
+      ],
+      "runs": 200,
+      "warmups": 5
     }
   ]
 }

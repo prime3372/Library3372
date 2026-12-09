@@ -3,42 +3,91 @@
     {
       "name": "random_int",
       "generator": "random.cpp",
-      "args": ["1000000", "1", "2147483647", "0"]
+      "args": [
+        "1000000",
+        "1",
+        "2147483647",
+        "0"
+      ],
+      "runs": 3,
+      "warmups": 1
     },
     {
       "name": "random_odd_64",
       "generator": "random.cpp",
-      "args": ["500000", "1", "9223372036854775807", "1"]
+      "args": [
+        "500000",
+        "1",
+        "9223372036854775807",
+        "1"
+      ],
+      "runs": 3,
+      "warmups": 1
     },
     {
       "name": "near_32bit_threshold",
       "generator": "random.cpp",
-      "args": ["500000", "4759100000", "4759200000", "1"]
+      "args": [
+        "500000",
+        "4759100000",
+        "4759200000",
+        "1"
+      ],
+      "runs": 3,
+      "warmups": 1
     },
     {
       "name": "primes_int",
       "generator": "primes.cpp",
-      "args": ["500000", "1000000000", "2147483647"]
+      "args": [
+        "500000",
+        "1000000000",
+        "2147483647"
+      ],
+      "runs": 3,
+      "warmups": 1
     },
     {
       "name": "primes_64",
       "generator": "primes.cpp",
-      "args": ["300000", "4611686018427387904", "9223372036854775807"]
+      "args": [
+        "300000",
+        "4611686018427387904",
+        "9223372036854775807"
+      ],
+      "runs": 3,
+      "warmups": 1
     },
     {
       "name": "semiprimes_64",
       "generator": "semiprimes.cpp",
-      "args": ["300000", "1000000000", "3037000499"]
+      "args": [
+        "300000",
+        "1000000000",
+        "3037000499"
+      ],
+      "runs": 3,
+      "warmups": 1
     },
     {
       "name": "pseudoprimes_and_edges",
       "generator": "adversarial.cpp",
-      "args": ["300000", "0"]
+      "args": [
+        "300000",
+        "0"
+      ],
+      "runs": 3,
+      "warmups": 1
     },
     {
       "name": "high_v2_64",
       "generator": "adversarial.cpp",
-      "args": ["300000", "1"]
+      "args": [
+        "300000",
+        "1"
+      ],
+      "runs": 3,
+      "warmups": 1
     }
   ]
 }

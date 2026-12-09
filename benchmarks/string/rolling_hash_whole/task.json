@@ -1,0 +1,34 @@
+{
+  "cases": [
+    {
+      "name": "short_many",
+      "generator": "random.cpp",
+      "args": [
+        "100000",
+        "16"
+      ],
+      "runs": 10,
+      "warmups": 2
+    },
+    {
+      "name": "medium",
+      "generator": "random.cpp",
+      "args": [
+        "2000",
+        "1000"
+      ],
+      "runs": 10,
+      "warmups": 2
+    },
+    {
+      "name": "long_few",
+      "generator": "random.cpp",
+      "args": [
+        "20",
+        "100000"
+      ],
+      "runs": 10,
+      "warmups": 2
+    }
+  ]
+}

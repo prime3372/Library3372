@@ -3,27 +3,90 @@
     {
       "name": "random_32bit",
       "generator": "random.cpp",
-      "args": ["1000000", "0", "2147483647"]
+      "args": [
+        "1000000",
+        "0",
+        "2147483647"
+      ],
+      "runs": 30,
+      "warmups": 3
     },
     {
       "name": "mixed_32_64",
       "generator": "random.cpp",
-      "args": ["1000000", "0", "8589934592"]
+      "args": [
+        "1000000",
+        "0",
+        "8589934592"
+      ],
+      "runs": 30,
+      "warmups": 3
     },
     {
       "name": "random_64bit",
       "generator": "random.cpp",
-      "args": ["1000000", "0", "9223372036854775807"]
+      "args": [
+        "1000000",
+        "0",
+        "9223372036854775807"
+      ],
+      "runs": 30,
+      "warmups": 3
     },
     {
       "name": "large_64bit",
       "generator": "random.cpp",
-      "args": ["1000000", "4611686018427387904", "9223372036854775807"]
+      "args": [
+        "1000000",
+        "4611686018427387904",
+        "9223372036854775807"
+      ],
+      "runs": 30,
+      "warmups": 3
     },
     {
       "name": "near_squares_64bit",
       "generator": "squares.cpp",
-      "args": ["1000000", "1", "3037000499"]
+      "args": [
+        "1000000",
+        "1",
+        "3037000499"
+      ],
+      "runs": 30,
+      "warmups": 3
+    },
+    {
+      "name": "random_128bit",
+      "generator": "random.cpp",
+      "args": [
+        "1000000",
+        "0",
+        "170141183460469231731687303715884105727"
+      ],
+      "runs": 10,
+      "warmups": 2
+    },
+    {
+      "name": "large_128bit",
+      "generator": "random.cpp",
+      "args": [
+        "1000000",
+        "18446744073709551616",
+        "170141183460469231731687303715884105727"
+      ],
+      "runs": 10,
+      "warmups": 2
+    },
+    {
+      "name": "near_squares_128bit",
+      "generator": "squares.cpp",
+      "args": [
+        "1000000",
+        "4294967296",
+        "13043817825332782212"
+      ],
+      "runs": 10,
+      "warmups": 2
     }
   ]
 }

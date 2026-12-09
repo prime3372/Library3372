@@ -3,47 +3,99 @@
     {
       "name": "random_small",
       "generator": "random.cpp",
-      "args": ["1500", "6000", "1000000000"]
+      "args": [
+        "1500",
+        "6000",
+        "1000000000"
+      ],
+      "runs": 200,
+      "warmups": 5
     },
     {
       "name": "random_sparse",
       "generator": "random.cpp",
-      "args": ["500000", "500000", "1000000000"]
+      "args": [
+        "500000",
+        "500000",
+        "1000000000"
+      ],
+      "runs": 5,
+      "warmups": 1
     },
     {
       "name": "random_dense",
       "generator": "random.cpp",
-      "args": ["500000", "2000000", "1000000000"]
+      "args": [
+        "500000",
+        "2000000",
+        "1000000000"
+      ],
+      "runs": 3,
+      "warmups": 1
     },
     {
       "name": "small_weight_dense",
       "generator": "random.cpp",
-      "args": ["500000", "2000000", "1000"]
+      "args": [
+        "500000",
+        "2000000",
+        "1000"
+      ],
+      "runs": 3,
+      "warmups": 1
     },
     {
       "name": "complete_dense",
       "generator": "complete.cpp",
-      "args": ["1500", "1000000000"]
+      "args": [
+        "1500",
+        "1000000000"
+      ],
+      "runs": 3,
+      "warmups": 1
     },
     {
       "name": "dense_filter_large",
       "generator": "random.cpp",
-      "args": ["50000", "2000000", "1000000000"]
+      "args": [
+        "50000",
+        "2000000",
+        "1000000000"
+      ],
+      "runs": 3,
+      "warmups": 1
     },
     {
       "name": "all_equal_filter_large",
       "generator": "filter_adversarial.cpp",
-      "args": ["50000", "2000000", "0"]
+      "args": [
+        "50000",
+        "2000000",
+        "0"
+      ],
+      "runs": 3,
+      "warmups": 1
     },
     {
       "name": "filter_worst_large",
       "generator": "filter_adversarial.cpp",
-      "args": ["50000", "2000000", "1"]
+      "args": [
+        "50000",
+        "2000000",
+        "1"
+      ],
+      "runs": 3,
+      "warmups": 1
     },
     {
       "name": "adversarial_heavy_first",
       "generator": "adversarial.cpp",
-      "args": ["500000", "2000000"]
+      "args": [
+        "500000",
+        "2000000"
+      ],
+      "runs": 3,
+      "warmups": 1
     }
   ]
 }

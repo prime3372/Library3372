@@ -3,92 +3,195 @@
     {
       "name": "random_small",
       "generator": "random.cpp",
-      "args": ["1500", "6000", "1000000000"]
+      "args": [
+        "1500",
+        "6000",
+        "1000000000"
+      ],
+      "runs": 200,
+      "warmups": 5
     },
     {
       "name": "random_sparse_large",
       "generator": "random.cpp",
-      "args": ["300000", "600000", "1000000000"]
+      "args": [
+        "300000",
+        "600000",
+        "1000000000"
+      ],
+      "runs": 3,
+      "warmups": 1
     },
     {
       "name": "random_dense_large",
       "generator": "random.cpp",
-      "args": ["100000", "2000000", "1000000000"]
+      "args": [
+        "100000",
+        "2000000",
+        "1000000000"
+      ],
+      "runs": 3,
+      "warmups": 1
     },
     {
       "name": "random_zero_one",
       "generator": "random.cpp",
-      "args": ["300000", "1200000", "1"]
+      "args": [
+        "300000",
+        "1200000",
+        "1"
+      ],
+      "runs": 3,
+      "warmups": 1
     },
     {
       "name": "random_small_weight_16",
       "generator": "random.cpp",
-      "args": ["300000", "1200000", "16"]
+      "args": [
+        "300000",
+        "1200000",
+        "16"
+      ],
+      "runs": 3,
+      "warmups": 1
     },
     {
       "name": "random_small_weight_200",
       "generator": "random.cpp",
-      "args": ["300000", "1200000", "200"]
+      "args": [
+        "300000",
+        "1200000",
+        "200"
+      ],
+      "runs": 5,
+      "warmups": 1
     },
     {
       "name": "grid_700x700",
       "generator": "grid.cpp",
-      "args": ["700", "700", "1000000"]
+      "args": [
+        "700",
+        "700",
+        "1000000"
+      ],
+      "runs": 3,
+      "warmups": 1
     },
     {
       "name": "grid_700x700_small_w",
       "generator": "grid.cpp",
-      "args": ["700", "700", "16"]
+      "args": [
+        "700",
+        "700",
+        "16"
+      ],
+      "runs": 3,
+      "warmups": 1
     },
     {
       "name": "heap_worst",
       "generator": "heap_worst.cpp",
-      "args": ["100000", "1500000", "1000000000"]
+      "args": [
+        "100000",
+        "1500000",
+        "1000000000"
+      ],
+      "runs": 3,
+      "warmups": 1
     },
     {
       "name": "dial_worst",
       "generator": "dial_worst.cpp",
-      "args": ["300000", "2000"]
+      "args": [
+        "300000",
+        "2000"
+      ],
+      "runs": 10,
+      "warmups": 2
     },
     {
       "name": "unreachable_dense",
       "generator": "adversarial.cpp",
-      "args": ["300000", "2000000", "0"]
+      "args": [
+        "300000",
+        "2000000",
+        "0"
+      ],
+      "runs": 3,
+      "warmups": 1
     },
     {
       "name": "dial_long_scan",
       "generator": "adversarial.cpp",
-      "args": ["30000", "2000000", "1"]
+      "args": [
+        "30000",
+        "2000000",
+        "1"
+      ],
+      "runs": 3,
+      "warmups": 1
     },
     {
       "name": "stale_pop_killer",
       "generator": "stale_pop_killer.cpp",
-      "args": ["160000", "4", "200000"]
+      "args": [
+        "160000",
+        "4",
+        "200000"
+      ],
+      "runs": 3,
+      "warmups": 1
     },
     {
       "name": "max_heap_killer",
       "generator": "max_heap_killer.cpp",
-      "args": ["30"]
+      "args": [
+        "30"
+      ],
+      "runs": 200,
+      "warmups": 5
     },
     {
       "name": "spfa_killer",
       "generator": "spfa_killer.cpp",
-      "args": ["80000"]
+      "args": [
+        "80000"
+      ],
+      "runs": 5,
+      "warmups": 1
     },
     {
       "name": "large_dist_radix",
       "generator": "corner_killer.cpp",
-      "args": ["450000", "1400000", "0"]
+      "args": [
+        "450000",
+        "1400000",
+        "0"
+      ],
+      "runs": 3,
+      "warmups": 1
     },
     {
       "name": "zero_one_corner",
       "generator": "corner_killer.cpp",
-      "args": ["4000", "10000", "1"]
+      "args": [
+        "4000",
+        "10000",
+        "1"
+      ],
+      "runs": 200,
+      "warmups": 5
     },
     {
       "name": "dial_corner",
       "generator": "corner_killer.cpp",
-      "args": ["4000", "400000", "2"]
+      "args": [
+        "4000",
+        "400000",
+        "2"
+      ],
+      "runs": 15,
+      "warmups": 3
     }
   ]
 }

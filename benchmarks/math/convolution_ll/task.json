@@ -4,57 +4,123 @@
     {
       "name": "small",
       "generator": "random.cpp",
-      "args": ["60", "60", "0"]
+      "args": [
+        "60",
+        "60",
+        "0"
+      ],
+      "runs": 200,
+      "warmups": 5
     },
     {
       "name": "crossover_61",
       "generator": "random.cpp",
-      "args": ["61", "61", "0"]
+      "args": [
+        "61",
+        "61",
+        "0"
+      ],
+      "runs": 200,
+      "warmups": 5
     },
     {
       "name": "crossover_121",
       "generator": "random.cpp",
-      "args": ["121", "121", "0"]
+      "args": [
+        "121",
+        "121",
+        "0"
+      ],
+      "runs": 200,
+      "warmups": 5
     },
     {
       "name": "medium_2048",
       "generator": "random.cpp",
-      "args": ["2048", "2048", "0"]
+      "args": [
+        "2048",
+        "2048",
+        "0"
+      ],
+      "runs": 200,
+      "warmups": 5
     },
     {
       "name": "medium",
       "generator": "random.cpp",
-      "args": ["16384", "16384", "0"]
+      "args": [
+        "16384",
+        "16384",
+        "0"
+      ],
+      "runs": 200,
+      "warmups": 5
     },
     {
       "name": "pow2_plus1_256k",
       "generator": "random.cpp",
-      "args": ["262145", "262145", "0"]
+      "args": [
+        "262145",
+        "262145",
+        "0"
+      ],
+      "runs": 10,
+      "warmups": 2
     },
     {
       "name": "large_500k",
       "generator": "random.cpp",
-      "args": ["500000", "500000", "0"]
+      "args": [
+        "500000",
+        "500000",
+        "0"
+      ],
+      "runs": 10,
+      "warmups": 2
     },
     {
       "name": "unbalanced_120",
       "generator": "random.cpp",
-      "args": ["2000000", "120", "0"]
+      "args": [
+        "2000000",
+        "120",
+        "0"
+      ],
+      "runs": 3,
+      "warmups": 1
     },
     {
       "name": "unbalanced_large",
       "generator": "random.cpp",
-      "args": ["2000000", "200", "0"]
+      "args": [
+        "2000000",
+        "200",
+        "0"
+      ],
+      "runs": 3,
+      "warmups": 1
     },
     {
       "name": "xlarge_2m",
       "generator": "random.cpp",
-      "args": ["2000000", "2000000", "0"]
+      "args": [
+        "2000000",
+        "2000000",
+        "0"
+      ],
+      "runs": 3,
+      "warmups": 1
     },
     {
       "name": "max_val_large",
       "generator": "random.cpp",
-      "args": ["2000000", "2000000", "1"]
+      "args": [
+        "2000000",
+        "2000000",
+        "1"
+      ],
+      "runs": 3,
+      "warmups": 1
     }
   ]
 }
