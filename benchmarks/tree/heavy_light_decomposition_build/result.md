@@ -1,0 +1,42 @@
+# heavy_light_decomposition_build
+
+| 解答プログラム | 説明 |
+| --- | --- |
+| `library3372_heavy_light_decomposition_build` | `build()` を 1 回だけ呼び出して全連結成分を一括で構築する実装です。 |
+| `library3372_heavy_light_decomposition_build_root` | 連結成分ごとに `build(root)` を個別に呼び出して構築する実装です。 |
+
+| 計測区間 | 説明 |
+| --- | --- |
+| `total` | HL 分解の構築時間です。 |
+
+## many_small_trees
+
+総頂点数 $N = 500000$、1 連結成分あたりの最大サイズ 10 の森で構築時間を計測するケースです。
+
+| solution | status | total |
+| --- | --- | ---: |
+| `library3372_heavy_light_decomposition_build` | OK | 22.47 ms (1.00x) |
+| `library3372_heavy_light_decomposition_build_root` | OK | 49.81 ms (2.22x) |
+
+## medium_forest
+
+総頂点数 $N = 500000$、1 連結成分あたりの最大サイズ 500 の森で構築時間を計測するケースです。
+
+| solution | status | total |
+| --- | --- | ---: |
+| `library3372_heavy_light_decomposition_build` | OK | 23.66 ms (1.00x) |
+| `library3372_heavy_light_decomposition_build_root` | OK | 39.01 ms (1.65x) |
+
+## few_large_trees
+
+総頂点数 $N = 500000$、1 連結成分あたりの最大サイズ 100000 の森で構築時間を計測するケースです。
+
+| solution | status | total |
+| --- | --- | ---: |
+| `library3372_heavy_light_decomposition_build` | OK | 24.22 ms (1.00x) |
+| `library3372_heavy_light_decomposition_build_root` | OK | 43.01 ms (1.78x) |
+
+## 計測環境
+
+- CPU: Intel(R) Core(TM) Ultra 7 255H
+- OS: Ubuntu 26.04 LTS
