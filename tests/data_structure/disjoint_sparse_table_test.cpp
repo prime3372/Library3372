@@ -19,6 +19,7 @@
 #include <utility>
 #include <vector>
 
+#include "library3372/internal/test/death_test.hpp"
 #include "library3372/math/static_modint.hpp"
 
 namespace {
@@ -301,9 +302,41 @@ void test_random_large(std::mt19937_64& rng) {
   }
 }
 
+void test_invalid_inputs() {
+#ifndef NDEBUG
+  using library3372::internal::expect_abort;
+  using Dst = DisjointSparseTable<int, std::plus<int>{}, []() { return 0; }>;
+  expect_abort([] {
+    Dst dst;
+    (void)dst.get(0);
+  });
+  expect_abort([] {
+    Dst dst(std::vector<int>{1, 2, 3});
+    (void)dst.get(-1);
+  });
+  expect_abort([] {
+    Dst dst(std::vector<int>{1, 2, 3});
+    (void)dst.get(3);
+  });
+  expect_abort([] {
+    Dst dst(std::vector<int>{1, 2, 3});
+    (void)dst.prod(-1, 1);
+  });
+  expect_abort([] {
+    Dst dst(std::vector<int>{1, 2, 3});
+    (void)dst.prod(2, 1);
+  });
+  expect_abort([] {
+    Dst dst(std::vector<int>{1, 2, 3});
+    (void)dst.prod(0, 4);
+  });
+#endif
+}
+
 }  // namespace
 
 int main() {
+  test_invalid_inputs();
   std::mt19937_64 rng(0x9e3779b97f4a7c15ULL);
 
   test_empty_and_small_exhaustive(rng);

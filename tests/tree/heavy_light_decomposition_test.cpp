@@ -365,6 +365,33 @@ void test_empty_and_single() {
   }
 }
 
+template <typename F>
+concept CanPathVertex =
+    requires(const HeavyLightDecomposition& hld, int u, int v, F&& f) {
+      hld.path_vertex(u, v, std::forward<F>(f));
+    };
+
+template <typename F>
+concept CanPathEdge =
+    requires(const HeavyLightDecomposition& hld, int u, int v, F&& f) {
+      hld.path_edge(u, v, std::forward<F>(f));
+    };
+
+static_assert(CanPathVertex<void (*)(int, int)>);
+static_assert(CanPathVertex<void (*)(int, int, bool)>);
+static_assert(CanPathEdge<void (*)(int, int)>);
+static_assert(CanPathEdge<void (*)(int, int, bool)>);
+static_assert(!CanPathVertex<void (*)()>);
+static_assert(!CanPathVertex<void (*)(int)>);
+static_assert(!CanPathVertex<void (*)(int, int, bool, int)>);
+static_assert(!CanPathVertex<void (*)(int*, int*)>);
+static_assert(!CanPathVertex<int>);
+static_assert(!CanPathEdge<void (*)()>);
+static_assert(!CanPathEdge<void (*)(int)>);
+static_assert(!CanPathEdge<void (*)(int, int, bool, int)>);
+static_assert(!CanPathEdge<void (*)(int*, int*)>);
+static_assert(!CanPathEdge<int>);
+
 void test_callables() {
   HeavyLightDecomposition hld(5);
   NaiveGraph ng(5);
