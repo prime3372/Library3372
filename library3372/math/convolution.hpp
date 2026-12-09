@@ -116,7 +116,8 @@ std::vector<OutT> convolution_impl(const std::vector<InT>& a,
   };
 
   bool same_input = (&a == &b);
-  if (std::min(n, k) <= 20) {
+  constexpr int naive_lim = is_32 ? 20 : 50;
+  if (std::min(n, k) <= naive_lim) {
     internal::NttAlignedBufferBase<UInt> raw_a(n);
     internal::NttAlignedBufferBase<UInt> raw_b(same_input ? 0 : k);
     fill_vec(a, raw_a.data);
