@@ -7,10 +7,13 @@
 #include "library3372/graph/cycle_detection.hpp"
 
 #include <cassert>
+#include <climits>
 #include <queue>
 #include <random>
 #include <utility>
 #include <vector>
+
+#include "library3372/internal/test/death_test.hpp"
 
 namespace {
 
@@ -269,9 +272,40 @@ void test_random(std::mt19937_64& rng, int n, int m, bool allow_self_loop) {
   verify_cycle(n, edges, g);
 }
 
+void test_invalid_inputs() {
+#ifndef NDEBUG
+  using library3372::internal::expect_abort;
+  expect_abort([] { CycleDetection<true> g(-1); });
+  expect_abort([] { CycleDetection<true> g(INT_MAX); });
+  expect_abort([] { CycleDetection<false> g(-1); });
+  expect_abort([] { CycleDetection<false> g((1 << 30) + 1); });
+  expect_abort([] {
+    CycleDetection<true> g;
+    (void)g.add_edge(0, 0);
+  });
+  expect_abort([] {
+    CycleDetection<true> g(3);
+    (void)g.add_edge(-1, 0);
+  });
+  expect_abort([] {
+    CycleDetection<true> g(3);
+    (void)g.add_edge(0, 3);
+  });
+  expect_abort([] {
+    CycleDetection<false> g(3);
+    (void)g.add_edge(-1, 0);
+  });
+  expect_abort([] {
+    CycleDetection<false> g(3);
+    (void)g.add_edge(0, 3);
+  });
+#endif
+}
+
 }  // namespace
 
 int main() {
+  test_invalid_inputs();
   test_empty_and_small();
   test_dag_and_tree();
   test_incremental<true>();

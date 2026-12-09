@@ -7,6 +7,7 @@
 #include "library3372/graph/two_sat.hpp"
 
 #include <cassert>
+#include <climits>
 #include <random>
 #include <utility>
 #include <vector>
@@ -243,6 +244,8 @@ void test_random_planted(std::mt19937_64& rng, int n, int m) {
 void test_invalid_inputs() {
 #ifndef NDEBUG
   using library3372::internal::expect_abort;
+  expect_abort([] { TwoSat ts(-1); });
+  expect_abort([] { TwoSat ts(INT_MAX / 2 + 1); });
   expect_abort([] {
     TwoSat ts(2);
     (void)ts.answer();

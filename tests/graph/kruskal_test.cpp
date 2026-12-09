@@ -27,34 +27,34 @@ using library3372::Kruskal;
 struct DummyWeight {};
 
 template <typename T>
-concept can_instantiate_kruskal = requires { typename Kruskal<T>; };
+concept CanInstantiateKruskal = requires { typename Kruskal<T>; };
 
-static_assert(can_instantiate_kruskal<signed char>);
-static_assert(can_instantiate_kruskal<unsigned char>);
-static_assert(can_instantiate_kruskal<char>);
-static_assert(can_instantiate_kruskal<short>);
-static_assert(can_instantiate_kruskal<unsigned short>);
-static_assert(can_instantiate_kruskal<int>);
-static_assert(can_instantiate_kruskal<unsigned int>);
-static_assert(can_instantiate_kruskal<long>);
-static_assert(can_instantiate_kruskal<unsigned long>);
-static_assert(can_instantiate_kruskal<long long>);
-static_assert(can_instantiate_kruskal<unsigned long long>);
-static_assert(can_instantiate_kruskal<__int128>);
-static_assert(can_instantiate_kruskal<unsigned __int128>);
-static_assert(can_instantiate_kruskal<float>);
-static_assert(can_instantiate_kruskal<double>);
-static_assert(can_instantiate_kruskal<long double>);
-static_assert(can_instantiate_kruskal<__float128>);
+static_assert(CanInstantiateKruskal<signed char>);
+static_assert(CanInstantiateKruskal<unsigned char>);
+static_assert(CanInstantiateKruskal<char>);
+static_assert(CanInstantiateKruskal<short>);
+static_assert(CanInstantiateKruskal<unsigned short>);
+static_assert(CanInstantiateKruskal<int>);
+static_assert(CanInstantiateKruskal<unsigned int>);
+static_assert(CanInstantiateKruskal<long>);
+static_assert(CanInstantiateKruskal<unsigned long>);
+static_assert(CanInstantiateKruskal<long long>);
+static_assert(CanInstantiateKruskal<unsigned long long>);
+static_assert(CanInstantiateKruskal<__int128>);
+static_assert(CanInstantiateKruskal<unsigned __int128>);
+static_assert(CanInstantiateKruskal<float>);
+static_assert(CanInstantiateKruskal<double>);
+static_assert(CanInstantiateKruskal<long double>);
+static_assert(CanInstantiateKruskal<__float128>);
 
-static_assert(!can_instantiate_kruskal<bool>);
-static_assert(!can_instantiate_kruskal<const int>);
-static_assert(!can_instantiate_kruskal<volatile int>);
-static_assert(!can_instantiate_kruskal<const double>);
-static_assert(!can_instantiate_kruskal<int*>);
-static_assert(!can_instantiate_kruskal<std::string>);
-static_assert(!can_instantiate_kruskal<DummyWeight>);
-static_assert(!can_instantiate_kruskal<void>);
+static_assert(!CanInstantiateKruskal<bool>);
+static_assert(!CanInstantiateKruskal<const int>);
+static_assert(!CanInstantiateKruskal<volatile int>);
+static_assert(!CanInstantiateKruskal<const double>);
+static_assert(!CanInstantiateKruskal<int*>);
+static_assert(!CanInstantiateKruskal<std::string>);
+static_assert(!CanInstantiateKruskal<DummyWeight>);
+static_assert(!CanInstantiateKruskal<void>);
 
 template <typename Weight> struct RawEdge {
   int u;
@@ -72,7 +72,12 @@ Weight naive_prim_msf(int n, const std::vector<RawEdge<Weight>>& edges,
     adj[e.v].emplace_back(e.u, e.w);
   }
   std::vector<char> vis(n, 0);
-  Weight total = 0;
+  using Acc = std::conditional_t<
+      library3372::internal::is_integer_v<Weight>,
+      std::conditional_t<library3372::internal::is_signed_integer_v<Weight>,
+                         __int128, unsigned __int128>,
+      Weight>;
+  Acc total = 0;
   for (int start = 0; start < n; ++start) {
     if (vis[start]) continue;
     vis[start] = 1;
@@ -92,10 +97,43 @@ Weight naive_prim_msf(int n, const std::vector<RawEdge<Weight>>& edges,
       if (best_to == -1) break;
       vis[best_to] = 1;
       comp.push_back(best_to);
-      total = (Weight)(total + best_w);
+      total = (Acc)(total + (Acc)best_w);
     }
   }
-  return total;
+  return (Weight)total;
+}
+
+template <typename Weight>
+Weight naive_kruskal_msf(int n, const std::vector<RawEdge<Weight>>& edges,
+                         bool maximize) {
+  int m = (int)edges.size();
+  std::vector<int> order(m);
+  for (int i = 0; i < m; ++i) {
+    order[i] = i;
+  }
+  std::sort(order.begin(), order.end(), [&](int a, int b) {
+    return maximize ? edges[a].w > edges[b].w : edges[a].w < edges[b].w;
+  });
+  std::vector<int> parent(n, -1);
+  auto find = [&](auto& self, int x) -> int {
+    return parent[x] < 0 ? x : parent[x] = self(self, parent[x]);
+  };
+  using Acc = std::conditional_t<
+      library3372::internal::is_integer_v<Weight>,
+      std::conditional_t<library3372::internal::is_signed_integer_v<Weight>,
+                         __int128, unsigned __int128>,
+      Weight>;
+  Acc total = 0;
+  for (int id : order) {
+    int u = find(find, edges[id].u);
+    int v = find(find, edges[id].v);
+    if (u == v) continue;
+    if (parent[u] > parent[v]) std::swap(u, v);
+    parent[u] += parent[v];
+    parent[v] = u;
+    total = (Acc)(total + (Acc)edges[id].w);
+  }
+  return (Weight)total;
 }
 
 template <typename Weight>
@@ -105,18 +143,23 @@ void verify_result(int n, const std::vector<RawEdge<Weight>>& edges,
   int m = (int)edges.size();
   std::vector<char> used(m, 0);
   std::vector<std::vector<std::pair<int, Weight>>> tree_adj(n);
-  Weight sum = 0;
+  using Acc = std::conditional_t<
+      library3372::internal::is_integer_v<Weight>,
+      std::conditional_t<library3372::internal::is_signed_integer_v<Weight>,
+                         __int128, unsigned __int128>,
+      Weight>;
+  Acc sum = 0;
   for (int id : res.edge_ids) {
     assert(0 <= id && id < m);
     assert(used[id] == 0);
     used[id] = 1;
     const auto& e = edges[id];
     assert(e.u != e.v);
-    sum = (Weight)(sum + e.w);
+    sum = (Acc)(sum + (Acc)e.w);
     tree_adj[e.u].emplace_back(e.v, e.w);
     tree_adj[e.v].emplace_back(e.u, e.w);
   }
-  assert(res.cost == sum);
+  assert(res.cost == (Weight)sum);
 
   // Verify the chosen edges form a forest spanning every connected component.
   std::vector<int> tree_comp(n, -1);
@@ -179,30 +222,29 @@ void verify_result(int n, const std::vector<RawEdge<Weight>>& edges,
     }
   }
 
-  if (n <= 120) {
-    Weight expected = naive_prim_msf(n, edges, maximize);
-    if constexpr (std::is_floating_point_v<Weight>) {
-      if (res.cost == expected) {
-        // Handles exact equality including +inf / -inf.
-      } else {
-        Weight scale = std::max(
-            (Weight)1.0, std::max(std::abs(expected), std::abs(res.cost)));
-        assert(std::abs(res.cost - expected) <=
-               (Weight)128 * std::numeric_limits<Weight>::epsilon() * scale);
-      }
-    } else if constexpr (library3372::internal::is_floating_point_v<Weight>) {
-      if (res.cost != expected) {
-        Weight diff = res.cost - expected;
-        if (diff < 0) diff = -diff;
-        Weight a = expected < 0 ? -expected : expected;
-        Weight b = res.cost < 0 ? -res.cost : res.cost;
-        Weight scale = a > b ? a : b;
-        if (scale < (Weight)1) scale = (Weight)1;
-        assert(diff <= (Weight)1e-28 * scale);
-      }
+  Weight expected = n <= 120 ? naive_prim_msf(n, edges, maximize)
+                             : naive_kruskal_msf(n, edges, maximize);
+  if constexpr (std::is_floating_point_v<Weight>) {
+    if (res.cost == expected) {
+      // Handles exact equality including +inf / -inf.
     } else {
-      assert(res.cost == expected);
+      Weight scale = std::max((Weight)1.0,
+                              std::max(std::abs(expected), std::abs(res.cost)));
+      assert(std::abs(res.cost - expected) <=
+             (Weight)128 * std::numeric_limits<Weight>::epsilon() * scale);
     }
+  } else if constexpr (library3372::internal::is_floating_point_v<Weight>) {
+    if (res.cost != expected) {
+      Weight diff = res.cost - expected;
+      if (diff < 0) diff = -diff;
+      Weight a = expected < 0 ? -expected : expected;
+      Weight b = res.cost < 0 ? -res.cost : res.cost;
+      Weight scale = a > b ? a : b;
+      if (scale < (Weight)1) scale = (Weight)1;
+      assert(diff <= (Weight)1e-28 * scale);
+    }
+  } else {
+    assert(res.cost == expected);
   }
 }
 
@@ -424,6 +466,62 @@ void test_large_graph() {
       eq_edges.push_back({u, v, 3.5});
     }
     verify_both(dn, eq_edges, gd_eq);
+
+    // Skewed pivot (split == l, r - split2 > len - (len >> 3)) fallback to sort
+    {
+      Kruskal<double> gd_skew1(dn);
+      std::vector<RawEdge<double>> skew1;
+      skew1.reserve(dm);
+      int step = dm >> 3;
+      for (int i = 0; i < dm; ++i) {
+        int u = dv(rng);
+        int v = dv(rng);
+        bool is_sample = (i == 0 || i == step || i == 2 * step ||
+                          i == 3 * step || i == 4 * step || i == 5 * step ||
+                          i == 6 * step || i == 7 * step || i == dm - 1);
+        double w = is_sample ? 0.0 : (double)(1 + (i % 1000));
+        assert(gd_skew1.add_edge(u, v, w) == i);
+        skew1.push_back({u, v, w});
+      }
+      verify_both(dn, skew1, gd_skew1);
+    }
+
+    // Skewed pivot (split != l, split - l < (len >> 3)) fallback to sort
+    {
+      Kruskal<double> gd_skew2(dn);
+      std::vector<RawEdge<double>> skew2;
+      skew2.reserve(dm);
+      int step = dm >> 3;
+      for (int i = 0; i < dm; ++i) {
+        int u = dv(rng);
+        int v = dv(rng);
+        bool is_sample = (i == 0 || i == step || i == 2 * step ||
+                          i == 3 * step || i == 4 * step || i == 5 * step ||
+                          i == 6 * step || i == 7 * step || i == dm - 1);
+        double w =
+            (i < 5) ? -10.0 : (is_sample ? 0.0 : (double)(1 + (i % 500)));
+        assert(gd_skew2.add_edge(u, v, w) == i);
+        skew2.push_back({u, v, w});
+      }
+      verify_both(dn, skew2, gd_skew2);
+    }
+  }
+
+  // Signed overflow guard: valid MSF total with mixed positive/negative weights
+  // (Prim traversal order would overflow if accumulated in int).
+  {
+    Kruskal<int> g_mix(4);
+    std::vector<RawEdge<int>> mix_edges = {
+        {0, 1, INT_MAX},
+        {1, 2, 1},
+        {2, 3, -1},
+    };
+    for (const auto& e : mix_edges) {
+      g_mix.add_edge(e.u, e.v, e.w);
+    }
+    auto res_min = g_mix.build_min();
+    assert(res_min.cost == INT_MAX);
+    verify_result(4, mix_edges, res_min, false);
   }
 }
 

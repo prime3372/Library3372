@@ -22,7 +22,7 @@ namespace {
 using library3372::MaxFlow;
 
 template <typename T>
-concept can_instantiate_max_flow = requires { typename MaxFlow<T>; };
+concept CanInstantiateMaxFlow = requires { typename MaxFlow<T>; };
 
 template <typename Cap> class NaiveMaxFlow {
  public:
@@ -182,14 +182,14 @@ void verify_flow_and_cut(
 }
 
 void test_type_constraints() {
-  static_assert(can_instantiate_max_flow<int>);
-  static_assert(can_instantiate_max_flow<long long>);
-  static_assert(can_instantiate_max_flow<__int128>);
-  static_assert(can_instantiate_max_flow<unsigned __int128>);
-  static_assert(!can_instantiate_max_flow<bool>);
-  static_assert(!can_instantiate_max_flow<double>);
-  static_assert(!can_instantiate_max_flow<const int>);
-  static_assert(!can_instantiate_max_flow<volatile long long>);
+  static_assert(CanInstantiateMaxFlow<int>);
+  static_assert(CanInstantiateMaxFlow<long long>);
+  static_assert(CanInstantiateMaxFlow<__int128>);
+  static_assert(CanInstantiateMaxFlow<unsigned __int128>);
+  static_assert(!CanInstantiateMaxFlow<bool>);
+  static_assert(!CanInstantiateMaxFlow<double>);
+  static_assert(!CanInstantiateMaxFlow<const int>);
+  static_assert(!CanInstantiateMaxFlow<volatile long long>);
 }
 
 template <typename Cap> void test_integer_type() {
@@ -411,6 +411,66 @@ void test_special_and_boundary_cases() {
     assert(f == k * p + 1);
     verify_flow_and_cut(n, s, t, added, mf, f);
     assert(mf.flow(s, t) == f);
+  }
+
+  // Dinic -> HLPP fallback hitting numeric_limits<Cap>::max() after switching,
+  // plus gap relabeling of multiple higher-level vertices.
+  {
+    constexpr int k = 30;
+    constexpr int chain_len = 30;
+    constexpr int p = 30;
+    constexpr short cap_max = std::numeric_limits<short>::max();
+    constexpr int gap_chain = 6;
+    int n = 2 * k + chain_len + 2 + gap_chain;
+    int s = 0;
+    int t = n - 1;
+    int x_base = 1;
+    int c_base = 1 + k;
+    int y_base = 1 + k + chain_len;
+    int g_base = y_base + k;
+
+    MaxFlow<short> mf(n);
+    std::vector<std::pair<std::pair<int, int>, short>> added;
+    auto push_e = [&](int u, int v, short c) {
+      mf.add_edge(u, v, c);
+      added.push_back({{u, v}, c});
+    };
+
+    for (int r = 0; r < k; ++r) {
+      push_e(s, x_base + r, (short)p);
+    }
+    for (int r = 1; r < k; ++r) {
+      push_e(x_base + r, x_base + r - 1, cap_max);
+    }
+    push_e(x_base, c_base, cap_max);
+    for (int i = 0; i + 1 < chain_len; ++i) {
+      push_e(c_base + i, c_base + i + 1, cap_max);
+    }
+    push_e(c_base + chain_len - 1, y_base, cap_max);
+    for (int r = 0; r + 1 < k; ++r) {
+      push_e(y_base + r, y_base + r + 1, cap_max);
+    }
+    for (int r = 0; r < k; ++r) {
+      for (int j = 0; j < p; ++j) {
+        push_e(y_base + r, t, (short)1);
+      }
+    }
+    // Side chain with narrow bottleneck near t to trigger relabeling and gap
+    // invalidation of vertices at higher heights during HLPP Phase 1.
+    push_e(s, g_base, (short)100);
+    for (int i = 0; i + 1 < gap_chain; ++i) {
+      push_e(g_base + i, g_base + i + 1, (short)100);
+    }
+    push_e(g_base + gap_chain - 1, t, (short)1);
+    // Extra capacity through the long chain so total flow equals cap_max
+    // exactly after switching to HLPP (without exceeding cap_max).
+    short extra_cap = (short)(cap_max - k * p - 1);
+    push_e(s, x_base + k - 1, extra_cap);
+    push_e(y_base + k - 1, t, extra_cap);
+
+    short f = mf.flow(s, t);
+    assert(f == cap_max);
+    verify_flow_and_cut(n, s, t, added, mf, f);
   }
 
   // Non-unit network with small capacity sum (dinic_bound * 4 <= hlpp_bound),
