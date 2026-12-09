@@ -1,0 +1,136 @@
+{
+  "cases": [
+    {
+      "name": "k4_random_equal",
+      "generator": "random.cpp",
+      "args": [
+        "100000",
+        "100000",
+        "4",
+        "0"
+      ],
+      "runs": 3,
+      "warmups": 1
+    },
+    {
+      "name": "k4_random_balanced",
+      "generator": "random.cpp",
+      "args": [
+        "100000",
+        "200000",
+        "4",
+        "0"
+      ],
+      "runs": 3,
+      "warmups": 1
+    },
+    {
+      "name": "k4_all_levels",
+      "generator": "random.cpp",
+      "args": [
+        "131072",
+        "500000",
+        "4",
+        "1"
+      ],
+      "runs": 3,
+      "warmups": 1
+    },
+    {
+      "name": "k4_short_range",
+      "generator": "random.cpp",
+      "args": [
+        "100000",
+        "500000",
+        "4",
+        "2"
+      ],
+      "runs": 3,
+      "warmups": 1
+    },
+    {
+      "name": "k16_random_equal",
+      "generator": "random.cpp",
+      "args": [
+        "100000",
+        "100000",
+        "16",
+        "0"
+      ],
+      "runs": 3,
+      "warmups": 1
+    },
+    {
+      "name": "k16_random_balanced",
+      "generator": "random.cpp",
+      "args": [
+        "100000",
+        "200000",
+        "16",
+        "0"
+      ],
+      "runs": 3,
+      "warmups": 1
+    },
+    {
+      "name": "k16_all_levels",
+      "generator": "random.cpp",
+      "args": [
+        "65536",
+        "300000",
+        "16",
+        "1"
+      ],
+      "runs": 3,
+      "warmups": 1
+    },
+    {
+      "name": "k16_short_range",
+      "generator": "random.cpp",
+      "args": [
+        "65536",
+        "300000",
+        "16",
+        "2"
+      ],
+      "runs": 3,
+      "warmups": 1
+    },
+    {
+      "name": "k64_random_balanced",
+      "generator": "random.cpp",
+      "args": [
+        "32768",
+        "65536",
+        "64",
+        "0"
+      ],
+      "runs": 3,
+      "warmups": 1
+    },
+    {
+      "name": "k64_all_levels",
+      "generator": "random.cpp",
+      "args": [
+        "32768",
+        "200000",
+        "64",
+        "1"
+      ],
+      "runs": 3,
+      "warmups": 1
+    },
+    {
+      "name": "k64_short_range",
+      "generator": "random.cpp",
+      "args": [
+        "32768",
+        "200000",
+        "64",
+        "2"
+      ],
+      "runs": 3,
+      "warmups": 1
+    }
+  ]
+}
