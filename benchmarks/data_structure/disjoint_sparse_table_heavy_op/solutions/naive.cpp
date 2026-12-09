@@ -21,8 +21,7 @@ struct Affine {
   unsigned int b;
 };
 
-template <int K>
-using AffineArray = std::array<Affine, K>;
+template <int K> using AffineArray = std::array<Affine, K>;
 
 template <int K>
 AffineArray<K> affine_op(const AffineArray<K>& f, const AffineArray<K>& g) {
@@ -36,8 +35,7 @@ AffineArray<K> affine_op(const AffineArray<K>& f, const AffineArray<K>& g) {
   return res;
 }
 
-template <int K>
-AffineArray<K> affine_e() {
+template <int K> AffineArray<K> affine_e() {
   AffineArray<K> res;
   for (int j = 0; j < K; ++j) {
     res[j] = {1U, 0U};
@@ -45,8 +43,7 @@ AffineArray<K> affine_e() {
   return res;
 }
 
-template <int K>
-void run(int n, int q) {
+template <int K> void run(int n, int q) {
   std::vector<AffineArray<K>> a(n);
   for (int i = 0; i < n; ++i) {
     for (int j = 0; j < K; ++j) {
