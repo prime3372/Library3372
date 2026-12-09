@@ -55,19 +55,19 @@ void test_mod_2_32_pair(std::mt19937_64& rng, int n, int k) {
 }
 
 template <typename T>
-concept can_call_convolution_mod_2_32 =
+concept CanCallConvolutionMod2_32 =
     requires(const std::vector<T>& a, const std::vector<T>& b) {
       convolution_mod_2_32(a, b);
     };
 
-static_assert(can_call_convolution_mod_2_32<int>);
-static_assert(can_call_convolution_mod_2_32<unsigned int>);
-static_assert(!can_call_convolution_mod_2_32<long long>);
-static_assert(!can_call_convolution_mod_2_32<unsigned long long>);
-static_assert(!can_call_convolution_mod_2_32<short>);
-static_assert(!can_call_convolution_mod_2_32<bool>);
-static_assert(!can_call_convolution_mod_2_32<__int128>);
-static_assert(!can_call_convolution_mod_2_32<double>);
+static_assert(CanCallConvolutionMod2_32<int>);
+static_assert(CanCallConvolutionMod2_32<unsigned int>);
+static_assert(!CanCallConvolutionMod2_32<long long>);
+static_assert(!CanCallConvolutionMod2_32<unsigned long long>);
+static_assert(!CanCallConvolutionMod2_32<short>);
+static_assert(!CanCallConvolutionMod2_32<bool>);
+static_assert(!CanCallConvolutionMod2_32<__int128>);
+static_assert(!CanCallConvolutionMod2_32<double>);
 
 inline void run_convolution_mod_2_32_tests() {
   assert(convolution_mod_2_32(std::vector<unsigned int>{},
@@ -98,9 +98,13 @@ inline void run_convolution_mod_2_32_tests() {
                                                       {61, 61},
                                                       {65, 130},
                                                       {128, 128},
+                                                      {180, 180},
+                                                      {181, 181},
                                                       {256, 257},
                                                       {512, 513},
                                                       {1024, 1024},
+                                                      {1949, 100},
+                                                      {1950, 100},
                                                       {8200, 61},
                                                       {16400, 61}}) {
     test_mod_2_32_pair<unsigned int>(rng, n, k);

@@ -53,7 +53,9 @@ inline void test_convolution_ll_random_and_boundary(std::mt19937_64& rng) {
       {120, 120}, {120, 200},  {121, 121},  {128, 129},  {256, 257}, {400, 450},
       {8200, 61}, {16400, 61}, {8200, 120}, {8200, 121},
   };
-  std::uniform_int_distribution<long long> dist(-100000000LL, 100000000LL);
+  // Keep elements within [-10^7, 10^7] so that even self-convolution of length
+  // 16400 satisfies |c_k| <= 16400 * 10^14 = 1.64 * 10^18 <= CRT limit.
+  std::uniform_int_distribution<long long> dist(-10000000LL, 10000000LL);
   for (auto [n, k] : sizes) {
     std::vector<long long> a(n), b(k);
     for (int i = 0; i < n; ++i) {
@@ -71,34 +73,39 @@ inline void test_convolution_ll_random_and_boundary(std::mt19937_64& rng) {
     }
   }
 
-  // Extreme values within 2-prime CRT range with naive and NTT paths
+  // Extreme values within 2-prime CRT range on both naive (len <= 120) and NTT
+  // (len >= 121) paths.
   {
     constexpr long long limit = 2252081290784276480LL;
-    std::vector<long long> s1{limit, -limit, LLONG_MIN, LLONG_MAX};
+    std::vector<long long> s1{limit, -limit, 0, 1, -1};
     std::vector<long long> s2{1};
     assert(convolution_ll(s1, s2) == naive_convolution_ll(s1, s2));
 
-    std::vector<long long> a(64, 0), b(64, 0);
-    a[0] = limit;
-    b[0] = 1;
-    a[63] = -limit;
-    b[63] = 1;
-    a[31] = -1;
-    b[32] = 1;
-    assert(convolution_ll(a, b) == naive_convolution_ll(a, b));
+    for (int len : {64, 121, 128}) {
+      std::vector<long long> a(len, 0), b(len, 0);
+      a[0] = limit;
+      b[0] = 1;
+      a[len - 1] = -limit;
+      b[len - 1] = 1;
+      a[len / 2 - 1] = -1;
+      b[len / 2] = 1;
+      assert(convolution_ll(a, b) == naive_convolution_ll(a, b));
 
-    std::vector<long long> neg_a(64, 0), neg_b(64, 0);
-    neg_a[0] = -limit;
-    neg_b[0] = 1;
-    assert(convolution_ll(neg_a, neg_b) == naive_convolution_ll(neg_a, neg_b));
+      std::vector<long long> neg_a(len, 0), neg_b(len, 0);
+      neg_a[0] = -limit;
+      neg_b[0] = 1;
+      assert(convolution_ll(neg_a, neg_b) ==
+             naive_convolution_ll(neg_a, neg_b));
+    }
   }
   {
-    std::vector<long long> a(65, 100000000LL), b(65, -100000000LL);
+    std::vector<long long> a(125, 100000000LL), b(125, -100000000LL);
     assert(convolution_ll(a, b) == naive_convolution_ll(a, b));
   }
-  // Cancellation from huge intermediate terms into CRT range
-  {
-    std::vector<long long> a(64, 1000000000000LL), b(64, 0);
+  // Cancellation from huge intermediate terms into CRT range on both naive and
+  // NTT paths.
+  for (int len : {64, 128}) {
+    std::vector<long long> a(len, 1000000000000LL), b(len, 0);
     b[0] = 1000000LL;
     b[1] = -1000000LL;
     assert(convolution_ll(a, b) == naive_convolution_ll(a, b));
