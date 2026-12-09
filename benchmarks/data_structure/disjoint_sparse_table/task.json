@@ -23,6 +23,28 @@
       "warmups": 1
     },
     {
+      "name": "random_equal_large",
+      "generator": "random.cpp",
+      "args": [
+        "500000",
+        "500000",
+        "0"
+      ],
+      "runs": 3,
+      "warmups": 1
+    },
+    {
+      "name": "random_balanced_large",
+      "generator": "random.cpp",
+      "args": [
+        "500000",
+        "1000000",
+        "0"
+      ],
+      "runs": 3,
+      "warmups": 1
+    },
+    {
       "name": "query_heavy_large",
       "generator": "random.cpp",
       "args": [
@@ -32,6 +54,17 @@
       ],
       "runs": 3,
       "warmups": 1
+    },
+    {
+      "name": "all_levels_medium",
+      "generator": "random.cpp",
+      "args": [
+        "65536",
+        "500000",
+        "1"
+      ],
+      "runs": 20,
+      "warmups": 2
     },
     {
       "name": "all_levels_524288",
@@ -54,6 +87,17 @@
       ],
       "runs": 3,
       "warmups": 1
+    },
+    {
+      "name": "short_range_medium",
+      "generator": "random.cpp",
+      "args": [
+        "65536",
+        "500000",
+        "2"
+      ],
+      "runs": 20,
+      "warmups": 2
     },
     {
       "name": "short_range_large",
