@@ -25,6 +25,18 @@
       "warmups": 1
     },
     {
+      "name": "k4_query_heavy",
+      "generator": "random.cpp",
+      "args": [
+        "100000",
+        "300000",
+        "4",
+        "0"
+      ],
+      "runs": 3,
+      "warmups": 1
+    },
+    {
       "name": "k4_all_levels",
       "generator": "random.cpp",
       "args": [
@@ -73,6 +85,18 @@
       "warmups": 1
     },
     {
+      "name": "k16_query_heavy",
+      "generator": "random.cpp",
+      "args": [
+        "100000",
+        "300000",
+        "16",
+        "0"
+      ],
+      "runs": 3,
+      "warmups": 1
+    },
+    {
       "name": "k16_all_levels",
       "generator": "random.cpp",
       "args": [
@@ -102,6 +126,18 @@
       "args": [
         "32768",
         "65536",
+        "64",
+        "0"
+      ],
+      "runs": 3,
+      "warmups": 1
+    },
+    {
+      "name": "k64_query_heavy",
+      "generator": "random.cpp",
+      "args": [
+        "32768",
+        "131072",
         "64",
         "0"
       ],
