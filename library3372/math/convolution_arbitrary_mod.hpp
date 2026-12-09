@@ -206,7 +206,7 @@ std::vector<T> convolution_32_impl(const std::vector<T>& a,
     }
   }();
 
-  int naive_lim = s <= 2048 ? 180 : 48;
+  int naive_lim = s <= 2048 ? 180 : 50;
   if (std::min(n, k) <= naive_lim) {
     return convolution_naive32<T>(pa, n, pb, k, barrett, to_out);
   }
