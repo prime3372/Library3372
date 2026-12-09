@@ -21,27 +21,29 @@ int main() {
   for (int tc = 0; tc < t; ++tc) {
     int n, m;
     std::cin >> n >> m;
-      as[tc].resize(n);
-      for (int i = 0; i < n; ++i) {
-        std::cin >> as[tc][i];
-      }
-      bs[tc].resize(m);
-      for (int i = 0; i < m; ++i) {
-        std::cin >> bs[tc][i];
-      }
+    as[tc].resize(n);
+    for (int i = 0; i < n; ++i) {
+      std::cin >> as[tc][i];
+    }
+    bs[tc].resize(m);
+    for (int i = 0; i < m; ++i) {
+      std::cin >> bs[tc][i];
+    }
   }
 
   library3372::internal::Timer timer;
   std::vector<std::vector<long long>> cs(t);
   for (int tc = 0; tc < t; ++tc) {
-    cs[tc] = library3372::convolution_arbitrary_mod<4179340454199820289LL>(as[tc], bs[tc]);
+    cs[tc] = library3372::convolution_arbitrary_mod<4179340454199820289LL>(
+        as[tc], bs[tc]);
   }
   double run_sec = timer.elapsed();
 
   unsigned long long ans_hash = 0;
   for (int tc = 0; tc < t; ++tc) {
     for (const auto& x : cs[tc]) {
-      ans_hash = library3372::internal::hash_combine(ans_hash, (unsigned long long)x);
+      ans_hash =
+          library3372::internal::hash_combine(ans_hash, (unsigned long long)x);
     }
   }
 

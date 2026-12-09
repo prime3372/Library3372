@@ -41,10 +41,10 @@ int main() {
     std::vector<unsigned long long> c(n + m - 1);
     for (int i = 0; i < n; ++i) {
       for (int j = 0; j < m; ++j) {
-        c[i + j] = (unsigned long long)((c[i + j] +
-                                         (unsigned __int128)as[tc][i] *
-                                             bs[tc][j]) %
-                                        mod);
+        c[i + j] =
+            (unsigned long long)((c[i + j] +
+                                  (unsigned __int128)as[tc][i] * bs[tc][j]) %
+                                 mod);
       }
     }
     cs[tc] = std::move(c);

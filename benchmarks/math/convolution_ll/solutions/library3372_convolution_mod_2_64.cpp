@@ -21,14 +21,14 @@ int main() {
   for (int tc = 0; tc < t; ++tc) {
     int n, m;
     std::cin >> n >> m;
-      as[tc].resize(n);
-      for (int i = 0; i < n; ++i) {
-        std::cin >> as[tc][i];
-      }
-      bs[tc].resize(m);
-      for (int i = 0; i < m; ++i) {
-        std::cin >> bs[tc][i];
-      }
+    as[tc].resize(n);
+    for (int i = 0; i < n; ++i) {
+      std::cin >> as[tc][i];
+    }
+    bs[tc].resize(m);
+    for (int i = 0; i < m; ++i) {
+      std::cin >> bs[tc][i];
+    }
   }
 
   library3372::internal::Timer timer;

@@ -25,14 +25,14 @@ int main() {
   for (int tc = 0; tc < t; ++tc) {
     int n, m;
     std::cin >> n >> m;
-      as[tc].resize(n);
-      for (int i = 0; i < n; ++i) {
-        std::cin >> as[tc][i];
-      }
-      bs[tc].resize(m);
-      for (int i = 0; i < m; ++i) {
-        std::cin >> bs[tc][i];
-      }
+    as[tc].resize(n);
+    for (int i = 0; i < n; ++i) {
+      std::cin >> as[tc][i];
+    }
+    bs[tc].resize(m);
+    for (int i = 0; i < m; ++i) {
+      std::cin >> bs[tc][i];
+    }
   }
 
   library3372::internal::Timer timer;
@@ -45,7 +45,8 @@ int main() {
   unsigned long long ans_hash = 0;
   for (int tc = 0; tc < t; ++tc) {
     for (const auto& x : cs[tc]) {
-      ans_hash = library3372::internal::hash_combine(ans_hash, (unsigned long long)x);
+      ans_hash =
+          library3372::internal::hash_combine(ans_hash, (unsigned long long)x);
     }
   }
 
