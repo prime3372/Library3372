@@ -2,6 +2,7 @@
 """Run performance benchmarks for tasks under benchmarks/<category>/<task>/."""
 
 import argparse
+from contextlib import contextmanager
 import fnmatch
 import json
 import math
@@ -12,15 +13,21 @@ import statistics
 import subprocess
 import sys
 import tempfile
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from dataclasses import dataclass, field
 from decimal import Decimal
 from pathlib import Path
 from typing import Any
 
+try:
+    import fcntl
+except ImportError:
+    fcntl = None
+
 REPO_ROOT = Path(__file__).resolve().parent.parent
 BENCHMARKS_DIR = REPO_ROOT / "benchmarks"
+LOCK_FILE = REPO_ROOT / ".cache" / "runner.lock"
 DEFAULT_TIMEOUT_SEC = 10.0
 
 # Omit -Werror/-Wconversion/-Wshadow so third-party baseline solutions compile cleanly.
@@ -807,6 +814,30 @@ def run_compile_only(
     return 0
 
 
+@contextmanager
+def acquire_benchmark_lock() -> Iterator[None]:
+    """Serialize benchmark executions across processes using an advisory file lock."""
+    if fcntl is None:
+        yield
+        return
+
+    LOCK_FILE.parent.mkdir(parents=True, exist_ok=True)
+    with LOCK_FILE.open("a+") as lock_fp:
+        try:
+            fcntl.flock(lock_fp.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            print(
+                "Waiting for running benchmark/test processes to finish...",
+                file=sys.stderr,
+                flush=True,
+            )
+            fcntl.flock(lock_fp.fileno(), fcntl.LOCK_EX)
+        try:
+            yield
+        finally:
+            fcntl.flock(lock_fp.fileno(), fcntl.LOCK_UN)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Run competitive-programming style benchmarks.")
     parser.add_argument(
@@ -886,37 +917,38 @@ def main() -> int:
     if args.compile_only:
         return run_compile_only(tasks, args.runs, args.warmups, args.timeout, filters)
 
-    solution_preexec = make_solution_preexec(select_pinned_cpu())
-    all_ok = True
-    any_case_matched = False
-    any_sol_matched = False
-    any_task_ran = False
-    task_reports: list[dict[str, Any]] = []
-    for task_dir in tasks:
-        try:
-            rel_task, timeout_sec, cases, solutions = prepare_task(
-                task_dir, args.runs, args.warmups, args.timeout, filters
-            )
-            if cases:
-                any_case_matched = True
-            if solutions:
-                any_sol_matched = True
-            if not cases or not solutions:
-                continue
+    with acquire_benchmark_lock():
+        solution_preexec = make_solution_preexec(select_pinned_cpu())
+        all_ok = True
+        any_case_matched = False
+        any_sol_matched = False
+        any_task_ran = False
+        task_reports: list[dict[str, Any]] = []
+        for task_dir in tasks:
+            try:
+                rel_task, timeout_sec, cases, solutions = prepare_task(
+                    task_dir, args.runs, args.warmups, args.timeout, filters
+                )
+                if cases:
+                    any_case_matched = True
+                if solutions:
+                    any_sol_matched = True
+                if not cases or not solutions:
+                    continue
 
-            any_task_ran = True
-            task_report, ok = run_task(
-                rel_task, timeout_sec, cases, solutions, solution_preexec
-            )
-            task_reports.append(task_report)
-            if not ok:
+                any_task_ran = True
+                task_report, ok = run_task(
+                    rel_task, timeout_sec, cases, solutions, solution_preexec
+                )
+                task_reports.append(task_report)
+                if not ok:
+                    all_ok = False
+            except Exception as exc:
+                task_reports.append({
+                    "task": format_task_path(task_dir),
+                    "error": str(exc),
+                })
                 all_ok = False
-        except Exception as exc:
-            task_reports.append({
-                "task": format_task_path(task_dir),
-                "error": str(exc),
-            })
-            all_ok = False
 
     if filters.active and not any_task_ran:
         msg = format_filter_mismatch_error(filters, any_case_matched, any_sol_matched)

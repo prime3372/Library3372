@@ -2,7 +2,9 @@
 """Compile and run unit tests under tests/."""
 
 import argparse
+from collections.abc import Iterator
 from concurrent.futures import ThreadPoolExecutor, as_completed
+from contextlib import contextmanager
 import os
 from pathlib import Path
 import subprocess
@@ -11,12 +13,18 @@ import tempfile
 import threading
 
 try:
+    import fcntl
+except ImportError:
+    fcntl = None
+
+try:
     import resource
 except ImportError:
     resource = None
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 TESTS_DIR = REPO_ROOT / "tests"
+LOCK_FILE = REPO_ROOT / ".cache" / "runner.lock"
 MAX_WORKERS = 16
 DEFAULT_TIMEOUT_SEC = 2.0
 DEFAULT_SANITIZE_TIMEOUT_SEC = 5.0
@@ -194,6 +202,30 @@ def parse_shard(raw: str) -> tuple[int, int]:
     return index, total
 
 
+@contextmanager
+def acquire_test_lock() -> Iterator[None]:
+    """Acquire a shared lock so tests can run concurrently with each other but not with benchmarks."""
+    if fcntl is None:
+        yield
+        return
+
+    LOCK_FILE.parent.mkdir(parents=True, exist_ok=True)
+    with LOCK_FILE.open("a+") as lock_fp:
+        try:
+            fcntl.flock(lock_fp.fileno(), fcntl.LOCK_SH | fcntl.LOCK_NB)
+        except BlockingIOError:
+            print(
+                "Waiting for running benchmark to finish...",
+                file=sys.stderr,
+                flush=True,
+            )
+            fcntl.flock(lock_fp.fileno(), fcntl.LOCK_SH)
+        try:
+            yield
+        finally:
+            fcntl.flock(lock_fp.fileno(), fcntl.LOCK_UN)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Compile and run C++ unit tests.")
     parser.add_argument(
@@ -285,36 +317,37 @@ def main() -> int:
 
     compile_workers = min(MAX_WORKERS, os.cpu_count() or 4)
     success_count = 0
-    with tempfile.TemporaryDirectory() as tmp_dir:
-        bin_dir = Path(tmp_dir)
-        compiled: list[tuple[Path, Path]] = []
-        with ThreadPoolExecutor(max_workers=compile_workers) as executor:
-            futures = {
-                executor.submit(
-                    compile_test,
-                    idx,
-                    f,
-                    bin_dir,
-                    args.sanitize,
-                    args.debug,
-                ): f
-                for idx, f in enumerate(cpp_files)
-            }
+    with acquire_test_lock():
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            bin_dir = Path(tmp_dir)
+            compiled: list[tuple[Path, Path]] = []
+            with ThreadPoolExecutor(max_workers=compile_workers) as executor:
+                futures = {
+                    executor.submit(
+                        compile_test,
+                        idx,
+                        f,
+                        bin_dir,
+                        args.sanitize,
+                        args.debug,
+                    ): f
+                    for idx, f in enumerate(cpp_files)
+                }
 
-            for future in as_completed(futures):
-                if abort_event.is_set():
-                    break
+                for future in as_completed(futures):
+                    if abort_event.is_set():
+                        break
 
-                out_exe = future.result()
-                if out_exe is not None:
-                    compiled.append((futures[future], out_exe))
+                    out_exe = future.result()
+                    if out_exe is not None:
+                        compiled.append((futures[future], out_exe))
 
-        if not abort_event.is_set():
-            compiled.sort(key=lambda item: item[0])
-            for cpp_file, out_exe in compiled:
-                if not run_test(cpp_file, out_exe, timeout_sec):
-                    break
-                success_count += 1
+            if not abort_event.is_set():
+                compiled.sort(key=lambda item: item[0])
+                for cpp_file, out_exe in compiled:
+                    if not run_test(cpp_file, out_exe, timeout_sec):
+                        break
+                    success_count += 1
 
     if abort_event.is_set():
         print("\n[FATAL] Error occurred. Execution aborted.")
