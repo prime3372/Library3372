@@ -175,9 +175,7 @@ std::vector<T> convolution_32_impl(const std::vector<T>& a,
     }
   }();
 
-  int naive_lim = s <= 2048 ? internal::ntt_naive_threshold * 3
-                            : internal::ntt_naive_threshold;
-  if (std::min(n, k) <= naive_lim) {
+  if (std::min(n, k) <= 48) {
     return convolution_naive32<T>(pa, n, pb, k, barrett, to_out);
   }
 
