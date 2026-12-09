@@ -10,7 +10,8 @@
 #include <utility>
 
 int main(int, char* argv[]) {
-  int n = std::atoi(argv[1]);
+  int t = std::atoi(argv[1]);
+  int n = std::atoi(argv[2]);
 
   std::ios::sync_with_stdio(false);
   std::cin.tie(nullptr);
@@ -23,11 +24,14 @@ int main(int, char* argv[]) {
     b = std::move(c);
   }
 
-  std::cout << n << "\n";
-  for (int i = 0; i < n; ++i) {
-    if (i > 0) std::cout << ' ';
-    std::cout << b[i];
+  std::cout << t << "\n";
+  for (int tc = 0; tc < t; ++tc) {
+    std::cout << n << "\n";
+    for (int i = 0; i < n; ++i) {
+      if (i > 0) std::cout << ' ';
+      std::cout << b[i];
+    }
+    std::cout << "\n";
   }
-  std::cout << "\n";
   return 0;
 }

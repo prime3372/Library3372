@@ -76,64 +76,78 @@ int main() {
   std::ios::sync_with_stdio(false);
   std::cin.tie(nullptr);
 
-  int n, m;
-  std::cin >> n >> m;
-  std::vector<unsigned int> a(n), b(m);
-  for (int i = 0; i < n; ++i) {
-    std::cin >> a[i];
-  }
-  for (int i = 0; i < m; ++i) {
-    std::cin >> b[i];
+  int t;
+  std::cin >> t;
+  std::vector<std::vector<unsigned int>> as(t), bs(t);
+  for (int tc = 0; tc < t; ++tc) {
+    int n, m;
+    std::cin >> n >> m;
+    as[tc].resize(n);
+    for (int i = 0; i < n; ++i) std::cin >> as[tc][i];
+    bs[tc].resize(m);
+    for (int i = 0; i < m; ++i) std::cin >> bs[tc][i];
   }
 
   library3372::internal::Timer timer;
-  int s = n + m - 1;
-  int z = (int)std::bit_ceil((unsigned int)s);
-
-  std::vector<Cpx> fa(z), fb(z);
-  for (int i = 0; i < n; ++i) {
-    fa[i] = {(long double)(a[i] & 32767U), (long double)(a[i] >> 15)};
-  }
-  for (int i = 0; i < m; ++i) {
-    fb[i] = {(long double)(b[i] & 32767U), (long double)(b[i] >> 15)};
-  }
-
-  std::vector<Cpx> roots = build_roots(z);
-  fft_ld(fa, roots, false);
-  fft_ld(fb, roots, false);
-
-  long double ratio = 0.5L / (long double)z;
-  std::vector<Cpx> r(z), t(z);
-  for (int i = 0; i < z; ++i) {
-    int j = (z - i) & (z - 1);
-    Cpx pi = fa[i];
-    Cpx pj = fa[j];
-    Cpx da0{(pi.x + pj.x) * ratio, (pi.y - pj.y) * ratio};
-    Cpx da1{(pi.y + pj.y) * ratio, (pj.x - pi.x) * ratio};
-    r[i] = da0 * fb[i];
-    t[i] = da1 * fb[i];
-  }
-
-  fft_ld(r, roots, true);
-  fft_ld(t, roots, true);
-
   constexpr unsigned long long out_mod = 1000000007ULL;
-  std::vector<unsigned int> c(s);
-  for (int i = 0; i < s; ++i) {
-    unsigned long long c00 = (unsigned long long)std::llround(r[i].x) % out_mod;
-    unsigned long long c01 =
-        (unsigned long long)(std::llround(r[i].y) + std::llround(t[i].x)) %
-        out_mod;
-    unsigned long long c11 = (unsigned long long)std::llround(t[i].y) % out_mod;
-    c[i] =
-        (unsigned int)((c00 + (c01 << 15) + ((c11 << 30) % out_mod)) % out_mod);
+  std::vector<std::vector<unsigned int>> cs(t);
+  for (int tc = 0; tc < t; ++tc) {
+    const auto& a = as[tc];
+    const auto& b = bs[tc];
+    int n = (int)a.size();
+    int m = (int)b.size();
+    int s = n + m - 1;
+    int z = (int)std::bit_ceil((unsigned int)s);
+
+    std::vector<Cpx> fa(z), fb(z);
+    for (int i = 0; i < n; ++i) {
+      fa[i] = {(long double)(a[i] & 32767U), (long double)(a[i] >> 15)};
+    }
+    for (int i = 0; i < m; ++i) {
+      fb[i] = {(long double)(b[i] & 32767U), (long double)(b[i] >> 15)};
+    }
+
+    std::vector<Cpx> roots = build_roots(z);
+    fft_ld(fa, roots, false);
+    fft_ld(fb, roots, false);
+
+    long double ratio = 0.5L / (long double)z;
+    std::vector<Cpx> r(z), u(z);
+    for (int i = 0; i < z; ++i) {
+      int j = (z - i) & (z - 1);
+      Cpx pi = fa[i];
+      Cpx pj = fa[j];
+      Cpx da0{(pi.x + pj.x) * ratio, (pi.y - pj.y) * ratio};
+      Cpx da1{(pi.y + pj.y) * ratio, (pj.x - pi.x) * ratio};
+      r[i] = da0 * fb[i];
+      u[i] = da1 * fb[i];
+    }
+
+    fft_ld(r, roots, true);
+    fft_ld(u, roots, true);
+
+    std::vector<unsigned int> c(s);
+    for (int i = 0; i < s; ++i) {
+      unsigned long long c00 =
+          (unsigned long long)std::llround(r[i].x) % out_mod;
+      unsigned long long c01 =
+          (unsigned long long)(std::llround(r[i].y) + std::llround(u[i].x)) %
+          out_mod;
+      unsigned long long c11 =
+          (unsigned long long)std::llround(u[i].y) % out_mod;
+      c[i] = (unsigned int)((c00 + (c01 << 15) + ((c11 << 30) % out_mod)) %
+                            out_mod);
+    }
+    cs[tc] = std::move(c);
   }
   double run_sec = timer.elapsed();
 
   unsigned long long ans_hash = 0;
-  for (unsigned int x : c) {
-    ans_hash =
-        library3372::internal::hash_combine(ans_hash, (unsigned long long)x);
+  for (const auto& c : cs) {
+    for (unsigned int x : c) {
+      ans_hash =
+          library3372::internal::hash_combine(ans_hash, (unsigned long long)x);
+    }
   }
 
   std::cout << "hash " << ans_hash << '\n';

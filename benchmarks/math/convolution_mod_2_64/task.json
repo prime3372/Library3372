@@ -5,36 +5,40 @@
       "name": "small",
       "generator": "random.cpp",
       "args": [
+        "2000",
         "60",
         "60"
       ],
-      "runs": 200,
-      "warmups": 5
+      "runs": 50,
+      "warmups": 3
     },
     {
-      "name": "crossover_61",
+      "name": "crossover_600",
       "generator": "random.cpp",
       "args": [
-        "61",
-        "61"
+        "100",
+        "600",
+        "600"
       ],
-      "runs": 200,
-      "warmups": 5
+      "runs": 20,
+      "warmups": 3
     },
     {
-      "name": "crossover_301",
+      "name": "crossover_601",
       "generator": "random.cpp",
       "args": [
-        "301",
-        "301"
+        "100",
+        "601",
+        "601"
       ],
-      "runs": 200,
-      "warmups": 5
+      "runs": 20,
+      "warmups": 3
     },
     {
       "name": "medium_2048",
       "generator": "random.cpp",
       "args": [
+        "1",
         "2048",
         "2048"
       ],
@@ -45,6 +49,7 @@
       "name": "medium",
       "generator": "random.cpp",
       "args": [
+        "1",
         "16384",
         "16384"
       ],
@@ -55,6 +60,7 @@
       "name": "pow2_plus1_256k",
       "generator": "random.cpp",
       "args": [
+        "1",
         "262145",
         "262145"
       ],
@@ -65,6 +71,7 @@
       "name": "large_500k",
       "generator": "random.cpp",
       "args": [
+        "1",
         "500000",
         "500000"
       ],
@@ -75,6 +82,7 @@
       "name": "unbalanced_large",
       "generator": "random.cpp",
       "args": [
+        "1",
         "2000000",
         "200"
       ],
@@ -85,6 +93,7 @@
       "name": "unbalanced_301",
       "generator": "random.cpp",
       "args": [
+        "1",
         "2000000",
         "301"
       ],
@@ -95,6 +104,7 @@
       "name": "xlarge_2m",
       "generator": "random.cpp",
       "args": [
+        "1",
         "2000000",
         "2000000"
       ],

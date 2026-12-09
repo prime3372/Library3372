@@ -71,39 +71,45 @@ int main() {
   std::ios::sync_with_stdio(false);
   std::cin.tie(nullptr);
 
-  int n, m;
-  std::cin >> n >> m;
-  std::vector<unsigned int> in_a(n), in_b(m);
-  for (int i = 0; i < n; ++i) {
-    std::cin >> in_a[i];
-  }
-  for (int i = 0; i < m; ++i) {
-    std::cin >> in_b[i];
+  int t;
+  std::cin >> t;
+  std::vector<std::vector<unsigned int>> as(t), bs(t);
+  for (int tc = 0; tc < t; ++tc) {
+    int n, m;
+    std::cin >> n >> m;
+    as[tc].resize(n);
+    for (int i = 0; i < n; ++i) std::cin >> as[tc][i];
+    bs[tc].resize(m);
+    for (int i = 0; i < m; ++i) std::cin >> bs[tc][i];
   }
 
   library3372::internal::Timer timer;
-  int s = n + m - 1;
-  int z = (int)std::bit_ceil((unsigned int)s);
-  std::vector<unsigned int> a(z, 0), b(z, 0);
-  for (int i = 0; i < n; ++i) {
-    a[i] = in_a[i];
+  std::vector<std::vector<unsigned int>> cs(t);
+  for (int tc = 0; tc < t; ++tc) {
+    int n = (int)as[tc].size();
+    int m = (int)bs[tc].size();
+    int s = n + m - 1;
+    int z = (int)std::bit_ceil((unsigned int)s);
+    std::vector<unsigned int> a(z, 0), b(z, 0);
+    for (int i = 0; i < n; ++i) a[i] = as[tc][i];
+    for (int i = 0; i < m; ++i) b[i] = bs[tc][i];
+    ntt_radix2(a, false);
+    ntt_radix2(b, false);
+    for (int i = 0; i < z; ++i) {
+      a[i] = (unsigned int)((unsigned long long)a[i] * b[i] % mod);
+    }
+    ntt_radix2(a, true);
+    a.resize(s);
+    cs[tc] = std::move(a);
   }
-  for (int i = 0; i < m; ++i) {
-    b[i] = in_b[i];
-  }
-  ntt_radix2(a, false);
-  ntt_radix2(b, false);
-  for (int i = 0; i < z; ++i) {
-    a[i] = (unsigned int)((unsigned long long)a[i] * b[i] % mod);
-  }
-  ntt_radix2(a, true);
-  a.resize(s);
   double run_sec = timer.elapsed();
 
   unsigned long long ans_hash = 0;
-  for (unsigned int x : a) {
-    ans_hash =
-        library3372::internal::hash_combine(ans_hash, (unsigned long long)x);
+  for (const auto& c : cs) {
+    for (unsigned int x : c) {
+      ans_hash =
+          library3372::internal::hash_combine(ans_hash, (unsigned long long)x);
+    }
   }
 
   std::cout << "hash " << ans_hash << '\n';

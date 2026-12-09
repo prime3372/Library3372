@@ -8,20 +8,22 @@
 #include <iostream>
 
 int main(int, char* argv[]) {
-  int n = std::atoi(argv[1]);
-  int copies = std::atoi(argv[2]);
+  int t = std::atoi(argv[1]);
+  int n = std::atoi(argv[2]);
+  int copies = std::atoi(argv[3]);
 
   std::ios::sync_with_stdio(false);
   std::cin.tie(nullptr);
 
-  // Trigger suffix_array_radix (range > max(2n, 4096)) with <= 256 duplicates
-  // that share long common prefixes.
   int block_len = (n - 1) / copies;
-  std::cout << n << "\n";
-  for (int i = 0; i < n - 1; ++i) {
-    if (i > 0) std::cout << ' ';
-    std::cout << ((i % block_len) == block_len - 1 ? 1 : 0);
+  std::cout << t << "\n";
+  for (int tc = 0; tc < t; ++tc) {
+    std::cout << n << "\n";
+    for (int i = 0; i < n - 1; ++i) {
+      if (i > 0) std::cout << ' ';
+      std::cout << ((i % block_len) == block_len - 1 ? 1 : 0);
+    }
+    std::cout << " 1000000000\n";
   }
-  std::cout << " 1000000000\n";
   return 0;
 }

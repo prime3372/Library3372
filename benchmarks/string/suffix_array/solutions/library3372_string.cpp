@@ -17,32 +17,37 @@ int main() {
   std::ios::sync_with_stdio(false);
   std::cin.tie(nullptr);
 
-  int n;
-  std::cin >> n;
-  std::vector<int> a(n);
-  int max_v = 0;
-  for (int i = 0; i < n; ++i) {
-    std::cin >> a[i];
-    max_v = std::max(max_v, a[i]);
-  }
-  if (max_v > 255) {
-    std::cout << "skip max_v > 255\n";
-    return 0;
-  }
-
-  std::string s(n, '\0');
-  for (int i = 0; i < n; ++i) {
-    s[i] = (char)(unsigned char)a[i];
+  int t;
+  std::cin >> t;
+  std::vector<std::string> ss(t);
+  for (int tc = 0; tc < t; ++tc) {
+    int n;
+    std::cin >> n;
+    ss[tc].resize(n);
+    for (int i = 0; i < n; ++i) {
+      int x;
+      std::cin >> x;
+      if (x > 255) {
+        std::cout << "skip max_v > 255\n";
+        return 0;
+      }
+      ss[tc][i] = (char)(unsigned char)x;
+    }
   }
 
   library3372::internal::Timer timer;
-  std::vector<int> sa = library3372::suffix_array(s);
+  std::vector<std::vector<int>> sas(t);
+  for (int tc = 0; tc < t; ++tc) {
+    sas[tc] = library3372::suffix_array(ss[tc]);
+  }
   double build_sec = timer.elapsed();
 
   unsigned long long ans_hash = 0ULL;
-  for (int x : sa) {
-    ans_hash =
-        library3372::internal::hash_combine(ans_hash, (unsigned long long)x);
+  for (const auto& sa : sas) {
+    for (int x : sa) {
+      ans_hash =
+          library3372::internal::hash_combine(ans_hash, (unsigned long long)x);
+    }
   }
 
   std::cout << "hash " << ans_hash << "\n";

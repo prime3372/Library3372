@@ -13,31 +13,45 @@
 | --- | --- |
 | `total` | 全体の実行時間です。 |
 
+
 ## small
 
-長さ $N = 60$、 $M = 60$ のランダムな数列の畳み込みを行うケースです。
+テストケース数 $T = 5000$、長さ $N = 20$、 $M = 20$ のランダムな数列の畳み込みを行うケースです。
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372` | OK | 3.83 us (1.00x) |
-| `library3372_int` | OK | 3.94 us (1.03x) |
-| `radix2_ntt` | OK | 7.01 us (1.83x) |
-| `scalar` | OK | 3.91 us (1.02x) |
-| `library3372_convolution_arbitrary_mod` | OK | 3.24 us (0.846x) |
-| `naive` | OK | 2.25 us (0.588x) |
+| `library3372` | OK | 1.490 ms (1.00x) |
+| `library3372_int` | OK | 1.526 ms (1.02x) |
+| `radix2_ntt` | OK | 16.78 ms (11.3x) |
+| `scalar` | OK | 1.549 ms (1.04x) |
+| `library3372_convolution_arbitrary_mod` | OK | 1.447 ms (0.972x) |
+| `naive` | OK | 1.604 ms (1.08x) |
+
+## crossover_21
+
+テストケース数 $T = 5000$、長さ $N = 21$、 $M = 21$ で、素朴法から NTT への切り替え境界付近を調べるケースです。
+
+| solution | status | total |
+| --- | --- | ---: |
+| `library3372` | OK | 1.856 ms (1.00x) |
+| `library3372_int` | OK | 1.898 ms (1.02x) |
+| `radix2_ntt` | OK | 16.44 ms (8.86x) |
+| `scalar` | OK | 4.217 ms (2.27x) |
+| `library3372_convolution_arbitrary_mod` | OK | 1.601 ms (0.863x) |
+| `naive` | OK | 1.684 ms (0.907x) |
 
 ## crossover_61
 
-長さ $N = 61$、 $M = 61$ で、素朴法から NTT への切り替え境界付近を調べるケースです。
+テストケース数 $T = 2000$、長さ $N = 61$、 $M = 61$ の小規模なランダム数列を反復するケースです。
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372` | OK | 4.91 us (1.00x) |
-| `library3372_int` | OK | 4.65 us (0.946x) |
-| `radix2_ntt` | OK | 7.00 us (1.42x) |
-| `scalar` | OK | 4.62 us (0.940x) |
-| `library3372_convolution_arbitrary_mod` | OK | 3.30 us (0.671x) |
-| `naive` | OK | 2.35 us (0.477x) |
+| `library3372` | OK | 1.402 ms (1.00x) |
+| `library3372_int` | OK | 1.491 ms (1.06x) |
+| `radix2_ntt` | OK | 11.68 ms (8.33x) |
+| `scalar` | OK | 3.657 ms (2.61x) |
+| `library3372_convolution_arbitrary_mod` | OK | 2.659 ms (1.90x) |
+| `naive` | OK | 4.190 ms (2.99x) |
 
 ## medium_2048
 
@@ -45,12 +59,12 @@
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372` | OK | 37.30 us (1.00x) |
-| `library3372_int` | OK | 37.68 us (1.01x) |
-| `radix2_ntt` | OK | 252.7 us (6.78x) |
-| `scalar` | OK | 93.35 us (2.50x) |
-| `library3372_convolution_arbitrary_mod` | OK | 135.6 us (3.63x) |
-| `naive` | OK | 2.021 ms (54.2x) |
+| `library3372` | OK | 38.15 us (1.00x) |
+| `library3372_int` | OK | 38.71 us (1.01x) |
+| `radix2_ntt` | OK | 257.2 us (6.74x) |
+| `scalar` | OK | 94.18 us (2.47x) |
+| `library3372_convolution_arbitrary_mod` | OK | 137.3 us (3.60x) |
+| `naive` | OK | 2.050 ms (53.7x) |
 
 ## medium
 
@@ -58,11 +72,11 @@
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372` | OK | 307.4 us (1.00x) |
-| `library3372_int` | OK | 308.6 us (1.00x) |
-| `radix2_ntt` | OK | 2.613 ms (8.50x) |
-| `scalar` | OK | 929.7 us (3.02x) |
-| `library3372_convolution_arbitrary_mod` | OK | 1.091 ms (3.55x) |
+| `library3372` | OK | 319.6 us (1.00x) |
+| `library3372_int` | OK | 315.4 us (0.987x) |
+| `radix2_ntt` | OK | 2.680 ms (8.38x) |
+| `scalar` | OK | 953.0 us (2.98x) |
+| `library3372_convolution_arbitrary_mod` | OK | 1.122 ms (3.51x) |
 | `naive` | SKIP | - |
 
 ## pow2_plus1_256k
@@ -72,10 +86,10 @@
 | solution | status | total |
 | --- | --- | ---: |
 | `library3372` | OK | 11.75 ms (1.00x) |
-| `library3372_int` | OK | 11.11 ms (0.946x) |
-| `radix2_ntt` | OK | 120.6 ms (10.3x) |
-| `scalar` | OK | 36.11 ms (3.07x) |
-| `library3372_convolution_arbitrary_mod` | OK | 31.74 ms (2.70x) |
+| `library3372_int` | OK | 11.51 ms (0.979x) |
+| `radix2_ntt` | OK | 129.0 ms (11.0x) |
+| `scalar` | OK | 36.84 ms (3.13x) |
+| `library3372_convolution_arbitrary_mod` | OK | 33.81 ms (2.88x) |
 | `naive` | SKIP | - |
 
 ## large_500k
@@ -84,11 +98,11 @@
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372` | OK | 12.28 ms (1.00x) |
-| `library3372_int` | OK | 12.14 ms (0.989x) |
-| `radix2_ntt` | OK | 119.8 ms (9.76x) |
-| `scalar` | OK | 36.05 ms (2.94x) |
-| `library3372_convolution_arbitrary_mod` | OK | 39.36 ms (3.21x) |
+| `library3372` | OK | 12.69 ms (1.00x) |
+| `library3372_int` | OK | 12.87 ms (1.01x) |
+| `radix2_ntt` | OK | 128.1 ms (10.1x) |
+| `scalar` | OK | 38.48 ms (3.03x) |
+| `library3372_convolution_arbitrary_mod` | OK | 41.90 ms (3.30x) |
 | `naive` | SKIP | - |
 
 ## unbalanced_large
@@ -97,11 +111,11 @@
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372` | OK | 24.55 ms (1.00x) |
-| `library3372_int` | OK | 24.23 ms (0.987x) |
-| `radix2_ntt` | OK | 257.8 ms (10.5x) |
-| `scalar` | OK | 79.32 ms (3.23x) |
-| `library3372_convolution_arbitrary_mod` | OK | 82.48 ms (3.36x) |
+| `library3372` | OK | 25.55 ms (1.00x) |
+| `library3372_int` | OK | 26.54 ms (1.04x) |
+| `radix2_ntt` | OK | 269.2 ms (10.5x) |
+| `scalar` | OK | 81.97 ms (3.21x) |
+| `library3372_convolution_arbitrary_mod` | OK | 85.16 ms (3.33x) |
 | `naive` | SKIP | - |
 
 ## xlarge_2m
@@ -110,11 +124,11 @@
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372` | OK | 51.92 ms (1.00x) |
-| `library3372_int` | OK | 52.28 ms (1.01x) |
-| `radix2_ntt` | OK | 538.4 ms (10.4x) |
-| `scalar` | OK | 155.2 ms (2.99x) |
-| `library3372_convolution_arbitrary_mod` | OK | 169.9 ms (3.27x) |
+| `library3372` | OK | 52.82 ms (1.00x) |
+| `library3372_int` | OK | 54.52 ms (1.03x) |
+| `radix2_ntt` | OK | 577.1 ms (10.9x) |
+| `scalar` | OK | 162.2 ms (3.07x) |
+| `library3372_convolution_arbitrary_mod` | OK | 176.6 ms (3.34x) |
 | `naive` | SKIP | - |
 
 ## max_4m
@@ -123,11 +137,11 @@
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372` | OK | 101.1 ms (1.00x) |
-| `library3372_int` | OK | 102.5 ms (1.01x) |
-| `radix2_ntt` | OK | 1206 ms (11.9x) |
-| `scalar` | OK | 342.3 ms (3.38x) |
-| `library3372_convolution_arbitrary_mod` | OK | 355.7 ms (3.52x) |
+| `library3372` | OK | 103.5 ms (1.00x) |
+| `library3372_int` | OK | 106.6 ms (1.03x) |
+| `radix2_ntt` | OK | 1297 ms (12.5x) |
+| `scalar` | OK | 360.4 ms (3.48x) |
+| `library3372_convolution_arbitrary_mod` | OK | 382.0 ms (3.69x) |
 | `naive` | SKIP | - |
 
 ## 計測環境

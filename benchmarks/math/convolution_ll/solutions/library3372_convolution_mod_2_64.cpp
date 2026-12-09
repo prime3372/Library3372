@@ -15,23 +15,34 @@ int main() {
   std::ios::sync_with_stdio(false);
   std::cin.tie(nullptr);
 
-  int n, m;
-  std::cin >> n >> m;
-  std::vector<unsigned long long> a(n), b(m);
-  for (int i = 0; i < n; ++i) {
-    std::cin >> a[i];
-  }
-  for (int i = 0; i < m; ++i) {
-    std::cin >> b[i];
+  int t;
+  std::cin >> t;
+  std::vector<std::vector<unsigned long long>> as(t), bs(t);
+  for (int tc = 0; tc < t; ++tc) {
+    int n, m;
+    std::cin >> n >> m;
+    as[tc].resize(n);
+    for (int i = 0; i < n; ++i) {
+      std::cin >> as[tc][i];
+    }
+    bs[tc].resize(m);
+    for (int i = 0; i < m; ++i) {
+      std::cin >> bs[tc][i];
+    }
   }
 
   library3372::internal::Timer timer;
-  std::vector<unsigned long long> c = library3372::convolution_mod_2_64(a, b);
+  std::vector<std::vector<unsigned long long>> cs(t);
+  for (int tc = 0; tc < t; ++tc) {
+    cs[tc] = library3372::convolution_mod_2_64(as[tc], bs[tc]);
+  }
   double run_sec = timer.elapsed();
 
   unsigned long long ans_hash = 0;
-  for (unsigned long long x : c) {
-    ans_hash = library3372::internal::hash_combine(ans_hash, x);
+  for (int tc = 0; tc < t; ++tc) {
+    for (const auto& x : cs[tc]) {
+      ans_hash = library3372::internal::hash_combine(ans_hash, x);
+    }
   }
 
   std::cout << "hash " << ans_hash << '\n';

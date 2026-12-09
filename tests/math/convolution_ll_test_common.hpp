@@ -51,7 +51,7 @@ inline void test_convolution_ll_random_and_boundary(std::mt19937_64& rng) {
   const std::pair<int, int> sizes[] = {
       {1, 1},     {1, 80},     {60, 60},    {60, 150},   {61, 61},   {64, 65},
       {120, 120}, {120, 200},  {121, 121},  {128, 129},  {256, 257}, {400, 450},
-      {8200, 61}, {16400, 61}, {8200, 120}, {8200, 121},
+      {8200, 61}, {16400, 61}, {8200, 120}, {8200, 121}, {180, 180}, {181, 181},
   };
   std::uniform_int_distribution<long long> dist(-100000000LL, 100000000LL);
   for (auto [n, k] : sizes) {
@@ -111,14 +111,14 @@ inline void test_invalid_inputs() {
   using library3372::internal::expect_abort;
   expect_abort([] {
     constexpr long long over = 2252081290784276481LL;
-    std::vector<long long> a(128, 0), b(128, 0);
+    std::vector<long long> a(192, 0), b(192, 0);
     a[0] = over;
     b[0] = 1;
     (void)convolution_ll(a, b);
   });
   expect_abort([] {
-    std::vector<long long> a(128, 1000000000LL);
-    std::vector<long long> b(128, 1000000000LL);
+    std::vector<long long> a(192, 1000000000LL);
+    std::vector<long long> b(192, 1000000000LL);
     (void)convolution_ll(a, b);
   });
   expect_abort([] {
