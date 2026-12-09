@@ -11,6 +11,8 @@
 #include <limits>
 #include <random>
 
+#include "library3372/internal/test/death_test.hpp"
+
 namespace {
 
 using library3372::kth_root;
@@ -253,9 +255,21 @@ void test_random(std::mt19937_64& rng) {
   }
 }
 
+void test_invalid_inputs() {
+#ifndef NDEBUG
+  using library3372::internal::expect_abort;
+  expect_abort([] { (void)kth_root(-1, 2); });
+  expect_abort([] { (void)kth_root((__int128)-1, 2); });
+  expect_abort([] { (void)kth_root(10, 0); });
+  expect_abort([] { (void)kth_root(10, -1); });
+  expect_abort([] { (void)kth_root(10, false); });
+#endif
+}
+
 }  // namespace
 
 int main() {
+  test_invalid_inputs();
   test_all_types_and_boundaries();
 
   std::mt19937_64 rng(0x9e3779b97f4a7c15ULL);

@@ -11,6 +11,8 @@
 #include <random>
 #include <vector>
 
+#include "library3372/internal/test/death_test.hpp"
+
 namespace {
 
 using library3372::floor_sum;
@@ -271,9 +273,19 @@ void test_identities_and_random(std::mt19937_64& rng) {
   }
 }
 
+void test_invalid_inputs() {
+#ifndef NDEBUG
+  using library3372::internal::expect_abort;
+  expect_abort([] { (void)floor_sum(-1LL, 1LL, 0LL, 0LL); });
+  expect_abort([] { (void)floor_sum(1LL, 0LL, 0LL, 0LL); });
+  expect_abort([] { (void)floor_sum(1LL, -1LL, 0LL, 0LL); });
+#endif
+}
+
 }  // namespace
 
 int main() {
+  test_invalid_inputs();
   test_exhaustive_small();
   test_boundaries_and_overflow();
   test_fibonacci_worst_cases();
