@@ -30,7 +30,7 @@ StronglyConnectedComponents::StronglyConnectedComponents(int n);  // (2)
 
 ### 制約
 
-- (2): $n \geq 0$
+- (2): $0 \leq n < 2^{31} - 1$
 
 ### 計算量
 
@@ -48,6 +48,7 @@ void StronglyConnectedComponents::add_edge(int from, int to);
 
 - $0 \leq \mathrm{from} < n$
 - $0 \leq \mathrm{to} < n$
+- 辺の総数が $2^{31} - 1$ 以下
 
 ### 計算量
 

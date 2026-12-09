@@ -8,6 +8,7 @@
 #define LIBRARY3372_LIBRARY3372_GRAPH_CYCLE_DETECTION_HPP_
 
 #include <cassert>
+#include <limits>
 #include <optional>
 #include <utility>
 #include <vector>
@@ -28,11 +29,18 @@ template <bool is_directed> class CycleDetection {
 
   CycleDetection() : n_(0) {}
 
-  explicit CycleDetection(int n) : n_(n) { assert(n >= 0); }
+  explicit CycleDetection(int n) : n_(n) {
+    if constexpr (is_directed) {
+      assert(0 <= n && n < std::numeric_limits<int>::max());
+    } else {
+      assert(0 <= n && n <= (1 << 30));
+    }
+  }
 
   int add_edge(int u, int v) {
     assert(0 <= u && u < n_);
     assert(0 <= v && v < n_);
+    assert(edges_.size() < (unsigned long long)std::numeric_limits<int>::max());
     int id = (int)edges_.size();
     edges_.emplace_back(u, v);
     return id;

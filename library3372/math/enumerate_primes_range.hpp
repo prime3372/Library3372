@@ -7,6 +7,7 @@
 #ifndef LIBRARY3372_LIBRARY3372_MATH_ENUMERATE_PRIMES_RANGE_HPP_
 #define LIBRARY3372_LIBRARY3372_MATH_ENUMERATE_PRIMES_RANGE_HPP_
 
+#include <bit>
 #include <cassert>
 #include <vector>
 
@@ -31,7 +32,8 @@ constexpr std::vector<long long> enumerate_primes_range(long long l,
   const U64 ur = (U64)r;
   if (ul < ur) {
     const unsigned int limit = (unsigned int)isqrt(ur - 1ULL);
-    const bool use_is_prime = limit > 1000U && (U64)limit > (ur - ul) * 32ULL;
+    const bool use_is_prime =
+        limit > 1000U && (U64)limit > (ur - ul) * (U64)std::bit_width(ur);
     if (use_is_prime) {
       internal::sieve_primes_wheel30(ul, ur, 1000U, [&](U64 p) {
         if (is_prime((long long)p)) res.push_back((long long)p);

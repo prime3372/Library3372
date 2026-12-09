@@ -97,7 +97,7 @@ class LazySegmentTree {
       }
       return SAdapter::to_s(data_[ul]);
     }
-    U32 ur = (U32)(r + size_);
+    U32 ur = (U32)r + (U32)size_;
     int tz_l = std::countr_zero(ul);
     int tz_r = std::countr_zero(ur);
     push_ancestors(ul, ur, tz_l, tz_r);
@@ -136,7 +136,7 @@ class LazySegmentTree {
       return;
     }
     U32 ul = (U32)(l + size_);
-    U32 ur = (U32)(r + size_);
+    U32 ur = (U32)r + (U32)size_;
     int tz_l = std::countr_zero(ul);
     int tz_r = std::countr_zero(ur);
     push_ancestors(ul, ur, tz_l, tz_r);
@@ -208,7 +208,7 @@ class LazySegmentTree {
     if constexpr (std::is_pointer_v<Pred>) assert(pred != nullptr);
     assert(pred(SAdapter::call_e()));
     if (r == 0) return 0;
-    U32 ur = (U32)(r + size_);
+    U32 ur = (U32)r + (U32)size_;
     for (int i = log_; i >= 1; --i) {
       push((ur - 1) >> i);
     }
@@ -235,7 +235,7 @@ class LazySegmentTree {
 #endif
           }
         }
-        return (int)ur + 1 - size_;
+        return (int)(ur + 1U - (U32)size_);
       }
 #if defined(LIBRARY3372_DEBUG) && !defined(NDEBUG)
       if (ur < (U32)size_) {

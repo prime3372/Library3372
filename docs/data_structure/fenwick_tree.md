@@ -39,7 +39,8 @@ FenwickTree::FenwickTree(const std::vector<T>& a);  // (3)
 
 ### 制約
 
-- (2): $n \geq 0$
+- (2): $0 \leq n < 2^{30}$
+- (3): $\lvert a \rvert < 2^{30}$
 
 ### 計算量
 

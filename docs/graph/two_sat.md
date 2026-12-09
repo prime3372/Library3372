@@ -14,7 +14,7 @@ TwoSat::TwoSat(int n);  // (2)
 
 ### 制約
 
-- (2): $n \geq 0$
+- (2): $0 \leq n < 2^{30}$
 
 ### 計算量
 
@@ -32,6 +32,7 @@ void TwoSat::add_clause(int i, bool f, int j, bool g);
 
 - $0 \leq i < n$
 - $0 \leq j < n$
+- 節の総数が $2^{30} - 1$ 以下
 
 ### 計算量
 
@@ -48,6 +49,10 @@ bool TwoSat::satisfiable();
 ### 計算量
 
 - $O(n + m)$
+
+### 補足
+
+- 前回 `satisfiable` を呼んでから `add_clause` を一度も呼んでいない場合、前回の結果を再利用して $O(1)$ で返します。
 
 ## answer
 

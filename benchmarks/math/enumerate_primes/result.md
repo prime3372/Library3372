@@ -17,10 +17,10 @@
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372` | OK | 34.25 us (1.00x) |
-| `library3372_enumerate_primes_range` | OK | 44.27 us (1.29x) |
-| `segmented_sieve` | OK | 144.0 us (4.20x) |
-| `eratosthenes` | OK | 204.3 us (5.96x) |
+| `library3372` | OK | 35.07 us (1.00x) |
+| `library3372_enumerate_primes_range` | OK | 44.88 us (1.28x) |
+| `segmented_sieve` | OK | 146.5 us (4.18x) |
+| `eratosthenes` | OK | 210.0 us (5.99x) |
 
 ## medium_1e6
 
@@ -28,10 +28,10 @@
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372` | OK | 268.5 us (1.00x) |
-| `library3372_enumerate_primes_range` | OK | 340.9 us (1.27x) |
-| `segmented_sieve` | OK | 1.112 ms (4.14x) |
-| `eratosthenes` | OK | 2.183 ms (8.13x) |
+| `library3372` | OK | 258.8 us (1.00x) |
+| `library3372_enumerate_primes_range` | OK | 334.0 us (1.29x) |
+| `segmented_sieve` | OK | 1.110 ms (4.29x) |
+| `eratosthenes` | OK | 2.202 ms (8.51x) |
 
 ## large_1e7
 
@@ -39,10 +39,10 @@
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372` | OK | 2.207 ms (1.00x) |
-| `library3372_enumerate_primes_range` | OK | 2.894 ms (1.31x) |
-| `segmented_sieve` | OK | 10.54 ms (4.78x) |
-| `eratosthenes` | OK | 31.05 ms (14.1x) |
+| `library3372` | OK | 2.306 ms (1.00x) |
+| `library3372_enumerate_primes_range` | OK | 3.050 ms (1.32x) |
+| `segmented_sieve` | OK | 10.73 ms (4.65x) |
+| `eratosthenes` | OK | 32.39 ms (14.0x) |
 
 ## xlarge_1e8
 
@@ -50,10 +50,10 @@
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372` | OK | 22.33 ms (1.00x) |
-| `library3372_enumerate_primes_range` | OK | 28.95 ms (1.30x) |
-| `segmented_sieve` | OK | 103.8 ms (4.65x) |
-| `eratosthenes` | OK | 606.6 ms (27.2x) |
+| `library3372` | OK | 22.20 ms (1.00x) |
+| `library3372_enumerate_primes_range` | OK | 28.34 ms (1.28x) |
+| `segmented_sieve` | OK | 105.2 ms (4.74x) |
+| `eratosthenes` | OK | 582.3 ms (26.2x) |
 
 ## xlarge_5e8
 
@@ -61,10 +61,10 @@
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372` | OK | 114.6 ms (1.00x) |
-| `library3372_enumerate_primes_range` | OK | 142.4 ms (1.24x) |
-| `segmented_sieve` | OK | 536.5 ms (4.68x) |
-| `eratosthenes` | OK | 3537 ms (30.9x) |
+| `library3372` | OK | 123.1 ms (1.00x) |
+| `library3372_enumerate_primes_range` | OK | 149.3 ms (1.21x) |
+| `segmented_sieve` | OK | 572.9 ms (4.65x) |
+| `eratosthenes` | OK | 3592 ms (29.2x) |
 
 ## max_1e9
 
@@ -72,9 +72,9 @@
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372` | OK | 234.2 ms (1.00x) |
-| `library3372_enumerate_primes_range` | OK | 284.1 ms (1.21x) |
-| `segmented_sieve` | OK | 1126 ms (4.81x) |
+| `library3372` | OK | 230.6 ms (1.00x) |
+| `library3372_enumerate_primes_range` | OK | 300.6 ms (1.30x) |
+| `segmented_sieve` | OK | 1173 ms (5.09x) |
 | `eratosthenes` | SKIP | - |
 
 ## 計測環境

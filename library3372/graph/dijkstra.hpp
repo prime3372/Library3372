@@ -11,6 +11,7 @@
 #include <cassert>
 #include <concepts>
 #include <functional>
+#include <limits>
 #include <optional>
 #include <queue>
 #include <type_traits>
@@ -44,7 +45,7 @@ class Dijkstra {
   Dijkstra() = default;
 
   explicit Dijkstra(int n) : n_(n) {
-    assert(n >= 0);
+    assert(0 <= n && n < std::numeric_limits<int>::max());
     dist_.reserve(n);
     parent_.reserve(n);
   }
@@ -54,6 +55,7 @@ class Dijkstra {
     assert(0 <= to && to < n_);
     if constexpr (internal::is_signed_integer_v<Cost>) assert(cost >= 0);
     assert(cost < inf);
+    assert(edges_.size() < (unsigned long long)std::numeric_limits<int>::max());
     int id = (int)edges_.size();
     edges_.push_back({from, to, cost});
     csr_built_ = false;
@@ -67,6 +69,8 @@ class Dijkstra {
   }
 
   void build(const std::vector<int>& sources) {
+    assert(sources.size() <=
+           (unsigned long long)std::numeric_limits<int>::max());
     for (int s : sources) {
       assert(0 <= s && s < n_);
     }

@@ -1,6 +1,6 @@
 # Dijkstra
 
-非負重み付き有向グラフの単一始点および多始点の最短経路を $O((n + m) \log n)$ で求めるクラスです。
+非負重み付き有向グラフの単一始点および多始点の最短経路を $O((n + m) \log(n + m))$ で求めるクラスです。
 
 ## テンプレート引数
 
@@ -47,7 +47,7 @@ Dijkstra::Dijkstra(int n);  // (2)
 
 ### 制約
 
-- (2): $n \geq 0$
+- (2): $0 \leq n < 2^{31} - 1$
 
 ### 計算量
 
@@ -67,6 +67,7 @@ int Dijkstra::add_edge(int from, int to, Cost cost);
 - $0 \leq \mathrm{from} < n$
 - $0 \leq \mathrm{to} < n$
 - $0 \leq \mathrm{cost} < \mathrm{inf}$
+- 辺の総数が $2^{31} - 1$ 以下
 
 ### 計算量
 
@@ -87,13 +88,15 @@ void Dijkstra::build(const std::vector<int>& sources);  // (2)
 ### 制約
 
 - (1): $0 \leq s < n$
+- (2): $\lvert \mathrm{sources} \rvert < 2^{31}$
 - (2): `sources` の各要素 $s$ について $0 \leq s < n$
 - 始点から到達可能な任意の頂点について、最短距離が $\mathrm{inf}$ 未満
 
 ### 計算量
 
-- 辺の数を $m$ として $O((n + m) \log n)$
-- すべての辺の重みが $1$ 以下のとき $O(n + m)$
+- (1): 辺の数を $m$ として $O((n + m) \log(n + m))$
+- (2): 辺の数を $m$、始点の数を $k = \lvert \mathrm{sources} \rvert$ として $O(k + (n + m) \log(n + m))$
+- すべての辺の重みが $1$ 以下のとき (1) は $O(n + m)$、(2) は $O(k + n + m)$
 
 ### 補足
 

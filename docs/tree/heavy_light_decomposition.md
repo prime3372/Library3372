@@ -14,7 +14,7 @@ HeavyLightDecomposition::HeavyLightDecomposition(int n);  // (2)
 
 ### 制約
 
-- (2): $n \geq 0$
+- (2): $0 \leq n \leq 2^{30}$
 
 ### 計算量
 
@@ -60,6 +60,10 @@ void HeavyLightDecomposition::build(int root);  // (2)
 ### 計算量
 
 - 新たに番号を割り当てた頂点の数を $c$ として償却 $O(c)$
+
+### 補足
+
+- 未処理の辺を取り込むコストは `add_edge` の償却計算量に含まれます。
 
 ## id
 
@@ -186,7 +190,7 @@ void HeavyLightDecomposition::path_vertex(int u, int v, F f) const;
 
 ### 計算量
 
-- $O(\log n)$
+- `f` の計算時間を除き $O(\log n)$
 
 ## path_edge
 
@@ -209,7 +213,7 @@ void HeavyLightDecomposition::path_edge(int u, int v, F f) const;
 
 ### 計算量
 
-- $O(\log n)$
+- `f` の計算時間を除き $O(\log n)$
 
 ## subtree
 

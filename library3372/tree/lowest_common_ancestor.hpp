@@ -25,8 +25,8 @@ class LowestCommonAncestor {
  public:
   LowestCommonAncestor() = default;
 
-  explicit LowestCommonAncestor(int n) : n_(n) {
-    assert(n >= 0);
+  explicit LowestCommonAncestor(int n) : n_(0 <= n && n <= (1 << 30) ? n : 0) {
+    assert(0 <= n && n <= (1 << 30));
 #if defined(LIBRARY3372_DEBUG) && !defined(NDEBUG)
     uf_ = UnionFind(n);
 #endif

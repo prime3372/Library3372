@@ -24,8 +24,8 @@ class TreeDiameter {
  public:
   TreeDiameter() = default;
 
-  explicit TreeDiameter(int n) : n_(n) {
-    assert(n >= 0);
+  explicit TreeDiameter(int n) : n_(0 <= n && n <= (1 << 30) ? n : 0) {
+    assert(0 <= n && n <= (1 << 30));
 #if defined(LIBRARY3372_DEBUG) && !defined(NDEBUG)
     uf_ = UnionFind(n);
 #endif
@@ -48,35 +48,43 @@ class TreeDiameter {
 #endif
     int id = (int)edges_.size();
     edges_.emplace_back(u, v);
-    if (comp_id_[u] != -1) comps_[comp_id_[u]].stale = true;
-    if (comp_id_[v] != -1) comps_[comp_id_[v]].stale = true;
-    all_built_ = false;
+    adj_next_.push_back(adj_head_[u]);
+    adj_head_[u] = 2 * id;
+    adj_next_.push_back(adj_head_[v]);
+    adj_head_[v] = 2 * id + 1;
+    if (comp_id_[u] != -1) {
+      comps_[comp_id_[u]].stale = true;
+      dirty_vertices_.push_back(u);
+    }
+    if (comp_id_[v] != -1) {
+      comps_[comp_id_[v]].stale = true;
+      dirty_vertices_.push_back(v);
+    }
     return id;
   }
 
   void build() {
-    if (all_built_) return;
-    sync_edges();
     std::vector<int> q;
-    bool reserved = false;
-    for (int r = 0; r < n_; ++r) {
+    for (int v : dirty_vertices_) {
+      int old = comp_id_[v];
+      if (old == -1 || comps_[old].stale) {
+        build_component(v, q);
+      }
+    }
+    dirty_vertices_.clear();
+    while (scan_pos_ < n_) {
+      int r = scan_pos_++;
       int old = comp_id_[r];
       if (old == -1 || comps_[old].stale) {
-        if (!reserved && adj_head_[r] != -1) {
-          q.reserve(n_);
-          reserved = true;
-        }
         build_component(r, q);
       }
     }
-    all_built_ = true;
   }
 
   void build(int v) {
     assert(0 <= v && v < n_);
     int old = comp_id_[v];
     if (old != -1 && !comps_[old].stale) return;
-    sync_edges();
     std::vector<int> q;
     build_component(v, q);
   }
@@ -189,20 +197,6 @@ class TreeDiameter {
     return cid;
   }
 
-  void sync_edges() {
-    int m = (int)edges_.size();
-    if (synced_edges_ == m) return;
-    adj_next_.resize(2 * m);
-    for (int i = synced_edges_; i < m; ++i) {
-      auto [u, v] = edges_[i];
-      adj_next_[2 * i] = adj_head_[u];
-      adj_head_[u] = 2 * i;
-      adj_next_[2 * i + 1] = adj_head_[v];
-      adj_head_[v] = 2 * i + 1;
-    }
-    synced_edges_ = m;
-  }
-
   void build_component(int r, std::vector<int>& q) {
     int cid = (int)comps_.size();
     if (adj_head_[r] == -1) {
@@ -275,8 +269,8 @@ class TreeDiameter {
   }
 
   int n_ = 0;
-  int synced_edges_ = 0;
-  bool all_built_ = false;
+  int scan_pos_ = 0;
+  std::vector<int> dirty_vertices_;
   std::vector<std::pair<int, int>> edges_;
   std::vector<int> adj_head_;
   std::vector<int> adj_next_;

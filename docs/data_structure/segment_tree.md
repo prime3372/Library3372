@@ -118,7 +118,7 @@ int SegmentTree::max_right(int l, Pred pred) const;
 
 ### 制約
 
-- `pred` は `pred(const S&)` の形で呼び出し可能であり、`bool` を返す述語である
+- `pred` は `pred(const S&)` の形で呼び出し可能であり、`bool` に変換可能な値を返す述語である
 - $0 \leq l \leq n$
 - $\mathrm{pred}(e) = \mathrm{true}$
 - 条件を満たす $r$ が存在する
@@ -146,7 +146,7 @@ int SegmentTree::min_left(int r, Pred pred) const;
 
 ### 制約
 
-- `pred` は `pred(const S&)` の形で呼び出し可能であり、`bool` を返す述語である
+- `pred` は `pred(const S&)` の形で呼び出し可能であり、`bool` に変換可能な値を返す述語である
 - $0 \leq r \leq n$
 - $\mathrm{pred}(e) = \mathrm{true}$
 - 条件を満たす $l$ が存在する

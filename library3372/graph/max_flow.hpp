@@ -36,13 +36,17 @@ class MaxFlow {
 
   MaxFlow() = default;
 
-  explicit MaxFlow(int n) : n_(n) { assert(n >= 0); }
+  explicit MaxFlow(int n) : n_(n) {
+    assert(0 <= n && n < std::numeric_limits<int>::max());
+  }
 
   int add_edge(int from, int to, Cap cap) {
     assert(!flow_called_);
     assert(0 <= from && from < n_);
     assert(0 <= to && to < n_);
     if constexpr (internal::is_signed_integer_v<Cap>) assert(cap >= 0);
+    assert(edges_.size() <
+           (unsigned long long)(std::numeric_limits<int>::max() / 2));
     int id = (int)edges_.size();
     edges_.push_back({from, to, cap, 0});
     if (cap > 1) all_unit_ = false;
@@ -449,7 +453,7 @@ class MaxFlow {
             } else {
               break;
             }
-            if (relabels >= 4 * n) {
+            if ((long long)relabels >= 4LL * n) {
               relabels = 0;
               global_relabel(phase2);
               break;

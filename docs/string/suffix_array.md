@@ -20,7 +20,7 @@ std::vector<int> suffix_array(const std::vector<T>& s, Compare compare);  // (4)
 ### 制約
 
 - $n < 2^{30}$
-- (2): $0 \leq s_i \leq \mathrm{upper}$
+- (2): $\mathrm{upper} \geq 0$ かつ $0 \leq s_i \leq \mathrm{upper}$
 - (3): `operator<` は要素間の狭義弱順序を定める二項述語
 - (4): `compare` は要素間の狭義弱順序を定める二項述語
 

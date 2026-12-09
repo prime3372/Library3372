@@ -322,15 +322,14 @@ void test_floating_point_types() {
     }
     verify_both(4, edges, g);
   }
-  // double with -0.0, +inf, and -inf (in separate min/max checks)
+  // double with -0.0 and large finite values
   {
-    double inf = std::numeric_limits<double>::infinity();
     Kruskal<double> g_min(4);
     std::vector<RawEdge<double>> min_edges = {
         {0, 1, -0.0},
         {1, 2, 1.5},
         {2, 3, 2.5},
-        {0, 2, -inf},
+        {0, 2, -1e100},
     };
     for (const auto& e : min_edges) {
       g_min.add_edge(e.u, e.v, e.w);
@@ -341,7 +340,7 @@ void test_floating_point_types() {
     std::vector<RawEdge<double>> max_edges = {
         {0, 1, -0.0},
         {1, 2, 1.5},
-        {2, 3, inf},
+        {2, 3, 1e100},
         {0, 2, 2.5},
     };
     for (const auto& e : max_edges) {
@@ -463,6 +462,14 @@ void test_invalid_inputs() {
   expect_abort([] {
     Kruskal<double> g(2);
     g.add_edge(0, 1, std::numeric_limits<double>::quiet_NaN());
+  });
+  expect_abort([] {
+    Kruskal<double> g(2);
+    g.add_edge(0, 1, std::numeric_limits<double>::infinity());
+  });
+  expect_abort([] {
+    Kruskal<double> g(2);
+    g.add_edge(0, 1, -std::numeric_limits<double>::infinity());
   });
   expect_abort([] {
     Kruskal<int> g(3);

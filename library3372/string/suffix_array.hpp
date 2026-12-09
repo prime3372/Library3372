@@ -739,7 +739,10 @@ Vi suffix_array_impl(const Vec<T>& s, Compare compare) {
           }
           return sa;
         }
-        if (range <= (U)std::max((I64)n * 2, 4096LL)) {
+        I64 max_direct =
+            std::min((I64)std::numeric_limits<int>::max() - 1 - n / 2,
+                     std::max((I64)n * 2, 4096LL));
+        if (range <= (U)max_direct) {
           int upper = (int)range;
           int cnt_cap = upper + 1 + n / 2;
           int bkt_cap = upper + 1;
@@ -786,7 +789,9 @@ inline std::vector<int> suffix_array(const std::vector<int>& s, int upper) {
     isa::sa_naive(s.data(), n, sa.data());
     return sa;
   }
-  if (upper > 4096 && upper > (isa::I64)n * 8) {
+  if (upper > 4096 &&
+      (upper > (isa::I64)n * 8 ||
+       (isa::I64)upper + 1 + n / 2 > std::numeric_limits<int>::max())) {
     return isa::suffix_array_radix(s, 0, (isa::U32)upper);
   }
   int cnt_cap = upper + 1 + n / 2;

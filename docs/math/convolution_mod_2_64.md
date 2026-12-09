@@ -10,7 +10,7 @@ std::vector<T> convolution_mod_2_64(const std::vector<T>& a,
                                     const std::vector<T>& b);
 ```
 
-数列 $a, b$ に対し、長さ $\lvert a \rvert + \lvert b \rvert - 1$ の数列 $c$ を $c_k = \left(\sum_{i + j = k} a_i b_j\right) \bmod 2^{64}$ として計算します。 $a$ または $b$ が空の場合は空の `std::vector` を返します。
+数列 $a, b$ に対し、長さ $\lvert a \rvert + \lvert b \rvert - 1$ の数列 $c$ を $c_k \equiv \sum_{i + j = k} a_i b_j \pmod{2^{64}}$ となる `T` の値として計算します。`T` が `unsigned long long` のときは $0$ 以上 $2^{64}$ 未満、`long long` のときは $-2^{63}$ 以上 $2^{63}$ 未満の値を返します。 $a$ または $b$ が空の場合は空の `std::vector` を返します。
 
 ### 制約
 

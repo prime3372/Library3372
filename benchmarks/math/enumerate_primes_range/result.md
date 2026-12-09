@@ -17,10 +17,10 @@
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372` | OK | 29.00 ms (1.00x) |
+| `library3372` | OK | 29.87 ms (1.00x) |
 | `library3372_is_prime` | SKIP | - |
-| `eratosthenes` | OK | 594.9 ms (20.5x) |
-| `library3372_enumerate_primes` | OK | 30.98 ms (1.07x) |
+| `eratosthenes` | OK | 631.0 ms (21.1x) |
+| `library3372_enumerate_primes` | OK | 32.26 ms (1.08x) |
 
 ## small_1e9
 
@@ -28,9 +28,9 @@
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372` | OK | 421.6 us (1.00x) |
-| `library3372_is_prime` | OK | 79.29 ms (188x) |
-| `eratosthenes` | OK | 2.611 ms (6.19x) |
+| `library3372` | OK | 409.5 us (1.00x) |
+| `library3372_is_prime` | OK | 80.47 ms (197x) |
+| `eratosthenes` | OK | 2.588 ms (6.32x) |
 | `library3372_enumerate_primes` | SKIP | - |
 
 ## medium_1e12
@@ -39,9 +39,9 @@
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372` | OK | 7.234 ms (1.00x) |
-| `library3372_is_prime` | OK | 1170 ms (162x) |
-| `eratosthenes` | OK | 43.27 ms (5.98x) |
+| `library3372` | OK | 7.633 ms (1.00x) |
+| `library3372_is_prime` | OK | 1248 ms (163x) |
+| `eratosthenes` | OK | 46.02 ms (6.03x) |
 | `library3372_enumerate_primes` | SKIP | - |
 
 ## large_1e14
@@ -50,9 +50,9 @@
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372` | OK | 29.35 ms (1.00x) |
-| `library3372_is_prime` | OK | 1322 ms (45.0x) |
-| `eratosthenes` | OK | 76.49 ms (2.61x) |
+| `library3372` | OK | 23.34 ms (1.00x) |
+| `library3372_is_prime` | OK | 1347 ms (57.7x) |
+| `eratosthenes` | OK | 78.72 ms (3.37x) |
 | `library3372_enumerate_primes` | SKIP | - |
 
 ## crossover_1e16
@@ -61,8 +61,8 @@
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372` | OK | 217.4 ms (1.00x) |
-| `library3372_is_prime` | OK | 1398 ms (6.43x) |
+| `library3372` | OK | 76.85 ms (1.00x) |
+| `library3372_is_prime` | OK | 1456 ms (18.9x) |
 | `eratosthenes` | SKIP | - |
 | `library3372_enumerate_primes` | SKIP | - |
 
@@ -72,8 +72,8 @@
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372` | OK | 4.638 ms (1.00x) |
-| `library3372_is_prime` | OK | 15.51 ms (3.34x) |
+| `library3372` | OK | 4.862 ms (1.00x) |
+| `library3372_is_prime` | OK | 16.16 ms (3.32x) |
 | `eratosthenes` | SKIP | - |
 | `library3372_enumerate_primes` | SKIP | - |
 
@@ -83,8 +83,8 @@
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372` | OK | 76.96 us (1.00x) |
-| `library3372_is_prime` | OK | 175.9 us (2.29x) |
+| `library3372` | OK | 80.01 us (1.00x) |
+| `library3372_is_prime` | OK | 181.6 us (2.27x) |
 | `eratosthenes` | SKIP | - |
 | `library3372_enumerate_primes` | SKIP | - |
 
@@ -94,8 +94,8 @@
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372` | OK | 4.953 ms (1.00x) |
-| `library3372_is_prime` | OK | 16.51 ms (3.33x) |
+| `library3372` | OK | 5.258 ms (1.00x) |
+| `library3372_is_prime` | OK | 17.69 ms (3.36x) |
 | `eratosthenes` | SKIP | - |
 | `library3372_enumerate_primes` | SKIP | - |
 

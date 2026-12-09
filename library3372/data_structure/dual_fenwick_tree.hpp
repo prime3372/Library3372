@@ -23,12 +23,13 @@ class DualFenwickTree {
  public:
   DualFenwickTree() = default;
 
-  explicit DualFenwickTree(int n) : n_(n >= 0 ? n : 0) {
-    assert(n >= 0);
+  explicit DualFenwickTree(int n) : n_(0 <= n && n < (1 << 30) ? n : 0) {
+    assert(0 <= n && n < (1 << 30));
     if (n_ > 0) data_.assign(n_ + 1, Storage{});
   }
 
   explicit DualFenwickTree(const std::vector<T>& a) : n_((int)a.size()) {
+    assert(a.size() < (1ULL << 30));
     if (n_ == 0) return;
     data_.resize(n_ + 1);
     Storage prev{};

@@ -41,7 +41,7 @@ CycleDetection::CycleDetection(int n);  // (2)
 
 ### 制約
 
-- (2): $n \geq 0$
+- (2): `is_directed` が `true` のとき $0 \leq n < 2^{31} - 1$、`false` のとき $0 \leq n \leq 2^{30}$
 
 ### 計算量
 
@@ -59,6 +59,7 @@ int CycleDetection::add_edge(int u, int v);
 
 - $0 \leq u < n$
 - $0 \leq v < n$
+- 辺の総数が $2^{31} - 1$ 以下
 
 ### 計算量
 
