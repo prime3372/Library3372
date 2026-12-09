@@ -39,7 +39,7 @@ int main() {
     if (queries[i].type <= 1) {
       std::cin >> queries[i].b;
       if (queries[i].type == 0) std::cin >> queries[i].x;
-    } else {
+    } else if (queries[i].type <= 3) {
       std::cin >> queries[i].x;
     }
   }
@@ -61,8 +61,12 @@ int main() {
       int res = fw.max_right(qry.a, qry.x);
       ans_hash = library3372::internal::hash_combine(ans_hash,
                                                      (unsigned long long)res);
-    } else {
+    } else if (qry.type == 3) {
       int res = fw.min_left(qry.a, qry.x);
+      ans_hash = library3372::internal::hash_combine(ans_hash,
+                                                     (unsigned long long)res);
+    } else {
+      long long res = fw.get(qry.a);
       ans_hash = library3372::internal::hash_combine(ans_hash,
                                                      (unsigned long long)res);
     }

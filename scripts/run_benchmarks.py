@@ -21,8 +21,6 @@ from typing import Any
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 BENCHMARKS_DIR = REPO_ROOT / "benchmarks"
-DEFAULT_RUNS = 5
-DEFAULT_WARMUPS = 1
 DEFAULT_TIMEOUT_SEC = 10.0
 
 # Omit -Werror/-Wconversion/-Wshadow so third-party baseline solutions compile cleanly.
@@ -44,6 +42,8 @@ class CaseSpec:
     generator: Path
     generator_rel: str
     args: tuple[str, ...]
+    runs: int
+    warmups: int
 
 
 @dataclass(frozen=True)
@@ -178,7 +178,7 @@ def load_task_config(
     runs_override: int | None,
     warmups_override: int | None,
     timeout_override: float | None,
-) -> tuple[int, int, float, list[CaseSpec]]:
+) -> tuple[float, list[CaseSpec]]:
     """Load and validate task.json in task_dir."""
     config_path = task_dir / "task.json"
     with config_path.open("r", encoding="utf-8") as f:
@@ -187,12 +187,12 @@ def load_task_config(
     if not isinstance(raw, dict):
         raise ValueError(f"{config_path}: root must be a JSON object")
 
-    runs = runs_override if runs_override is not None else raw.get("runs", DEFAULT_RUNS)
-    if not isinstance(runs, int) or isinstance(runs, bool) or runs < 1:
+    task_runs = raw.get("runs")
+    if task_runs is not None and (not isinstance(task_runs, int) or isinstance(task_runs, bool) or task_runs < 1):
         raise ValueError(f"{config_path}: 'runs' must be an integer >= 1")
 
-    warmups = warmups_override if warmups_override is not None else raw.get("warmups", DEFAULT_WARMUPS)
-    if not isinstance(warmups, int) or isinstance(warmups, bool) or warmups < 0:
+    task_warmups = raw.get("warmups")
+    if task_warmups is not None and (not isinstance(task_warmups, int) or isinstance(task_warmups, bool) or task_warmups < 0):
         raise ValueError(f"{config_path}: 'warmups' must be an integer >= 0")
 
     timeout_sec = timeout_override if timeout_override is not None else raw.get("timeout_sec", DEFAULT_TIMEOUT_SEC)
@@ -242,9 +242,26 @@ def load_task_config(
             raise ValueError(f"{config_path}: duplicate case name: {name!r}")
         seen_names.add(name)
 
-        cases.append(CaseSpec(name=name, generator=gen_path, generator_rel=gen_rel, args=args_tuple))
+        case_runs = runs_override if runs_override is not None else entry.get("runs", task_runs)
+        if case_runs is None or not isinstance(case_runs, int) or isinstance(case_runs, bool) or case_runs < 1:
+            raise ValueError(f"{config_path}: case {name!r} must specify 'runs' as an integer >= 1")
 
-    return runs, warmups, float(timeout_sec), cases
+        case_warmups = warmups_override if warmups_override is not None else entry.get("warmups", task_warmups)
+        if case_warmups is None or not isinstance(case_warmups, int) or isinstance(case_warmups, bool) or case_warmups < 0:
+            raise ValueError(f"{config_path}: case {name!r} must specify 'warmups' as an integer >= 0")
+
+        cases.append(
+            CaseSpec(
+                name=name,
+                generator=gen_path,
+                generator_rel=gen_rel,
+                args=args_tuple,
+                runs=case_runs,
+                warmups=case_warmups,
+            )
+        )
+
+    return float(timeout_sec), cases
 
 
 def unlimit_stack() -> None:
@@ -504,6 +521,8 @@ def build_case_report(
     all_runs_ok = all(res.status in {"OK", "SKIP"} for res in results.values())
     report: dict[str, Any] = {
         "name": case.name,
+        "runs": case.runs,
+        "warmups": case.warmups,
         "generator": case.generator_rel,
         "args": list(case.args),
         "hash": case_hash,
@@ -551,11 +570,11 @@ def prepare_task(
     warmups_override: int | None,
     timeout_override: float | None,
     filters: FilterSpec,
-) -> tuple[str, int, int, float, list[CaseSpec], list[tuple[str, Path]]]:
+) -> tuple[str, float, list[CaseSpec], list[tuple[str, Path]]]:
     """Load task config, discover solutions, and apply case/solution filters."""
     rel_task = format_task_path(task_dir)
 
-    runs, warmups, timeout_sec, all_cases = load_task_config(
+    timeout_sec, all_cases = load_task_config(
         task_dir, runs_override, warmups_override, timeout_override
     )
 
@@ -579,13 +598,11 @@ def prepare_task(
         if matches_patterns((sol_name, sol_rel, src.name), filters.sol_includes, filters.sol_excludes):
             solutions.append((sol_name, src))
 
-    return rel_task, runs, warmups, timeout_sec, cases, solutions
+    return rel_task, timeout_sec, cases, solutions
 
 
 def run_task(
     rel_task: str,
-    runs: int,
-    warmups: int,
     timeout_sec: float,
     cases: list[CaseSpec],
     solutions: list[tuple[str, Path]],
@@ -616,8 +633,8 @@ def run_task(
                 sol_names,
                 sol_bins,
                 case_files[case.name],
-                runs,
-                warmups,
+                case.runs,
+                case.warmups,
                 timeout_sec,
                 preexec_fn,
             )
@@ -630,8 +647,6 @@ def run_task(
 
     task_report: dict[str, Any] = {
         "task": rel_task,
-        "runs": runs,
-        "warmups": warmups,
         "timeout_sec": timeout_sec,
         "cases": case_reports,
     }
@@ -716,7 +731,7 @@ def run_compile_only(
 
     for task_dir in tasks:
         try:
-            _, _, _, _, cases, solutions = prepare_task(
+            _, _, cases, solutions = prepare_task(
                 task_dir, runs_override, warmups_override, timeout_override, filters
             )
         except Exception as exc:
@@ -879,7 +894,7 @@ def main() -> int:
     task_reports: list[dict[str, Any]] = []
     for task_dir in tasks:
         try:
-            rel_task, runs, warmups, timeout_sec, cases, solutions = prepare_task(
+            rel_task, timeout_sec, cases, solutions = prepare_task(
                 task_dir, args.runs, args.warmups, args.timeout, filters
             )
             if cases:
@@ -891,7 +906,7 @@ def main() -> int:
 
             any_task_ran = True
             task_report, ok = run_task(
-                rel_task, runs, warmups, timeout_sec, cases, solutions, solution_preexec
+                rel_task, timeout_sec, cases, solutions, solution_preexec
             )
             task_reports.append(task_report)
             if not ok:

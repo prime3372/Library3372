@@ -3,42 +3,90 @@
     {
       "name": "single_32bit",
       "generator": "random32.cpp",
-      "args": ["1", "50000000", "32"]
+      "args": [
+        "1",
+        "50000000",
+        "32"
+      ],
+      "runs": 3,
+      "warmups": 1
     },
     {
       "name": "many_30bit",
       "generator": "random32.cpp",
-      "args": ["500000", "30", "30"]
+      "args": [
+        "500000",
+        "30",
+        "30"
+      ],
+      "runs": 3,
+      "warmups": 1
     },
     {
       "name": "many_32bit",
       "generator": "random32.cpp",
-      "args": ["500000", "30", "32"]
+      "args": [
+        "500000",
+        "30",
+        "32"
+      ],
+      "runs": 3,
+      "warmups": 1
     },
     {
       "name": "init_heavy_32bit",
       "generator": "random32.cpp",
-      "args": ["1000000", "1", "32"]
+      "args": [
+        "1000000",
+        "1",
+        "32"
+      ],
+      "runs": 10,
+      "warmups": 2
     },
     {
       "name": "single_64bit",
       "generator": "random64.cpp",
-      "args": ["1", "50000000", "63"]
+      "args": [
+        "1",
+        "50000000",
+        "63"
+      ],
+      "runs": 3,
+      "warmups": 1
     },
     {
       "name": "many_62bit",
       "generator": "random64.cpp",
-      "args": ["300000", "60", "62"]
+      "args": [
+        "300000",
+        "60",
+        "62"
+      ],
+      "runs": 3,
+      "warmups": 1
     },
     {
       "name": "many_64bit",
       "generator": "random64.cpp",
-      "args": ["300000", "60", "63"]
+      "args": [
+        "300000",
+        "60",
+        "63"
+      ],
+      "runs": 3,
+      "warmups": 1
     },
     {
       "name": "init_heavy_64bit",
       "generator": "random64.cpp",
-      "args": ["1000000", "1", "63"]
+      "args": [
+        "1000000",
+        "1",
+        "63"
+      ],
+      "runs": 5,
+      "warmups": 1
     }
   ]
 }

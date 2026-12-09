@@ -1,36 +1,71 @@
 {
-  "runs": 3,
   "timeout_sec": 30.0,
   "cases": [
     {
       "name": "large_2m",
       "generator": "random.cpp",
-      "args": ["2000000", "2000000", "0"]
+      "args": [
+        "2000000",
+        "2000000",
+        "0"
+      ],
+      "runs": 3,
+      "warmups": 1
     },
     {
       "name": "large_5m",
       "generator": "random.cpp",
-      "args": ["5000000", "5000000", "0"]
+      "args": [
+        "5000000",
+        "5000000",
+        "0"
+      ],
+      "runs": 3,
+      "warmups": 1
     },
     {
       "name": "pow2_plus1_4m",
       "generator": "random.cpp",
-      "args": ["4194305", "4194305", "0"]
+      "args": [
+        "4194305",
+        "4194305",
+        "0"
+      ],
+      "runs": 3,
+      "warmups": 1
     },
     {
       "name": "unbalanced_large",
       "generator": "random.cpp",
-      "args": ["10000000", "200", "0"]
+      "args": [
+        "10000000",
+        "200",
+        "0"
+      ],
+      "runs": 3,
+      "warmups": 1
     },
     {
       "name": "naive_fallback_large",
       "generator": "random.cpp",
-      "args": ["10000000", "60", "0"]
+      "args": [
+        "10000000",
+        "60",
+        "0"
+      ],
+      "runs": 3,
+      "warmups": 1
     },
     {
       "name": "xlarge_10m",
       "generator": "random.cpp",
-      "args": ["10000000", "10000000", "0"]
+      "args": [
+        "10000000",
+        "10000000",
+        "0"
+      ],
+      "runs": 3,
+      "warmups": 1
     }
   ]
 }

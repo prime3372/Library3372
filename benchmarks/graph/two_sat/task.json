@@ -3,42 +3,82 @@
     {
       "name": "random_small",
       "generator": "random.cpp",
-      "args": ["1500", "3000"]
+      "args": [
+        "1500",
+        "3000"
+      ],
+      "runs": 200,
+      "warmups": 5
     },
     {
       "name": "random_unsat_large",
       "generator": "random.cpp",
-      "args": ["500000", "1500000"]
+      "args": [
+        "500000",
+        "1500000"
+      ],
+      "runs": 3,
+      "warmups": 1
     },
     {
       "name": "phase_transition_large",
       "generator": "random.cpp",
-      "args": ["500000", "500000"]
+      "args": [
+        "500000",
+        "500000"
+      ],
+      "runs": 3,
+      "warmups": 1
     },
     {
       "name": "planted_small",
       "generator": "planted.cpp",
-      "args": ["1500", "3000"]
+      "args": [
+        "1500",
+        "3000"
+      ],
+      "runs": 200,
+      "warmups": 5
     },
     {
       "name": "planted_large",
       "generator": "planted.cpp",
-      "args": ["500000", "1500000"]
+      "args": [
+        "500000",
+        "1500000"
+      ],
+      "runs": 3,
+      "warmups": 1
     },
     {
       "name": "max_large",
       "generator": "planted.cpp",
-      "args": ["1000000", "2000000"]
+      "args": [
+        "1000000",
+        "2000000"
+      ],
+      "runs": 3,
+      "warmups": 1
     },
     {
       "name": "chain_large",
       "generator": "chain.cpp",
-      "args": ["500000", "0"]
+      "args": [
+        "500000",
+        "0"
+      ],
+      "runs": 3,
+      "warmups": 1
     },
     {
       "name": "cross_chain_large",
       "generator": "chain.cpp",
-      "args": ["500000", "1"]
+      "args": [
+        "500000",
+        "1"
+      ],
+      "runs": 3,
+      "warmups": 1
     }
   ]
 }

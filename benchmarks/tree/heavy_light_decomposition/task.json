@@ -3,37 +3,74 @@
     {
       "name": "random_small",
       "generator": "random_tree.cpp",
-      "args": ["1000", "2000"]
+      "args": [
+        "1000",
+        "2000"
+      ],
+      "runs": 200,
+      "warmups": 5
     },
     {
       "name": "random_large",
       "generator": "random_tree.cpp",
-      "args": ["500000", "500000"]
+      "args": [
+        "500000",
+        "500000"
+      ],
+      "runs": 3,
+      "warmups": 1
     },
     {
       "name": "binary_small",
       "generator": "binary_tree.cpp",
-      "args": ["1000", "2000"]
+      "args": [
+        "1000",
+        "2000"
+      ],
+      "runs": 200,
+      "warmups": 5
     },
     {
       "name": "binary_large",
       "generator": "binary_tree.cpp",
-      "args": ["500000", "500000"]
+      "args": [
+        "500000",
+        "500000"
+      ],
+      "runs": 3,
+      "warmups": 1
     },
     {
       "name": "line_large",
       "generator": "line.cpp",
-      "args": ["500000", "500000", "0"]
+      "args": [
+        "500000",
+        "500000",
+        "0"
+      ],
+      "runs": 3,
+      "warmups": 1
     },
     {
       "name": "line_mid_root_large",
       "generator": "line.cpp",
-      "args": ["500000", "500000", "1"]
+      "args": [
+        "500000",
+        "500000",
+        "1"
+      ],
+      "runs": 3,
+      "warmups": 1
     },
     {
       "name": "caterpillar_large",
       "generator": "caterpillar.cpp",
-      "args": ["500000", "500000"]
+      "args": [
+        "500000",
+        "500000"
+      ],
+      "runs": 3,
+      "warmups": 1
     }
   ]
 }

@@ -3,27 +3,55 @@
     {
       "name": "small_primes",
       "generator": "primes.cpp",
-      "args": ["10000", "2", "1000000"]
+      "args": [
+        "10000",
+        "2",
+        "1000000"
+      ],
+      "runs": 20,
+      "warmups": 3
     },
     {
       "name": "primes_32",
       "generator": "primes.cpp",
-      "args": ["10000", "1000000000", "2147483647"]
+      "args": [
+        "10000",
+        "1000000000",
+        "2147483647"
+      ],
+      "runs": 10,
+      "warmups": 2
     },
     {
       "name": "primes_64",
       "generator": "primes.cpp",
-      "args": ["5000", "4611686018427387904", "9223372036854775807"]
+      "args": [
+        "5000",
+        "4611686018427387904",
+        "9223372036854775807"
+      ],
+      "runs": 3,
+      "warmups": 1
     },
     {
       "name": "p_minus_1_semiprime",
       "generator": "adversarial.cpp",
-      "args": ["5000", "0"]
+      "args": [
+        "5000",
+        "0"
+      ],
+      "runs": 3,
+      "warmups": 1
     },
     {
       "name": "large_g_and_many_factors",
       "generator": "adversarial.cpp",
-      "args": ["5000", "1"]
+      "args": [
+        "5000",
+        "1"
+      ],
+      "runs": 5,
+      "warmups": 1
     }
   ]
 }

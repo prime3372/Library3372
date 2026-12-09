@@ -3,47 +3,90 @@
     {
       "name": "random_small",
       "generator": "random.cpp",
-      "args": ["2000", "26"]
+      "args": [
+        "2000",
+        "26"
+      ],
+      "runs": 200,
+      "warmups": 5
     },
     {
       "name": "random_ascii_large",
       "generator": "random.cpp",
-      "args": ["2000000", "26"]
+      "args": [
+        "2000000",
+        "26"
+      ],
+      "runs": 30,
+      "warmups": 3
     },
     {
       "name": "random_binary_large",
       "generator": "random.cpp",
-      "args": ["2000000", "2"]
+      "args": [
+        "2000000",
+        "2"
+      ],
+      "runs": 20,
+      "warmups": 2
     },
     {
       "name": "biased_binary_large",
       "generator": "biased.cpp",
-      "args": ["2000000", "90"]
+      "args": [
+        "2000000",
+        "90"
+      ],
+      "runs": 20,
+      "warmups": 2
     },
     {
       "name": "random_1e9_large",
       "generator": "random.cpp",
-      "args": ["1000000", "1000000000"]
+      "args": [
+        "1000000",
+        "1000000000"
+      ],
+      "runs": 100,
+      "warmups": 5
     },
     {
       "name": "fibonacci_large",
       "generator": "fibonacci.cpp",
-      "args": ["2000000"]
+      "args": [
+        "2000000"
+      ],
+      "runs": 30,
+      "warmups": 3
     },
     {
       "name": "thue_morse_large",
       "generator": "thue_morse.cpp",
-      "args": ["2000000"]
+      "args": [
+        "2000000"
+      ],
+      "runs": 30,
+      "warmups": 3
     },
     {
       "name": "periodic_large",
       "generator": "periodic.cpp",
-      "args": ["2000000", "7"]
+      "args": [
+        "2000000",
+        "7"
+      ],
+      "runs": 30,
+      "warmups": 3
     },
     {
       "name": "all_equal_large",
       "generator": "periodic.cpp",
-      "args": ["2000000", "1"]
+      "args": [
+        "2000000",
+        "1"
+      ],
+      "runs": 30,
+      "warmups": 3
     }
   ]
 }

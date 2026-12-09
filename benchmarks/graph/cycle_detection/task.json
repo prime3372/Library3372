@@ -3,67 +3,143 @@
     {
       "name": "dag_small",
       "generator": "acyclic.cpp",
-      "args": ["2000", "20000", "1"]
+      "args": [
+        "2000",
+        "20000",
+        "1"
+      ],
+      "runs": 200,
+      "warmups": 5
     },
     {
       "name": "dag_large",
       "generator": "acyclic.cpp",
-      "args": ["500000", "2000000", "1"]
+      "args": [
+        "500000",
+        "2000000",
+        "1"
+      ],
+      "runs": 3,
+      "warmups": 1
     },
     {
       "name": "forest_small",
       "generator": "acyclic.cpp",
-      "args": ["2000", "1800", "0"]
+      "args": [
+        "2000",
+        "1800",
+        "0"
+      ],
+      "runs": 200,
+      "warmups": 5
     },
     {
       "name": "forest_large",
       "generator": "acyclic.cpp",
-      "args": ["500000", "450000", "0"]
+      "args": [
+        "500000",
+        "450000",
+        "0"
+      ],
+      "runs": 20,
+      "warmups": 3
     },
     {
       "name": "long_cycle_directed",
       "generator": "long_cycle.cpp",
-      "args": ["500000", "1"]
+      "args": [
+        "500000",
+        "1"
+      ],
+      "runs": 5,
+      "warmups": 1
     },
     {
       "name": "long_cycle_undirected",
       "generator": "long_cycle.cpp",
-      "args": ["500000", "0"]
+      "args": [
+        "500000",
+        "0"
+      ],
+      "runs": 3,
+      "warmups": 1
     },
     {
       "name": "random_directed_small",
       "generator": "random.cpp",
-      "args": ["2000", "8000", "1"]
+      "args": [
+        "2000",
+        "8000",
+        "1"
+      ],
+      "runs": 200,
+      "warmups": 5
     },
     {
       "name": "random_undirected_small",
       "generator": "random.cpp",
-      "args": ["2000", "8000", "0"]
+      "args": [
+        "2000",
+        "8000",
+        "0"
+      ],
+      "runs": 200,
+      "warmups": 5
     },
     {
       "name": "random_directed_large",
       "generator": "random.cpp",
-      "args": ["500000", "2000000", "1"]
+      "args": [
+        "500000",
+        "2000000",
+        "1"
+      ],
+      "runs": 5,
+      "warmups": 1
     },
     {
       "name": "random_undirected_large",
       "generator": "random.cpp",
-      "args": ["500000", "2000000", "0"]
+      "args": [
+        "500000",
+        "2000000",
+        "0"
+      ],
+      "runs": 10,
+      "warmups": 2
     },
     {
       "name": "broom_undirected_large",
       "generator": "adversarial.cpp",
-      "args": ["500000", "500000", "0"]
+      "args": [
+        "500000",
+        "500000",
+        "0"
+      ],
+      "runs": 5,
+      "warmups": 1
     },
     {
       "name": "late_cycle_directed_large",
       "generator": "adversarial.cpp",
-      "args": ["500000", "2000000", "1"]
+      "args": [
+        "500000",
+        "2000000",
+        "1"
+      ],
+      "runs": 3,
+      "warmups": 1
     },
     {
       "name": "self_loop_directed_large",
       "generator": "adversarial.cpp",
-      "args": ["500000", "2000000", "2"]
+      "args": [
+        "500000",
+        "2000000",
+        "2"
+      ],
+      "runs": 10,
+      "warmups": 2
     }
   ]
 }

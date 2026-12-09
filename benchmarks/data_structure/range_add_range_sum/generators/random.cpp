@@ -30,7 +30,7 @@ int main(int, char* argv[]) {
   std::uniform_int_distribution<int> bound_dist(0, n);
   std::uniform_int_distribution<int> op_dist(0, 99);
 
-  bool allow_neg = (mode == 1 || mode == 3);
+  bool allow_neg = (mode == 1 || mode == 3 || mode == 4 || mode == 5);
   std::cout << n << ' ' << q << '\n';
   long long total = 0;
   for (int i = 0; i < n; ++i) {
@@ -41,6 +41,16 @@ int main(int, char* argv[]) {
 
   for (int i = 0; i < q; ++i) {
     int type = 0;
+    if (mode == 4) {
+      int p = (int)(rng() % (unsigned int)n);
+      std::cout << "4 " << p << '\n';
+      continue;
+    }
+    if (mode == 5) {
+      int p = (int)(rng() % (unsigned int)n);
+      std::cout << "1 " << p << ' ' << (p + 1) << '\n';
+      continue;
+    }
     if (mode == 0) {
       int p = op_dist(rng);
       if (p < 35) {

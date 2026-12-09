@@ -47,6 +47,6 @@ int main() {
   }
 
   std::cout << "hash " << ans_hash << "\n";
-  std::cout << "time lcp " << lcp_sec << "\n";
+  std::cout << "time total " << lcp_sec << "\n";
   return 0;
 }

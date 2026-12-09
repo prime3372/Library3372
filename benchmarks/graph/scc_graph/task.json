@@ -3,42 +3,84 @@
     {
       "name": "random_small",
       "generator": "random.cpp",
-      "args": ["1500", "6000"]
+      "args": [
+        "1500",
+        "6000"
+      ],
+      "runs": 200,
+      "warmups": 5
     },
     {
       "name": "random_sparse_large",
       "generator": "random.cpp",
-      "args": ["500000", "500000"]
+      "args": [
+        "500000",
+        "500000"
+      ],
+      "runs": 5,
+      "warmups": 1
     },
     {
       "name": "random_dense_large",
       "generator": "random.cpp",
-      "args": ["500000", "2000000"]
+      "args": [
+        "500000",
+        "2000000"
+      ],
+      "runs": 3,
+      "warmups": 1
     },
     {
       "name": "path_cycle_small",
       "generator": "path_cycle.cpp",
-      "args": ["1500", "30"]
+      "args": [
+        "1500",
+        "30"
+      ],
+      "runs": 200,
+      "warmups": 5
     },
     {
       "name": "path_cycle_large",
       "generator": "path_cycle.cpp",
-      "args": ["500000", "1000"]
+      "args": [
+        "500000",
+        "1000"
+      ],
+      "runs": 3,
+      "warmups": 1
     },
     {
       "name": "pure_dag_large",
       "generator": "dag_and_scc.cpp",
-      "args": ["500000", "2000000", "0"]
+      "args": [
+        "500000",
+        "2000000",
+        "0"
+      ],
+      "runs": 3,
+      "warmups": 1
     },
     {
       "name": "single_scc_large",
       "generator": "dag_and_scc.cpp",
-      "args": ["500000", "2000000", "1"]
+      "args": [
+        "500000",
+        "2000000",
+        "1"
+      ],
+      "runs": 3,
+      "warmups": 1
     },
     {
       "name": "random_1m",
       "generator": "random.cpp",
-      "args": ["1000000", "2000000"]
+      "args": [
+        "1000000",
+        "2000000"
+      ],
+      "runs": 3,
+      "warmups": 1
     }
   ]
 }

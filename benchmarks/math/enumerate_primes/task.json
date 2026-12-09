@@ -3,32 +3,56 @@
     {
       "name": "small_1e5",
       "generator": "value.cpp",
-      "args": ["100000"]
+      "args": [
+        "100000"
+      ],
+      "runs": 200,
+      "warmups": 5
     },
     {
       "name": "medium_1e6",
       "generator": "value.cpp",
-      "args": ["1000000"]
+      "args": [
+        "1000000"
+      ],
+      "runs": 200,
+      "warmups": 5
     },
     {
       "name": "large_1e7",
       "generator": "value.cpp",
-      "args": ["10000000"]
+      "args": [
+        "10000000"
+      ],
+      "runs": 100,
+      "warmups": 5
     },
     {
       "name": "xlarge_1e8",
       "generator": "value.cpp",
-      "args": ["100000000"]
+      "args": [
+        "100000000"
+      ],
+      "runs": 10,
+      "warmups": 2
     },
     {
       "name": "xlarge_5e8",
       "generator": "value.cpp",
-      "args": ["500000000"]
+      "args": [
+        "500000000"
+      ],
+      "runs": 3,
+      "warmups": 1
     },
     {
       "name": "max_1e9",
       "generator": "value.cpp",
-      "args": ["1000000000"]
+      "args": [
+        "1000000000"
+      ],
+      "runs": 3,
+      "warmups": 1
     }
   ]
 }

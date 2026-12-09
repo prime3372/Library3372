@@ -3,42 +3,90 @@
     {
       "name": "random_32bit",
       "generator": "random.cpp",
-      "args": ["200000", "100000000", "2147483647", "0"]
+      "args": [
+        "200000",
+        "100000000",
+        "2147483647",
+        "0"
+      ],
+      "runs": 5,
+      "warmups": 1
     },
     {
       "name": "qr_32bit",
       "generator": "random.cpp",
-      "args": ["200000", "100000000", "2147483647", "1"]
+      "args": [
+        "200000",
+        "100000000",
+        "2147483647",
+        "1"
+      ],
+      "runs": 5,
+      "warmups": 1
     },
     {
       "name": "random_64bit",
       "generator": "random.cpp",
-      "args": ["100000", "4611686018427387904", "9223372036854775807", "0"]
+      "args": [
+        "100000",
+        "4611686018427387904",
+        "9223372036854775807",
+        "0"
+      ],
+      "runs": 10,
+      "warmups": 2
     },
     {
       "name": "qr_64bit",
       "generator": "random.cpp",
-      "args": ["100000", "4611686018427387904", "9223372036854775807", "1"]
+      "args": [
+        "100000",
+        "4611686018427387904",
+        "9223372036854775807",
+        "1"
+      ],
+      "runs": 5,
+      "warmups": 1
     },
     {
       "name": "moderate_v2_64bit",
       "generator": "moderate_v2.cpp",
-      "args": ["100000", "0"]
+      "args": [
+        "100000",
+        "0"
+      ],
+      "runs": 3,
+      "warmups": 1
     },
     {
       "name": "high_v2_32bit",
       "generator": "high_v2.cpp",
-      "args": ["200000", "32"]
+      "args": [
+        "200000",
+        "32"
+      ],
+      "runs": 3,
+      "warmups": 1
     },
     {
       "name": "high_v2_64bit",
       "generator": "high_v2.cpp",
-      "args": ["100000", "64"]
+      "args": [
+        "100000",
+        "64"
+      ],
+      "runs": 3,
+      "warmups": 1
     },
     {
       "name": "high_v2_mixed_64bit",
       "generator": "moderate_v2.cpp",
-      "args": ["100000", "1"]
+      "args": [
+        "100000",
+        "1"
+      ],
+      "runs": 3,
+      "warmups": 1
     }
   ]
 }

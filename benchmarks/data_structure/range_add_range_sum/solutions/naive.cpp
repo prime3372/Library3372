@@ -41,10 +41,12 @@ int main() {
       std::cin >> queries[i].b;
       if (queries[i].type == 0) std::cin >> queries[i].x;
       work += queries[i].b - queries[i].a + 1;
-    } else {
+    } else if (queries[i].type <= 3) {
       std::cin >> queries[i].x;
       work +=
           (queries[i].type == 2) ? (n - queries[i].a + 1) : (queries[i].a + 1);
+    } else {
+      work += 1;
     }
   }
   if (work > 100000000LL) {
@@ -75,7 +77,7 @@ int main() {
       }
       ans_hash =
           library3372::internal::hash_combine(ans_hash, (unsigned long long)r);
-    } else {
+    } else if (qry.type == 3) {
       long long s = 0;
       int l = qry.a;
       while (l > 0 && s + a[l - 1] <= qry.x) {
@@ -84,6 +86,9 @@ int main() {
       }
       ans_hash =
           library3372::internal::hash_combine(ans_hash, (unsigned long long)l);
+    } else {
+      ans_hash = library3372::internal::hash_combine(
+          ans_hash, (unsigned long long)a[qry.a]);
     }
   }
   double queries_sec = timer.elapsed();
