@@ -27,7 +27,7 @@ except ImportError:
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 BENCHMARKS_DIR = REPO_ROOT / "benchmarks"
-LOCK_FILE = REPO_ROOT / ".cache" / "run_benchmarks.lock"
+LOCK_FILE = REPO_ROOT / ".cache" / "runner.lock"
 DEFAULT_TIMEOUT_SEC = 10.0
 
 # Omit -Werror/-Wconversion/-Wshadow so third-party baseline solutions compile cleanly.
@@ -827,7 +827,7 @@ def acquire_benchmark_lock() -> Iterator[None]:
             fcntl.flock(lock_fp.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError:
             print(
-                "Waiting for another benchmark run to finish...",
+                "Waiting for running benchmark/test processes to finish...",
                 file=sys.stderr,
                 flush=True,
             )
