@@ -62,10 +62,6 @@ int main() {
 }
 ```
 
-## ベンチマーク
-
-- `StaticModInt` 版・`DynamicModInt` 版・整数型配列版は、最大値付近の要素を含む場合や大規模入力ではほぼ同等の速度です。
-
 ## 関連項目
 
 - [Convolution](https://github.com/prime3372/Library3372/blob/main/docs/math/convolution.md)

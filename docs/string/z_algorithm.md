@@ -44,10 +44,6 @@ int main() {
 }
 ```
 
-## ベンチマーク
-
-- 大規模入力では `std::string` 版の方が `std::vector<int>` 版より全体で約 1.07 ～ 1.11 倍高速です。
-
 ## 関連項目
 
 - [Rolling Hash](https://github.com/prime3372/Library3372/blob/main/docs/string/rolling_hash.md)

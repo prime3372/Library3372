@@ -126,10 +126,7 @@ int main() {
 }
 ```
 
-## ベンチマーク
-
-- 静的な区間積ではクエリ計算量が $O(1)$ であるため、クエリ数が多い場合は `SegmentTree`（構築 $O(n)$ / クエリ $O(\log n)$）より高速になります。ただし、構築に $O(n \log n)$ かかるため、要素数 $5 \times 10^5$ 規模ではクエリ数が少ない場合や短い区間・全階層を満遍なく参照する入力・長さ 1 や空区間中心の入力において `SegmentTree` の方が全体として高速になります。
-
 ## 関連項目
 
 - [Segment Tree](https://github.com/prime3372/Library3372/blob/main/docs/data_structure/segment_tree.md)
+
