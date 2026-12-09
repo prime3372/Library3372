@@ -1,0 +1,18 @@
+{
+  "math/convolution_arbitrary_mod_large_length_32_avx2_test.cpp": {
+    "standard": 10.0,
+    "sanitize": 30.0
+  },
+  "math/convolution_arbitrary_mod_large_length_32_scalar_test.cpp": {
+    "standard": 20.0,
+    "sanitize": 60.0
+  },
+  "math/convolution_arbitrary_mod_large_length_64_avx2_test.cpp": {
+    "standard": 15.0,
+    "sanitize": 45.0
+  },
+  "math/convolution_arbitrary_mod_large_length_64_scalar_test.cpp": {
+    "standard": 30.0,
+    "sanitize": 90.0
+  }
+}

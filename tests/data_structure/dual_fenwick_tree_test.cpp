@@ -18,6 +18,7 @@
 #include <utility>
 #include <vector>
 
+#include "library3372/internal/test/death_test.hpp"
 #include "library3372/math/dynamic_modint.hpp"
 #include "library3372/math/static_modint.hpp"
 
@@ -80,7 +81,7 @@ template <typename T> T wrap_add(const T& a, const T& b) {
     return (T)(U)((U)a + (U)b);
   } else if constexpr (requires { typename std::tuple_size<T>::type; }) {
     T res = a;
-    [&]<std::size_t... Is>(std::index_sequence<Is...>) {
+    [&]<auto... Is>(std::index_sequence<Is...>) {
       ((std::get<Is>(res) = wrap_add(std::get<Is>(a), std::get<Is>(b))), ...);
     }(std::make_index_sequence<std::tuple_size_v<T>>{});
     return res;
@@ -327,9 +328,58 @@ void test_random_large(std::mt19937_64& rng) {
   }
 }
 
+void test_invalid_inputs() {
+#ifndef NDEBUG
+  using library3372::internal::expect_abort;
+  expect_abort([] { DualFenwickTree<int> fw(-1); });
+  expect_abort([] { DualFenwickTree<int> fw(1 << 30); });
+  expect_abort([] {
+    DualFenwickTree<int> fw;
+    (void)fw.get(0);
+  });
+  expect_abort([] {
+    DualFenwickTree<int> fw(3);
+    fw.add(-1, 1);
+  });
+  expect_abort([] {
+    DualFenwickTree<int> fw(3);
+    fw.add(3, 1);
+  });
+  expect_abort([] {
+    DualFenwickTree<int> fw(3);
+    fw.add(-1, 1, 1);
+  });
+  expect_abort([] {
+    DualFenwickTree<int> fw(3);
+    fw.add(2, 1, 1);
+  });
+  expect_abort([] {
+    DualFenwickTree<int> fw(3);
+    fw.add(0, 4, 1);
+  });
+  expect_abort([] {
+    DualFenwickTree<int> fw(3);
+    fw.set(-1, 1);
+  });
+  expect_abort([] {
+    DualFenwickTree<int> fw(3);
+    fw.set(3, 1);
+  });
+  expect_abort([] {
+    DualFenwickTree<int> fw(3);
+    (void)fw.get(-1);
+  });
+  expect_abort([] {
+    DualFenwickTree<int> fw(3);
+    (void)fw.get(3);
+  });
+#endif
+}
+
 }  // namespace
 
 int main() {
+  test_invalid_inputs();
   std::mt19937_64 rng(0x9e3779b97f4a7c15ULL);
 
   test_integer_type<signed char>(rng);

@@ -99,7 +99,7 @@ template <typename T> T wrap_add(const T& a, const T& b) {
     return (T)(U)((U)a + (U)b);
   } else if constexpr (requires { typename std::tuple_size<T>::type; }) {
     T res = a;
-    [&]<std::size_t... Is>(std::index_sequence<Is...>) {
+    [&]<auto... Is>(std::index_sequence<Is...>) {
       ((std::get<Is>(res) = wrap_add(std::get<Is>(a), std::get<Is>(b))), ...);
     }(std::make_index_sequence<std::tuple_size_v<T>>{});
     return res;

@@ -518,6 +518,22 @@ void test_custom_compare() {
   }
 }
 
+std::vector<int> naive_sa_vec(const std::vector<int>& v) {
+  int n = (int)v.size();
+  std::vector<int> sa(n);
+  for (int i = 0; i < n; ++i) {
+    sa[i] = i;
+  }
+  std::sort(sa.begin(), sa.end(), [&](int a, int b) {
+    int lim = n - (a > b ? a : b);
+    for (int k = 0; k < lim; ++k) {
+      if (v[a + k] != v[b + k]) return v[a + k] < v[b + k];
+    }
+    return a > b;
+  });
+  return sa;
+}
+
 void test_random_medium() {
   std::mt19937_64 rng(0x243f6a8885a308d3ULL);
   for (int n : {50, 100, 250}) {
@@ -530,7 +546,7 @@ void test_random_medium() {
           s[i] = (char)(unsigned char)c;
           v[i] = c;
         }
-        auto sa = library3372::suffix_array(v, sigma - 1);
+        auto sa = naive_sa_vec(v);
         auto expected = naive_lcp(v, sa);
         assert(library3372::lcp_array(v, sigma - 1) == expected);
         assert(library3372::lcp_array(v) == expected);

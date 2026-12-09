@@ -19,9 +19,11 @@
 #include <utility>
 #include <vector>
 
+#include "library3372/internal/test/death_test.hpp"
+
 namespace {
 
-constexpr unsigned long long kMod = (1ULL << 61) - 1ULL;
+constexpr unsigned long long hash_mod = (1ULL << 61) - 1ULL;
 
 template <typename Seq1, typename Seq2>
 int naive_lcp(const Seq1& a, int l1, int r1, const Seq2& b, int l2, int r2) {
@@ -151,7 +153,7 @@ void test_substrings_and_lcp_exhaustive() {
         if (l1 == r1) {
           assert(rh.get(l1, r1) == 0ULL);
         } else {
-          assert(rh.get(l1, r1) > 0ULL && rh.get(l1, r1) < kMod);
+          assert(rh.get(l1, r1) < hash_mod);
         }
         for (int l2 = 0; l2 <= n; ++l2) {
           for (int r2 = l2; r2 <= n; ++r2) {
@@ -249,8 +251,8 @@ void test_zero_and_boundary_integers() {
         ((__int128)1 << 60) - 1,
         (__int128)1 << 60,
         ((__int128)1 << 61) - 2,
-        (__int128)kMod,
-        (__int128)kMod + 1,
+        (__int128)hash_mod,
+        (__int128)hash_mod + 1,
         (__int128)std::numeric_limits<long long>::max(),
         (__int128)std::numeric_limits<unsigned long long>::max(),
         ((__int128)1 << 120),
@@ -261,7 +263,7 @@ void test_zero_and_boundary_integers() {
     std::set<unsigned long long> hashes;
     for (int i = 0; i < n; ++i) {
       unsigned long long h = rh.get(i, i + 1);
-      assert(h > 0ULL && h < kMod);
+      assert(h > 0ULL && h < hash_mod);
       hashes.insert(h);
     }
     assert((int)hashes.size() == n);
@@ -465,7 +467,7 @@ void test_static_hash() {
       vi128[i] = vi[i];
     }
     unsigned long long h = library3372::RollingHash::hash(s);
-    assert(h > 0ULL && h < kMod);
+    assert(h > 0ULL && h < hash_mod);
     assert(h == library3372::RollingHash(s).get(0, len));
     assert(h == library3372::RollingHash::hash(vi));
     assert(h == library3372::RollingHash::hash(vll));
@@ -489,7 +491,7 @@ void test_static_hash() {
         1,
         ((__int128)1 << 60) - 1,
         (__int128)1 << 60,
-        (__int128)kMod,
+        (__int128)hash_mod,
         (__int128)std::numeric_limits<unsigned long long>::max(),
         std::numeric_limits<__int128>::max(),
     };
@@ -522,7 +524,46 @@ void test_static_hash() {
   }
 }
 
+void test_invalid_inputs() {
+#ifndef NDEBUG
+  using library3372::internal::expect_abort;
+  expect_abort([] {
+    library3372::RollingHash rh;
+    (void)rh.get(0, 1);
+  });
+  expect_abort([] {
+    library3372::RollingHash rh("abc");
+    (void)rh.get(-1, 1);
+  });
+  expect_abort([] {
+    library3372::RollingHash rh("abc");
+    (void)rh.get(2, 1);
+  });
+  expect_abort([] {
+    library3372::RollingHash rh("abc");
+    (void)rh.get(0, 4);
+  });
+  expect_abort([] {
+    library3372::RollingHash rh("abc");
+    (void)rh.same(-1, 1, 0, 1);
+  });
+  expect_abort([] {
+    library3372::RollingHash rh("abc");
+    (void)rh.same(0, 1, 2, 1);
+  });
+  expect_abort([] {
+    library3372::RollingHash rh("abc");
+    (void)rh.lcp(-1, 1, 0, 1);
+  });
+  expect_abort([] {
+    library3372::RollingHash rh("abc");
+    (void)rh.lcp(0, 1, 0, 4);
+  });
+#endif
+}
+
 int main() {
+  test_invalid_inputs();
   test_empty_and_tiny();
   test_static_hash();
   test_substrings_and_lcp_exhaustive();

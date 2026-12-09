@@ -241,8 +241,41 @@ inline void test_special_patterns() {
   }
 }
 
+template <typename T>
+inline void verify_sa_independent(const std::vector<T>& s,
+                                  const std::vector<int>& sa) {
+  int n = (int)s.size();
+  assert((int)sa.size() == n);
+  std::vector<char> seen(n, 0);
+  for (int x : sa) {
+    assert(0 <= x && x < n);
+    assert(seen[x] == 0);
+    seen[x] = 1;
+  }
+  for (int i = 0; i + 1 < n; ++i) {
+    int a = sa[i];
+    int b = sa[i + 1];
+    int lim = n - (a > b ? a : b);
+    int k = 0;
+    while (k < lim && s[a + k] == s[b + k]) ++k;
+    if (k == lim) {
+      assert(a > b);
+    } else {
+      assert(s[a + k] < s[b + k]);
+    }
+  }
+}
+
 inline void test_integer_types_and_radix_paths() {
   std::mt19937_64 rng(0x9e3779b97f4a7c15ULL);
+
+  // All-equal integer sequence (range == 0 fast path in suffix_array_impl).
+  {
+    std::vector<int> eq_int(50, 42);
+    assert(library3372::suffix_array(eq_int) == naive_sa_vec(eq_int));
+    std::vector<long long> eq_ll(50, -1234567890123LL);
+    assert(library3372::suffix_array(eq_ll) == naive_sa_vec(eq_ll));
+  }
 
   // Sparse upper in suffix_array(s, upper) and threshold boundaries.
   {
@@ -252,23 +285,50 @@ inline void test_integer_types_and_radix_paths() {
     }
     assert(library3372::suffix_array(s, 50000) == naive_sa_vec(s));
 
-    // upper > 4096 but upper <= n * 8 -> uses int SA-IS instead of radix.
-    std::vector<int> s_mid(1000);
-    for (int& x : s_mid) {
-      x = (int)(rng() % 5001);
+    // Exact upper > 4096 density boundary: upper = 4097 with n = 512 (radix:
+    // 4097 > 8 * 512) vs n = 513 (int SA-IS: 4097 <= 8 * 513).
+    for (int n : {512, 513}) {
+      std::vector<int> sd(n);
+      for (int& x : sd) {
+        x = (int)(rng() % 4098);
+      }
+      auto sa = library3372::suffix_array(sd, 4097);
+      verify_sa_independent(sd, sa);
     }
-    assert(library3372::suffix_array(s_mid, 5000) == naive_sa_vec(s_mid));
   }
 
-  // upper <= 255 vs 256 with n = 4095 vs 4096 boundaries.
+  // dup_count == 256 vs 257 boundary in suffix_array_radix (n >= 256 and
+  // range > max(2 * n, 4096)).
+  for (int dup_count : {256, 257}) {
+    constexpr int n = 400;
+    std::vector<int> s(n);
+    int distinct = n - dup_count;
+    for (int i = 0; i < distinct; ++i) {
+      s[i] = i * 1000;
+    }
+    for (int i = distinct; i < n; ++i) {
+      s[i] = (i % distinct) * 1000;
+    }
+    // Shuffle deterministically.
+    for (int i = n - 1; i > 0; --i) {
+      int j = (int)(rng() % (unsigned int)(i + 1));
+      std::swap(s[i], s[j]);
+    }
+    auto sa = library3372::suffix_array(s);
+    verify_sa_independent(s, sa);
+  }
+
+  // upper <= 255 vs 256 with n = 4095 vs 4096 boundaries (independent check).
   for (int n : {4095, 4096}) {
     for (int upper : {255, 256}) {
       std::vector<int> vec(n);
       for (int i = 0; i < n; ++i) {
         vec[i] = (int)(rng() % (unsigned int)(upper + 1));
       }
-      assert(library3372::suffix_array(vec, upper) ==
-             library3372::suffix_array(vec));
+      auto sa_u = library3372::suffix_array(vec, upper);
+      auto sa_g = library3372::suffix_array(vec);
+      assert(sa_u == sa_g);
+      verify_sa_independent(vec, sa_u);
     }
   }
 

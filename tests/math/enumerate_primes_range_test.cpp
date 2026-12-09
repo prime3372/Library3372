@@ -12,6 +12,7 @@
 #include <random>
 #include <vector>
 
+#include "library3372/internal/test/death_test.hpp"
 #include "library3372/math/is_prime.hpp"
 
 namespace {
@@ -101,6 +102,11 @@ void test_boundaries_and_multi_segment() {
   assert(enumerate_primes_range(256500000LL, 256530000LL) ==
          reference_range(256500000LL, 256530000LL));
 
+  // Multi-segment range with large primes (> 16016) to exercise re-bucketing
+  // large primes into subsequent segments (1 segment = 960960 integers).
+  assert(enumerate_primes_range(400000000LL, 401200000LL) ==
+         reference_range(400000000LL, 401200000LL));
+
   // Segmented sieve with large base primes (r = 2 * 10^12, len = 50000 ->
   // limit = 1414213 <= 50000 * 32)
   assert(enumerate_primes_range(1999999950000LL, 2000000000000LL) ==
@@ -139,9 +145,18 @@ void test_random(std::mt19937_64& rng) {
   }
 }
 
+void test_invalid_inputs() {
+#ifndef NDEBUG
+  using library3372::internal::expect_abort;
+  expect_abort([] { (void)enumerate_primes_range(-1LL, 10LL); });
+  expect_abort([] { (void)enumerate_primes_range(10LL, 9LL); });
+#endif
+}
+
 }  // namespace
 
 int main() {
+  test_invalid_inputs();
   test_exhaustive_small();
   test_boundaries_and_multi_segment();
 

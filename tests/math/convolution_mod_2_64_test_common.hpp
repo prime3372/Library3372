@@ -55,19 +55,19 @@ void test_mod_2_64_pair(std::mt19937_64& rng, int n, int k) {
 }
 
 template <typename T>
-concept can_call_convolution_mod_2_64 =
+concept CanCallConvolutionMod2_64 =
     requires(const std::vector<T>& a, const std::vector<T>& b) {
       convolution_mod_2_64(a, b);
     };
 
-static_assert(can_call_convolution_mod_2_64<long long>);
-static_assert(can_call_convolution_mod_2_64<unsigned long long>);
-static_assert(!can_call_convolution_mod_2_64<int>);
-static_assert(!can_call_convolution_mod_2_64<unsigned int>);
-static_assert(!can_call_convolution_mod_2_64<short>);
-static_assert(!can_call_convolution_mod_2_64<bool>);
-static_assert(!can_call_convolution_mod_2_64<__int128>);
-static_assert(!can_call_convolution_mod_2_64<double>);
+static_assert(CanCallConvolutionMod2_64<long long>);
+static_assert(CanCallConvolutionMod2_64<unsigned long long>);
+static_assert(!CanCallConvolutionMod2_64<int>);
+static_assert(!CanCallConvolutionMod2_64<unsigned int>);
+static_assert(!CanCallConvolutionMod2_64<short>);
+static_assert(!CanCallConvolutionMod2_64<bool>);
+static_assert(!CanCallConvolutionMod2_64<__int128>);
+static_assert(!CanCallConvolutionMod2_64<double>);
 
 inline void run_convolution_mod_2_64_tests() {
   assert(convolution_mod_2_64(std::vector<unsigned long long>{},
@@ -91,22 +91,11 @@ inline void run_convolution_mod_2_64_tests() {
          naive_convolution_mod_2_64(neg_a, neg_b));
 
   std::mt19937_64 rng(0x98765432abcdef01ULL);
-  for (auto [n, k] : std::vector<std::pair<int, int>>{{1, 1},
-                                                      {1, 100},
-                                                      {60, 60},
-                                                      {60, 128},
-                                                      {61, 61},
-                                                      {65, 130},
-                                                      {128, 128},
-                                                      {256, 257},
-                                                      {300, 300},
-                                                      {300, 400},
-                                                      {301, 301},
-                                                      {512, 513},
-                                                      {8200, 61},
-                                                      {8200, 300},
-                                                      {8200, 301},
-                                                      {16400, 61}}) {
+  for (auto [n, k] : std::vector<std::pair<int, int>>{
+           {1, 1},      {1, 100},   {60, 60},    {60, 128},   {61, 61},
+           {65, 130},   {128, 128}, {256, 257},  {300, 300},  {300, 400},
+           {301, 301},  {512, 513}, {1779, 270}, {1780, 270}, {2000, 240},
+           {2000, 241}, {8200, 61}, {8200, 300}, {8200, 301}, {16400, 61}}) {
     test_mod_2_64_pair<unsigned long long>(rng, n, k);
     test_mod_2_64_pair<long long>(rng, n, k);
   }

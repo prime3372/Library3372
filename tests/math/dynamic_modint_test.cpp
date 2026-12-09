@@ -308,6 +308,18 @@ void test_type_constraints() {
   static_assert(std::is_convertible_v<long long, Mint>);
   static_assert(std::is_assignable_v<Mint&, int>);
   static_assert(std::is_assignable_v<Mint&, long long>);
+
+  // Verify prefix increment/decrement and compound assignments return *this.
+  using RefMint = DynamicModint<203>;
+  RefMint::set_mod(998244353);
+  RefMint x = 7;
+  RefMint y = 3;
+  assert(&(++x) == &x);
+  assert(&(--x) == &x);
+  assert(&(x += y) == &x);
+  assert(&(x -= y) == &x);
+  assert(&(x *= y) == &x);
+  assert(&(x /= y) == &x);
 }
 
 void test_invalid_inputs() {
@@ -328,6 +340,11 @@ void test_invalid_inputs() {
   expect_abort([] { (void)DebugMint(2).pow(-1); });
   expect_abort([] { (void)DebugMint(4).inv(); });
   expect_abort([] { (void)(DebugMint(1) / DebugMint(6)); });
+  expect_abort([] {
+    std::istringstream iss("abc");
+    DebugMint x;
+    iss >> x;
+  });
 
   using DebugMint1 = DynamicModint<202>;
   DebugMint1::set_mod(1);

@@ -12,6 +12,8 @@
 #include <utility>
 #include <vector>
 
+#include "library3372/internal/test/death_test.hpp"
+
 namespace {
 
 using library3372::UnionFind;
@@ -157,9 +159,53 @@ void test_special_shapes() {
   }
 }
 
+void test_invalid_inputs() {
+#ifndef NDEBUG
+  using library3372::internal::expect_abort;
+  expect_abort([] { UnionFind uf(-1); });
+  expect_abort([] {
+    UnionFind uf;
+    (void)uf.find(0);
+  });
+  expect_abort([] {
+    UnionFind uf(3);
+    (void)uf.find(-1);
+  });
+  expect_abort([] {
+    UnionFind uf(3);
+    (void)uf.find(3);
+  });
+  expect_abort([] {
+    UnionFind uf(3);
+    (void)uf.unite(-1, 0);
+  });
+  expect_abort([] {
+    UnionFind uf(3);
+    (void)uf.unite(0, 3);
+  });
+  expect_abort([] {
+    UnionFind uf(3);
+    (void)uf.same(-1, 0);
+  });
+  expect_abort([] {
+    UnionFind uf(3);
+    (void)uf.same(0, 3);
+  });
+  expect_abort([] {
+    UnionFind uf(3);
+    (void)uf.size(-1);
+  });
+  expect_abort([] {
+    UnionFind uf(3);
+    (void)uf.size(3);
+  });
+#endif
+}
+
 }  // namespace
 
 int main() {
+  test_invalid_inputs();
   test_empty_and_single();
   test_special_shapes();
 

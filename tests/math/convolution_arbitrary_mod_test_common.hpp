@@ -285,8 +285,8 @@ inline void run_convolution_arbitrary_mod_static_tests() {
 
   std::mt19937_64 rng(0x13572468abcdef01ULL);
 
-  const int sizes[] = {1,   2,   3,   7,   8,   15,  16,  31,
-                       32,  59,  60,  61,  63,  64,  65,  127,
+  const int sizes[] = {1,   2,   3,   7,   8,   15,  16,  31,  32,
+                       48,  49,  59,  60,  61,  63,  64,  65,  127,
                        128, 129, 180, 181, 256, 257, 513, 1024};
   for (int n : sizes) {
     for (int k : sizes) {
@@ -354,8 +354,11 @@ inline void run_convolution_arbitrary_mod_dynamic_and_int_tests() {
   for (long long mod : mods64) {
     for (auto [n, k] : std::vector<std::pair<int, int>>{{1, 1},
                                                         {1, 70},
+                                                        {20, 50},
                                                         {60, 60},
                                                         {61, 61},
+                                                        {60, 120},
+                                                        {120, 60},
                                                         {120, 120},
                                                         {121, 121},
                                                         {129, 130},
@@ -469,41 +472,111 @@ inline void run_convolution_arbitrary_mod_dynamic_and_int_tests() {
 inline void run_convolution_arbitrary_mod_large_length_32_tests() {
   using Mint = StaticModint<1000000007>;
   constexpr unsigned int mod = 1000000007U;
-  constexpr int n = 1 << 24;
-  std::vector<Mint> a;
-  a.reserve(n);
-  unsigned int cur = 0;
-  for (int i = 0; i < n; ++i) {
-    a.push_back(Mint::raw(cur));
-    cur += 31U;
-    if (cur >= mod) cur -= mod;
+  {
+    constexpr int n = 1 << 24;
+    std::vector<Mint> a;
+    a.reserve(n);
+    unsigned int cur = 0;
+    for (int i = 0; i < n; ++i) {
+      a.push_back(Mint::raw(cur));
+      cur += 31U;
+      if (cur >= mod) cur -= mod;
+    }
+    std::vector<Mint> b = {Mint::raw(2), Mint::raw(3)};
+    std::vector<Mint> c = convolution_arbitrary_mod(a, b);
+    assert((int)c.size() == n + 1);
+    assert(c[0].val() == 0);
+    unsigned int exp = 62U;
+    for (int i = 1; i < n; ++i) {
+      assert((unsigned int)c[i].val() == exp);
+      exp += 155U;
+      if (exp >= mod) exp -= mod;
+    }
+    assert((unsigned int)c[n].val() == (3ULL * a[n - 1].val()) % mod);
   }
-  std::vector<Mint> b = {Mint::raw(2), Mint::raw(3)};
-  std::vector<Mint> c = convolution_arbitrary_mod(a, b);
-  assert((int)c.size() == n + 1);
-  assert(c[0].val() == 0);
-  unsigned int exp = 62U;
-  for (int i = 1; i < n; ++i) {
-    assert((unsigned int)c[i].val() == exp);
-    exp += 155U;
-    if (exp >= mod) exp -= mod;
+
+  // Exercise the s > 2^24 NTT path (25-bit 3-prime NTT) via self-convolution
+  // and verify with Freivalds polynomial evaluation at multiple random points.
+  {
+    constexpr int n = (1 << 23) + 1;
+    std::mt19937_64 rng(0x517cc1b727220a95ULL);
+    std::uniform_int_distribution<unsigned int> dist(0U, mod - 1U);
+    std::vector<Mint> a(n);
+    for (int i = 0; i < n; ++i) {
+      a[i] = Mint::raw(dist(rng));
+    }
+    std::vector<Mint> c = convolution_arbitrary_mod(a, a);
+    assert((int)c.size() == 2 * n - 1);
+    assert(c.front() == a.front() * a.front());
+    assert(c.back() == a.back() * a.back());
+
+    auto eval = [](const std::vector<Mint>& poly, unsigned int r) {
+      unsigned long long acc = 0ULL;
+      for (int i = (int)poly.size() - 1; i >= 0; --i) {
+        acc = (acc * r + (unsigned int)poly[i].val()) % mod;
+      }
+      return (unsigned int)acc;
+    };
+    for (int t = 0; t < 5; ++t) {
+      unsigned int r = 1U + (unsigned int)(rng() % (mod - 1U));
+      unsigned int va = eval(a, r);
+      unsigned int vc = eval(c, r);
+      assert((unsigned int)((unsigned long long)va * va % mod) == vc);
+    }
   }
-  assert((unsigned int)c[n].val() == (3ULL * a[n - 1].val()) % mod);
 }
 
 inline void run_convolution_arbitrary_mod_large_length_64_tests() {
-  constexpr int n = (1 << 24) + 1;
-  std::vector<long long> a;
-  a.reserve(n);
-  for (int i = 0; i < n; ++i) {
-    a.push_back(LLONG_MAX - 1 - (i & 1023));
+  {
+    constexpr int n = (1 << 24) + 1;
+    std::vector<long long> a;
+    a.reserve(n);
+    for (int i = 0; i < n; ++i) {
+      a.push_back(LLONG_MAX - 1 - (i & 1023));
+    }
+    std::vector<long long> b = {2};
+    std::vector<long long> c = convolution_arbitrary_mod(a, b, LLONG_MAX);
+    assert((int)c.size() == n);
+    for (int i = 0; i < n; ++i) {
+      long long expected = LLONG_MAX - 2 - 2LL * (i & 1023);
+      assert(c[i] == expected);
+    }
   }
-  std::vector<long long> b = {2};
-  std::vector<long long> c = convolution_arbitrary_mod(a, b, LLONG_MAX);
-  assert((int)c.size() == n);
-  for (int i = 0; i < n; ++i) {
-    long long expected = LLONG_MAX - 2 - 2LL * (i & 1023);
-    assert(c[i] == expected);
+
+  // Exercise the s > 2^24 NTT path (25-bit 5-prime NTT) via self-convolution
+  // with the largest 64-bit prime below LLONG_MAX and Freivalds verification.
+  {
+    constexpr long long mod = 9223372036854775783LL;
+    constexpr int n = (1 << 23) + 1;
+    std::mt19937_64 rng(0x9e3779b97f4a7c15ULL);
+    std::uniform_int_distribution<long long> dist(0LL, mod - 1LL);
+    std::vector<long long> a(n);
+    for (int i = 0; i < n; ++i) {
+      a[i] = dist(rng);
+    }
+    std::vector<long long> c = convolution_arbitrary_mod(a, a, mod);
+    assert((int)c.size() == 2 * n - 1);
+    assert(c.front() ==
+           (long long)((unsigned __int128)a.front() * a.front() % mod));
+    assert(c.back() ==
+           (long long)((unsigned __int128)a.back() * a.back() % mod));
+
+    auto eval = [](const std::vector<long long>& poly, unsigned long long r) {
+      unsigned long long acc = 0ULL;
+      for (int i = (int)poly.size() - 1; i >= 0; --i) {
+        acc = (unsigned long long)(((unsigned __int128)acc * r +
+                                    (unsigned long long)poly[i]) %
+                                   (unsigned long long)mod);
+      }
+      return acc;
+    };
+    for (int t = 0; t < 3; ++t) {
+      unsigned long long r = 1ULL + (rng() % (unsigned long long)(mod - 1LL));
+      unsigned long long va = eval(a, r);
+      unsigned long long vc = eval(c, r);
+      assert((unsigned long long)((unsigned __int128)va * va %
+                                  (unsigned long long)mod) == vc);
+    }
   }
 }
 

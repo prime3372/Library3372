@@ -11,6 +11,8 @@
 #include <limits>
 #include <random>
 
+#include "library3372/internal/test/death_test.hpp"
+
 namespace {
 
 using library3372::isqrt;
@@ -200,9 +202,19 @@ void test_random(std::mt19937_64& rng) {
   }
 }
 
+void test_invalid_inputs() {
+#ifndef NDEBUG
+  using library3372::internal::expect_abort;
+  expect_abort([] { (void)isqrt(-1); });
+  expect_abort([] { (void)isqrt(-1LL); });
+  expect_abort([] { (void)isqrt((__int128)-1); });
+#endif
+}
+
 }  // namespace
 
 int main() {
+  test_invalid_inputs();
   test_all_types_and_boundaries();
 
   std::mt19937_64 rng(0x3c6ef372fe94f82aULL);

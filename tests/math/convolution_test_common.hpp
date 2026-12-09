@@ -49,20 +49,27 @@ std::vector<T> naive_convolution_mod(const std::vector<T>& a,
   int n = (int)a.size();
   int k = (int)b.size();
   std::vector<T> c(n + k - 1);
-  for (int i = 0; i < n; ++i) {
-    for (int j = 0; j < k; ++j) {
-      if constexpr (std::same_as<T, StaticModint<m>>) {
+  if constexpr (std::same_as<T, StaticModint<m>>) {
+    for (int i = 0; i < n; ++i) {
+      for (int j = 0; j < k; ++j) {
         c[i + j] += a[i] * b[j];
-      } else {
+      }
+    }
+  } else {
+    std::vector<unsigned int> acc(n + k - 1, 0U);
+    for (int i = 0; i < n; ++i) {
+      for (int j = 0; j < k; ++j) {
         unsigned int prod =
             (unsigned int)((unsigned long long)StaticModint<m>(a[i]).val() *
                            (unsigned long long)StaticModint<m>(b[j]).val() %
                            (unsigned int)m);
-        unsigned int cur = (unsigned int)c[i + j];
-        unsigned int sum = cur + prod;
+        unsigned int sum = acc[i + j] + prod;
         if (sum >= (unsigned int)m) sum -= (unsigned int)m;
-        c[i + j] = (T)sum;
+        acc[i + j] = sum;
       }
+    }
+    for (int i = 0; i < n + k - 1; ++i) {
+      c[i] = (T)acc[i];
     }
   }
   return c;
@@ -179,6 +186,14 @@ inline void test_default_mod_and_types(std::mt19937_64& rng) {
   test_integer_pair<17, unsigned char>(rng, 1, 16);
   test_integer_pair<17, char>(rng, 1, 16);
 
+  // Narrow signed type with modulus exceeding type max (regression check).
+  {
+    std::vector<signed char> a{100, 100};
+    assert(convolution<257>(a, a) == naive_convolution_mod<257>(a, a));
+    test_integer_pair<257, signed char>(rng, 20, 20);
+    test_integer_pair<257, signed char>(rng, 21, 21);
+  }
+
   // bool with m = 2 (naive) and m = 998244353 (NTT path)
   {
     std::vector<bool> a{false}, b{true};
@@ -190,8 +205,9 @@ inline void test_default_mod_and_types(std::mt19937_64& rng) {
 
 inline void test_various_primes_and_sizes(std::mt19937_64& rng) {
   const std::pair<int, int> sizes[] = {
-      {1, 1},     {1, 100},   {60, 60},   {60, 128},   {61, 61},   {64, 64},
-      {65, 65},   {70, 200},  {200, 70},  {128, 128},  {129, 129}, {256, 256},
+      {1, 1},     {1, 100},   {20, 20},   {20, 40},    {21, 21},
+      {60, 60},   {60, 128},  {61, 61},   {64, 64},    {65, 65},
+      {70, 200},  {200, 70},  {128, 128}, {129, 129},  {256, 256},
       {257, 257}, {500, 520}, {8200, 61}, {16400, 61},
   };
   for (auto [n, k] : sizes) {
@@ -262,7 +278,7 @@ std::vector<T> naive_convolution_mod64(const std::vector<T>& a,
       return (unsigned long long)(v % (unsigned __int128)m);
     }
   };
-  std::vector<T> c(n + k - 1);
+  std::vector<unsigned long long> acc(n + k - 1, 0ULL);
   for (int i = 0; i < n; ++i) {
     unsigned long long av = norm(a[i]);
     for (int j = 0; j < k; ++j) {
@@ -270,10 +286,13 @@ std::vector<T> naive_convolution_mod64(const std::vector<T>& a,
       unsigned long long prod =
           (unsigned long long)((unsigned __int128)av * bv %
                                (unsigned long long)m);
-      unsigned long long cur = (unsigned long long)c[i + j];
-      unsigned __int128 sum = (unsigned __int128)cur + prod;
-      c[i + j] = (T)(unsigned long long)(sum % (unsigned long long)m);
+      unsigned __int128 sum = (unsigned __int128)acc[i + j] + prod;
+      acc[i + j] = (unsigned long long)(sum % (unsigned long long)m);
     }
+  }
+  std::vector<T> c(n + k - 1);
+  for (int i = 0; i < n + k - 1; ++i) {
+    c[i] = (T)acc[i];
   }
   return c;
 }
@@ -310,6 +329,8 @@ inline void test_64bit_primes(std::mt19937_64& rng) {
   // 9223372036737335297 = 549755813881 * 2^24 + 1 (rank2 = 24, near LLONG_MAX)
   for (auto [n, k] : std::vector<std::pair<int, int>>{{1, 1},
                                                       {1, 70},
+                                                      {20, 20},
+                                                      {21, 21},
                                                       {60, 60},
                                                       {61, 61},
                                                       {65, 130},
@@ -354,6 +375,14 @@ inline void test_64bit_primes(std::mt19937_64& rng) {
     assert(convolution<m64>(uia, uib) ==
            naive_convolution_mod64<m64>(uia, uib));
   }
+  // Trigger sum >= 2^126 reduction inside 64-bit naive convolution.
+  {
+    constexpr long long m64 = 9223372036737335297LL;
+    std::vector<long long> a_naive(20, m64 - 1);
+    std::vector<long long> b_naive(20, m64 - 1);
+    assert(convolution<m64>(a_naive, b_naive) ==
+           naive_convolution_mod64<m64>(a_naive, b_naive));
+  }
   std::vector<long long> a(128, 9223372036737335296LL);
   std::vector<long long> b(128, 9223372036737335296LL);
   assert(convolution<9223372036737335297LL>(a, b) ==
@@ -377,6 +406,22 @@ inline void test_invalid_inputs() {
     std::vector<long long> a{1, 2};
     std::vector<long long> b{3, 4};
     (void)convolution<1000000000000000003LL>(a, b);
+  });
+  // Non-prime moduli (32-bit and 64-bit).
+  expect_abort([] {
+    std::vector<int> a{1};
+    std::vector<int> b{1};
+    (void)convolution<9>(a, b);
+  });
+  expect_abort([] {
+    std::vector<StaticModint<15>> a{1};
+    std::vector<StaticModint<15>> b{1};
+    (void)convolution(a, b);
+  });
+  expect_abort([] {
+    std::vector<long long> a{1};
+    std::vector<long long> b{1};
+    (void)convolution<4294967297LL>(a, b);
   });
 #endif
 }

@@ -21,24 +21,24 @@ namespace {
 using library3372::Dijkstra;
 
 template <typename Cost, Cost inf>
-concept can_instantiate_dijkstra = requires { typename Dijkstra<Cost, inf>; };
+concept CanInstantiateDijkstra = requires { typename Dijkstra<Cost, inf>; };
 
-static_assert(can_instantiate_dijkstra<signed char, 100>);
-static_assert(can_instantiate_dijkstra<unsigned char, 200>);
-static_assert(can_instantiate_dijkstra<short, 30000>);
-static_assert(can_instantiate_dijkstra<unsigned short, 60000>);
-static_assert(can_instantiate_dijkstra<int, 1000000000>);
-static_assert(can_instantiate_dijkstra<unsigned int, 4000000000U>);
-static_assert(can_instantiate_dijkstra<long long, 1000000000000000000LL>);
+static_assert(CanInstantiateDijkstra<signed char, 100>);
+static_assert(CanInstantiateDijkstra<unsigned char, 200>);
+static_assert(CanInstantiateDijkstra<short, 30000>);
+static_assert(CanInstantiateDijkstra<unsigned short, 60000>);
+static_assert(CanInstantiateDijkstra<int, 1000000000>);
+static_assert(CanInstantiateDijkstra<unsigned int, 4000000000U>);
+static_assert(CanInstantiateDijkstra<long long, 1000000000000000000LL>);
 static_assert(
-    can_instantiate_dijkstra<unsigned long long, 10000000000000000000ULL>);
-static_assert(can_instantiate_dijkstra<__int128, (__int128)1 << 100>);
+    CanInstantiateDijkstra<unsigned long long, 10000000000000000000ULL>);
+static_assert(CanInstantiateDijkstra<__int128, (__int128)1 << 100>);
 static_assert(
-    can_instantiate_dijkstra<unsigned __int128, (unsigned __int128)1 << 120>);
+    CanInstantiateDijkstra<unsigned __int128, (unsigned __int128)1 << 120>);
 
-static_assert(!can_instantiate_dijkstra<bool, true>);
-static_assert(!can_instantiate_dijkstra<const int, 100>);
-static_assert(!can_instantiate_dijkstra<volatile int, 100>);
+static_assert(!CanInstantiateDijkstra<bool, true>);
+static_assert(!CanInstantiateDijkstra<const int, 100>);
+static_assert(!CanInstantiateDijkstra<volatile int, 100>);
 
 template <typename Cost> struct TestEdge {
   int from;
@@ -254,20 +254,20 @@ void test_edge_cases_and_overflow_guard() {
   verify_all<signed char, 1>(3, {{0, 1, 0}}, g_inf1, {0});
 
   // Maximum representable inf without addition overflow.
-  constexpr long long kMaxLL = std::numeric_limits<long long>::max();
-  Dijkstra<long long, kMaxLL> g_max(4);
+  constexpr long long max_ll = std::numeric_limits<long long>::max();
+  Dijkstra<long long, max_ll> g_max(4);
   std::vector<TestEdge<long long>> edges;
   edges.reserve(4);
   edges.push_back({0, 1, 10});
-  // 10 + (kMaxLL - 10) == kMaxLL (must not relax!)
-  edges.push_back({1, 2, kMaxLL - 10});
+  // 10 + (max_ll - 10) == max_ll (must not relax!)
+  edges.push_back({1, 2, max_ll - 10});
   edges.push_back({0, 2, 20});
-  // 20 + (kMaxLL - 21) == kMaxLL - 1 < kMaxLL
-  edges.push_back({2, 3, kMaxLL - 21});
+  // 20 + (max_ll - 21) == max_ll - 1 < max_ll
+  edges.push_back({2, 3, max_ll - 21});
   for (int i = 0; i < (int)edges.size(); ++i) {
     assert(g_max.add_edge(edges[i].from, edges[i].to, edges[i].cost) == i);
   }
-  verify_all<long long, kMaxLL>(4, edges, g_max, {0});
+  verify_all<long long, max_ll>(4, edges, g_max, {0});
 
   // Parallel edges, self-loops, zero-weight cycle, duplicate sources, and
   // zero-weight edge between sources.
@@ -351,24 +351,26 @@ void test_algorithm_branches() {
     verify_all<int, inf>(6, es, g, {0});
     verify_all<int, inf>(6, es, g, {1, 5});
   }
-  // Dial's algorithm boundary (256 vs 257) and Radix Heap boundary (65536 vs
-  // 65537).
+  // Sparse graph (m < 3 * n) to test Dial boundary (256 vs 257) and Radix Heap
+  // vs Binary Heap weight boundary (65536 vs 65537).
   const int max_ws[] = {2, 16, 256, 257, 65536, 65537};
   for (int max_w : max_ws) {
     int n = 20;
     Dijkstra<int, inf> g(n);
     std::vector<TestEdge<int>> es;
     for (int i = 0; i < n; ++i) {
-      for (int j = 0; j < n; ++j) {
-        if (i == j) continue;
-        int w = ((i * 7 + j * 13) % (max_w + 1));
-        if (i + 1 == j) w = max_w;
-        if ((i + j) % 3 == 0 || i + 1 == j) {
-          es.push_back({i, j, w});
-          g.add_edge(i, j, w);
-        }
+      int j1 = (i + 1) % n;
+      int w1 = (i == 0) ? max_w : ((i * 7 + j1 * 13) % (max_w + 1));
+      es.push_back({i, j1, w1});
+      g.add_edge(i, j1, w1);
+      if (i + 3 < n) {
+        int j2 = i + 3;
+        int w2 = ((i * 11 + j2 * 17) % (max_w + 1));
+        es.push_back({i, j2, w2});
+        g.add_edge(i, j2, w2);
       }
     }
+    assert((int)es.size() < 3 * n);
     verify_all<int, inf>(n, es, g, {0});
     verify_all<int, inf>(n, es, g, {0, 10});
   }
@@ -414,21 +416,52 @@ void test_algorithm_branches() {
 
   // Unsigned 64-bit max inf with Radix Heap.
   {
-    constexpr unsigned long long kMaxULL =
+    constexpr unsigned long long max_ull =
         std::numeric_limits<unsigned long long>::max();
     int n = 6;
-    Dijkstra<unsigned long long, kMaxULL> g(n);
+    Dijkstra<unsigned long long, max_ull> g(n);
     std::vector<TestEdge<unsigned long long>> es;
     for (int i = 0; i < n; ++i) {
       for (int j = i + 1; j < n; ++j) {
         unsigned long long w = (i == 0 && j == 5)
-                                   ? kMaxULL - 1
+                                   ? max_ull - 1
                                    : (unsigned long long)(j - i) * 1000ULL;
         es.push_back({i, j, w});
         g.add_edge(i, j, w);
       }
     }
-    verify_all<unsigned long long, kMaxULL>(n, es, g, {0});
+    verify_all<unsigned long long, max_ull>(n, es, g, {0});
+  }
+
+  // 128-bit integer types with large weights (> 256) to exercise the dedicated
+  // 128-bit binary heap path instead of Dial's algorithm.
+  {
+    constexpr __int128 inf128 = (__int128)1 << 100;
+    constexpr __int128 big = (__int128)1 << 70;
+    Dijkstra<__int128, inf128> g(6);
+    std::vector<TestEdge<__int128>> es = {
+        {0, 1, big},     {1, 2, big + 5}, {0, 2, big * 2 + 100},
+        {2, 3, big * 3}, {1, 4, big * 4}, {3, 4, 1000},
+        {4, 5, big},
+    };
+    for (const auto& e : es) {
+      g.add_edge(e.from, e.to, e.cost);
+    }
+    verify_all<__int128, inf128>(6, es, g, {0});
+    verify_all<__int128, inf128>(6, es, g, {0, 3});
+  }
+  {
+    constexpr unsigned __int128 uinf128 = (unsigned __int128)1 << 120;
+    constexpr unsigned __int128 ubig = (unsigned __int128)1 << 80;
+    Dijkstra<unsigned __int128, uinf128> g(5);
+    std::vector<TestEdge<unsigned __int128>> es = {
+        {0, 1, ubig},     {1, 2, ubig + 7}, {0, 2, ubig * 2 + 50},
+        {2, 3, ubig * 2}, {3, 4, 500},
+    };
+    for (const auto& e : es) {
+      g.add_edge(e.from, e.to, e.cost);
+    }
+    verify_all<unsigned __int128, uinf128>(5, es, g, {0});
   }
 }
 

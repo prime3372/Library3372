@@ -8,10 +8,13 @@
 
 #include <algorithm>
 #include <cassert>
+#include <climits>
 #include <queue>
 #include <random>
 #include <utility>
 #include <vector>
+
+#include "library3372/internal/test/death_test.hpp"
 
 namespace {
 
@@ -218,9 +221,30 @@ void test_random(std::mt19937_64& rng, int n, int m) {
   verify_scc(n, edges, g);
 }
 
+void test_invalid_inputs() {
+#ifndef NDEBUG
+  using library3372::internal::expect_abort;
+  expect_abort([] { StronglyConnectedComponents g(-1); });
+  expect_abort([] { StronglyConnectedComponents g(INT_MAX); });
+  expect_abort([] {
+    StronglyConnectedComponents g;
+    g.add_edge(0, 0);
+  });
+  expect_abort([] {
+    StronglyConnectedComponents g(3);
+    g.add_edge(-1, 0);
+  });
+  expect_abort([] {
+    StronglyConnectedComponents g(3);
+    g.add_edge(0, 3);
+  });
+#endif
+}
+
 }  // namespace
 
 int main() {
+  test_invalid_inputs();
   test_empty_and_single();
   test_incremental();
   test_special_shapes();

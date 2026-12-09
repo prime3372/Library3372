@@ -8,8 +8,11 @@
 
 #include <array>
 #include <cassert>
+#include <climits>
 #include <random>
 #include <vector>
+
+#include "library3372/internal/test/death_test.hpp"
 
 namespace {
 
@@ -140,9 +143,18 @@ void test_random(std::mt19937_64& rng) {
   }
 }
 
+void test_invalid_inputs() {
+#ifndef NDEBUG
+  using library3372::internal::expect_abort;
+  expect_abort([] { (void)enumerate_quotients(-1LL); });
+  expect_abort([] { (void)enumerate_quotients(LLONG_MAX); });
+#endif
+}
+
 }  // namespace
 
 int main() {
+  test_invalid_inputs();
   test_exhaustive_small();
   test_special_cases();
 

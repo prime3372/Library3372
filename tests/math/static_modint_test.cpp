@@ -312,15 +312,22 @@ void test_type_constraints() {
   static_assert(std::is_assignable_v<Mint&, int>);
   static_assert(std::is_assignable_v<Mint&, long long>);
   static_assert(test_constexpr());
+
+  // Verify prefix increment/decrement and compound assignments return *this.
+  Mint x = 7;
+  Mint y = 3;
+  assert(&(++x) == &x);
+  assert(&(--x) == &x);
+  assert(&(x += y) == &x);
+  assert(&(x -= y) == &x);
+  assert(&(x *= y) == &x);
+  assert(&(x /= y) == &x);
 }
 
 void test_invalid_inputs() {
 #ifndef NDEBUG
   using library3372::internal::expect_abort;
   expect_abort([] { (void)StaticModint<998244353>(2).pow(-1); });
-  expect_abort([] { (void)StaticModint<998244353>(0).inv(); });
-  expect_abort(
-      [] { (void)(StaticModint<998244353>(1) / StaticModint<998244353>(0)); });
   expect_abort([] { (void)StaticModint<998244353>(0).inv(); });
   expect_abort(
       [] { (void)(StaticModint<998244353>(1) / StaticModint<998244353>(0)); });

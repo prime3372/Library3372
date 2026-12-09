@@ -96,6 +96,11 @@ static_assert(HasZ<LessOnly>);
 static_assert(HasZ<EqOnly>);
 static_assert(!HasZ<NoOrder>);
 static_assert(HasZWithEq<NoOrder, bool (*)(const NoOrder&, const NoOrder&)>);
+static_assert(!HasZWithEq<int, int>);
+static_assert(!HasZWithEq<int, void (*)(int, int)>);
+static_assert(!HasZWithEq<int, bool (*)(int)>);
+static_assert(!HasZWithEq<int, NoOrder (*)(int, int)>);
+static_assert(!HasZWithEq<NoOrder, bool (*)(int, int)>);
 
 void test_empty_and_tiny() {
   assert(library3372::z_algorithm(std::string_view("")).empty());

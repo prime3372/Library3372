@@ -11,6 +11,8 @@
 #include <random>
 #include <vector>
 
+#include "library3372/internal/test/death_test.hpp"
+
 namespace {
 
 using library3372::enumerate_primes;
@@ -74,9 +76,17 @@ void test_random(std::mt19937_64& rng) {
   }
 }
 
+void test_invalid_inputs() {
+#ifndef NDEBUG
+  using library3372::internal::expect_abort;
+  expect_abort([] { (void)enumerate_primes(-1); });
+#endif
+}
+
 }  // namespace
 
 int main() {
+  test_invalid_inputs();
   test_exhaustive_small();
   test_boundaries_and_multi_segment();
 
