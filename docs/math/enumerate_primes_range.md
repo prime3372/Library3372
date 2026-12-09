@@ -35,6 +35,10 @@ int main() {
 }
 ```
 
+## ベンチマーク
+
+- $0$ からの列挙では `enumerate_primes` の方が高速です。一方、 $10^{16}$ 付近以上かつ区間幅が狭い入力では、各要素に `is_prime` を呼び出す場合と比べて約 2.3 倍以上高速に動作します。
+
 ## 関連項目
 
 - [Enumerate Primes](https://github.com/prime3372/Library3372/blob/main/docs/math/enumerate_primes.md)

@@ -62,10 +62,6 @@ std::vector<int> lcp_array_from_sa(const std::vector<T>& s,
 
 - $O(n)$
 
-### 補足
-
-- Suffix Array の構築を含まないため、定数倍が `lcp_array` より約 2 ～ 3.5 倍高速になります。
-
 ## 使用例
 
 ```cpp
@@ -91,6 +87,11 @@ int main() {
   return 0;
 }
 ```
+
+## ベンチマーク
+
+- Suffix Array をすでに持っている場合は、`lcp_array_from_sa` を用いる方が `lcp_array` より全体で約 1.39 ～ 3.7 倍高速です。
+- `std::string` 版は `std::vector<int>` 版より小規模入力やランダム列・フィボナッチ列で全体で約 1.05 ～ 1.56 倍高速になります。
 
 ## 関連項目
 
