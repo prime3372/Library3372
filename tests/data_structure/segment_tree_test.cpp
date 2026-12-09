@@ -25,9 +25,9 @@
 namespace {
 
 using library3372::SegmentTree;
-using library3372::StaticModInt;
+using library3372::StaticModint;
 
-using Mint = StaticModInt<998244353>;
+using Mint = StaticModint<998244353>;
 
 struct Affine {
   Mint a;

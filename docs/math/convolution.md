@@ -6,9 +6,9 @@
 
 ```cpp
 template <int m>
-std::vector<StaticModInt<m>> convolution(
-    const std::vector<StaticModInt<m>>& a,
-    const std::vector<StaticModInt<m>>& b);  // (1)
+std::vector<StaticModint<m>> convolution(
+    const std::vector<StaticModint<m>>& a,
+    const std::vector<StaticModint<m>>& b);  // (1)
 
 template <long long m = 998244353, typename T>
 std::vector<T> convolution(const std::vector<T>& a,
@@ -38,7 +38,7 @@ std::vector<T> convolution(const std::vector<T>& a,
 #include "library3372/math/static_modint.hpp"
 
 int main() {
-  using Mint = library3372::StaticModInt<998244353>;
+  using Mint = library3372::StaticModint<998244353>;
 
   std::vector<Mint> a = {1, 2, 3, 4};
   std::vector<Mint> b = {1, 2, 4};

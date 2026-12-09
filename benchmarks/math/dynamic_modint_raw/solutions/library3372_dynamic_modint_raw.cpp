@@ -22,7 +22,7 @@ int main() {
     std::cin >> a[i];
   }
 
-  using Mint = library3372::DynamicModInt<0>;
+  using Mint = library3372::DynamicModint<0>;
   Mint::set_mod(998244353);
 
   library3372::internal::Timer timer;

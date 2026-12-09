@@ -2,7 +2,7 @@
 
 | 解答プログラム | 説明 |
 | --- | --- |
-| `library3372_dynamic_modint_raw` | `DynamicModInt::raw` を用いる実装です。 |
+| `library3372_dynamic_modint_raw` | `DynamicModint::raw` を用いる実装です。 |
 | `library3372_dynamic_modint_constructor` | 毎回剰余を取る通常のコンストラクタを用いる実装です。 |
 | `raw_u32` | 通常の 32 bit 符号なし整数で同等の計算を行う比較実装です。 |
 

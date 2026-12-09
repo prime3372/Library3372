@@ -108,7 +108,7 @@ std::vector<OutT> convolution_impl(const std::vector<InT>& a,
       if constexpr (!internal::is_integer_v<InT>) {
         dst[i] = (U32)v[i].val();
       } else if constexpr (is_32) {
-        dst[i] = (U32)StaticModInt<m32>(v[i]).val();
+        dst[i] = (U32)StaticModint<m32>(v[i]).val();
       } else {
         dst[i] = normalize_elem64<m>(v[i]);
       }
@@ -167,10 +167,10 @@ std::vector<OutT> convolution_impl(const std::vector<InT>& a,
 // Discrete convolution modulo m via Number Theoretic Transform (NTT)
 // https://en.wikipedia.org/wiki/Number-theoretic_transform
 template <int m>
-std::vector<StaticModInt<m>> convolution(
-    const std::vector<StaticModInt<m>>& a,
-    const std::vector<StaticModInt<m>>& b) {
-  return internal_convolution::convolution_impl<m, StaticModInt<m>>(a, b);
+std::vector<StaticModint<m>> convolution(
+    const std::vector<StaticModint<m>>& a,
+    const std::vector<StaticModint<m>>& b) {
+  return internal_convolution::convolution_impl<m, StaticModint<m>>(a, b);
 }
 
 template <long long m = 998244353, typename T>

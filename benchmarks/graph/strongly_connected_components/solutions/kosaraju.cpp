@@ -1,6 +1,6 @@
 // Repository: Library3372
-// File: benchmarks/graph/scc_graph/solutions/kosaraju.cpp
-// URL: https://github.com/prime3372/Library3372/blob/main/benchmarks/graph/scc_graph/solutions/kosaraju.cpp
+// File: benchmarks/graph/strongly_connected_components/solutions/kosaraju.cpp
+// URL: https://github.com/prime3372/Library3372/blob/main/benchmarks/graph/strongly_connected_components/solutions/kosaraju.cpp
 // Author: prime3372
 // License: CC0 1.0 Universal
 

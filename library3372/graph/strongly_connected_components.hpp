@@ -1,11 +1,11 @@
 // Repository: Library3372
-// File: library3372/graph/scc_graph.hpp
-// URL: https://github.com/prime3372/Library3372/blob/main/library3372/graph/scc_graph.hpp
+// File: library3372/graph/strongly_connected_components.hpp
+// URL: https://github.com/prime3372/Library3372/blob/main/library3372/graph/strongly_connected_components.hpp
 // Author: prime3372
 // License: CC0 1.0 Universal
 
-#ifndef LIBRARY3372_LIBRARY3372_GRAPH_SCC_GRAPH_HPP_
-#define LIBRARY3372_LIBRARY3372_GRAPH_SCC_GRAPH_HPP_
+#ifndef LIBRARY3372_LIBRARY3372_GRAPH_STRONGLY_CONNECTED_COMPONENTS_HPP_
+#define LIBRARY3372_LIBRARY3372_GRAPH_STRONGLY_CONNECTED_COMPONENTS_HPP_
 
 #include <algorithm>
 #include <cassert>
@@ -16,16 +16,16 @@ namespace library3372 {
 
 // Tarjan's strongly connected components algorithm
 // https://en.wikipedia.org/wiki/Tarjan%27s_strongly_connected_components_algorithm
-class SccGraph {
+class StronglyConnectedComponents {
  public:
   struct BuildResult {
     std::vector<int> ids;
     std::vector<std::vector<int>> groups;
   };
 
-  SccGraph() : n_(0) {}
+  StronglyConnectedComponents() : n_(0) {}
 
-  explicit SccGraph(int n) : n_(n) { assert(n >= 0); }
+  explicit StronglyConnectedComponents(int n) : n_(n) { assert(n >= 0); }
 
   void add_edge(int from, int to) {
     assert(0 <= from && from < n_);
@@ -120,4 +120,4 @@ class SccGraph {
 
 }  // namespace library3372
 
-#endif  // LIBRARY3372_LIBRARY3372_GRAPH_SCC_GRAPH_HPP_
+#endif  // LIBRARY3372_LIBRARY3372_GRAPH_STRONGLY_CONNECTED_COMPONENTS_HPP_

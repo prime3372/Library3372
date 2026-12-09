@@ -18,7 +18,7 @@
 
 namespace library3372 {
 
-template <int id> class DynamicModInt {
+template <int id> class DynamicModint {
  public:
   static void set_mod(int m) {
     assert(!is_mod_set_);
@@ -34,22 +34,22 @@ template <int id> class DynamicModInt {
 
   template <typename T>
     requires internal::is_integer_v<T>
-  static DynamicModInt raw(T v) {
+  static DynamicModint raw(T v) {
     assert(is_mod_set_);
 #if defined(LIBRARY3372_DEBUG) && !defined(NDEBUG)
     if constexpr (internal::is_signed_integer_v<T>) assert(v >= (T)0);
     assert((unsigned __int128)v < (unsigned __int128)barrett_.mod());
 #endif
-    DynamicModInt res;
+    DynamicModint res;
     res.val_ = (unsigned int)v;
     return res;
   }
 
-  DynamicModInt() : val_(0) { assert(is_mod_set_); }
+  DynamicModint() : val_(0) { assert(is_mod_set_); }
 
   template <typename T>
     requires internal::is_signed_integer_v<T>
-  DynamicModInt(T v) {
+  DynamicModint(T v) {
     assert(is_mod_set_);
     if constexpr (sizeof(T) <= sizeof(long long)) {
       long long x = (long long)v;
@@ -69,7 +69,7 @@ template <int id> class DynamicModInt {
 
   template <typename T>
     requires internal::is_unsigned_integer_v<T>
-  DynamicModInt(T v) {
+  DynamicModint(T v) {
     assert(is_mod_set_);
     if constexpr (sizeof(T) <= sizeof(unsigned long long)) {
       val_ = barrett_.reduce((unsigned long long)v);
@@ -80,90 +80,90 @@ template <int id> class DynamicModInt {
 
   int val() const { return (int)val_; }
 
-  DynamicModInt pow(long long n) const {
+  DynamicModint pow(long long n) const {
     return internal::modint_pow(*this, n);
   }
 
-  DynamicModInt inv() const {
-    return internal::modint_inv<DynamicModInt>((int)val_, (int)barrett_.mod());
+  DynamicModint inv() const {
+    return internal::modint_inv<DynamicModint>((int)val_, (int)barrett_.mod());
   }
 
-  DynamicModInt operator+() const { return *this; }
+  DynamicModint operator+() const { return *this; }
 
-  DynamicModInt operator-() const {
-    DynamicModInt res;
+  DynamicModint operator-() const {
+    DynamicModint res;
     if (val_ != 0) res.val_ = barrett_.mod() - val_;
     return res;
   }
 
-  DynamicModInt& operator++() {
+  DynamicModint& operator++() {
     ++val_;
     if (val_ == barrett_.mod()) val_ = 0;
     return *this;
   }
 
-  DynamicModInt operator++(int) {
-    DynamicModInt res = *this;
+  DynamicModint operator++(int) {
+    DynamicModint res = *this;
     ++*this;
     return res;
   }
 
-  DynamicModInt& operator--() {
+  DynamicModint& operator--() {
     if (val_ == 0) val_ = barrett_.mod();
     --val_;
     return *this;
   }
 
-  DynamicModInt operator--(int) {
-    DynamicModInt res = *this;
+  DynamicModint operator--(int) {
+    DynamicModint res = *this;
     --*this;
     return res;
   }
 
-  DynamicModInt& operator+=(DynamicModInt rhs) {
+  DynamicModint& operator+=(DynamicModint rhs) {
     val_ += rhs.val_;
     if (val_ >= barrett_.mod()) val_ -= barrett_.mod();
     return *this;
   }
 
-  DynamicModInt& operator-=(DynamicModInt rhs) {
+  DynamicModint& operator-=(DynamicModint rhs) {
     if (val_ < rhs.val_) val_ += barrett_.mod();
     val_ -= rhs.val_;
     return *this;
   }
 
-  DynamicModInt& operator*=(DynamicModInt rhs) {
+  DynamicModint& operator*=(DynamicModint rhs) {
     val_ = barrett_.mul(val_, rhs.val_);
     return *this;
   }
 
-  DynamicModInt& operator/=(DynamicModInt rhs) { return *this *= rhs.inv(); }
+  DynamicModint& operator/=(DynamicModint rhs) { return *this *= rhs.inv(); }
 
-  friend DynamicModInt operator+(DynamicModInt lhs, DynamicModInt rhs) {
+  friend DynamicModint operator+(DynamicModint lhs, DynamicModint rhs) {
     return lhs += rhs;
   }
 
-  friend DynamicModInt operator-(DynamicModInt lhs, DynamicModInt rhs) {
+  friend DynamicModint operator-(DynamicModint lhs, DynamicModint rhs) {
     return lhs -= rhs;
   }
 
-  friend DynamicModInt operator*(DynamicModInt lhs, DynamicModInt rhs) {
+  friend DynamicModint operator*(DynamicModint lhs, DynamicModint rhs) {
     return lhs *= rhs;
   }
 
-  friend DynamicModInt operator/(DynamicModInt lhs, DynamicModInt rhs) {
+  friend DynamicModint operator/(DynamicModint lhs, DynamicModint rhs) {
     return lhs /= rhs;
   }
 
-  friend bool operator==(DynamicModInt lhs, DynamicModInt rhs) {
+  friend bool operator==(DynamicModint lhs, DynamicModint rhs) {
     return lhs.val_ == rhs.val_;
   }
 
-  friend std::ostream& operator<<(std::ostream& os, DynamicModInt x) {
+  friend std::ostream& operator<<(std::ostream& os, DynamicModint x) {
     return os << x.val_;
   }
 
-  friend std::istream& operator>>(std::istream& is, DynamicModInt& x) {
+  friend std::istream& operator>>(std::istream& is, DynamicModint& x) {
     return internal::modint_istream(is, x);
   }
 
@@ -176,7 +176,7 @@ template <int id> class DynamicModInt {
 
 namespace internal {
 
-template <int id> struct is_modint_impl<DynamicModInt<id>> : std::true_type {};
+template <int id> struct is_modint_impl<DynamicModint<id>> : std::true_type {};
 
 }  // namespace internal
 

@@ -1,4 +1,4 @@
-# SCC Graph
+# Strongly Connected Components
 
 有向グラフの強連結成分分解を $O(n + m)$ で行うクラスです。
 
@@ -21,8 +21,8 @@ struct BuildResult {
 ## コンストラクタ
 
 ```cpp
-SccGraph::SccGraph();       // (1)
-SccGraph::SccGraph(int n);  // (2)
+StronglyConnectedComponents::StronglyConnectedComponents();       // (1)
+StronglyConnectedComponents::StronglyConnectedComponents(int n);  // (2)
 ```
 
 - (1): $0$ 頂点 $0$ 辺の有向グラフで初期化します。
@@ -39,7 +39,7 @@ SccGraph::SccGraph(int n);  // (2)
 ## add_edge
 
 ```cpp
-void SccGraph::add_edge(int from, int to);
+void StronglyConnectedComponents::add_edge(int from, int to);
 ```
 
 頂点 $\mathrm{from}$ から頂点 $\mathrm{to}$ への有向辺を追加します。
@@ -56,7 +56,7 @@ void SccGraph::add_edge(int from, int to);
 ## build
 
 ```cpp
-BuildResult SccGraph::build() const;
+BuildResult StronglyConnectedComponents::build() const;
 ```
 
 強連結成分分解を行い、結果を `BuildResult` として返します。
@@ -74,7 +74,7 @@ BuildResult SccGraph::build() const;
 ## build_ids
 
 ```cpp
-std::vector<int> SccGraph::build_ids() const;
+std::vector<int> StronglyConnectedComponents::build_ids() const;
 ```
 
 強連結成分分解を行い、`build().ids` と同じ配列のみを返します。
@@ -86,7 +86,7 @@ std::vector<int> SccGraph::build_ids() const;
 ## build_groups
 
 ```cpp
-std::vector<std::vector<int>> SccGraph::build_groups() const;
+std::vector<std::vector<int>> StronglyConnectedComponents::build_groups() const;
 ```
 
 強連結成分分解を行い、`build().groups` と同じ配列のみを返します。
@@ -100,10 +100,10 @@ std::vector<std::vector<int>> SccGraph::build_groups() const;
 ```cpp
 #include <iostream>
 
-#include "library3372/graph/scc_graph.hpp"
+#include "library3372/graph/strongly_connected_components.hpp"
 
 int main() {
-  library3372::SccGraph g(4);
+  library3372::StronglyConnectedComponents g(4);
   g.add_edge(0, 1);
   g.add_edge(1, 0);
   g.add_edge(1, 2);

@@ -1,10 +1,10 @@
 // Repository: Library3372
-// File: tests/graph/scc_graph_test.cpp
-// URL: https://github.com/prime3372/Library3372/blob/main/tests/graph/scc_graph_test.cpp
+// File: tests/graph/strongly_connected_components_test.cpp
+// URL: https://github.com/prime3372/Library3372/blob/main/tests/graph/strongly_connected_components_test.cpp
 // Author: prime3372
 // License: CC0 1.0 Universal
 
-#include "library3372/graph/scc_graph.hpp"
+#include "library3372/graph/strongly_connected_components.hpp"
 
 #include <algorithm>
 #include <cassert>
@@ -15,7 +15,7 @@
 
 namespace {
 
-using library3372::SccGraph;
+using library3372::StronglyConnectedComponents;
 
 void verify_ids(int n, const std::vector<std::pair<int, int>>& edges,
                 const std::vector<int>& ids, int expected_k = -1) {
@@ -66,7 +66,7 @@ void verify_ids(int n, const std::vector<std::pair<int, int>>& edges,
 }
 
 void verify_scc(int n, const std::vector<std::pair<int, int>>& edges,
-                const SccGraph& g, int expected_k = -1) {
+                const StronglyConnectedComponents& g, int expected_k = -1) {
   auto res = g.build();
   auto ids = g.build_ids();
   auto groups = g.build_groups();
@@ -98,13 +98,13 @@ void verify_scc(int n, const std::vector<std::pair<int, int>>& edges,
 }
 
 void test_empty_and_single() {
-  SccGraph g_default;
+  StronglyConnectedComponents g_default;
   verify_scc(0, {}, g_default, 0);
 
-  SccGraph g0(0);
+  StronglyConnectedComponents g0(0);
   verify_scc(0, {}, g0, 0);
 
-  SccGraph g1(1);
+  StronglyConnectedComponents g1(1);
   verify_scc(1, {}, g1, 1);
   assert((g1.build_ids() == std::vector<int>{0}));
   assert((g1.build_groups() == std::vector<std::vector<int>>{{0}}));
@@ -114,7 +114,7 @@ void test_empty_and_single() {
 }
 
 void test_incremental() {
-  SccGraph g(4);
+  StronglyConnectedComponents g(4);
   std::vector<std::pair<int, int>> edges = {{0, 1}, {2, 3}};
   for (const auto& [u, v] : edges) {
     g.add_edge(u, v);
@@ -140,13 +140,13 @@ void test_special_shapes() {
   // No edges
   {
     constexpr int n = 20;
-    SccGraph g(n);
+    StronglyConnectedComponents g(n);
     verify_scc(n, {}, g, n);
   }
   // Forward and reverse chains
   {
     constexpr int n = 20000;
-    SccGraph g(n);
+    StronglyConnectedComponents g(n);
     std::vector<std::pair<int, int>> edges;
     edges.reserve(n - 1);
     for (int i = 0; i + 1 < n; ++i) {
@@ -161,7 +161,7 @@ void test_special_shapes() {
   }
   {
     constexpr int n = 20000;
-    SccGraph g(n);
+    StronglyConnectedComponents g(n);
     std::vector<std::pair<int, int>> edges;
     edges.reserve(n - 1);
     for (int i = n - 1; i > 0; --i) {
@@ -177,7 +177,7 @@ void test_special_shapes() {
   // Single large cycle
   {
     constexpr int n = 20000;
-    SccGraph g(n);
+    StronglyConnectedComponents g(n);
     std::vector<std::pair<int, int>> edges;
     edges.reserve(n);
     for (int i = 0; i < n; ++i) {
@@ -190,7 +190,7 @@ void test_special_shapes() {
   // Complete graph with self-loops and parallel edges
   {
     constexpr int n = 12;
-    SccGraph g(n);
+    StronglyConnectedComponents g(n);
     std::vector<std::pair<int, int>> edges;
     for (int u = 0; u < n; ++u) {
       for (int v = 0; v < n; ++v) {
@@ -205,7 +205,7 @@ void test_special_shapes() {
 }
 
 void test_random(std::mt19937_64& rng, int n, int m) {
-  SccGraph g(n);
+  StronglyConnectedComponents g(n);
   std::vector<std::pair<int, int>> edges;
   edges.reserve(m);
   std::uniform_int_distribution<int> vdist(0, n - 1);

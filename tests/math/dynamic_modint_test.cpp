@@ -19,7 +19,7 @@
 
 namespace {
 
-using library3372::DynamicModInt;
+using library3372::DynamicModint;
 
 template <typename Mint, typename T> void check_integer_type() {
   static_assert(std::is_convertible_v<T, Mint>);
@@ -247,9 +247,9 @@ void test_random(int m, std::mt19937_64& rng, int iterations) {
 }
 
 void test_multiple_ids() {
-  using MintA = DynamicModInt<0>;
-  using MintB = DynamicModInt<1>;
-  using MintNeg = DynamicModInt<-1>;
+  using MintA = DynamicModint<0>;
+  using MintB = DynamicModint<1>;
+  using MintNeg = DynamicModint<-1>;
 
   MintA::set_mod(1000000007);
   MintB::set_mod(998244353);
@@ -270,7 +270,7 @@ void test_multiple_ids() {
 
 template <int id>
 void test_for_modulus(int m, std::mt19937_64& rng, int iterations) {
-  using Mint = DynamicModInt<id>;
+  using Mint = DynamicModint<id>;
   Mint::set_mod(m);
   test_all_integer_types<Mint>();
   test_modulus_boundaries<Mint>(m);
@@ -281,11 +281,11 @@ template <typename Mint, typename T>
 concept CanMintRaw = requires(T v) { Mint::raw(v); };
 
 void test_type_constraints() {
-  using Mint = DynamicModInt<0>;
+  using Mint = DynamicModint<0>;
 
-  static_assert(sizeof(DynamicModInt<-1>) == sizeof(unsigned int));
-  static_assert(sizeof(DynamicModInt<0>) == sizeof(unsigned int));
-  static_assert(sizeof(DynamicModInt<100>) == sizeof(unsigned int));
+  static_assert(sizeof(DynamicModint<-1>) == sizeof(unsigned int));
+  static_assert(sizeof(DynamicModint<0>) == sizeof(unsigned int));
+  static_assert(sizeof(DynamicModint<100>) == sizeof(unsigned int));
   static_assert(std::same_as<decltype(Mint::mod()), int>);
   static_assert(std::same_as<decltype(Mint::set_mod(1)), void>);
   static_assert(std::same_as<decltype(std::declval<Mint>().val()), int>);
@@ -295,7 +295,7 @@ void test_type_constraints() {
   static_assert(!std::is_constructible_v<Mint, float>);
   static_assert(!std::is_constructible_v<Mint, double>);
   static_assert(!std::is_constructible_v<Mint, __float128>);
-  static_assert(!std::is_constructible_v<Mint, DynamicModInt<1>>);
+  static_assert(!std::is_constructible_v<Mint, DynamicModint<1>>);
   static_assert(!std::is_convertible_v<double, Mint>);
   static_assert(!std::is_assignable_v<Mint&, float>);
   static_assert(!std::is_assignable_v<Mint&, double>);
@@ -313,7 +313,7 @@ void test_type_constraints() {
 void test_invalid_inputs() {
 #ifndef NDEBUG
   using library3372::internal::expect_abort;
-  using UnsetMint = DynamicModInt<200>;
+  using UnsetMint = DynamicModint<200>;
   expect_abort([] { (void)UnsetMint::mod(); });
   expect_abort([] { (void)UnsetMint::raw(0); });
   expect_abort([] { (void)UnsetMint(); });
@@ -322,14 +322,14 @@ void test_invalid_inputs() {
   expect_abort([] { UnsetMint::set_mod(0); });
   expect_abort([] { UnsetMint::set_mod(-5); });
 
-  using DebugMint = DynamicModInt<201>;
+  using DebugMint = DynamicModint<201>;
   DebugMint::set_mod(12);
   expect_abort([] { DebugMint::set_mod(13); });
   expect_abort([] { (void)DebugMint(2).pow(-1); });
   expect_abort([] { (void)DebugMint(4).inv(); });
   expect_abort([] { (void)(DebugMint(1) / DebugMint(6)); });
 
-  using DebugMint1 = DynamicModInt<202>;
+  using DebugMint1 = DynamicModint<202>;
   DebugMint1::set_mod(1);
 #ifdef LIBRARY3372_DEBUG
   expect_abort([] { (void)DebugMint1::raw(true); });

@@ -24,9 +24,9 @@
 
 namespace {
 
-using library3372::DynamicModInt;
+using library3372::DynamicModint;
 using library3372::RangeAddRangeSum;
-using library3372::StaticModInt;
+using library3372::StaticModint;
 
 struct CustomGroup {
   long long x = 0;
@@ -62,13 +62,13 @@ static_assert(CanInstantiate<long long>);
 static_assert(CanInstantiate<float>);
 static_assert(CanInstantiate<double>);
 static_assert(CanInstantiate<__float128>);
-static_assert(CanInstantiate<StaticModInt<998244353>>);
-static_assert(CanInstantiate<DynamicModInt<1>>);
+static_assert(CanInstantiate<StaticModint<998244353>>);
+static_assert(CanInstantiate<DynamicModint<1>>);
 static_assert(CanInstantiate<std::pair<int, long long>>);
-static_assert(CanInstantiate<std::tuple<int, double, StaticModInt<998244353>>>);
+static_assert(CanInstantiate<std::tuple<int, double, StaticModint<998244353>>>);
 static_assert(CanInstantiate<std::array<long long, 3>>);
 static_assert(CanInstantiate<std::pair<std::array<signed char, 2>,
-                                       std::tuple<int, DynamicModInt<1>>>>);
+                                       std::tuple<int, DynamicModint<1>>>>);
 static_assert(CanInstantiate<std::tuple<>>);
 static_assert(CanInstantiate<std::array<int, 0>>);
 static_assert(!CanInstantiate<bool>);
@@ -92,7 +92,7 @@ static_assert(HasBinarySearch<char>);
 static_assert(HasBinarySearch<long long>);
 static_assert(HasBinarySearch<__int128>);
 static_assert(!HasBinarySearch<double>);
-static_assert(!HasBinarySearch<StaticModInt<998244353>>);
+static_assert(!HasBinarySearch<StaticModint<998244353>>);
 static_assert(!HasBinarySearch<std::pair<int, int>>);
 static_assert(!HasBinarySearch<std::tuple<int>>);
 static_assert(!HasBinarySearch<std::array<int, 2>>);
@@ -270,7 +270,7 @@ void test_wraparound_ub_free() {
 }
 
 void test_modint_and_tuple_like(std::mt19937_64& rng) {
-  using Mint = StaticModInt<998244353>;
+  using Mint = StaticModint<998244353>;
   {
     int n = 25;
     std::vector<Mint> a(n);
@@ -291,7 +291,7 @@ void test_modint_and_tuple_like(std::mt19937_64& rng) {
     verify_state(fw, naive);
   }
 
-  using DMint = DynamicModInt<1>;
+  using DMint = DynamicModint<1>;
   DMint::set_mod(1000000007);
   {
     int n = 20;

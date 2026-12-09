@@ -1,6 +1,6 @@
 // Repository: Library3372
-// File: benchmarks/graph/scc_graph/generators/dag_and_scc.cpp
-// URL: https://github.com/prime3372/Library3372/blob/main/benchmarks/graph/scc_graph/generators/dag_and_scc.cpp
+// File: benchmarks/graph/strongly_connected_components/generators/dag_and_scc.cpp
+// URL: https://github.com/prime3372/Library3372/blob/main/benchmarks/graph/strongly_connected_components/generators/dag_and_scc.cpp
 // Author: prime3372
 // License: CC0 1.0 Universal
 

@@ -2,8 +2,8 @@
 
 | 解答プログラム | 説明 |
 | --- | --- |
-| `library3372` | `library3372::convolution_arbitrary_mod` の `StaticModInt` 版による実装です。 |
-| `library3372_dynamic` | `DynamicModInt` 版による実装です。 |
+| `library3372` | `library3372::convolution_arbitrary_mod` の `StaticModint` 版による実装です。 |
+| `library3372_dynamic` | `DynamicModint` 版による実装です。 |
 | `library3372_int` | 整数型配列版による実装です。 |
 | `fft_split_ld` | 実数 FFT を上位と下位に分割して行う一般的な手法の実装です。 |
 | `radix2_crt` | Radix-2 NTT と中国剰余定理による一般的な実装です。 |

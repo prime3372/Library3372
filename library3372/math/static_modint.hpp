@@ -18,7 +18,7 @@
 
 namespace library3372 {
 
-template <int m> class StaticModInt {
+template <int m> class StaticModint {
   static_assert(m >= 1);
 
  public:
@@ -26,21 +26,21 @@ template <int m> class StaticModInt {
 
   template <typename T>
     requires internal::is_integer_v<T>
-  static constexpr StaticModInt raw(T v) {
+  static constexpr StaticModint raw(T v) {
 #if defined(LIBRARY3372_DEBUG) && !defined(NDEBUG)
     if constexpr (internal::is_signed_integer_v<T>) assert(v >= (T)0);
     assert((unsigned __int128)v < (unsigned __int128)m);
 #endif
-    StaticModInt res;
+    StaticModint res;
     res.val_ = (unsigned int)v;
     return res;
   }
 
-  constexpr StaticModInt() : val_(0) {}
+  constexpr StaticModint() : val_(0) {}
 
   template <typename T>
     requires internal::is_signed_integer_v<T>
-  constexpr StaticModInt(T v) {
+  constexpr StaticModint(T v) {
     if constexpr (sizeof(T) <= sizeof(int)) {
       int x = (int)v % m;
       if (x < 0) x += m;
@@ -58,7 +58,7 @@ template <int m> class StaticModInt {
 
   template <typename T>
     requires internal::is_unsigned_integer_v<T>
-  constexpr StaticModInt(T v) {
+  constexpr StaticModint(T v) {
     if constexpr (sizeof(T) <= sizeof(unsigned int)) {
       val_ = (unsigned int)v % (unsigned int)m;
     } else if constexpr (sizeof(T) <= sizeof(unsigned long long)) {
@@ -70,98 +70,98 @@ template <int m> class StaticModInt {
 
   constexpr int val() const { return (int)val_; }
 
-  constexpr StaticModInt pow(long long n) const {
+  constexpr StaticModint pow(long long n) const {
     return internal::modint_pow(*this, n);
   }
 
-  constexpr StaticModInt inv() const {
+  constexpr StaticModint inv() const {
     if constexpr (is_prime(m)) {
       assert(val_ != 0);
       return pow(m - 2);
     } else {
-      return internal::modint_inv<StaticModInt>((int)val_, m);
+      return internal::modint_inv<StaticModint>((int)val_, m);
     }
   }
 
-  constexpr StaticModInt operator+() const { return *this; }
+  constexpr StaticModint operator+() const { return *this; }
 
-  constexpr StaticModInt operator-() const {
-    StaticModInt res;
+  constexpr StaticModint operator-() const {
+    StaticModint res;
     if (val_ != 0) res.val_ = (unsigned int)m - val_;
     return res;
   }
 
-  constexpr StaticModInt& operator++() {
+  constexpr StaticModint& operator++() {
     ++val_;
     if (val_ == (unsigned int)m) val_ = 0;
     return *this;
   }
 
-  constexpr StaticModInt operator++(int) {
-    StaticModInt res = *this;
+  constexpr StaticModint operator++(int) {
+    StaticModint res = *this;
     ++*this;
     return res;
   }
 
-  constexpr StaticModInt& operator--() {
+  constexpr StaticModint& operator--() {
     if (val_ == 0) val_ = (unsigned int)m;
     --val_;
     return *this;
   }
 
-  constexpr StaticModInt operator--(int) {
-    StaticModInt res = *this;
+  constexpr StaticModint operator--(int) {
+    StaticModint res = *this;
     --*this;
     return res;
   }
 
-  constexpr StaticModInt& operator+=(StaticModInt rhs) {
+  constexpr StaticModint& operator+=(StaticModint rhs) {
     val_ += rhs.val_;
     if (val_ >= (unsigned int)m) val_ -= (unsigned int)m;
     return *this;
   }
 
-  constexpr StaticModInt& operator-=(StaticModInt rhs) {
+  constexpr StaticModint& operator-=(StaticModint rhs) {
     if (val_ < rhs.val_) val_ += (unsigned int)m;
     val_ -= rhs.val_;
     return *this;
   }
 
-  constexpr StaticModInt& operator*=(StaticModInt rhs) {
+  constexpr StaticModint& operator*=(StaticModint rhs) {
     val_ = (unsigned int)((unsigned long long)val_ * rhs.val_ %
                           (unsigned long long)m);
     return *this;
   }
 
-  constexpr StaticModInt& operator/=(StaticModInt rhs) {
+  constexpr StaticModint& operator/=(StaticModint rhs) {
     return *this *= rhs.inv();
   }
 
-  friend constexpr StaticModInt operator+(StaticModInt lhs, StaticModInt rhs) {
+  friend constexpr StaticModint operator+(StaticModint lhs, StaticModint rhs) {
     return lhs += rhs;
   }
 
-  friend constexpr StaticModInt operator-(StaticModInt lhs, StaticModInt rhs) {
+  friend constexpr StaticModint operator-(StaticModint lhs, StaticModint rhs) {
     return lhs -= rhs;
   }
 
-  friend constexpr StaticModInt operator*(StaticModInt lhs, StaticModInt rhs) {
+  friend constexpr StaticModint operator*(StaticModint lhs, StaticModint rhs) {
     return lhs *= rhs;
   }
 
-  friend constexpr StaticModInt operator/(StaticModInt lhs, StaticModInt rhs) {
+  friend constexpr StaticModint operator/(StaticModint lhs, StaticModint rhs) {
     return lhs /= rhs;
   }
 
-  friend constexpr bool operator==(StaticModInt lhs, StaticModInt rhs) {
+  friend constexpr bool operator==(StaticModint lhs, StaticModint rhs) {
     return lhs.val_ == rhs.val_;
   }
 
-  friend std::ostream& operator<<(std::ostream& os, StaticModInt x) {
+  friend std::ostream& operator<<(std::ostream& os, StaticModint x) {
     return os << x.val_;
   }
 
-  friend std::istream& operator>>(std::istream& is, StaticModInt& x) {
+  friend std::istream& operator>>(std::istream& is, StaticModint& x) {
     return internal::modint_istream(is, x);
   }
 
@@ -171,7 +171,7 @@ template <int m> class StaticModInt {
 
 namespace internal {
 
-template <int m> struct is_modint_impl<StaticModInt<m>> : std::true_type {};
+template <int m> struct is_modint_impl<StaticModint<m>> : std::true_type {};
 
 }  // namespace internal
 

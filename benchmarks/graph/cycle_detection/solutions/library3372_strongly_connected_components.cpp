@@ -1,6 +1,6 @@
 // Repository: Library3372
-// File: benchmarks/graph/cycle_detection/solutions/library3372_scc_graph.cpp
-// URL: https://github.com/prime3372/Library3372/blob/main/benchmarks/graph/cycle_detection/solutions/library3372_scc_graph.cpp
+// File: benchmarks/graph/cycle_detection/solutions/library3372_strongly_connected_components.cpp
+// URL: https://github.com/prime3372/Library3372/blob/main/benchmarks/graph/cycle_detection/solutions/library3372_strongly_connected_components.cpp
 // Author: prime3372
 // License: CC0 1.0 Universal
 
@@ -9,7 +9,7 @@
 #include <utility>
 #include <vector>
 
-#include "library3372/graph/scc_graph.hpp"
+#include "library3372/graph/strongly_connected_components.hpp"
 #include "library3372/internal/chrono/timer.hpp"
 
 int main() {
@@ -29,7 +29,7 @@ int main() {
   }
 
   library3372::internal::Timer timer;
-  library3372::SccGraph g(n);
+  library3372::StronglyConnectedComponents g(n);
   bool has_self_loop = false;
   for (const auto& [u, v] : edges) {
     g.add_edge(u, v);

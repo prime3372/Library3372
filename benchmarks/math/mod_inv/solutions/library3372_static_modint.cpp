@@ -16,7 +16,7 @@ namespace {
 template <int m>
 unsigned long long solve(int n, int k, const std::vector<int>& init_a,
                          const std::vector<int>& init_c, double& run_sec) {
-  using Mint = library3372::StaticModInt<m>;
+  using Mint = library3372::StaticModint<m>;
   std::vector<Mint> a(n);
   std::vector<Mint> c(n);
   for (int i = 0; i < n; ++i) {

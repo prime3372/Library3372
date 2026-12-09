@@ -19,10 +19,10 @@
 
 namespace {
 
-using library3372::StaticModInt;
+using library3372::StaticModint;
 
 template <int m, typename T> void check_integer_type() {
-  using Mint = StaticModInt<m>;
+  using Mint = StaticModint<m>;
 
   static_assert(std::is_convertible_v<T, Mint>);
   static_assert(std::is_assignable_v<Mint&, T>);
@@ -94,7 +94,7 @@ template <int m> void test_all_integer_types() {
 }
 
 constexpr bool test_constexpr() {
-  using Mint = StaticModInt<998244353>;
+  using Mint = StaticModint<998244353>;
   static_assert(Mint::mod() == 998244353);
   Mint a;
   if (a.val() != 0) return false;
@@ -121,7 +121,7 @@ constexpr bool test_constexpr() {
   if (e != 11) return false;
   if (e-- != 11 || e != 10) return false;
 
-  using Mint1 = StaticModInt<1>;
+  using Mint1 = StaticModint<1>;
   static_assert(Mint1::mod() == 1);
   Mint1 u1(42);
   if (u1.val() != 0 || Mint1::raw(0).val() != 0) return false;
@@ -131,7 +131,7 @@ constexpr bool test_constexpr() {
 }
 
 template <int m> void test_modulus_boundaries() {
-  using Mint = StaticModInt<m>;
+  using Mint = StaticModint<m>;
   assert(Mint::mod() == m);
 
   Mint z;
@@ -235,7 +235,7 @@ template <int m> void test_modulus_boundaries() {
 }
 
 template <int m> void test_random(std::mt19937_64& rng, int iterations) {
-  using Mint = StaticModInt<m>;
+  using Mint = StaticModint<m>;
   std::uniform_int_distribution<long long> dist(-2LL * m, 2LL * m);
   std::uniform_int_distribution<long long> exp_dist(0, 60);
 
@@ -285,11 +285,11 @@ template <typename Mint, typename T>
 concept CanMintRaw = requires(T v) { Mint::raw(v); };
 
 void test_type_constraints() {
-  using Mint = StaticModInt<998244353>;
+  using Mint = StaticModint<998244353>;
 
-  static_assert(sizeof(StaticModInt<1>) == sizeof(unsigned int));
-  static_assert(sizeof(StaticModInt<998244353>) == sizeof(unsigned int));
-  static_assert(sizeof(StaticModInt<INT_MAX>) == sizeof(unsigned int));
+  static_assert(sizeof(StaticModint<1>) == sizeof(unsigned int));
+  static_assert(sizeof(StaticModint<998244353>) == sizeof(unsigned int));
+  static_assert(sizeof(StaticModint<INT_MAX>) == sizeof(unsigned int));
   static_assert(std::same_as<decltype(Mint::mod()), int>);
   static_assert(std::same_as<decltype(std::declval<Mint>().val()), int>);
 
@@ -298,7 +298,7 @@ void test_type_constraints() {
   static_assert(!std::is_constructible_v<Mint, float>);
   static_assert(!std::is_constructible_v<Mint, double>);
   static_assert(!std::is_constructible_v<Mint, __float128>);
-  static_assert(!std::is_constructible_v<Mint, StaticModInt<1000000007>>);
+  static_assert(!std::is_constructible_v<Mint, StaticModint<1000000007>>);
   static_assert(!std::is_convertible_v<double, Mint>);
   static_assert(!std::is_assignable_v<Mint&, float>);
   static_assert(!std::is_assignable_v<Mint&, double>);
@@ -317,29 +317,29 @@ void test_type_constraints() {
 void test_invalid_inputs() {
 #ifndef NDEBUG
   using library3372::internal::expect_abort;
-  expect_abort([] { (void)StaticModInt<998244353>(2).pow(-1); });
-  expect_abort([] { (void)StaticModInt<998244353>(0).inv(); });
+  expect_abort([] { (void)StaticModint<998244353>(2).pow(-1); });
+  expect_abort([] { (void)StaticModint<998244353>(0).inv(); });
   expect_abort(
-      [] { (void)(StaticModInt<998244353>(1) / StaticModInt<998244353>(0)); });
-  expect_abort([] { (void)StaticModInt<998244353>(0).inv(); });
+      [] { (void)(StaticModint<998244353>(1) / StaticModint<998244353>(0)); });
+  expect_abort([] { (void)StaticModint<998244353>(0).inv(); });
   expect_abort(
-      [] { (void)(StaticModInt<998244353>(1) / StaticModInt<998244353>(0)); });
-  expect_abort([] { (void)StaticModInt<12>(4).inv(); });
-  expect_abort([] { (void)(StaticModInt<12>(1) / StaticModInt<12>(6)); });
+      [] { (void)(StaticModint<998244353>(1) / StaticModint<998244353>(0)); });
+  expect_abort([] { (void)StaticModint<12>(4).inv(); });
+  expect_abort([] { (void)(StaticModint<12>(1) / StaticModint<12>(6)); });
   expect_abort([] {
     std::istringstream iss("abc");
-    StaticModInt<998244353> x;
+    StaticModint<998244353> x;
     iss >> x;
   });
 #ifdef LIBRARY3372_DEBUG
-  expect_abort([] { (void)StaticModInt<1>::raw(true); });
-  expect_abort([] { (void)StaticModInt<1>::raw(1); });
-  expect_abort([] { (void)StaticModInt<998244353>::raw(-1); });
-  expect_abort([] { (void)StaticModInt<998244353>::raw(998244353); });
-  expect_abort([] { (void)StaticModInt<998244353>::raw(998244354LL); });
-  expect_abort([] { (void)StaticModInt<998244353>::raw((signed char)-1); });
+  expect_abort([] { (void)StaticModint<1>::raw(true); });
+  expect_abort([] { (void)StaticModint<1>::raw(1); });
+  expect_abort([] { (void)StaticModint<998244353>::raw(-1); });
+  expect_abort([] { (void)StaticModint<998244353>::raw(998244353); });
+  expect_abort([] { (void)StaticModint<998244353>::raw(998244354LL); });
+  expect_abort([] { (void)StaticModint<998244353>::raw((signed char)-1); });
   expect_abort(
-      [] { (void)StaticModInt<998244353>::raw((unsigned __int128)998244353); });
+      [] { (void)StaticModint<998244353>::raw((unsigned __int128)998244353); });
 #endif
 #endif
 }

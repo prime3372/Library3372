@@ -11,7 +11,7 @@
 #include <limits>
 #include <vector>
 
-#include "library3372/graph/scc_graph.hpp"
+#include "library3372/graph/strongly_connected_components.hpp"
 
 namespace library3372 {
 
@@ -61,7 +61,7 @@ class TwoSat {
 
  private:
   int n_;
-  SccGraph scc_;
+  StronglyConnectedComponents scc_;
   std::vector<bool> answer_;
   bool built_;
   bool satisfiable_;
