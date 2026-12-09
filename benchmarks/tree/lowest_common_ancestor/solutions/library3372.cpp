@@ -65,10 +65,8 @@ int main() {
       res = lca.dist(qry.a, qry.b);
     } else if (qry.type == 3) {
       res = lca.on_path(qry.a, qry.b, qry.c) ? 1 : 0;
-    } else if (qry.type == 4) {
-      res = lca.up(qry.a, qry.b);
     } else {
-      res = lca.jump(qry.a, qry.b, qry.c);
+      res = lca.is_ancestor(qry.a, qry.b) ? 1 : 0;
     }
     ans_hash =
         library3372::internal::hash_combine(ans_hash, (unsigned long long)res);

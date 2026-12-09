@@ -113,19 +113,8 @@ int main() {
       int w3 = naive_lca(parent, depth, qry.a, qry.c);
       int d_uw = depth[qry.a] + depth[qry.c] - 2 * depth[w3];
       res = (d_uv + d_uw == d_vw) ? 1 : 0;
-    } else if (qry.type == 4) {
-      res = naive_up(parent, depth, qry.a, qry.b);
     } else {
-      int w = naive_lca(parent, depth, qry.a, qry.b);
-      int d1 = depth[qry.a] - depth[w];
-      int d2 = depth[qry.b] - depth[w];
-      if (qry.c > d1 + d2) {
-        res = -1;
-      } else if (qry.c <= d1) {
-        res = naive_up(parent, depth, qry.a, qry.c);
-      } else {
-        res = naive_up(parent, depth, qry.b, d1 + d2 - qry.c);
-      }
+      res = (naive_lca(parent, depth, qry.a, qry.b) == qry.a) ? 1 : 0;
     }
     ans_hash =
         library3372::internal::hash_combine(ans_hash, (unsigned long long)res);

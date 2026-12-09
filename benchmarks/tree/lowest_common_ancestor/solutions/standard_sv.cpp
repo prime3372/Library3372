@@ -228,10 +228,8 @@ int main() {
       res = solver.dist(qry.a, qry.b);
     } else if (qry.type == 3) {
       res = solver.on_path(qry.a, qry.b, qry.c) ? 1 : 0;
-    } else if (qry.type == 4) {
-      res = solver.up(qry.a, qry.b);
     } else {
-      res = solver.jump(qry.a, qry.b, qry.c);
+      res = (solver.lca(qry.a, qry.b) == qry.a) ? 1 : 0;
     }
     ans_hash =
         library3372::internal::hash_combine(ans_hash, (unsigned long long)res);

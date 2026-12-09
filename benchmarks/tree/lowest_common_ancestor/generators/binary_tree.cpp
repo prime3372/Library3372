@@ -56,7 +56,7 @@ int main(int argc, char* argv[]) {
 
   int leaf_l = n / 2;
   for (int i = 0; i < q; ++i) {
-    int t = (mode == 1) ? 0 : (int)(rng() % 6);
+    int t = (mode == 1) ? 0 : (int)(rng() % 5);
     int u = perm[leaf_l + (int)(rng() % (n - leaf_l))];
     int v = perm[leaf_l + (int)(rng() % (n - leaf_l))];
     if (t == 0 || t == 2) {
@@ -67,14 +67,9 @@ int main(int argc, char* argv[]) {
     } else if (t == 3) {
       int w = perm[(int)(rng() % std::min(n, 32))];
       std::cout << "3 " << w << " " << u << " " << v << "\n";
-    } else if (t == 4) {
-      int d = lca.depth(u);
-      int k = (int)(rng() % (unsigned long long)(d + 1));
-      std::cout << "4 " << u << " " << k << "\n";
     } else {
-      int d = lca.dist(u, v);
-      int k = (int)(rng() % (unsigned long long)(d + 1));
-      std::cout << "5 " << u << " " << v << " " << k << "\n";
+      int w = perm[(int)(rng() % std::min(n, 32))];
+      std::cout << "4 " << w << " " << u << "\n";
     }
   }
   return 0;

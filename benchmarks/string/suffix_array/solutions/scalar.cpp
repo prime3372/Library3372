@@ -37,7 +37,7 @@ int main() {
   }
 
   std::cout << "hash " << ans_hash << "\n";
-  std::cout << "time build " << build_sec << "\n";
+  std::cout << "time total " << build_sec << "\n";
   return 0;
 }
 

@@ -52,24 +52,13 @@ int main(int argc, char* argv[]) {
   }
 
   for (int i = 0; i < q; ++i) {
-    int t = (mode == 1) ? 0 : (int)(rng() % 6);
-    if (t == 0 || t == 2) {
+    int t = (mode == 1) ? 0 : (int)(rng() % 5);
+    if (t == 0 || t == 2 || t == 4) {
       std::cout << t << " " << (int)(rng() % n) << " " << (int)(rng() % n)
                 << "\n";
-    } else if (t == 1 || t == 3) {
+    } else {
       std::cout << t << " " << (int)(rng() % n) << " " << (int)(rng() % n)
                 << " " << (int)(rng() % n) << "\n";
-    } else if (t == 4) {
-      int v = (int)(rng() % n);
-      int d = depth[v];
-      std::cout << "4 " << v << " "
-                << (int)(rng() % (unsigned long long)(d + 1)) << "\n";
-    } else {
-      int u = (int)(rng() % n);
-      int v = (int)(rng() % n);
-      int d = std::abs(depth[u] - depth[v]);
-      std::cout << "5 " << u << " " << v << " "
-                << (int)(rng() % (unsigned long long)(d + 1)) << "\n";
     }
   }
   return 0;

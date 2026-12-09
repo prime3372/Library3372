@@ -44,6 +44,6 @@ int main() {
   }
 
   std::cout << "hash " << ans_hash << '\n';
-  std::cout << "time run " << run_sec << '\n';
+  std::cout << "time total " << run_sec << '\n';
   return 0;
 }

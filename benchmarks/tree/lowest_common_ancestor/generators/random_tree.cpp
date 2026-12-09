@@ -56,15 +56,18 @@ int main(int argc, char* argv[]) {
     std::cout << u << " " << v << "\n";
   }
 
-  int k_lim = std::min(n, 40) + 1;
   for (int i = 0; i < q; ++i) {
     int t;
     if (mode == 1) {
       t = 0;
     } else if (mode == 2) {
-      t = ((rng() & 1ULL) != 0) ? 4 : 5;
+      t = 1;
+    } else if (mode == 3) {
+      t = 3;
+    } else if (mode == 4) {
+      t = 4;
     } else {
-      t = (int)(rng() % 6);
+      t = (int)(rng() % 5);
     }
     if (t == 0 || t == 2) {
       std::cout << t << " " << (int)(rng() % n) << " " << (int)(rng() % n)
@@ -72,19 +75,13 @@ int main(int argc, char* argv[]) {
     } else if (t == 1 || t == 3) {
       std::cout << t << " " << (int)(rng() % n) << " " << (int)(rng() % n)
                 << " " << (int)(rng() % n) << "\n";
-    } else if (t == 4) {
-      int v = (int)(rng() % n);
-      int d = lca.depth(v);
-      int lim = ((rng() & 3ULL) == 0) ? (d + 1) : std::min(d + 1, k_lim);
-      int k = (int)(rng() % (unsigned long long)lim);
-      std::cout << "4 " << v << " " << k << "\n";
     } else {
-      int u = (int)(rng() % n);
       int v = (int)(rng() % n);
-      int d = lca.dist(u, v);
-      int lim = ((rng() & 3ULL) == 0) ? (d + 1) : std::min(d + 1, k_lim);
-      int k = (int)(rng() % (unsigned long long)lim);
-      std::cout << "5 " << u << " " << v << " " << k << "\n";
+      int u = (rng() & 1ULL) == 0ULL
+                  ? (int)(rng() % n)
+                  : lca.up(v, (int)(rng() %
+                                    (unsigned long long)(lca.depth(v) + 1)));
+      std::cout << "4 " << u << " " << v << "\n";
     }
   }
   return 0;
