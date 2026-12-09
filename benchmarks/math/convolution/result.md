@@ -13,31 +13,45 @@
 | --- | --- |
 | `total` | 全体の実行時間です。 |
 
+
 ## small
 
-長さ $N = 60$、 $M = 60$ のランダムな数列の畳み込みを行うケースです。
+テストケース数 $T = 5000$、長さ $N = 20$、 $M = 20$ のランダムな数列の畳み込みを行うケースです。
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372` | OK | 3.83 us (1.00x) |
-| `library3372_int` | OK | 3.94 us (1.03x) |
-| `radix2_ntt` | OK | 7.01 us (1.83x) |
-| `scalar` | OK | 3.91 us (1.02x) |
-| `library3372_convolution_arbitrary_mod` | OK | 3.24 us (0.846x) |
-| `naive` | OK | 2.25 us (0.588x) |
+| `library3372` | OK | 1.411 ms (1.00x) |
+| `library3372_int` | OK | 1.464 ms (1.04x) |
+| `radix2_ntt` | OK | 16.41 ms (11.6x) |
+| `scalar` | OK | 1.414 ms (1.00x) |
+| `library3372_convolution_arbitrary_mod` | OK | 1.556 ms (1.10x) |
+| `naive` | OK | 1.588 ms (1.13x) |
+
+## crossover_21
+
+テストケース数 $T = 5000$、長さ $N = 21$、 $M = 21$ で、素朴法から NTT への切り替え境界付近を調べるケースです。
+
+| solution | status | total |
+| --- | --- | ---: |
+| `library3372` | OK | 1.779 ms (1.00x) |
+| `library3372_int` | OK | 1.864 ms (1.05x) |
+| `radix2_ntt` | OK | 15.88 ms (8.93x) |
+| `scalar` | OK | 4.101 ms (2.31x) |
+| `library3372_convolution_arbitrary_mod` | OK | 1.666 ms (0.936x) |
+| `naive` | OK | 1.637 ms (0.920x) |
 
 ## crossover_61
 
-長さ $N = 61$、 $M = 61$ で、素朴法から NTT への切り替え境界付近を調べるケースです。
+テストケース数 $T = 2000$、長さ $N = 61$、 $M = 61$ の小規模なランダム数列を反復するケースです。
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372` | OK | 4.91 us (1.00x) |
-| `library3372_int` | OK | 4.65 us (0.946x) |
-| `radix2_ntt` | OK | 7.00 us (1.42x) |
-| `scalar` | OK | 4.62 us (0.940x) |
-| `library3372_convolution_arbitrary_mod` | OK | 3.30 us (0.671x) |
-| `naive` | OK | 2.35 us (0.477x) |
+| `library3372` | OK | 1.441 ms (1.00x) |
+| `library3372_int` | OK | 1.516 ms (1.05x) |
+| `radix2_ntt` | OK | 11.97 ms (8.31x) |
+| `scalar` | OK | 3.712 ms (2.58x) |
+| `library3372_convolution_arbitrary_mod` | OK | 6.785 ms (4.71x) |
+| `naive` | OK | 4.290 ms (2.98x) |
 
 ## medium_2048
 

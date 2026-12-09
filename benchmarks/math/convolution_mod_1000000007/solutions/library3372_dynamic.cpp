@@ -16,30 +16,40 @@ int main() {
   std::ios::sync_with_stdio(false);
   std::cin.tie(nullptr);
 
-  int n, m;
-  std::cin >> n >> m;
+  int t;
+  std::cin >> t;
   using Mint = library3372::DynamicModint<0>;
   Mint::set_mod(1000000007);
-  std::vector<Mint> a(n), b(m);
-  for (int i = 0; i < n; ++i) {
-    int x;
-    std::cin >> x;
-    a[i] = Mint::raw(x);
-  }
-  for (int i = 0; i < m; ++i) {
-    int x;
-    std::cin >> x;
-    b[i] = Mint::raw(x);
+  std::vector<std::vector<Mint>> as(t), bs(t);
+  for (int tc = 0; tc < t; ++tc) {
+    int n, m;
+    std::cin >> n >> m;
+      as[tc].resize(n);
+      for (int i = 0; i < n; ++i) {
+        int x;
+        std::cin >> x;
+        as[tc][i] = Mint::raw(x);
+      }
+      bs[tc].resize(m);
+      for (int i = 0; i < m; ++i) {
+        int x;
+        std::cin >> x;
+        bs[tc][i] = Mint::raw(x);
+      }
   }
 
   library3372::internal::Timer timer;
-  std::vector<Mint> c = library3372::convolution_arbitrary_mod(a, b);
+  std::vector<std::vector<Mint>> cs(t);
+  for (int tc = 0; tc < t; ++tc) {
+    cs[tc] = library3372::convolution_arbitrary_mod(as[tc], bs[tc]);
+  }
   double run_sec = timer.elapsed();
 
   unsigned long long ans_hash = 0;
-  for (const Mint& x : c) {
-    ans_hash = library3372::internal::hash_combine(ans_hash,
-                                                   (unsigned long long)x.val());
+  for (int tc = 0; tc < t; ++tc) {
+    for (const auto& x : cs[tc]) {
+      ans_hash = library3372::internal::hash_combine(ans_hash, (unsigned long long)x.val());
+    }
   }
 
   std::cout << "hash " << ans_hash << '\n';

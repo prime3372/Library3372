@@ -15,20 +15,51 @@
 | --- | --- |
 | `total` | 全体の実行時間です。 |
 
-## random_small
 
-長さ $N = 2000$、文字種数 26 のランダムな列のケースです。
+## small_32
+
+テストケース数 $T = 5000$、長さ $N = 32$、文字種数 26 のランダムな列のケースです。
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372` | OK | 48.63 us (1.00x) |
-| `library3372_upper` | OK | 48.56 us (0.999x) |
-| `library3372_string` | OK | 48.20 us (0.991x) |
-| `standard_sais` | OK | 154.5 us (3.18x) |
-| `scalar` | OK | 64.51 us (1.33x) |
-| `radix_doubling` | OK | 135.4 us (2.78x) |
-| `doubling` | OK | 192.8 us (3.96x) |
-| `naive` | OK | 139.9 us (2.88x) |
+| `library3372` | OK | 3.090 ms (1.00x) |
+| `library3372_upper` | OK | 3.170 ms (1.03x) |
+| `library3372_string` | OK | 3.068 ms (0.993x) |
+| `standard_sais` | OK | 11.35 ms (3.67x) |
+| `scalar` | OK | 3.259 ms (1.05x) |
+| `radix_doubling` | OK | 4.501 ms (1.46x) |
+| `doubling` | OK | 4.669 ms (1.51x) |
+| `naive` | OK | 3.778 ms (1.22x) |
+
+## crossover_33
+
+テストケース数 $T = 5000$、長さ $N = 33$、文字種数 26 で、素朴法から SA-IS への切り替え境界付近を調べるケースです。
+
+| solution | status | total |
+| --- | --- | ---: |
+| `library3372` | OK | 3.990 ms (1.00x) |
+| `library3372_upper` | OK | 3.930 ms (0.985x) |
+| `library3372_string` | OK | 4.404 ms (1.10x) |
+| `standard_sais` | OK | 11.74 ms (2.94x) |
+| `scalar` | OK | 4.705 ms (1.18x) |
+| `radix_doubling` | OK | 4.664 ms (1.17x) |
+| `doubling` | OK | 4.940 ms (1.24x) |
+| `naive` | OK | 3.915 ms (0.981x) |
+
+## random_small
+
+テストケース数 $T = 50$、長さ $N = 2000$、文字種数 26 のランダムな列のケースです。
+
+| solution | status | total |
+| --- | --- | ---: |
+| `library3372` | OK | 1.783 ms (1.00x) |
+| `library3372_upper` | OK | 1.925 ms (1.08x) |
+| `library3372_string` | OK | 1.761 ms (0.987x) |
+| `standard_sais` | OK | 6.329 ms (3.55x) |
+| `scalar` | OK | 2.593 ms (1.45x) |
+| `radix_doubling` | OK | 5.568 ms (3.12x) |
+| `doubling` | OK | 8.457 ms (4.74x) |
+| `naive` | OK | 6.348 ms (3.56x) |
 
 ## random_ascii_large
 

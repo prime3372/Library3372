@@ -4,26 +4,29 @@
       "name": "small",
       "generator": "random.cpp",
       "args": [
+        "1000",
         "60",
         "60"
       ],
-      "runs": 200,
-      "warmups": 5
+      "runs": 50,
+      "warmups": 3
     },
     {
       "name": "crossover_61",
       "generator": "random.cpp",
       "args": [
+        "1000",
         "61",
         "61"
       ],
-      "runs": 200,
-      "warmups": 5
+      "runs": 50,
+      "warmups": 3
     },
     {
       "name": "medium_2048",
       "generator": "random.cpp",
       "args": [
+        "1",
         "2048",
         "2048"
       ],
@@ -34,6 +37,7 @@
       "name": "medium",
       "generator": "random.cpp",
       "args": [
+        "1",
         "16384",
         "16384"
       ],
@@ -44,6 +48,7 @@
       "name": "pow2_plus1_256k",
       "generator": "random.cpp",
       "args": [
+        "1",
         "262145",
         "262145"
       ],
@@ -54,6 +59,7 @@
       "name": "large_500k",
       "generator": "random.cpp",
       "args": [
+        "1",
         "500000",
         "500000"
       ],
@@ -64,6 +70,7 @@
       "name": "unbalanced_large",
       "generator": "random.cpp",
       "args": [
+        "1",
         "2000000",
         "200"
       ],
@@ -74,6 +81,7 @@
       "name": "xlarge_2m",
       "generator": "random.cpp",
       "args": [
+        "1",
         "2000000",
         "2000000"
       ],

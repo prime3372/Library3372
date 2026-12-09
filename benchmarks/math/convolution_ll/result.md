@@ -14,47 +14,48 @@
 | --- | --- |
 | `total` | 全体の実行時間です。 |
 
+
 ## small
 
-長さ $N = 60$、 $M = 60$ のランダムな数列の畳み込みを行うケースです。
+テストケース数 $T = 2000$、長さ $N = 60$、 $M = 60$ のランダムな数列の畳み込みを行うケースです。
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372` | OK | 3.65 us (1.00x) |
-| `library3372_convolution` | OK | 5.14 us (1.41x) |
-| `library3372_convolution_arbitrary_mod` | OK | 4.34 us (1.19x) |
-| `library3372_convolution_mod_2_64` | OK | 4.37 us (1.20x) |
-| `radix2_crt` | OK | 27.85 us (7.63x) |
-| `scalar` | OK | 2.31 us (0.634x) |
-| `naive` | OK | 1.69 us (0.463x) |
+| `library3372` | OK | 2.926 ms (1.00x) |
+| `library3372_convolution` | OK | 5.163 ms (1.76x) |
+| `library3372_convolution_arbitrary_mod` | OK | 5.621 ms (1.92x) |
+| `library3372_convolution_mod_2_64` | OK | 3.004 ms (1.03x) |
+| `radix2_crt` | OK | 50.70 ms (17.3x) |
+| `scalar` | OK | 3.010 ms (1.03x) |
+| `naive` | OK | 2.901 ms (0.991x) |
 
 ## crossover_61
 
-長さ $N = 61$、 $M = 61$ で、素朴法から NTT への切り替え境界付近を調べるケースです。
+テストケース数 $T = 2000$、長さ $N = 61$、 $M = 61$ で、素朴法から NTT への切り替え境界付近を調べるケースです。
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372` | OK | 3.68 us (1.00x) |
-| `library3372_convolution` | OK | 8.16 us (2.22x) |
-| `library3372_convolution_arbitrary_mod` | OK | 4.49 us (1.22x) |
-| `library3372_convolution_mod_2_64` | OK | 4.34 us (1.18x) |
-| `radix2_crt` | OK | 28.02 us (7.62x) |
-| `scalar` | OK | 2.30 us (0.625x) |
-| `naive` | OK | 1.71 us (0.466x) |
+| `library3372` | OK | 3.026 ms (1.00x) |
+| `library3372_convolution` | OK | 5.166 ms (1.71x) |
+| `library3372_convolution_arbitrary_mod` | OK | 5.861 ms (1.94x) |
+| `library3372_convolution_mod_2_64` | OK | 3.104 ms (1.03x) |
+| `radix2_crt` | OK | 51.07 ms (16.9x) |
+| `scalar` | OK | 3.125 ms (1.03x) |
+| `naive` | OK | 2.898 ms (0.958x) |
 
 ## crossover_121
 
-長さ $N = 121$、 $M = 121$ で、素朴法から NTT への切り替え境界付近を調べるケースです。
+テストケース数 $T = 1000$、長さ $N = 121$、 $M = 121$ で、素朴法から NTT への切り替え境界付近を調べるケースです。
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372` | OK | 16.48 us (1.00x) |
-| `library3372_convolution` | OK | 10.55 us (0.640x) |
-| `library3372_convolution_arbitrary_mod` | OK | 40.88 us (2.48x) |
-| `library3372_convolution_mod_2_64` | OK | 7.69 us (0.467x) |
-| `radix2_crt` | OK | 50.51 us (3.06x) |
-| `scalar` | OK | 20.02 us (1.21x) |
-| `naive` | OK | 3.50 us (0.212x) |
+| `library3372` | OK | 2.995 ms (1.00x) |
+| `library3372_convolution` | OK | 5.282 ms (1.76x) |
+| `library3372_convolution_arbitrary_mod` | OK | 10.42 ms (3.48x) |
+| `library3372_convolution_mod_2_64` | OK | 4.970 ms (1.66x) |
+| `radix2_crt` | OK | 46.08 ms (15.4x) |
+| `scalar` | OK | 10.91 ms (3.64x) |
+| `naive` | OK | 4.554 ms (1.52x) |
 
 ## medium_2048
 

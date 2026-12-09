@@ -14,47 +14,48 @@
 | --- | --- |
 | `total` | 全体の実行時間です。 |
 
+
 ## small
 
-長さ $N = 60$、 $M = 60$ のランダムな数列の畳み込みを行うケースです。
+テストケース数 $T = 2000$、長さ $N = 48$、 $M = 48$ のランダムな数列の畳み込みを行うケースです。
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372` | OK | 3.28 us (1.00x) |
-| `library3372_dynamic` | OK | 5.44 us (1.66x) |
-| `library3372_int` | OK | 6.38 us (1.94x) |
-| `fft_split_ld` | OK | 44.46 us (13.6x) |
-| `radix2_crt` | OK | 35.56 us (10.8x) |
-| `scalar` | OK | 3.23 us (0.984x) |
-| `naive` | OK | 2.35 us (0.717x) |
+| `library3372` | OK | 3.023 ms (1.00x) |
+| `library3372_dynamic` | OK | 3.086 ms (1.02x) |
+| `library3372_int` | OK | 3.174 ms (1.05x) |
+| `fft_split_ld` | OK | 50.22 ms (16.6x) |
+| `radix2_crt` | OK | 66.15 ms (21.9x) |
+| `scalar` | OK | 3.117 ms (1.03x) |
+| `naive` | OK | 2.559 ms (0.847x) |
 
-## crossover_61
+## crossover_49
 
-長さ $N = 61$、 $M = 61$ で、素朴法から NTT への切り替え境界付近を調べるケースです。
+テストケース数 $T = 2000$、長さ $N = 49$、 $M = 49$ で、素朴法から NTT への切り替え境界付近を調べるケースです。
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372` | OK | 3.58 us (1.00x) |
-| `library3372_dynamic` | OK | 5.80 us (1.62x) |
-| `library3372_int` | OK | 6.98 us (1.95x) |
-| `fft_split_ld` | OK | 46.20 us (12.9x) |
-| `radix2_crt` | OK | 37.74 us (10.5x) |
-| `scalar` | OK | 3.51 us (0.980x) |
-| `naive` | OK | 2.52 us (0.705x) |
+| `library3372` | OK | 5.971 ms (1.00x) |
+| `library3372_dynamic` | OK | 5.783 ms (0.969x) |
+| `library3372_int` | OK | 5.979 ms (1.00x) |
+| `fft_split_ld` | OK | 53.11 ms (8.90x) |
+| `radix2_crt` | OK | 69.90 ms (11.7x) |
+| `scalar` | OK | 12.98 ms (2.17x) |
+| `naive` | OK | 2.810 ms (0.471x) |
 
 ## crossover_181
 
-長さ $N = 181$、 $M = 181$ で、素朴法から NTT への切り替え境界付近を調べるケースです。
+テストケース数 $T = 500$、長さ $N = 181$、 $M = 181$ の小規模なランダム数列を反復するケースです。
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372` | OK | 27.04 us (1.00x) |
-| `library3372_dynamic` | OK | 28.38 us (1.05x) |
-| `library3372_int` | OK | 26.51 us (0.980x) |
-| `fft_split_ld` | OK | 159.6 us (5.90x) |
-| `radix2_crt` | OK | 146.7 us (5.43x) |
-| `scalar` | OK | 40.65 us (1.50x) |
-| `naive` | OK | 17.88 us (0.661x) |
+| `library3372` | OK | 5.181 ms (1.00x) |
+| `library3372_dynamic` | OK | 5.134 ms (0.991x) |
+| `library3372_int` | OK | 5.257 ms (1.01x) |
+| `fft_split_ld` | OK | 57.00 ms (11.0x) |
+| `radix2_crt` | OK | 67.81 ms (13.1x) |
+| `scalar` | OK | 13.52 ms (2.61x) |
+| `naive` | OK | 8.289 ms (1.60x) |
 
 ## medium_2048
 

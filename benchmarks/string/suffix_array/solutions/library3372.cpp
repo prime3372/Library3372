@@ -15,21 +15,29 @@ int main() {
   std::ios::sync_with_stdio(false);
   std::cin.tie(nullptr);
 
-  int n;
-  std::cin >> n;
-  std::vector<int> a(n);
-  for (int i = 0; i < n; ++i) {
-    std::cin >> a[i];
+  int t;
+  std::cin >> t;
+  std::vector<std::vector<int>> as(t);
+  for (int tc = 0; tc < t; ++tc) {
+    int n;
+    std::cin >> n;
+    as[tc].resize(n);
+    for (int i = 0; i < n; ++i) std::cin >> as[tc][i];
   }
 
   library3372::internal::Timer timer;
-  std::vector<int> sa = library3372::suffix_array(a);
+  std::vector<std::vector<int>> sas(t);
+  for (int tc = 0; tc < t; ++tc) {
+    sas[tc] = library3372::suffix_array(as[tc]);
+  }
   double build_sec = timer.elapsed();
 
   unsigned long long ans_hash = 0ULL;
-  for (int x : sa) {
-    ans_hash =
-        library3372::internal::hash_combine(ans_hash, (unsigned long long)x);
+  for (const auto& sa : sas) {
+    for (int x : sa) {
+      ans_hash =
+          library3372::internal::hash_combine(ans_hash, (unsigned long long)x);
+    }
   }
 
   std::cout << "hash " << ans_hash << "\n";

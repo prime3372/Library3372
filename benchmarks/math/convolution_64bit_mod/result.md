@@ -10,25 +10,26 @@
 | --- | --- |
 | `total` | 全体の実行時間です。 |
 
+
 ## small
 
-長さ $N = 60$、 $M = 60$ のランダムな数列の畳み込みを行うケースです。
+テストケース数 $T = 1000$、長さ $N = 60$、 $M = 60$ のランダムな数列の畳み込みを行うケースです。
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372` | OK | 4.44 us (1.00x) |
-| `library3372_convolution_arbitrary_mod` | OK | 4.23 us (0.952x) |
-| `naive` | OK | 8.20 us (1.85x) |
+| `library3372` | OK | 2.566 ms (1.00x) |
+| `library3372_convolution_arbitrary_mod` | OK | 2.940 ms (1.15x) |
+| `naive` | OK | 8.676 ms (3.38x) |
 
 ## crossover_61
 
-長さ $N = 61$、 $M = 61$ で、素朴法から NTT への切り替え境界付近を調べるケースです。
+テストケース数 $T = 1000$、長さ $N = 61$、 $M = 61$ で、素朴法から NTT への切り替え境界付近を調べるケースです。
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372` | OK | 6.09 us (1.00x) |
-| `library3372_convolution_arbitrary_mod` | OK | 4.41 us (0.724x) |
-| `naive` | OK | 8.47 us (1.39x) |
+| `library3372` | OK | 2.561 ms (1.00x) |
+| `library3372_convolution_arbitrary_mod` | OK | 3.041 ms (1.19x) |
+| `naive` | OK | 8.898 ms (3.47x) |
 
 ## medium_2048
 

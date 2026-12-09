@@ -109,82 +109,86 @@ int main() {
   std::ios::sync_with_stdio(false);
   std::cin.tie(nullptr);
 
-  int n, m;
-  std::cin >> n >> m;
-  std::vector<unsigned long long> a(n), b(m);
-  for (int i = 0; i < n; ++i) {
-    std::cin >> a[i];
-  }
-  for (int i = 0; i < m; ++i) {
-    std::cin >> b[i];
+  int t;
+  std::cin >> t;
+  std::vector<std::vector<unsigned long long>> as(t), bs(t);
+  for (int tc = 0; tc < t; ++tc) {
+    int n, m;
+    std::cin >> n >> m;
+    as[tc].resize(n);
+    for (int i = 0; i < n; ++i) std::cin >> as[tc][i];
+    bs[tc].resize(m);
+    for (int i = 0; i < m; ++i) std::cin >> bs[tc][i];
   }
 
   library3372::internal::Timer timer;
-  int s = n + m - 1;
-  int z = (int)std::bit_ceil((unsigned int)s);
   constexpr unsigned int m0 = 2130706433U;
   constexpr unsigned int m1 = 2113929217U;
   constexpr unsigned int m2 = 2013265921U;
   constexpr unsigned int m3 = 1811939329U;
   constexpr unsigned int m4 = 1711276033U;
-
-  std::vector<unsigned int> c0 = conv_prime(a, b, z, s, m0);
-  std::vector<unsigned int> c1 = conv_prime(a, b, z, s, m1);
-  std::vector<unsigned int> c2 = conv_prime(a, b, z, s, m2);
-  std::vector<unsigned int> c3 = conv_prime(a, b, z, s, m3);
-  std::vector<unsigned int> c4 = conv_prime(a, b, z, s, m4);
-
-  unsigned int inv01 = mod_pow(m0 % m1, m1 - 2, m1);
-  unsigned int inv012 =
-      mod_pow((unsigned int)((unsigned long long)m0 * m1 % m2), m2 - 2, m2);
-  unsigned long long m01_m3 = (unsigned long long)m0 * m1 % m3;
-  unsigned int inv0123 = mod_pow((unsigned int)(m01_m3 * m2 % m3), m3 - 2, m3);
-  unsigned long long m01_m4 = (unsigned long long)m0 * m1 % m4;
-  unsigned long long m012_m4 = m01_m4 * m2 % m4;
-  unsigned int inv01234 =
-      mod_pow((unsigned int)(m012_m4 * m3 % m4), m4 - 2, m4);
-
-  constexpr unsigned long long m0_u64 = (unsigned long long)m0;
+  constexpr unsigned long long m0_u64 = m0;
   constexpr unsigned long long m01_u64 = m0_u64 * m1;
   constexpr unsigned long long m012_u64 = m01_u64 * m2;
   constexpr unsigned long long m0123_u64 = m012_u64 * m3;
 
-  std::vector<unsigned long long> c(s);
-  for (int i = 0; i < s; ++i) {
-    unsigned int x0 = c0[i];
-    unsigned int r1 = x0 % m1;
-    unsigned int x1 =
-        (unsigned int)((unsigned long long)(c1[i] >= r1 ? c1[i] - r1
-                                                        : c1[i] + m1 - r1) *
-                       inv01 % m1);
+  unsigned int inv01 = mod_pow(m0 % m1, m1 - 2, m1);
+  unsigned int inv012 = mod_pow((unsigned int)(m01_u64 % m2), m2 - 2, m2);
+  unsigned long long m01_m3 = m01_u64 % m3;
+  unsigned long long m012_m3 = m01_m3 * m2 % m3;
+  unsigned int inv0123 = mod_pow((unsigned int)m012_m3, m3 - 2, m3);
+  unsigned long long m01_m4 = m01_u64 % m4;
+  unsigned long long m012_m4 = m01_m4 * m2 % m4;
+  unsigned long long m0123_m4 = m012_m4 * m3 % m4;
+  unsigned int inv01234 = mod_pow((unsigned int)m0123_m4, m4 - 2, m4);
 
-    unsigned long long v01 = x0 + m0_u64 * x1;
-    unsigned int r2 = (unsigned int)(v01 % m2);
-    unsigned int x2 =
-        (unsigned int)((unsigned long long)(c2[i] >= r2 ? c2[i] - r2
-                                                        : c2[i] + m2 - r2) *
-                       inv012 % m2);
-
-    unsigned int r3 = (unsigned int)((v01 % m3 + m01_m3 * x2) % m3);
-    unsigned int x3 =
-        (unsigned int)((unsigned long long)(c3[i] >= r3 ? c3[i] - r3
-                                                        : c3[i] + m3 - r3) *
-                       inv0123 % m3);
-
-    unsigned int r4 =
-        (unsigned int)((v01 % m4 + m01_m4 * x2 + m012_m4 * x3) % m4);
-    unsigned int x4 =
-        (unsigned int)((unsigned long long)(c4[i] >= r4 ? c4[i] - r4
-                                                        : c4[i] + m4 - r4) *
-                       inv01234 % m4);
-
-    c[i] = x0 + m0_u64 * x1 + m01_u64 * x2 + m012_u64 * x3 + m0123_u64 * x4;
+  std::vector<std::vector<unsigned long long>> cs(t);
+  for (int tc = 0; tc < t; ++tc) {
+    int n = (int)as[tc].size();
+    int m = (int)bs[tc].size();
+    int s = n + m - 1;
+    int z = (int)std::bit_ceil((unsigned int)s);
+    std::vector<unsigned int> c0 = conv_prime(as[tc], bs[tc], z, s, m0);
+    std::vector<unsigned int> c1 = conv_prime(as[tc], bs[tc], z, s, m1);
+    std::vector<unsigned int> c2 = conv_prime(as[tc], bs[tc], z, s, m2);
+    std::vector<unsigned int> c3 = conv_prime(as[tc], bs[tc], z, s, m3);
+    std::vector<unsigned int> c4 = conv_prime(as[tc], bs[tc], z, s, m4);
+    std::vector<unsigned long long> c(s);
+    for (int i = 0; i < s; ++i) {
+      unsigned int x0 = c0[i];
+      unsigned int r1 = x0 % m1;
+      unsigned int x1 =
+          (unsigned int)((unsigned long long)(c1[i] >= r1 ? c1[i] - r1
+                                                          : c1[i] + m1 - r1) *
+                         inv01 % m1);
+      unsigned long long v01 = x0 + m0_u64 * x1;
+      unsigned int r2 = (unsigned int)(v01 % m2);
+      unsigned int x2 =
+          (unsigned int)((unsigned long long)(c2[i] >= r2 ? c2[i] - r2
+                                                          : c2[i] + m2 - r2) *
+                         inv012 % m2);
+      unsigned int r3 = (unsigned int)((v01 % m3 + m01_m3 * x2) % m3);
+      unsigned int x3 =
+          (unsigned int)((unsigned long long)(c3[i] >= r3 ? c3[i] - r3
+                                                          : c3[i] + m3 - r3) *
+                         inv0123 % m3);
+      unsigned int r4 =
+          (unsigned int)((v01 % m4 + m01_m4 * x2 + m012_m4 * x3) % m4);
+      unsigned int x4 =
+          (unsigned int)((unsigned long long)(c4[i] >= r4 ? c4[i] - r4
+                                                          : c4[i] + m4 - r4) *
+                         inv01234 % m4);
+      c[i] = x0 + m0_u64 * x1 + m01_u64 * x2 + m012_u64 * x3 + m0123_u64 * x4;
+    }
+    cs[tc] = std::move(c);
   }
   double run_sec = timer.elapsed();
 
   unsigned long long ans_hash = 0;
-  for (unsigned long long x : c) {
-    ans_hash = library3372::internal::hash_combine(ans_hash, x);
+  for (const auto& c : cs) {
+    for (unsigned long long x : c) {
+      ans_hash = library3372::internal::hash_combine(ans_hash, x);
+    }
   }
 
   std::cout << "hash " << ans_hash << '\n';
