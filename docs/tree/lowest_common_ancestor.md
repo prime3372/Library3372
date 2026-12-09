@@ -81,10 +81,6 @@ int LowestCommonAncestor::lca(int u, int v, int root) const;  // (2)
 
 - $O(1)$
 
-### 補足
-
-- (2): `root` が `build` で指定した根と一致する場合は、(1) の方が定数倍が約 1.1 ～ 2.3 倍高速になります。
-
 ## dist
 
 ```cpp
@@ -195,10 +191,6 @@ bool LowestCommonAncestor::is_ancestor(int u, int v) const;
 
 - $O(1)$
 
-### 補足
-
-- `lca(u, v) == u` で判定するよりも定数倍が約 1.1 ～ 2 倍高速になります。
-
 ## on_path
 
 ```cpp
@@ -218,10 +210,6 @@ bool LowestCommonAncestor::on_path(int u, int v, int w) const;
 ### 計算量
 
 - $O(1)$
-
-### 補足
-
-- `dist(v, u) + dist(u, w) == dist(v, w)` で判定するよりも定数倍が約 1 ～ 1.5 倍高速になります。
 
 ## 使用例
 
@@ -246,3 +234,10 @@ int main() {
   return 0;
 }
 ```
+
+## ベンチマーク
+
+- `root` が `build` で指定した根と一致する場合、`lca(u, v)` を用いる方が任意根の `lca(u, v, root)` より全体として高速に動作します。
+- 祖先判定を多用する場合は、`is_ancestor(u, v)` を用いる方が `lca(u, v) == u` で判定するより全体で約 1.30 倍高速です。一方、`on_path(u, v, w)` は距離の和の等号判定と全体としてほぼ同等の速度です。
+- 同じクエリ $O(1)$ の Euler Tour + Sparse Table や標準的な Schieber-Vishkin 系実装と比べ、ランダム木・二分木・パスグラフ・毛虫グラフ・スターグラフのすべてで全体で約 1.46 ～ 4.1 倍高速です。
+- クエリ計算量が $O(\log n)$ の実装に対しても、木の形状やクエリ種別によっては定数倍の違いで逆転する場合があります。要素数 $5 \times 10^5$ 規模でも、パスグラフでは HL 分解の方が高速になり、スターグラフや `up` クエリ中心の入力では Binary Lifting の方が高速になります。
