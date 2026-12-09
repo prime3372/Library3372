@@ -12,7 +12,6 @@
 #include "library3372/internal/chrono/timer.hpp"
 #include "library3372/internal/hash/hash_combine.hpp"
 #include "library3372/string/lcp_array.hpp"
-#include "library3372/string/suffix_array.hpp"
 
 int main() {
   std::ios::sync_with_stdio(false);
@@ -30,13 +29,15 @@ int main() {
     std::cout << "skip max_v > 255\n";
     return 0;
   }
+  std::vector<int> sa(n);
+  for (int i = 0; i < n; ++i) {
+    std::cin >> sa[i];
+  }
 
   std::string s(n, '\0');
   for (int i = 0; i < n; ++i) {
     s[i] = (char)(unsigned char)a[i];
   }
-
-  std::vector<int> sa = library3372::suffix_array(s);
 
   library3372::internal::Timer timer;
   std::vector<int> lcp = library3372::lcp_array_from_sa(s, sa);

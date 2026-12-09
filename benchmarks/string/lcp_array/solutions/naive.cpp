@@ -9,7 +9,6 @@
 
 #include "library3372/internal/chrono/timer.hpp"
 #include "library3372/internal/hash/hash_combine.hpp"
-#include "library3372/string/suffix_array.hpp"
 
 int main() {
   std::ios::sync_with_stdio(false);
@@ -17,17 +16,18 @@ int main() {
 
   int n;
   std::cin >> n;
-  std::vector<int> a(n);
-  for (int i = 0; i < n; ++i) {
-    std::cin >> a[i];
-  }
-
   if (n > 3000) {
     std::cout << "skip N > 3000\n";
     return 0;
   }
-
-  std::vector<int> sa = library3372::suffix_array(a);
+  std::vector<int> a(n);
+  for (int i = 0; i < n; ++i) {
+    std::cin >> a[i];
+  }
+  std::vector<int> sa(n);
+  for (int i = 0; i < n; ++i) {
+    std::cin >> sa[i];
+  }
 
   library3372::internal::Timer timer;
   std::vector<int> lcp(n > 0 ? n - 1 : 0);

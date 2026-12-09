@@ -2,10 +2,10 @@
 
 | 解答プログラム | 説明 |
 | --- | --- |
-| `library3372` | `library3372::lcp_array_from_sa` による実装です（Suffix Array 構築を含みません）。 |
+| `library3372` | `std::vector<int>` 版の `library3372::lcp_array_from_sa` による実装です。 |
+| `library3372_string` | `std::string` 版の `library3372::lcp_array_from_sa` による実装です。 |
 | `kasai_from_sa` | 与えられた Suffix Array から Kasai のアルゴリズムで LCP Array を構築する一般的な実装です。 |
-| `library3372_full` | `library3372::lcp_array` による実装です（Suffix Array 構築を含みます）。 |
-| `library3372_string` | `std::string` 版の `library3372::lcp_array` による実装です。 |
+| `library3372_full` | `std::vector<int>` 版の `library3372::lcp_array` による実装です。Suffix Array 構築を含みます。 |
 | `naive` | 隣接する接尾辞を先頭から直接比較する素朴な実装です。 |
 
 | 計測区間 | 説明 |
@@ -18,11 +18,11 @@
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372` | OK | 17.28 us (1.00x) |
-| `kasai_from_sa` | OK | 19.03 us (1.10x) |
-| `library3372_full` | OK | 64.08 us (3.71x) |
-| `library3372_string` | OK | 11.09 us (0.642x) |
-| `naive` | OK | 13.21 us (0.765x) |
+| `library3372` | OK | 33.13 us (1.00x) |
+| `library3372_string` | OK | 35.05 us (1.06x) |
+| `kasai_from_sa` | OK | 37.40 us (1.13x) |
+| `library3372_full` | OK | 124.4 us (3.76x) |
+| `naive` | OK | 24.11 us (0.728x) |
 
 ## random_ascii_large
 
@@ -30,10 +30,10 @@
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372` | OK | 12.92 ms (1.00x) |
-| `kasai_from_sa` | OK | 19.07 ms (1.48x) |
-| `library3372_full` | OK | 34.48 ms (2.67x) |
-| `library3372_string` | OK | 12.10 ms (0.937x) |
+| `library3372` | OK | 31.88 ms (1.00x) |
+| `library3372_string` | OK | 27.82 ms (0.873x) |
+| `kasai_from_sa` | OK | 48.29 ms (1.52x) |
+| `library3372_full` | OK | 84.57 ms (2.65x) |
 | `naive` | SKIP | - |
 
 ## random_binary_large
@@ -42,10 +42,10 @@
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372` | OK | 13.97 ms (1.00x) |
-| `kasai_from_sa` | OK | 19.20 ms (1.37x) |
-| `library3372_full` | OK | 35.60 ms (2.55x) |
-| `library3372_string` | OK | 12.68 ms (0.907x) |
+| `library3372` | OK | 31.37 ms (1.00x) |
+| `library3372_string` | OK | 26.48 ms (0.844x) |
+| `kasai_from_sa` | OK | 42.50 ms (1.35x) |
+| `library3372_full` | OK | 77.28 ms (2.46x) |
 | `naive` | SKIP | - |
 
 ## medium_sigma_large
@@ -54,10 +54,10 @@
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372` | OK | 12.20 ms (1.00x) |
-| `kasai_from_sa` | OK | 17.63 ms (1.45x) |
-| `library3372_full` | OK | 36.28 ms (2.97x) |
+| `library3372` | OK | 20.71 ms (1.00x) |
 | `library3372_string` | SKIP | - |
+| `kasai_from_sa` | OK | 29.20 ms (1.41x) |
+| `library3372_full` | OK | 62.43 ms (3.01x) |
 | `naive` | SKIP | - |
 
 ## random_1e9_large
@@ -66,10 +66,10 @@
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372` | OK | 3.287 ms (1.00x) |
-| `kasai_from_sa` | OK | 4.308 ms (1.31x) |
-| `library3372_full` | OK | 12.15 ms (3.70x) |
+| `library3372` | OK | 6.014 ms (1.00x) |
 | `library3372_string` | SKIP | - |
+| `kasai_from_sa` | OK | 7.536 ms (1.25x) |
+| `library3372_full` | OK | 18.92 ms (3.15x) |
 | `naive` | SKIP | - |
 
 ## fibonacci_large
@@ -78,10 +78,10 @@
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372` | OK | 8.216 ms (1.00x) |
-| `kasai_from_sa` | OK | 10.02 ms (1.22x) |
-| `library3372_full` | OK | 21.55 ms (2.62x) |
-| `library3372_string` | OK | 7.890 ms (0.960x) |
+| `library3372` | OK | 14.30 ms (1.00x) |
+| `library3372_string` | OK | 13.85 ms (0.969x) |
+| `kasai_from_sa` | OK | 17.36 ms (1.21x) |
+| `library3372_full` | OK | 35.65 ms (2.49x) |
 | `naive` | SKIP | - |
 
 ## thue_morse_large
@@ -90,10 +90,10 @@
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372` | OK | 12.02 ms (1.00x) |
-| `kasai_from_sa` | OK | 12.09 ms (1.01x) |
-| `library3372_full` | OK | 25.16 ms (2.09x) |
-| `library3372_string` | OK | 12.26 ms (1.02x) |
+| `library3372` | OK | 20.13 ms (1.00x) |
+| `library3372_string` | OK | 19.80 ms (0.984x) |
+| `kasai_from_sa` | OK | 19.81 ms (0.984x) |
+| `library3372_full` | OK | 40.52 ms (2.01x) |
 | `naive` | SKIP | - |
 
 ## periodic_large
@@ -102,10 +102,10 @@
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372` | OK | 6.665 ms (1.00x) |
-| `kasai_from_sa` | OK | 6.062 ms (0.910x) |
-| `library3372_full` | OK | 14.10 ms (2.12x) |
-| `library3372_string` | OK | 6.628 ms (0.994x) |
+| `library3372` | OK | 11.99 ms (1.00x) |
+| `library3372_string` | OK | 11.84 ms (0.987x) |
+| `kasai_from_sa` | OK | 10.58 ms (0.882x) |
+| `library3372_full` | OK | 24.19 ms (2.02x) |
 | `naive` | SKIP | - |
 
 ## all_equal_large
@@ -114,10 +114,10 @@
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372` | OK | 6.297 ms (1.00x) |
-| `kasai_from_sa` | OK | 5.995 ms (0.952x) |
-| `library3372_full` | OK | 8.752 ms (1.39x) |
-| `library3372_string` | OK | 5.878 ms (0.933x) |
+| `library3372` | OK | 11.14 ms (1.00x) |
+| `library3372_string` | OK | 10.69 ms (0.959x) |
+| `kasai_from_sa` | OK | 10.00 ms (0.898x) |
+| `library3372_full` | OK | 14.61 ms (1.31x) |
 | `naive` | SKIP | - |
 
 ## 計測環境
