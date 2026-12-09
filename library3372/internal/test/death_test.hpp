@@ -41,19 +41,29 @@ inline int parse_death_test_target() {
   return (int)val;
 }
 
+inline int death_test_target_index() {
+  static const int target_index = parse_death_test_target();
+  return target_index;
+}
+
+inline int next_death_test_index() {
+  static int current_index = 0;
+  return current_index++;
+}
+
+inline void win_sigabrt_handler(int) { std::_Exit(77); }
+
 }  // namespace internal_death_test
 
 template <typename F> void expect_abort(F&& f) {
-  static const int target_index =
-      internal_death_test::parse_death_test_target();
-  static int current_index = 0;
-  int idx = current_index;
-  ++current_index;
+  int target_index = internal_death_test::death_test_target_index();
+  int idx = internal_death_test::next_death_test_index();
 
   if (target_index >= 0) {
     if (idx != target_index) return;
     SetErrorMode(SEM_FAILCRITICALERRORS | SEM_NOGPFAULTERRORBOX);
     _set_abort_behavior(0, _WRITE_ABORT_MSG | _CALL_REPORTFAULT);
+    std::signal(SIGABRT, internal_death_test::win_sigabrt_handler);
     f();
     std::_Exit(0);
   }
@@ -93,7 +103,7 @@ template <typename F> void expect_abort(F&& f) {
   assert(GetExitCodeProcess(pi.hProcess, &exit_code) != 0);
   CloseHandle(pi.hThread);
   CloseHandle(pi.hProcess);
-  assert(exit_code != 0);
+  assert(exit_code == 77);
 }
 #else
 inline void sigabrt_handler(int) { _exit(77); }
