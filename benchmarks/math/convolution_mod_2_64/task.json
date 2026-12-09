@@ -13,25 +13,25 @@
       "warmups": 3
     },
     {
-      "name": "crossover_61",
+      "name": "crossover_600",
       "generator": "random.cpp",
       "args": [
-        "2000",
-        "61",
-        "61"
+        "100",
+        "600",
+        "600"
       ],
-      "runs": 50,
+      "runs": 20,
       "warmups": 3
     },
     {
-      "name": "crossover_301",
+      "name": "crossover_601",
       "generator": "random.cpp",
       "args": [
-        "200",
-        "301",
-        "301"
+        "100",
+        "601",
+        "601"
       ],
-      "runs": 30,
+      "runs": 20,
       "warmups": 3
     },
     {

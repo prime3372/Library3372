@@ -15,47 +15,48 @@
 | `total` | 全体の実行時間です。 |
 
 
+
 ## small
 
 テストケース数 $T = 2000$、長さ $N = 60$、 $M = 60$ のランダムな数列の畳み込みを行うケースです。
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372` | OK | 2.926 ms (1.00x) |
-| `library3372_convolution` | OK | 5.163 ms (1.76x) |
-| `library3372_convolution_arbitrary_mod` | OK | 5.621 ms (1.92x) |
-| `library3372_convolution_mod_2_64` | OK | 3.004 ms (1.03x) |
-| `radix2_crt` | OK | 50.70 ms (17.3x) |
-| `scalar` | OK | 3.010 ms (1.03x) |
-| `naive` | OK | 2.901 ms (0.991x) |
+| `library3372` | OK | 1.811 ms (1.00x) |
+| `library3372_convolution` | OK | 5.203 ms (2.87x) |
+| `library3372_convolution_arbitrary_mod` | OK | 5.763 ms (3.18x) |
+| `library3372_convolution_mod_2_64` | OK | 1.773 ms (0.979x) |
+| `radix2_crt` | OK | 50.97 ms (28.2x) |
+| `scalar` | OK | 2.994 ms (1.65x) |
+| `naive` | OK | 2.922 ms (1.61x) |
 
-## crossover_61
+## crossover_180
 
-テストケース数 $T = 2000$、長さ $N = 61$、 $M = 61$ で、素朴法から NTT への切り替え境界付近を調べるケースです。
-
-| solution | status | total |
-| --- | --- | ---: |
-| `library3372` | OK | 3.026 ms (1.00x) |
-| `library3372_convolution` | OK | 5.166 ms (1.71x) |
-| `library3372_convolution_arbitrary_mod` | OK | 5.861 ms (1.94x) |
-| `library3372_convolution_mod_2_64` | OK | 3.104 ms (1.03x) |
-| `radix2_crt` | OK | 51.07 ms (16.9x) |
-| `scalar` | OK | 3.125 ms (1.03x) |
-| `naive` | OK | 2.898 ms (0.958x) |
-
-## crossover_121
-
-テストケース数 $T = 1000$、長さ $N = 121$、 $M = 121$ で、素朴法から NTT への切り替え境界付近を調べるケースです。
+テストケース数 $T = 500$、長さ $N = 180$、 $M = 180$ で、素朴法から NTT への切り替え境界付近を調べるケースです。
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372` | OK | 2.995 ms (1.00x) |
-| `library3372_convolution` | OK | 5.282 ms (1.76x) |
-| `library3372_convolution_arbitrary_mod` | OK | 10.42 ms (3.48x) |
-| `library3372_convolution_mod_2_64` | OK | 4.970 ms (1.66x) |
-| `radix2_crt` | OK | 46.08 ms (15.4x) |
-| `scalar` | OK | 10.91 ms (3.64x) |
-| `naive` | OK | 4.554 ms (1.52x) |
+| `library3372` | OK | 2.846 ms (1.00x) |
+| `library3372_convolution` | OK | 5.813 ms (2.04x) |
+| `library3372_convolution_arbitrary_mod` | OK | 10.27 ms (3.61x) |
+| `library3372_convolution_mod_2_64` | OK | 2.838 ms (0.997x) |
+| `radix2_crt` | OK | 50.82 ms (17.9x) |
+| `scalar` | OK | 4.660 ms (1.64x) |
+| `naive` | OK | 4.753 ms (1.67x) |
+
+## crossover_181
+
+テストケース数 $T = 500$、長さ $N = 181$、 $M = 181$ で、素朴法から NTT への切り替え境界付近を調べるケースです。
+
+| solution | status | total |
+| --- | --- | ---: |
+| `library3372` | OK | 2.822 ms (1.00x) |
+| `library3372_convolution` | OK | 5.651 ms (2.00x) |
+| `library3372_convolution_arbitrary_mod` | OK | 9.763 ms (3.46x) |
+| `library3372_convolution_mod_2_64` | OK | 2.877 ms (1.02x) |
+| `radix2_crt` | OK | 49.26 ms (17.5x) |
+| `scalar` | OK | 11.95 ms (4.24x) |
+| `naive` | OK | 4.705 ms (1.67x) |
 
 ## medium_2048
 

@@ -12,38 +12,39 @@
 | `total` | 全体の実行時間です。 |
 
 
+
 ## small
 
 テストケース数 $T = 2000$、長さ $N = 60$、 $M = 60$ のランダムな数列の畳み込みを行うケースです。
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372` | OK | 2.965 ms (1.00x) |
-| `radix2_crt` | OK | 139.1 ms (46.9x) |
-| `scalar` | OK | 2.928 ms (0.988x) |
-| `naive` | OK | 2.909 ms (0.981x) |
+| `library3372` | OK | 1.746 ms (1.00x) |
+| `radix2_crt` | OK | 144.4 ms (82.7x) |
+| `scalar` | OK | 3.043 ms (1.74x) |
+| `naive` | OK | 2.934 ms (1.68x) |
 
-## crossover_61
+## crossover_600
 
-テストケース数 $T = 2000$、長さ $N = 61$、 $M = 61$ で、素朴法から NTT への切り替え境界付近を調べるケースです。
-
-| solution | status | total |
-| --- | --- | ---: |
-| `library3372` | OK | 3.185 ms (1.00x) |
-| `radix2_crt` | OK | 146.6 ms (46.0x) |
-| `scalar` | OK | 3.196 ms (1.00x) |
-| `naive` | OK | 2.983 ms (0.937x) |
-
-## crossover_301
-
-テストケース数 $T = 200$、長さ $N = 301$、 $M = 301$ で、素朴法から NTT への切り替え境界付近を調べるケースです。
+テストケース数 $T = 100$、長さ $N = 600$、 $M = 600$ で、素朴法から NTT への切り替え境界付近を調べるケースです。
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372` | OK | 8.934 ms (1.00x) |
-| `radix2_crt` | OK | 110.7 ms (12.4x) |
-| `scalar` | OK | 28.77 ms (3.22x) |
-| `naive` | OK | 4.911 ms (0.550x) |
+| `library3372` | OK | 5.578 ms (1.00x) |
+| `radix2_crt` | OK | 115.9 ms (20.8x) |
+| `scalar` | OK | 8.314 ms (1.49x) |
+| `naive` | OK | 8.888 ms (1.59x) |
+
+## crossover_601
+
+テストケース数 $T = 100$、長さ $N = 601$、 $M = 601$ で、素朴法から NTT への切り替え境界付近を調べるケースです。
+
+| solution | status | total |
+| --- | --- | ---: |
+| `library3372` | OK | 8.616 ms (1.00x) |
+| `radix2_crt` | OK | 115.3 ms (13.4x) |
+| `scalar` | OK | 29.83 ms (3.46x) |
+| `naive` | OK | 8.861 ms (1.03x) |
 
 ## medium_2048
 

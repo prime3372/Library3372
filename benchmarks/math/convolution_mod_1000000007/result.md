@@ -15,47 +15,48 @@
 | `total` | 全体の実行時間です。 |
 
 
+
 ## small
 
-テストケース数 $T = 2000$、長さ $N = 48$、 $M = 48$ のランダムな数列の畳み込みを行うケースです。
+テストケース数 $T = 2000$、長さ $N = 60$、 $M = 60$ のランダムな数列の畳み込みを行うケースです。
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372` | OK | 3.023 ms (1.00x) |
-| `library3372_dynamic` | OK | 3.086 ms (1.02x) |
-| `library3372_int` | OK | 3.174 ms (1.05x) |
-| `fft_split_ld` | OK | 50.22 ms (16.6x) |
-| `radix2_crt` | OK | 66.15 ms (21.9x) |
-| `scalar` | OK | 3.117 ms (1.03x) |
-| `naive` | OK | 2.559 ms (0.847x) |
+| `library3372` | OK | 2.553 ms (1.00x) |
+| `library3372_dynamic` | OK | 2.550 ms (0.999x) |
+| `library3372_int` | OK | 2.734 ms (1.07x) |
+| `fft_split_ld` | OK | 52.94 ms (20.7x) |
+| `radix2_crt` | OK | 70.13 ms (27.5x) |
+| `scalar` | OK | 3.845 ms (1.51x) |
+| `naive` | OK | 4.013 ms (1.57x) |
 
-## crossover_49
+## crossover_180
 
-テストケース数 $T = 2000$、長さ $N = 49$、 $M = 49$ で、素朴法から NTT への切り替え境界付近を調べるケースです。
+テストケース数 $T = 500$、長さ $N = 180$、 $M = 180$ で、素朴法から NTT への切り替え境界付近を調べるケースです。
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372` | OK | 5.971 ms (1.00x) |
-| `library3372_dynamic` | OK | 5.783 ms (0.969x) |
-| `library3372_int` | OK | 5.979 ms (1.00x) |
-| `fft_split_ld` | OK | 53.11 ms (8.90x) |
-| `radix2_crt` | OK | 69.90 ms (11.7x) |
-| `scalar` | OK | 12.98 ms (2.17x) |
-| `naive` | OK | 2.810 ms (0.471x) |
+| `library3372` | OK | 4.427 ms (1.00x) |
+| `library3372_dynamic` | OK | 4.534 ms (1.02x) |
+| `library3372_int` | OK | 4.840 ms (1.09x) |
+| `fft_split_ld` | OK | 61.12 ms (13.8x) |
+| `radix2_crt` | OK | 71.89 ms (16.2x) |
+| `scalar` | OK | 7.461 ms (1.69x) |
+| `naive` | OK | 8.520 ms (1.92x) |
 
 ## crossover_181
 
-テストケース数 $T = 500$、長さ $N = 181$、 $M = 181$ の小規模なランダム数列を反復するケースです。
+テストケース数 $T = 500$、長さ $N = 181$、 $M = 181$ で、素朴法から NTT への切り替え境界付近を調べるケースです。
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372` | OK | 5.181 ms (1.00x) |
-| `library3372_dynamic` | OK | 5.134 ms (0.991x) |
-| `library3372_int` | OK | 5.257 ms (1.01x) |
-| `fft_split_ld` | OK | 57.00 ms (11.0x) |
-| `radix2_crt` | OK | 67.81 ms (13.1x) |
-| `scalar` | OK | 13.52 ms (2.61x) |
-| `naive` | OK | 8.289 ms (1.60x) |
+| `library3372` | OK | 5.319 ms (1.00x) |
+| `library3372_dynamic` | OK | 5.254 ms (0.988x) |
+| `library3372_int` | OK | 5.418 ms (1.02x) |
+| `fft_split_ld` | OK | 59.17 ms (11.1x) |
+| `radix2_crt` | OK | 69.36 ms (13.0x) |
+| `scalar` | OK | 13.87 ms (2.61x) |
+| `naive` | OK | 8.592 ms (1.62x) |
 
 ## medium_2048
 

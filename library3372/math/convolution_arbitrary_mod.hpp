@@ -81,6 +81,37 @@ std::vector<OutT> convolution_naive32(const ElemT* pa, int n, const ElemT* pb,
   }
   int len = n + k - 1;
   std::vector<OutT> ans(len);
+  if (len <= 2048) {
+    std::vector<U64> acc(len, 0);
+    int cnt = 0;
+    for (int i = 0; i < k; ++i) {
+      U64 bi;
+      if constexpr (std::same_as<std::remove_cv_t<ElemT>, U32>) {
+        bi = pb[i];
+      } else {
+        bi = (U32)pb[i].val();
+      }
+      U64* dst = acc.data() + i;
+      for (int j = 0; j < n; ++j) {
+        if constexpr (std::same_as<std::remove_cv_t<ElemT>, U32>) {
+          dst[j] += bi * pa[j];
+        } else {
+          dst[j] += bi * (U32)pa[j].val();
+        }
+      }
+      if (++cnt == 3) {
+        int end = i + n;
+        for (int idx = i - 2; idx < end; ++idx) {
+          acc[idx] = barrett.reduce(acc[idx]);
+        }
+        cnt = 0;
+      }
+    }
+    for (int idx = 0; idx < len; ++idx) {
+      ans[idx] = to_out(barrett.reduce(acc[idx]));
+    }
+    return ans;
+  }
   for (int idx = 0; idx < len; ++idx) {
     int lo = idx >= k - 1 ? idx - k + 1 : 0;
     int hi = idx < n ? idx : n - 1;
@@ -175,7 +206,8 @@ std::vector<T> convolution_32_impl(const std::vector<T>& a,
     }
   }();
 
-  if (std::min(n, k) <= 48) {
+  int naive_lim = s <= 2048 ? 180 : 48;
+  if (std::min(n, k) <= naive_lim) {
     return convolution_naive32<T>(pa, n, pb, k, barrett, to_out);
   }
 

@@ -5,23 +5,23 @@
       "generator": "random.cpp",
       "args": [
         "2000",
-        "48",
-        "48",
+        "60",
+        "60",
         "0"
       ],
       "runs": 50,
       "warmups": 3
     },
     {
-      "name": "crossover_49",
+      "name": "crossover_180",
       "generator": "random.cpp",
       "args": [
-        "2000",
-        "49",
-        "49",
+        "500",
+        "180",
+        "180",
         "0"
       ],
-      "runs": 50,
+      "runs": 30,
       "warmups": 3
     },
     {

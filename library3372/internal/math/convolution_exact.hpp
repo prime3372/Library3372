@@ -29,8 +29,8 @@ std::vector<T> convolution_exact(const std::vector<T>& a,
 
   int naive_lim =
       (int)sizeof...(Primes) >= 5
-          ? (s <= 2048 ? ntt_naive_threshold * 5 : ntt_naive_threshold * 4)
-          : (s <= 2048 ? ntt_naive_threshold * (int)sizeof...(Primes)
+          ? (s <= 2048 ? ntt_naive_threshold * 10 : ntt_naive_threshold * 4)
+          : (s <= 2048 ? ntt_naive_threshold * ((int)sizeof...(Primes) + 1)
                        : ntt_naive_threshold);
   if (std::min(n, k) <= naive_lim) {
     const T* pa = a.data();
@@ -40,14 +40,28 @@ std::vector<T> convolution_exact(const std::vector<T>& a,
       std::swap(n, k);
     }
     std::vector<T> ans((int)s);
-    for (int idx = 0; idx < (int)s; ++idx) {
-      int lo = idx >= k - 1 ? idx - k + 1 : 0;
-      int hi = idx < n ? idx : n - 1;
-      AccT sum = 0;
-      for (int i = lo; i <= hi; ++i) {
-        sum += (AccT)pa[i] * (AccT)pb[idx - i];
+    if (s <= 2048) {
+      std::vector<AccT> acc((int)s, 0);
+      for (int i = 0; i < k; ++i) {
+        AccT bi = (AccT)pb[i];
+        AccT* dst = acc.data() + i;
+        for (int j = 0; j < n; ++j) {
+          dst[j] += bi * (AccT)pa[j];
+        }
       }
-      ans[idx] = (T)sum;
+      for (int idx = 0; idx < (int)s; ++idx) {
+        ans[idx] = (T)acc[idx];
+      }
+    } else {
+      for (int idx = 0; idx < (int)s; ++idx) {
+        int lo = idx >= k - 1 ? idx - k + 1 : 0;
+        int hi = idx < n ? idx : n - 1;
+        AccT sum = 0;
+        for (int i = lo; i <= hi; ++i) {
+          sum += (AccT)pa[i] * (AccT)pb[idx - i];
+        }
+        ans[idx] = (T)sum;
+      }
     }
     return ans;
   }
