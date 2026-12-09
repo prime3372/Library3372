@@ -2,8 +2,8 @@
 
 | 解答プログラム | 説明 |
 | --- | --- |
-| `library3372_static_modint` | コンパイル時定数の素数法でべき乗を用いる `StaticModInt::inv` の実装です。 |
-| `library3372_dynamic_modint` | 拡張ユークリッドの互除法を用いる `DynamicModInt::inv` の実装です。 |
+| `library3372_static_modint` | コンパイル時定数の素数法でべき乗を用いる `StaticModint::inv` の実装です。 |
+| `library3372_dynamic_modint` | 拡張ユークリッドの互除法を用いる `DynamicModint::inv` の実装です。 |
 | `extgcd` | 一般的な拡張ユークリッドの互除法による逆元計算の実装です。 |
 
 | 計測区間 | 説明 |

@@ -6,15 +6,15 @@
 
 ```cpp
 template <int id>
-class DynamicModInt;
+class DynamicModint;
 ```
 
-法を識別するための整数 `id` を指定します。同じ `id` を指定した `DynamicModInt` 型同士は同じ法を共有します。
+法を識別するための整数 `id` を指定します。同じ `id` を指定した `DynamicModint` 型同士は同じ法を共有します。
 
 ## set_mod
 
 ```cpp
-static void DynamicModInt::set_mod(int m);
+static void DynamicModint::set_mod(int m);
 ```
 
 法を $m$ に設定します。
@@ -31,7 +31,7 @@ static void DynamicModInt::set_mod(int m);
 ## mod
 
 ```cpp
-static int DynamicModInt::mod();
+static int DynamicModint::mod();
 ```
 
 法 $m$ を返します。
@@ -48,10 +48,10 @@ static int DynamicModInt::mod();
 
 ```cpp
 template <typename T>
-static DynamicModInt DynamicModInt::raw(T v);
+static DynamicModint DynamicModint::raw(T v);
 ```
 
-剰余を取らずに値 $v$ で初期化した `DynamicModInt` を返します。
+剰余を取らずに値 $v$ で初期化した `DynamicModint` を返します。
 
 ### 制約
 
@@ -66,10 +66,10 @@ static DynamicModInt DynamicModInt::raw(T v);
 ## コンストラクタ
 
 ```cpp
-DynamicModInt::DynamicModInt();  // (1)
+DynamicModint::DynamicModint();  // (1)
 
 template <typename T>
-DynamicModInt::DynamicModInt(T v);  // (2)
+DynamicModint::DynamicModint(T v);  // (2)
 ```
 
 - (1): 値 $0$ で初期化します。
@@ -87,7 +87,7 @@ DynamicModInt::DynamicModInt(T v);  // (2)
 ## val
 
 ```cpp
-int DynamicModInt::val() const;
+int DynamicModint::val() const;
 ```
 
 保持している値を $0$ 以上 $m$ 未満の整数として返します。
@@ -99,7 +99,7 @@ int DynamicModInt::val() const;
 ## pow
 
 ```cpp
-DynamicModInt DynamicModInt::pow(long long n) const;
+DynamicModint DynamicModint::pow(long long n) const;
 ```
 
 自身の $n$ 乗を返します。
@@ -115,7 +115,7 @@ DynamicModInt DynamicModInt::pow(long long n) const;
 ## inv
 
 ```cpp
-DynamicModInt DynamicModInt::inv() const;
+DynamicModint DynamicModint::inv() const;
 ```
 
 法 $m$ における乗法逆元を返します。
@@ -131,8 +131,8 @@ DynamicModInt DynamicModInt::inv() const;
 ## operator++
 
 ```cpp
-DynamicModInt& DynamicModInt::operator++();    // (1)
-DynamicModInt DynamicModInt::operator++(int);  // (2)
+DynamicModint& DynamicModint::operator++();    // (1)
+DynamicModint DynamicModint::operator++(int);  // (2)
 ```
 
 値に $1$ を加算します。
@@ -147,8 +147,8 @@ DynamicModInt DynamicModInt::operator++(int);  // (2)
 ## operator--
 
 ```cpp
-DynamicModInt& DynamicModInt::operator--();    // (1)
-DynamicModInt DynamicModInt::operator--(int);  // (2)
+DynamicModint& DynamicModint::operator--();    // (1)
+DynamicModint DynamicModint::operator--(int);  // (2)
 ```
 
 値から $1$ を減算します。
@@ -163,7 +163,7 @@ DynamicModInt DynamicModInt::operator--(int);  // (2)
 ## operator+=
 
 ```cpp
-DynamicModInt& DynamicModInt::operator+=(DynamicModInt rhs);
+DynamicModint& DynamicModint::operator+=(DynamicModint rhs);
 ```
 
 `rhs` を加算します。
@@ -175,7 +175,7 @@ DynamicModInt& DynamicModInt::operator+=(DynamicModInt rhs);
 ## operator-=
 
 ```cpp
-DynamicModInt& DynamicModInt::operator-=(DynamicModInt rhs);
+DynamicModint& DynamicModint::operator-=(DynamicModint rhs);
 ```
 
 `rhs` を減算します。
@@ -187,7 +187,7 @@ DynamicModInt& DynamicModInt::operator-=(DynamicModInt rhs);
 ## operator\*=
 
 ```cpp
-DynamicModInt& DynamicModInt::operator*=(DynamicModInt rhs);
+DynamicModint& DynamicModint::operator*=(DynamicModint rhs);
 ```
 
 `rhs` を乗算します。
@@ -199,7 +199,7 @@ DynamicModInt& DynamicModInt::operator*=(DynamicModInt rhs);
 ## operator/=
 
 ```cpp
-DynamicModInt& DynamicModInt::operator/=(DynamicModInt rhs);
+DynamicModint& DynamicModint::operator/=(DynamicModint rhs);
 ```
 
 `rhs` で除算します。
@@ -215,9 +215,9 @@ DynamicModInt& DynamicModInt::operator/=(DynamicModInt rhs);
 ## operator+
 
 ```cpp
-DynamicModInt DynamicModInt::operator+() const;  // (1)
+DynamicModint DynamicModint::operator+() const;  // (1)
 
-DynamicModInt operator+(DynamicModInt lhs, DynamicModInt rhs);  // (2)
+DynamicModint operator+(DynamicModint lhs, DynamicModint rhs);  // (2)
 ```
 
 - (1): 自身の値をそのまま返します。
@@ -230,9 +230,9 @@ DynamicModInt operator+(DynamicModInt lhs, DynamicModInt rhs);  // (2)
 ## operator-
 
 ```cpp
-DynamicModInt DynamicModInt::operator-() const;  // (1)
+DynamicModint DynamicModint::operator-() const;  // (1)
 
-DynamicModInt operator-(DynamicModInt lhs, DynamicModInt rhs);  // (2)
+DynamicModint operator-(DynamicModint lhs, DynamicModint rhs);  // (2)
 ```
 
 - (1): 加法逆元を返します。
@@ -245,7 +245,7 @@ DynamicModInt operator-(DynamicModInt lhs, DynamicModInt rhs);  // (2)
 ## operator\*
 
 ```cpp
-DynamicModInt operator*(DynamicModInt lhs, DynamicModInt rhs);
+DynamicModint operator*(DynamicModint lhs, DynamicModint rhs);
 ```
 
 `lhs` と `rhs` の積を返します。
@@ -257,7 +257,7 @@ DynamicModInt operator*(DynamicModInt lhs, DynamicModInt rhs);
 ## operator/
 
 ```cpp
-DynamicModInt operator/(DynamicModInt lhs, DynamicModInt rhs);
+DynamicModint operator/(DynamicModint lhs, DynamicModint rhs);
 ```
 
 `lhs` を `rhs` で割った商を返します。
@@ -273,7 +273,7 @@ DynamicModInt operator/(DynamicModInt lhs, DynamicModInt rhs);
 ## operator==
 
 ```cpp
-bool operator==(DynamicModInt lhs, DynamicModInt rhs);
+bool operator==(DynamicModint lhs, DynamicModint rhs);
 ```
 
 `lhs` と `rhs` が法 $m$ の下で合同であれば `true` を、そうでなければ `false` を返します。
@@ -285,7 +285,7 @@ bool operator==(DynamicModInt lhs, DynamicModInt rhs);
 ## operator!=
 
 ```cpp
-bool operator!=(DynamicModInt lhs, DynamicModInt rhs);
+bool operator!=(DynamicModint lhs, DynamicModint rhs);
 ```
 
 `lhs` と `rhs` が法 $m$ の下で合同でなければ `true` を、そうでなければ `false` を返します。
@@ -297,7 +297,7 @@ bool operator!=(DynamicModInt lhs, DynamicModInt rhs);
 ## operator<<
 
 ```cpp
-std::ostream& operator<<(std::ostream& os, DynamicModInt x);
+std::ostream& operator<<(std::ostream& os, DynamicModint x);
 ```
 
 `x.val()` を出力ストリーム `os` へ書き込みます。
@@ -309,7 +309,7 @@ std::ostream& operator<<(std::ostream& os, DynamicModInt x);
 ## operator>>
 
 ```cpp
-std::istream& operator>>(std::istream& is, DynamicModInt& x);
+std::istream& operator>>(std::istream& is, DynamicModint& x);
 ```
 
 入力ストリーム `is` から空白区切りで整数を 1 つ読み込み、法 $m$ で割った余りを `x` に代入します。EOF を読み取った場合は `x` を更新せずに `is` をそのまま返します。
@@ -333,7 +333,7 @@ std::istream& operator>>(std::istream& is, DynamicModInt& x);
 #include "library3372/math/dynamic_modint.hpp"
 
 int main() {
-  using Mint = library3372::DynamicModInt<0>;
+  using Mint = library3372::DynamicModint<0>;
   Mint::set_mod(1000000007);
 
   Mint a = 10;
@@ -354,8 +354,8 @@ int main() {
 
 ## ベンチマーク
 
-- `DynamicModInt::raw` は剰余計算を省略するため、コンストラクタより高速です。L1 キャッシュに収まる小規模配列では約 3.2 倍、中・大規模を経てメモリ帯域が律速となる超大規模配列では約 1.6 倍の差になります。
-- `inv` はランダム入力では `StaticModInt::inv` より最大約 1.59 倍高速ですが、最悪ケースでは `StaticModInt::inv` より約 1.15 ～ 1.39 倍遅くなります。
+- `DynamicModint::raw` は剰余計算を省略するため、コンストラクタより高速です。L1 キャッシュに収まる小規模配列では約 3.2 倍、中・大規模を経てメモリ帯域が律速となる超大規模配列では約 1.6 倍の差になります。
+- `inv` はランダム入力では `StaticModint::inv` より最大約 1.59 倍高速ですが、最悪ケースでは `StaticModint::inv` より約 1.15 ～ 1.39 倍遅くなります。
 
 ## 関連項目
 

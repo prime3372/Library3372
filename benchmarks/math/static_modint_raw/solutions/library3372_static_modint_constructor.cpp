@@ -22,7 +22,7 @@ int main() {
     std::cin >> a[i];
   }
 
-  using Mint = library3372::StaticModInt<998244353>;
+  using Mint = library3372::StaticModint<998244353>;
 
   library3372::internal::Timer timer;
   std::vector<Mint> c(n);

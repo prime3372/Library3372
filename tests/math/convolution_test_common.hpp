@@ -22,7 +22,7 @@
 namespace library3372_test {
 
 using library3372::convolution;
-using library3372::StaticModInt;
+using library3372::StaticModint;
 
 template <typename T>
 concept CanCallConvolutionDefault = requires(
@@ -32,7 +32,7 @@ template <long long m, typename T>
 concept CanCallConvolutionMod = requires(
     const std::vector<T>& a, const std::vector<T>& b) { convolution<m>(a, b); };
 
-static_assert(CanCallConvolutionDefault<StaticModInt<998244353>>);
+static_assert(CanCallConvolutionDefault<StaticModint<998244353>>);
 static_assert(CanCallConvolutionDefault<int>);
 static_assert(CanCallConvolutionDefault<long long>);
 static_assert(CanCallConvolutionDefault<__int128>);
@@ -51,12 +51,12 @@ std::vector<T> naive_convolution_mod(const std::vector<T>& a,
   std::vector<T> c(n + k - 1);
   for (int i = 0; i < n; ++i) {
     for (int j = 0; j < k; ++j) {
-      if constexpr (std::same_as<T, StaticModInt<m>>) {
+      if constexpr (std::same_as<T, StaticModint<m>>) {
         c[i + j] += a[i] * b[j];
       } else {
         unsigned int prod =
-            (unsigned int)((unsigned long long)StaticModInt<m>(a[i]).val() *
-                           (unsigned long long)StaticModInt<m>(b[j]).val() %
+            (unsigned int)((unsigned long long)StaticModint<m>(a[i]).val() *
+                           (unsigned long long)StaticModint<m>(b[j]).val() %
                            (unsigned int)m);
         unsigned int cur = (unsigned int)c[i + j];
         unsigned int sum = cur + prod;
@@ -70,12 +70,12 @@ std::vector<T> naive_convolution_mod(const std::vector<T>& a,
 
 template <int m> void test_modint_pair(std::mt19937_64& rng, int n, int k) {
   std::uniform_int_distribution<int> dist(0, m - 1);
-  std::vector<StaticModInt<m>> a(n), b(k);
+  std::vector<StaticModint<m>> a(n), b(k);
   for (int i = 0; i < n; ++i) {
-    a[i] = StaticModInt<m>::raw(dist(rng));
+    a[i] = StaticModint<m>::raw(dist(rng));
   }
   for (int i = 0; i < k; ++i) {
-    b[i] = StaticModInt<m>::raw(dist(rng));
+    b[i] = StaticModint<m>::raw(dist(rng));
   }
   assert(convolution(a, b) == naive_convolution_mod<m>(a, b));
   if (n <= 1024) assert(convolution(a, a) == naive_convolution_mod<m>(a, a));
@@ -117,7 +117,7 @@ void test_integer_pair(std::mt19937_64& rng, int n, int k) {
 }
 
 inline void test_empty_and_small() {
-  using Mint = StaticModInt<998244353>;
+  using Mint = StaticModint<998244353>;
   assert(convolution(std::vector<Mint>{}, std::vector<Mint>{}).empty());
   assert(convolution(std::vector<Mint>{1}, std::vector<Mint>{}).empty());
   assert(convolution(std::vector<Mint>{}, std::vector<Mint>{2}).empty());
@@ -128,7 +128,7 @@ inline void test_empty_and_small() {
 
   // m = 2 (maximum size 1)
   {
-    std::vector<StaticModInt<2>> a{1}, b{1};
+    std::vector<StaticModint<2>> a{1}, b{1};
     assert(convolution(a, b) == naive_convolution_mod<2>(a, b));
   }
   {
@@ -142,7 +142,7 @@ inline void test_empty_and_small() {
 
   // m = 3 (maximum size 2)
   {
-    std::vector<StaticModInt<3>> a{2}, b{2};
+    std::vector<StaticModint<3>> a{2}, b{2};
     assert(convolution(a, b) == naive_convolution_mod<3>(a, b));
   }
   {
@@ -221,14 +221,14 @@ inline void test_various_primes_and_sizes(std::mt19937_64& rng) {
 
   // Exact m = 998244353 boundary values (all elements = m - 1)
   {
-    using Mint = StaticModInt<998244353>;
+    using Mint = StaticModint<998244353>;
     std::vector<Mint> a(128, 998244352);
     std::vector<Mint> b(128, 998244352);
     assert(convolution(a, b) == naive_convolution_mod<998244353>(a, b));
   }
   // Exact m = 2147483137 boundary values (all elements = m - 1)
   {
-    using Mint = StaticModInt<2147483137>;
+    using Mint = StaticModint<2147483137>;
     std::vector<Mint> a(256, 2147483136);
     std::vector<Mint> b(256, 2147483136);
     assert(convolution(a, b) == naive_convolution_mod<2147483137>(a, b));
@@ -369,8 +369,8 @@ inline void test_invalid_inputs() {
     (void)convolution<3>(a, b);
   });
   expect_abort([] {
-    std::vector<StaticModInt<1000000007>> a{1, 2};
-    std::vector<StaticModInt<1000000007>> b{3, 4};
+    std::vector<StaticModint<1000000007>> a{1, 2};
+    std::vector<StaticModint<1000000007>> b{3, 4};
     (void)convolution(a, b);
   });
   expect_abort([] {

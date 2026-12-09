@@ -1,6 +1,6 @@
 // Repository: Library3372
-// File: benchmarks/graph/scc_graph/generators/path_cycle.cpp
-// URL: https://github.com/prime3372/Library3372/blob/main/benchmarks/graph/scc_graph/generators/path_cycle.cpp
+// File: benchmarks/graph/strongly_connected_components/generators/path_cycle.cpp
+// URL: https://github.com/prime3372/Library3372/blob/main/benchmarks/graph/strongly_connected_components/generators/path_cycle.cpp
 // Author: prime3372
 // License: CC0 1.0 Universal
 

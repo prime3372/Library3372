@@ -23,8 +23,8 @@
 
 namespace {
 
-using library3372::DynamicModInt;
-using library3372::StaticModInt;
+using library3372::DynamicModint;
+using library3372::StaticModint;
 using library3372::WeightedUnionFind;
 
 struct CustomGroup {
@@ -52,13 +52,13 @@ concept CanInstantiateWuf = requires { typename WeightedUnionFind<T>; };
 static_assert(CanInstantiateWuf<int>);
 static_assert(CanInstantiateWuf<char>);
 static_assert(CanInstantiateWuf<__int128>);
-static_assert(CanInstantiateWuf<StaticModInt<998244353>>);
-static_assert(CanInstantiateWuf<DynamicModInt<0>>);
+static_assert(CanInstantiateWuf<StaticModint<998244353>>);
+static_assert(CanInstantiateWuf<DynamicModint<0>>);
 static_assert(CanInstantiateWuf<std::pair<int, long long>>);
-static_assert(CanInstantiateWuf<std::tuple<int, StaticModInt<998244353>>>);
+static_assert(CanInstantiateWuf<std::tuple<int, StaticModint<998244353>>>);
 static_assert(CanInstantiateWuf<std::array<long long, 3>>);
 static_assert(CanInstantiateWuf<std::pair<std::array<signed char, 2>,
-                                          std::tuple<int, DynamicModInt<0>>>>);
+                                          std::tuple<int, DynamicModint<0>>>>);
 static_assert(CanInstantiateWuf<std::tuple<>>);
 static_assert(CanInstantiateWuf<std::array<int, 0>>);
 static_assert(!CanInstantiateWuf<bool>);
@@ -341,7 +341,7 @@ void test_integer_type(std::mt19937_64& rng, int n, int ops) {
 
 void test_modint_and_tuple_like(std::mt19937_64& rng) {
   {
-    using Mint = StaticModInt<998244353>;
+    using Mint = StaticModint<998244353>;
     int n = 30;
     WeightedUnionFind<Mint> uf(n);
     NaiveWeightedUnionFind<Mint> naive(n);
@@ -357,7 +357,7 @@ void test_modint_and_tuple_like(std::mt19937_64& rng) {
     assert_all_queries_match(uf, naive, n);
   }
   {
-    using Mint1 = StaticModInt<1>;
+    using Mint1 = StaticModint<1>;
     WeightedUnionFind<Mint1> uf(5);
     NaiveWeightedUnionFind<Mint1> naive(5);
     assert_unite_result_eq<Mint1>(uf.unite(0, 1, 10), naive.unite(0, 1, 10));
@@ -365,7 +365,7 @@ void test_modint_and_tuple_like(std::mt19937_64& rng) {
     assert_all_queries_match(uf, naive, 5);
   }
   {
-    using DMint = DynamicModInt<0>;
+    using DMint = DynamicModint<0>;
     DMint::set_mod(1000000007);
     WeightedUnionFind<DMint> uf(4);
     NaiveWeightedUnionFind<DMint> naive(4);
@@ -376,18 +376,18 @@ void test_modint_and_tuple_like(std::mt19937_64& rng) {
     assert_all_queries_match(uf, naive, 4);
   }
   {
-    using P = std::pair<long long, StaticModInt<998244353>>;
+    using P = std::pair<long long, StaticModint<998244353>>;
     int n = 25;
     WeightedUnionFind<P> uf(n);
     std::uniform_int_distribution<int> vdist(0, n - 1);
     std::uniform_int_distribution<long long> wdist(-1000, 1000);
     WeightedUnionFind<long long> uf_x(n);
-    WeightedUnionFind<StaticModInt<998244353>> uf_y(n);
+    WeightedUnionFind<StaticModint<998244353>> uf_y(n);
     for (int step = 0; step < 100; ++step) {
       int u = vdist(rng);
       int v = vdist(rng);
       long long wx = wdist(rng);
-      StaticModInt<998244353> wy(wdist(rng));
+      StaticModint<998244353> wy(wdist(rng));
       if (uf_x.same(u, v) && step % 2 == 0) {
         wx = uf_x.diff(u, v);
         wy = uf_y.diff(u, v);
@@ -403,7 +403,7 @@ void test_modint_and_tuple_like(std::mt19937_64& rng) {
   }
   {
     using Arr = std::array<int, 2>;
-    using Tup = std::tuple<signed char, Arr, DynamicModInt<0>>;
+    using Tup = std::tuple<signed char, Arr, DynamicModint<0>>;
     WeightedUnionFind<Tup> uf(4);
     NaiveWeightedUnionFind<Tup> naive(4);
     Tup w01{(signed char)100, Arr{INT_MAX, 5}, 1000000000};

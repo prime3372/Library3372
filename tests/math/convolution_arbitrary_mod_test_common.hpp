@@ -22,8 +22,8 @@
 namespace library3372_test {
 
 using library3372::convolution_arbitrary_mod;
-using library3372::DynamicModInt;
-using library3372::StaticModInt;
+using library3372::DynamicModint;
+using library3372::StaticModint;
 
 template <typename T>
 concept CanCallArbitraryModRuntime =
@@ -113,12 +113,12 @@ std::vector<T> naive_convolution_arbitrary_mod(const std::vector<T>& a,
 
 template <int m> void test_static_pair(std::mt19937_64& rng, int n, int k) {
   std::uniform_int_distribution<int> dist(0, m - 1);
-  std::vector<StaticModInt<m>> a(n), b(k);
+  std::vector<StaticModint<m>> a(n), b(k);
   for (int i = 0; i < n; ++i) {
-    a[i] = StaticModInt<m>::raw(dist(rng));
+    a[i] = StaticModint<m>::raw(dist(rng));
   }
   for (int i = 0; i < k; ++i) {
-    b[i] = StaticModInt<m>::raw(dist(rng));
+    b[i] = StaticModint<m>::raw(dist(rng));
   }
   assert(convolution_arbitrary_mod(a, b) ==
          naive_convolution_arbitrary_mod(a, b, m));
@@ -129,14 +129,14 @@ template <int m> void test_static_pair(std::mt19937_64& rng, int n, int k) {
 }
 
 template <int id> void test_dynamic_pair(std::mt19937_64& rng, int n, int k) {
-  int mod = DynamicModInt<id>::mod();
+  int mod = DynamicModint<id>::mod();
   std::uniform_int_distribution<int> dist(0, mod - 1);
-  std::vector<DynamicModInt<id>> a(n), b(k);
+  std::vector<DynamicModint<id>> a(n), b(k);
   for (int i = 0; i < n; ++i) {
-    a[i] = DynamicModInt<id>::raw(dist(rng));
+    a[i] = DynamicModint<id>::raw(dist(rng));
   }
   for (int i = 0; i < k; ++i) {
-    b[i] = DynamicModInt<id>::raw(dist(rng));
+    b[i] = DynamicModint<id>::raw(dist(rng));
   }
   assert(convolution_arbitrary_mod(a, b) ==
          naive_convolution_arbitrary_mod(a, b, mod));
@@ -147,7 +147,7 @@ template <int id> void test_dynamic_pair(std::mt19937_64& rng, int n, int k) {
 }
 
 template <int id> void test_dynamic_mod(std::mt19937_64& rng, int mod) {
-  DynamicModInt<id>::set_mod(mod);
+  DynamicModint<id>::set_mod(mod);
   for (int n : {1, 8, 60, 61, 130, 300}) {
     for (int k : {1, 8, 60, 61, 130, 300}) {
       test_dynamic_pair<id>(rng, n, k);
@@ -193,7 +193,7 @@ void test_integer_pair(std::mt19937_64& rng, int n, int k) {
 }
 
 inline void test_empty_and_small() {
-  using SMint = StaticModInt<1000000007>;
+  using SMint = StaticModint<1000000007>;
   assert(convolution_arbitrary_mod(std::vector<SMint>{}, std::vector<SMint>{})
              .empty());
   assert(convolution_arbitrary_mod(std::vector<SMint>{1}, std::vector<SMint>{})
@@ -201,7 +201,7 @@ inline void test_empty_and_small() {
   assert(convolution_arbitrary_mod(std::vector<SMint>{}, std::vector<SMint>{2})
              .empty());
 
-  using DMint = DynamicModInt<0>;
+  using DMint = DynamicModint<0>;
   DMint::set_mod(1000000000);
   assert(convolution_arbitrary_mod(std::vector<DMint>{}, std::vector<DMint>{})
              .empty());
@@ -229,7 +229,7 @@ inline void test_empty_and_small() {
              .empty());
 
   // mod = 1
-  using Mint1 = StaticModInt<1>;
+  using Mint1 = StaticModint<1>;
   std::vector<Mint1> m1_a(100, 0), m1_b(120, 0);
   assert(convolution_arbitrary_mod(m1_a, m1_b) == std::vector<Mint1>(219, 0));
   assert(convolution_arbitrary_mod(m1_a, m1_a) == std::vector<Mint1>(199, 0));
@@ -238,8 +238,8 @@ inline void test_empty_and_small() {
   assert(convolution_arbitrary_mod<1>(i1_a, i1_b) == std::vector<int>(219, 0));
   assert(convolution_arbitrary_mod<1>(i1_a, i1_a) == std::vector<int>(199, 0));
 
-  // mod = 2 for StaticModInt
-  using Mint2 = StaticModInt<2>;
+  // mod = 2 for StaticModint
+  using Mint2 = StaticModint<2>;
   std::vector<Mint2> m2_a(65, 1), m2_b(70, 1);
   assert(convolution_arbitrary_mod(m2_a, m2_b) ==
          naive_convolution_arbitrary_mod(m2_a, m2_b, 2));
@@ -271,7 +271,7 @@ inline void test_empty_and_small() {
 
 inline void test_worst_case_max_value() {
   // Check worst-case max value under mod = INT_MAX around NTT threshold.
-  using Mint = StaticModInt<INT_MAX>;
+  using Mint = StaticModint<INT_MAX>;
   std::vector<Mint> a(200, Mint::raw(INT_MAX - 1));
   std::vector<Mint> b(200, Mint::raw(INT_MAX - 1));
   std::vector<Mint> expected = naive_convolution_arbitrary_mod(a, b, INT_MAX);
@@ -303,7 +303,7 @@ inline void run_convolution_arbitrary_mod_static_tests() {
   test_static_pair<1000000007>(rng, 8200, 61);
   test_static_pair<1000000007>(rng, 16400, 61);
   {
-    using Mint = StaticModInt<1000000007>;
+    using Mint = StaticModint<1000000007>;
     std::uniform_int_distribution<int> dist(0, 1000000006);
     std::vector<Mint> a_large(8200);
     for (int i = 0; i < 8200; ++i) {
@@ -344,7 +344,7 @@ inline void run_convolution_arbitrary_mod_dynamic_and_int_tests() {
   }
 
   // Larger randomized size sanity check (> 4096) and z = 16384 blocking
-  DynamicModInt<6>::set_mod(1000000000);
+  DynamicModint<6>::set_mod(1000000000);
   test_dynamic_pair<6>(rng, 4096, 4097);
   test_dynamic_pair<6>(rng, 8200, 61);
 
@@ -467,7 +467,7 @@ inline void run_convolution_arbitrary_mod_dynamic_and_int_tests() {
 }
 
 inline void run_convolution_arbitrary_mod_large_length_32_tests() {
-  using Mint = StaticModInt<1000000007>;
+  using Mint = StaticModint<1000000007>;
   constexpr unsigned int mod = 1000000007U;
   constexpr int n = 1 << 24;
   std::vector<Mint> a;

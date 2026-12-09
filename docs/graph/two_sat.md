@@ -93,4 +93,4 @@ int main() {
 
 ## 関連項目
 
-- [SCC Graph](https://github.com/prime3372/Library3372/blob/main/docs/graph/scc_graph.md)
+- [Strongly Connected Components](https://github.com/prime3372/Library3372/blob/main/docs/graph/strongly_connected_components.md)

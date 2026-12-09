@@ -6,7 +6,7 @@
 
 ```cpp
 template <int m>
-class StaticModInt;
+class StaticModint;
 ```
 
 法 $m$ を指定します。
@@ -18,7 +18,7 @@ class StaticModInt;
 ## mod
 
 ```cpp
-static constexpr int StaticModInt::mod();
+static constexpr int StaticModint::mod();
 ```
 
 法 $m$ を返します。
@@ -31,10 +31,10 @@ static constexpr int StaticModInt::mod();
 
 ```cpp
 template <typename T>
-static constexpr StaticModInt StaticModInt::raw(T v);
+static constexpr StaticModint StaticModint::raw(T v);
 ```
 
-剰余を取らずに値 $v$ で初期化した `StaticModInt` を返します。
+剰余を取らずに値 $v$ で初期化した `StaticModint` を返します。
 
 ### 制約
 
@@ -48,10 +48,10 @@ static constexpr StaticModInt StaticModInt::raw(T v);
 ## コンストラクタ
 
 ```cpp
-constexpr StaticModInt::StaticModInt();  // (1)
+constexpr StaticModint::StaticModint();  // (1)
 
 template <typename T>
-constexpr StaticModInt::StaticModInt(T v);  // (2)
+constexpr StaticModint::StaticModint(T v);  // (2)
 ```
 
 - (1): 値 $0$ で初期化します。
@@ -68,7 +68,7 @@ constexpr StaticModInt::StaticModInt(T v);  // (2)
 ## val
 
 ```cpp
-constexpr int StaticModInt::val() const;
+constexpr int StaticModint::val() const;
 ```
 
 保持している値を $0$ 以上 $m$ 未満の整数として返します。
@@ -80,7 +80,7 @@ constexpr int StaticModInt::val() const;
 ## pow
 
 ```cpp
-constexpr StaticModInt StaticModInt::pow(long long n) const;
+constexpr StaticModint StaticModint::pow(long long n) const;
 ```
 
 自身の $n$ 乗を返します。
@@ -96,7 +96,7 @@ constexpr StaticModInt StaticModInt::pow(long long n) const;
 ## inv
 
 ```cpp
-constexpr StaticModInt StaticModInt::inv() const;
+constexpr StaticModint StaticModint::inv() const;
 ```
 
 $m$ を法とする乗法逆元を返します。
@@ -112,8 +112,8 @@ $m$ を法とする乗法逆元を返します。
 ## operator++
 
 ```cpp
-constexpr StaticModInt& StaticModInt::operator++();    // (1)
-constexpr StaticModInt StaticModInt::operator++(int);  // (2)
+constexpr StaticModint& StaticModint::operator++();    // (1)
+constexpr StaticModint StaticModint::operator++(int);  // (2)
 ```
 
 値に $1$ を加算します。
@@ -128,8 +128,8 @@ constexpr StaticModInt StaticModInt::operator++(int);  // (2)
 ## operator--
 
 ```cpp
-constexpr StaticModInt& StaticModInt::operator--();    // (1)
-constexpr StaticModInt StaticModInt::operator--(int);  // (2)
+constexpr StaticModint& StaticModint::operator--();    // (1)
+constexpr StaticModint StaticModint::operator--(int);  // (2)
 ```
 
 値から $1$ を減算します。
@@ -144,7 +144,7 @@ constexpr StaticModInt StaticModInt::operator--(int);  // (2)
 ## operator+=
 
 ```cpp
-constexpr StaticModInt& StaticModInt::operator+=(StaticModInt rhs);
+constexpr StaticModint& StaticModint::operator+=(StaticModint rhs);
 ```
 
 `rhs` を加算します。
@@ -156,7 +156,7 @@ constexpr StaticModInt& StaticModInt::operator+=(StaticModInt rhs);
 ## operator-=
 
 ```cpp
-constexpr StaticModInt& StaticModInt::operator-=(StaticModInt rhs);
+constexpr StaticModint& StaticModint::operator-=(StaticModint rhs);
 ```
 
 `rhs` を減算します。
@@ -168,7 +168,7 @@ constexpr StaticModInt& StaticModInt::operator-=(StaticModInt rhs);
 ## operator\*=
 
 ```cpp
-constexpr StaticModInt& StaticModInt::operator*=(StaticModInt rhs);
+constexpr StaticModint& StaticModint::operator*=(StaticModint rhs);
 ```
 
 `rhs` を乗算します。
@@ -180,7 +180,7 @@ constexpr StaticModInt& StaticModInt::operator*=(StaticModInt rhs);
 ## operator/=
 
 ```cpp
-constexpr StaticModInt& StaticModInt::operator/=(StaticModInt rhs);
+constexpr StaticModint& StaticModint::operator/=(StaticModint rhs);
 ```
 
 `rhs` で除算します。
@@ -196,9 +196,9 @@ constexpr StaticModInt& StaticModInt::operator/=(StaticModInt rhs);
 ## operator+
 
 ```cpp
-constexpr StaticModInt StaticModInt::operator+() const;  // (1)
+constexpr StaticModint StaticModint::operator+() const;  // (1)
 
-constexpr StaticModInt operator+(StaticModInt lhs, StaticModInt rhs);  // (2)
+constexpr StaticModint operator+(StaticModint lhs, StaticModint rhs);  // (2)
 ```
 
 - (1): 自身の値をそのまま返します。
@@ -211,9 +211,9 @@ constexpr StaticModInt operator+(StaticModInt lhs, StaticModInt rhs);  // (2)
 ## operator-
 
 ```cpp
-constexpr StaticModInt StaticModInt::operator-() const;  // (1)
+constexpr StaticModint StaticModint::operator-() const;  // (1)
 
-constexpr StaticModInt operator-(StaticModInt lhs, StaticModInt rhs);  // (2)
+constexpr StaticModint operator-(StaticModint lhs, StaticModint rhs);  // (2)
 ```
 
 - (1): 加法逆元を返します。
@@ -226,7 +226,7 @@ constexpr StaticModInt operator-(StaticModInt lhs, StaticModInt rhs);  // (2)
 ## operator\*
 
 ```cpp
-constexpr StaticModInt operator*(StaticModInt lhs, StaticModInt rhs);
+constexpr StaticModint operator*(StaticModint lhs, StaticModint rhs);
 ```
 
 `lhs` と `rhs` の積を返します。
@@ -238,7 +238,7 @@ constexpr StaticModInt operator*(StaticModInt lhs, StaticModInt rhs);
 ## operator/
 
 ```cpp
-constexpr StaticModInt operator/(StaticModInt lhs, StaticModInt rhs);
+constexpr StaticModint operator/(StaticModint lhs, StaticModint rhs);
 ```
 
 `lhs` を `rhs` で割った商を返します。
@@ -254,7 +254,7 @@ constexpr StaticModInt operator/(StaticModInt lhs, StaticModInt rhs);
 ## operator==
 
 ```cpp
-constexpr bool operator==(StaticModInt lhs, StaticModInt rhs);
+constexpr bool operator==(StaticModint lhs, StaticModint rhs);
 ```
 
 `lhs` と `rhs` が法 $m$ の下で合同であれば `true` を、そうでなければ `false` を返します。
@@ -266,7 +266,7 @@ constexpr bool operator==(StaticModInt lhs, StaticModInt rhs);
 ## operator!=
 
 ```cpp
-constexpr bool operator!=(StaticModInt lhs, StaticModInt rhs);
+constexpr bool operator!=(StaticModint lhs, StaticModint rhs);
 ```
 
 `lhs` と `rhs` が法 $m$ の下で合同でなければ `true` を、そうでなければ `false` を返します。
@@ -278,7 +278,7 @@ constexpr bool operator!=(StaticModInt lhs, StaticModInt rhs);
 ## operator<<
 
 ```cpp
-std::ostream& operator<<(std::ostream& os, StaticModInt x);
+std::ostream& operator<<(std::ostream& os, StaticModint x);
 ```
 
 `x.val()` を出力ストリーム `os` へ書き込みます。
@@ -290,7 +290,7 @@ std::ostream& operator<<(std::ostream& os, StaticModInt x);
 ## operator>>
 
 ```cpp
-std::istream& operator>>(std::istream& is, StaticModInt& x);
+std::istream& operator>>(std::istream& is, StaticModint& x);
 ```
 
 入力ストリーム `is` から空白区切りで整数を 1 つ読み込み、法 $m$ で割った余りを `x` に代入します。EOF を読み取った場合は `x` を更新せずに `is` をそのまま返します。
@@ -314,7 +314,7 @@ std::istream& operator>>(std::istream& is, StaticModInt& x);
 #include "library3372/math/static_modint.hpp"
 
 int main() {
-  using Mint = library3372::StaticModInt<998244353>;
+  using Mint = library3372::StaticModint<998244353>;
 
   Mint a = 10;
   Mint b = Mint::raw(3);
@@ -334,8 +334,8 @@ int main() {
 
 ## ベンチマーク
 
-- `StaticModInt::raw` は剰余計算を省略するため、コンストラクタより小規模・中規模配列で約 2.0 倍、メモリ帯域律速の超大規模配列で約 1.04 倍高速です。
-- 法が素数かつコンパイル時定数のとき、`inv` は最悪ケースでも安定した速度で動作します。ランダム入力では `DynamicModInt::inv` の方が高速になるケースがあります。
+- `StaticModint::raw` は剰余計算を省略するため、コンストラクタより小規模・中規模配列で約 2.0 倍、メモリ帯域律速の超大規模配列で約 1.04 倍高速です。
+- 法が素数かつコンパイル時定数のとき、`inv` は最悪ケースでも安定した速度で動作します。ランダム入力では `DynamicModint::inv` の方が高速になるケースがあります。
 
 ## 関連項目
 

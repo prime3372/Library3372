@@ -2,7 +2,7 @@
 
 | 解答プログラム | 説明 |
 | --- | --- |
-| `library3372` | `library3372::convolution` の `StaticModInt` 版による実装です。 |
+| `library3372` | `library3372::convolution` の `StaticModint` 版による実装です。 |
 | `library3372_int` | `library3372::convolution` の整数型配列版による実装です。 |
 | `radix2_ntt` | 一般的な Radix-2 NTT による実装です。 |
 | `scalar` | SIMD を使用しないスカラー版 NTT による実装です。 |

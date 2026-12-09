@@ -18,7 +18,7 @@ int main() {
 
   int n, m;
   std::cin >> n >> m;
-  using Mint = library3372::DynamicModInt<0>;
+  using Mint = library3372::DynamicModint<0>;
   Mint::set_mod(1000000007);
   std::vector<Mint> a(n), b(m);
   for (int i = 0; i < n; ++i) {

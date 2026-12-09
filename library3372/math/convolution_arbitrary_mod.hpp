@@ -282,18 +282,18 @@ std::vector<T> convolution_64(const std::vector<T>& a, const std::vector<T>& b,
 }  // namespace internal_convolution_arbitrary_mod
 
 template <int m>
-std::vector<StaticModInt<m>> convolution_arbitrary_mod(
-    const std::vector<StaticModInt<m>>& a,
-    const std::vector<StaticModInt<m>>& b) {
+std::vector<StaticModint<m>> convolution_arbitrary_mod(
+    const std::vector<StaticModint<m>>& a,
+    const std::vector<StaticModint<m>>& b) {
   return internal_convolution_arbitrary_mod::convolution_32(a, b, m);
 }
 
 template <int id>
-std::vector<DynamicModInt<id>> convolution_arbitrary_mod(
-    const std::vector<DynamicModInt<id>>& a,
-    const std::vector<DynamicModInt<id>>& b) {
+std::vector<DynamicModint<id>> convolution_arbitrary_mod(
+    const std::vector<DynamicModint<id>>& a,
+    const std::vector<DynamicModint<id>>& b) {
   return internal_convolution_arbitrary_mod::convolution_32(
-      a, b, DynamicModInt<id>::mod());
+      a, b, DynamicModint<id>::mod());
 }
 
 template <typename T>

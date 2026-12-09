@@ -1,4 +1,4 @@
-# scc_graph
+# strongly_connected_components
 
 ## 問題文
 

@@ -17,7 +17,7 @@ class WeightedUnionFind;
 
 - `T` は以下のいずれかの型である
   - `bool` を除く cv 修飾のない整数型
-  - cv 修飾のない `StaticModInt` / `DynamicModInt`
+  - cv 修飾のない `StaticModint` / `DynamicModint`
   - この制約を再帰的に満たす型を要素とする `std::pair` / `std::tuple` / `std::array`
 
 ### 補足

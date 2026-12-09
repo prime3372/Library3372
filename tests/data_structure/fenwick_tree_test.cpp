@@ -25,9 +25,9 @@
 
 namespace {
 
-using library3372::DynamicModInt;
+using library3372::DynamicModint;
 using library3372::FenwickTree;
-using library3372::StaticModInt;
+using library3372::StaticModint;
 
 struct CustomGroup {
   long long x = 0;
@@ -59,7 +59,7 @@ static_assert(HasBinarySearch<char>);
 static_assert(HasBinarySearch<long long>);
 static_assert(HasBinarySearch<__int128>);
 static_assert(!HasBinarySearch<double>);
-static_assert(!HasBinarySearch<StaticModInt<998244353>>);
+static_assert(!HasBinarySearch<StaticModint<998244353>>);
 static_assert(!HasBinarySearch<std::pair<int, int>>);
 static_assert(!HasBinarySearch<std::tuple<int>>);
 static_assert(!HasBinarySearch<std::array<int, 2>>);
@@ -71,14 +71,14 @@ static_assert(CanInstantiateFw<int>);
 static_assert(CanInstantiateFw<char>);
 static_assert(CanInstantiateFw<double>);
 static_assert(CanInstantiateFw<__float128>);
-static_assert(CanInstantiateFw<StaticModInt<998244353>>);
-static_assert(CanInstantiateFw<DynamicModInt<0>>);
+static_assert(CanInstantiateFw<StaticModint<998244353>>);
+static_assert(CanInstantiateFw<DynamicModint<0>>);
 static_assert(CanInstantiateFw<std::pair<int, long long>>);
 static_assert(
-    CanInstantiateFw<std::tuple<int, double, StaticModInt<998244353>>>);
+    CanInstantiateFw<std::tuple<int, double, StaticModint<998244353>>>);
 static_assert(CanInstantiateFw<std::array<long long, 3>>);
 static_assert(CanInstantiateFw<std::pair<std::array<signed char, 2>,
-                                         std::tuple<int, DynamicModInt<0>>>>);
+                                         std::tuple<int, DynamicModint<0>>>>);
 static_assert(CanInstantiateFw<std::tuple<>>);
 static_assert(CanInstantiateFw<std::array<int, 0>>);
 static_assert(!CanInstantiateFw<bool>);
@@ -412,7 +412,7 @@ template <typename T> void test_float_type() {
 
 void test_modint_and_tuple_like(std::mt19937_64& rng) {
   {
-    using Mint = StaticModInt<998244353>;
+    using Mint = StaticModint<998244353>;
     std::vector<Mint> vm = {-1, 998244353LL + 7, 1000000000000LL};
     FenwickTree<Mint> fw_mint(vm);
     NaiveFenwickTree<Mint> naive_mint(vm);
@@ -440,7 +440,7 @@ void test_modint_and_tuple_like(std::mt19937_64& rng) {
     assert_all_match(fw, naive);
   }
   {
-    using Mint1 = StaticModInt<1>;
+    using Mint1 = StaticModint<1>;
     FenwickTree<Mint1> fw(5);
     NaiveFenwickTree<Mint1> naive(5);
     fw.add(2, 10);
@@ -448,7 +448,7 @@ void test_modint_and_tuple_like(std::mt19937_64& rng) {
     assert_all_match(fw, naive);
   }
   {
-    using DMint = DynamicModInt<0>;
+    using DMint = DynamicModint<0>;
     DMint::set_mod(1000000007);
     std::vector<DMint> init = {1000000000, 10, 5};
     FenwickTree<DMint> fw(init);
@@ -460,7 +460,7 @@ void test_modint_and_tuple_like(std::mt19937_64& rng) {
     assert_all_match(fw, naive);
   }
   {
-    using P = std::pair<long long, StaticModInt<998244353>>;
+    using P = std::pair<long long, StaticModint<998244353>>;
     FenwickTree<P> fw0(0);
     NaiveFenwickTree<P> naive0(0);
     assert_all_match(fw0, naive0);
@@ -469,7 +469,7 @@ void test_modint_and_tuple_like(std::mt19937_64& rng) {
     for (int n : {1, 8, 25, 64}) {
       std::vector<P> init(n);
       for (int i = 0; i < n; ++i) {
-        init[i] = P{val_dist(rng), StaticModInt<998244353>(val_dist(rng))};
+        init[i] = P{val_dist(rng), StaticModint<998244353>(val_dist(rng))};
       }
       FenwickTree<P> fw =
           (n % 2 == 0) ? FenwickTree<P>(init) : FenwickTree<P>(n);
@@ -481,12 +481,12 @@ void test_modint_and_tuple_like(std::mt19937_64& rng) {
         int op = (int)(rng() % 3);
         if (op == 0) {
           int p = pos_dist(rng);
-          P x{val_dist(rng), StaticModInt<998244353>(val_dist(rng))};
+          P x{val_dist(rng), StaticModint<998244353>(val_dist(rng))};
           fw.add(p, x);
           naive.add(p, x);
         } else if (op == 1) {
           int p = pos_dist(rng);
-          P x{val_dist(rng), StaticModInt<998244353>(val_dist(rng))};
+          P x{val_dist(rng), StaticModint<998244353>(val_dist(rng))};
           fw.set(p, x);
           naive.set(p, x);
         } else {
