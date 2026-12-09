@@ -161,3 +161,9 @@ int main() {
 - 列全体のハッシュ値のみが必要な場合は、短い列が多数の場合から長い列が少数の場合まで、`RollingHash::hash` を用いる方がコンストラクタで構築して `get` を呼ぶより全体で約 1.24 ～ 1.84 倍高速です。
 - `same` と `get` を 2 回呼び出して比較する方法の実行時間は、一致判定のみの入力や全要素同一列を含め全体としてほぼ同等です。
 - `suffix_array` + `lcp_array_from_sa` + `DisjointSparseTable` の組み合わせ（前計算 $O(n \log n)$ / クエリ $O(1)$）と比べると、一般的なランダム列では前計算の軽さから本ライブラリが高速ですが、LCP が非常に長いほぼ一致する列ではクエリ計算量の違いから Suffix Array ベースの方が高速になります。
+
+## 関連項目
+
+- [Z Algorithm](https://github.com/prime3372/Library3372/blob/main/docs/string/z_algorithm.md)
+- [Suffix Array](https://github.com/prime3372/Library3372/blob/main/docs/string/suffix_array.md)
+- [LCP Array](https://github.com/prime3372/Library3372/blob/main/docs/string/lcp_array.md)

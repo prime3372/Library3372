@@ -356,3 +356,7 @@ int main() {
 
 - `DynamicModInt::raw` は剰余計算を省略するため、コンストラクタより高速です。L1 キャッシュに収まる小規模配列では約 3.2 倍、中・大規模を経てメモリ帯域が律速となる超大規模配列では約 1.6 倍の差になります。
 - `inv` はランダム入力では `StaticModInt::inv` より最大約 1.59 倍高速ですが、最悪ケースでは `StaticModInt::inv` より約 1.15 ～ 1.39 倍遅くなります。
+
+## 関連項目
+
+- [Static Modint](https://github.com/prime3372/Library3372/blob/main/docs/math/static_modint.md)

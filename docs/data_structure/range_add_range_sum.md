@@ -204,3 +204,11 @@ int main() {
 - 一点取得を多用する場合は、`get(p)` を用いる方が `sum(p, p + 1)` を用いるより約 1.3 ～ 1.4 倍高速です。
 - 2 本の `FenwickTree` を組み合わせた場合と比べると、構築比重が極めて高い場合を除き全体で約 1.4 ～ 2.9 倍高速で、特に二分探索クエリを含む入力で差が広がります。
 - `LazySegmentTree` と比べると、非 2 べき長や各種クエリ混合を含め全体で約 2.1 ～ 8.0 倍高速です。
+
+## 関連項目
+
+- [Fenwick Tree](https://github.com/prime3372/Library3372/blob/main/docs/data_structure/fenwick_tree.md)
+- [Dual Fenwick Tree](https://github.com/prime3372/Library3372/blob/main/docs/data_structure/dual_fenwick_tree.md)
+- [Lazy Segment Tree](https://github.com/prime3372/Library3372/blob/main/docs/data_structure/lazy_segment_tree.md)
+- [Static Modint](https://github.com/prime3372/Library3372/blob/main/docs/math/static_modint.md)
+- [Dynamic Modint](https://github.com/prime3372/Library3372/blob/main/docs/math/dynamic_modint.md)

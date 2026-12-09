@@ -161,19 +161,18 @@ T MyClass::get(int p) const;
 ```plaintext
 ## 関連項目
 
-- [関連項目 1](https://github.com/prime3372/Library3372/blob/main/<path>)
-- [関連項目 2](https://github.com/prime3372/Library3372/blob/main/<path>)
+- [Other Library 1](https://github.com/prime3372/Library3372/blob/main/docs/<category>/<other_library_1>.md)
+- [Other Library 2](https://github.com/prime3372/Library3372/blob/main/docs/<category>/<other_library_2>.md)
 ```
 
-- 関連するライブラリのドキュメントへのリンクを示してください。
-- 基本的なライブラリを先に並べてください。例えば畳み込みのライブラリであれば `convolution.md` から並べます。
-- もとのドキュメントと関連する箇所を以下の形で説明してください。
-  ```plaintext
-  - [関連項目 1](https://github.com/prime3372/Library3372/blob/main/<path>)
-    - 補足説明
-  ```
-  - この説明は省略してもかまいません。
-  - ドキュメントのタイトル・概要を見れば直ちに分かることを逐一書いてはいけません。
+- 関連する他のライブラリのドキュメントへのリンクを記載してください。リンクテキストにはリンク先ドキュメントのタイトルを使用します。
+- 関連するライブラリとしては以下のようなものが対象になります。
+  1. 機能が類似しているものや、汎用版と特化版の関係にあるもの
+  2. 組み合わせて使うもの
+  3. 引数の型や制約に登場するもの
+  4. 背景となるアルゴリズムが関連するもの
+- 2 ～ 4 の場合は原則として「使う方」から「使われる方」へのリンクに限定します。
+- 関連するライブラリがない場合はこのセクションを省略してください。
 
 ## 注意点
 

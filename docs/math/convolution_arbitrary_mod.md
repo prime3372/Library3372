@@ -65,3 +65,12 @@ int main() {
 ## ベンチマーク
 
 - `StaticModInt` 版・`DynamicModInt` 版・整数型配列版は、最大値付近の要素を含む場合や大規模入力ではほぼ同等の速度です。
+
+## 関連項目
+
+- [Convolution](https://github.com/prime3372/Library3372/blob/main/docs/math/convolution.md)
+- [Convolution (long long)](https://github.com/prime3372/Library3372/blob/main/docs/math/convolution_ll.md)
+- [Convolution (mod 2^32)](https://github.com/prime3372/Library3372/blob/main/docs/math/convolution_mod_2_32.md)
+- [Convolution (mod 2^64)](https://github.com/prime3372/Library3372/blob/main/docs/math/convolution_mod_2_64.md)
+- [Static Modint](https://github.com/prime3372/Library3372/blob/main/docs/math/static_modint.md)
+- [Dynamic Modint](https://github.com/prime3372/Library3372/blob/main/docs/math/dynamic_modint.md)

@@ -132,3 +132,8 @@ int main() {
 ## ベンチマーク
 
 - 強連結成分の頂点一覧が不要な場合は、`build_ids()` を用いる方が `build()` より全体で約 1.1 ～ 1.6 倍高速です。特に疎なグラフや純粋な DAG で差が出やすく、全体が 1 つの強連結成分になるグラフではほぼ同等になります。
+
+## 関連項目
+
+- [Cycle Detection](https://github.com/prime3372/Library3372/blob/main/docs/graph/cycle_detection.md)
+- [2-SAT](https://github.com/prime3372/Library3372/blob/main/docs/graph/two_sat.md)

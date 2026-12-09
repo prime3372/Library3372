@@ -9,10 +9,9 @@
 
 #include <cassert>
 
-#include "library3372/internal/debug/debug.hpp"
 #include "library3372/internal/math/montgomery.hpp"
 #include "library3372/math/factorize.hpp"
-#ifdef LIBRARY3372_INTERNAL_DEBUG
+#if defined(LIBRARY3372_DEBUG) && !defined(NDEBUG)
 #include "library3372/math/is_prime.hpp"
 #endif
 
@@ -22,7 +21,7 @@ namespace library3372 {
 // https://en.wikipedia.org/wiki/Primitive_root_modulo_n
 constexpr long long primitive_root(long long p) {
   assert(p == 2 || (p >= 3 && (p & 1) == 1));
-#ifdef LIBRARY3372_INTERNAL_DEBUG
+#if defined(LIBRARY3372_DEBUG) && !defined(NDEBUG)
   assert(is_prime(p));
 #endif
   if (p == 2) return 1;

@@ -54,3 +54,8 @@ int main() {
 ## ベンチマーク
 
 - `std::string` 版や値の上限を指定するオーバーロードは、二値列・周期列・フィボナッチ列や大きな値域で数 % から 1 割ほど高速になる一方、全要素同一列では通常の整数列版の方が約 3.1 倍高速です。
+
+## 関連項目
+
+- [LCP Array](https://github.com/prime3372/Library3372/blob/main/docs/string/lcp_array.md)
+- [Rolling Hash](https://github.com/prime3372/Library3372/blob/main/docs/string/rolling_hash.md)

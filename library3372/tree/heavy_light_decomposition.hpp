@@ -15,8 +15,7 @@
 #include <utility>
 #include <vector>
 
-#include "library3372/internal/debug/debug.hpp"
-#ifdef LIBRARY3372_INTERNAL_DEBUG
+#if defined(LIBRARY3372_DEBUG) && !defined(NDEBUG)
 #include "library3372/data_structure/union_find.hpp"
 #endif
 
@@ -31,7 +30,7 @@ class HeavyLightDecomposition {
 
   explicit HeavyLightDecomposition(int n) : n_(n) {
     assert(n >= 0);
-#ifdef LIBRARY3372_INTERNAL_DEBUG
+#if defined(LIBRARY3372_DEBUG) && !defined(NDEBUG)
     uf_ = UnionFind(n);
 #endif
     if (n == 0) return;
@@ -49,7 +48,7 @@ class HeavyLightDecomposition {
     assert((int)edges_.size() < n_ - 1);
     assert(nodes_[u].id == -1 && nodes_[v].id == -1);
     single_tree_ = false;
-#ifdef LIBRARY3372_INTERNAL_DEBUG
+#if defined(LIBRARY3372_DEBUG) && !defined(NDEBUG)
     assert(uf_.unite(u, v).has_value());
 #endif
     int id = (int)edges_.size();
@@ -389,7 +388,7 @@ class HeavyLightDecomposition {
   std::vector<int> adj_next_;
   std::vector<int> heavy_;
   std::vector<int> next_pos_;
-#ifdef LIBRARY3372_INTERNAL_DEBUG
+#if defined(LIBRARY3372_DEBUG) && !defined(NDEBUG)
   UnionFind uf_;
 #endif
 };

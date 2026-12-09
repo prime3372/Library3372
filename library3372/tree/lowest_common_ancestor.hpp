@@ -12,8 +12,7 @@
 #include <utility>
 #include <vector>
 
-#include "library3372/internal/debug/debug.hpp"
-#ifdef LIBRARY3372_INTERNAL_DEBUG
+#if defined(LIBRARY3372_DEBUG) && !defined(NDEBUG)
 #include "library3372/data_structure/union_find.hpp"
 #endif
 
@@ -28,7 +27,7 @@ class LowestCommonAncestor {
 
   explicit LowestCommonAncestor(int n) : n_(n) {
     assert(n >= 0);
-#ifdef LIBRARY3372_INTERNAL_DEBUG
+#if defined(LIBRARY3372_DEBUG) && !defined(NDEBUG)
     uf_ = UnionFind(n);
 #endif
     if (n == 0) return;
@@ -52,7 +51,7 @@ class LowestCommonAncestor {
     assert(u != v);
     assert((int)edges_.size() < n_ - 1);
     single_tree_ = false;
-#ifdef LIBRARY3372_INTERNAL_DEBUG
+#if defined(LIBRARY3372_DEBUG) && !defined(NDEBUG)
     assert(uf_.unite(u, v).has_value());
 #endif
     int eid = (int)edges_.size();
@@ -158,7 +157,7 @@ class LowestCommonAncestor {
 
   [[gnu::noinline]] bool valid_vertex_slow(int v) const {
     if ((unsigned int)v >= (unsigned int)n_) return false;
-#ifdef LIBRARY3372_INTERNAL_DEBUG
+#if defined(LIBRARY3372_DEBUG) && !defined(NDEBUG)
     int cid = comp_id_[v];
     return cid != -1 && !comps_[cid].stale;
 #else
@@ -171,7 +170,7 @@ class LowestCommonAncestor {
         (unsigned int)v >= (unsigned int)n_) {
       return false;
     }
-#ifdef LIBRARY3372_INTERNAL_DEBUG
+#if defined(LIBRARY3372_DEBUG) && !defined(NDEBUG)
     int cid = comp_id_[u];
     return cid != -1 && !comps_[cid].stale && cid == comp_id_[v];
 #else
@@ -185,7 +184,7 @@ class LowestCommonAncestor {
         (unsigned int)w >= (unsigned int)n_) {
       return false;
     }
-#ifdef LIBRARY3372_INTERNAL_DEBUG
+#if defined(LIBRARY3372_DEBUG) && !defined(NDEBUG)
     int cid = comp_id_[u];
     return cid != -1 && !comps_[cid].stale && cid == comp_id_[v] &&
            cid == comp_id_[w];
@@ -407,7 +406,7 @@ class LowestCommonAncestor {
   std::vector<int> heavy_;
   std::vector<int> next_pos_;
   std::vector<Component> comps_;
-#ifdef LIBRARY3372_INTERNAL_DEBUG
+#if defined(LIBRARY3372_DEBUG) && !defined(NDEBUG)
   UnionFind uf_;
 #endif
 };

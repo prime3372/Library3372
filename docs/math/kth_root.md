@@ -38,3 +38,7 @@ int main() {
   return 0;
 }
 ```
+
+## 関連項目
+
+- [Isqrt](https://github.com/prime3372/Library3372/blob/main/docs/math/isqrt.md)

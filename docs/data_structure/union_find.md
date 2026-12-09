@@ -149,3 +149,7 @@ int main() {
 ## ベンチマーク
 
 - ポテンシャル管理を行わないため、同じ連結性判定の用途では `WeightedUnionFind` より全体で約 1.02 ～ 1.15 倍高速です。
+
+## 関連項目
+
+- [Weighted Union Find](https://github.com/prime3372/Library3372/blob/main/docs/data_structure/weighted_union_find.md)

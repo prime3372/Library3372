@@ -34,3 +34,9 @@ int main() {
 ## ベンチマーク
 
 - $n \geq 4759123141$ のときは 32 bit 境界未満と比べて定数倍が悪化し、素数に対する 1 クエリあたりの時間は約 4.3 倍になります。
+
+## 関連項目
+
+- [Factorize](https://github.com/prime3372/Library3372/blob/main/docs/math/factorize.md)
+- [Enumerate Primes](https://github.com/prime3372/Library3372/blob/main/docs/math/enumerate_primes.md)
+- [Enumerate Primes Range](https://github.com/prime3372/Library3372/blob/main/docs/math/enumerate_primes_range.md)

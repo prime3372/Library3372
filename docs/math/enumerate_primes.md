@@ -37,3 +37,8 @@ int main() {
 ## ベンチマーク
 
 - $0$ からの区間列挙として `enumerate_primes_range(0, n + 1)` を呼び出す場合と比べて約 1.24 ～ 1.31 倍高速です。
+
+## 関連項目
+
+- [Enumerate Primes Range](https://github.com/prime3372/Library3372/blob/main/docs/math/enumerate_primes_range.md)
+- [Is Prime](https://github.com/prime3372/Library3372/blob/main/docs/math/is_prime.md)

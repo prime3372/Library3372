@@ -14,8 +14,11 @@
 #include <vector>
 
 #include "library3372/internal/algebra/abelian_group.hpp"
-#include "library3372/internal/debug/debug.hpp"
 #include "library3372/internal/type_traits/is_integer.hpp"
+
+#if defined(LIBRARY3372_DEBUG) && !defined(NDEBUG)
+#define LIBRARY3372_INTERNAL_DEBUG
+#endif
 
 namespace library3372 {
 
@@ -265,5 +268,7 @@ class RangeAddRangeSum {
 };
 
 }  // namespace library3372
+
+#undef LIBRARY3372_INTERNAL_DEBUG
 
 #endif  // LIBRARY3372_LIBRARY3372_DATA_STRUCTURE_RANGE_ADD_RANGE_SUM_HPP_

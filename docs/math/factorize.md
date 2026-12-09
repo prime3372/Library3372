@@ -35,3 +35,8 @@ int main() {
   return 0;
 }
 ```
+
+## 関連項目
+
+- [Is Prime](https://github.com/prime3372/Library3372/blob/main/docs/math/is_prime.md)
+- [Primitive Root](https://github.com/prime3372/Library3372/blob/main/docs/math/primitive_root.md)

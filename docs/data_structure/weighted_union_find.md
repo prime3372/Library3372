@@ -199,3 +199,9 @@ int main() {
   return 0;
 }
 ```
+
+## 関連項目
+
+- [Union Find](https://github.com/prime3372/Library3372/blob/main/docs/data_structure/union_find.md)
+- [Static Modint](https://github.com/prime3372/Library3372/blob/main/docs/math/static_modint.md)
+- [Dynamic Modint](https://github.com/prime3372/Library3372/blob/main/docs/math/dynamic_modint.md)

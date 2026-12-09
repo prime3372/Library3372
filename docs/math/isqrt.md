@@ -40,3 +40,7 @@ int main() {
 
 - $n \geq 2^{64}$ のときは $n < 2^{64}$ のときと比べて定数倍が約 3 ～ 5 倍悪化します。
 - 64 bit 整数では `isqrt` の方が `kth_root(x, 2)` よりわずかに高速ですが、128 bit 整数では `kth_root(x, 2)` の方が約 1.06 ～ 1.15 倍高速です。
+
+## 関連項目
+
+- [Kth Root](https://github.com/prime3372/Library3372/blob/main/docs/math/kth_root.md)
