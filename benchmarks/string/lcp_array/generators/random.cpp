@@ -7,8 +7,10 @@
 #include <cstdlib>
 #include <iostream>
 #include <random>
+#include <vector>
 
 #include "library3372/internal/hash/hash_combine.hpp"
+#include "library3372/string/suffix_array.hpp"
 
 int main(int, char* argv[]) {
   int n = std::atoi(argv[1]);
@@ -23,10 +25,21 @@ int main(int, char* argv[]) {
   std::mt19937_64 rng(seed);
   std::uniform_int_distribution<int> dist(0, sigma - 1);
 
+  std::vector<int> a(n);
+  for (int i = 0; i < n; ++i) {
+    a[i] = dist(rng);
+  }
+  std::vector<int> sa = library3372::suffix_array(a);
+
   std::cout << n << "\n";
   for (int i = 0; i < n; ++i) {
     if (i > 0) std::cout << ' ';
-    std::cout << dist(rng);
+    std::cout << a[i];
+  }
+  std::cout << "\n";
+  for (int i = 0; i < n; ++i) {
+    if (i > 0) std::cout << ' ';
+    std::cout << sa[i];
   }
   std::cout << "\n";
   return 0;

@@ -8,6 +8,9 @@
 #include <iostream>
 #include <string>
 #include <utility>
+#include <vector>
+
+#include "library3372/string/suffix_array.hpp"
 
 int main(int, char* argv[]) {
   int n = std::atoi(argv[1]);
@@ -23,10 +26,21 @@ int main(int, char* argv[]) {
     b = std::move(c);
   }
 
+  std::vector<int> s(n);
+  for (int i = 0; i < n; ++i) {
+    s[i] = b[i] - '0';
+  }
+  std::vector<int> sa = library3372::suffix_array(s);
+
   std::cout << n << "\n";
   for (int i = 0; i < n; ++i) {
     if (i > 0) std::cout << ' ';
-    std::cout << b[i];
+    std::cout << s[i];
+  }
+  std::cout << "\n";
+  for (int i = 0; i < n; ++i) {
+    if (i > 0) std::cout << ' ';
+    std::cout << sa[i];
   }
   std::cout << "\n";
   return 0;
