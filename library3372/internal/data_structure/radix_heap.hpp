@@ -42,7 +42,7 @@ class RadixHeap {
     ++pushes_;
     int b = std::bit_width((Key)(key ^ last_));
     buckets_[b].push_back({key, val});
-    non_empty_ |= (unsigned long long)(b != 0) << ((b - 1) & 63);
+    if (b > 0) non_empty_ |= 1ULL << (b - 1);
   }
 
   template <typename Pred> std::optional<Entry> pop(Pred is_valid) {
@@ -80,7 +80,7 @@ class RadixHeap {
           for (const Entry& x : vec) {
             int nb = std::bit_width((Key)(x.key ^ last_));
             buckets_[nb].push_back(x);
-            added |= (unsigned long long)(nb != 0) << ((nb - 1) & 63);
+            if (nb > 0) added |= 1ULL << (nb - 1);
           }
           non_empty_ |= added;
         }
@@ -94,7 +94,7 @@ class RadixHeap {
         for (const Entry& x : vec) {
           int nb = std::bit_width((Key)(x.key ^ last_));
           buckets_[nb].push_back(x);
-          added |= (unsigned long long)(nb != 0) << ((nb - 1) & 63);
+          if (nb > 0) added |= 1ULL << (nb - 1);
         }
         non_empty_ |= added;
       }
