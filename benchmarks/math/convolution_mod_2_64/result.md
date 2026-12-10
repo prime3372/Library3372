@@ -19,32 +19,32 @@
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372` | OK | 1.779 ms (1.00x) |
-| `radix2_crt` | OK | 136.3 ms (76.6x) |
-| `scalar` | OK | 3.053 ms (1.72x) |
-| `naive` | OK | 2.986 ms (1.68x) |
+| `library3372` | OK | 1.820 ms (1.00x) |
+| `radix2_crt` | OK | 142.0 ms (78.0x) |
+| `scalar` | OK | 3.118 ms (1.71x) |
+| `naive` | OK | 3.032 ms (1.67x) |
 
-## crossover_600
+## crossover_780
 
-テストケース数 $T = 100$、長さ $N = 600$、 $M = 600$ で、素朴法から NTT への切り替え境界付近を調べるケースです。
-
-| solution | status | total |
-| --- | --- | ---: |
-| `library3372` | OK | 5.495 ms (1.00x) |
-| `radix2_crt` | OK | 108.6 ms (19.8x) |
-| `scalar` | OK | 8.654 ms (1.57x) |
-| `naive` | OK | 9.306 ms (1.69x) |
-
-## crossover_601
-
-テストケース数 $T = 100$、長さ $N = 601$、 $M = 601$ で、素朴法から NTT への切り替え境界付近を調べるケースです。
+テストケース数 $T = 100$、長さ $N = 780$、 $M = 780$ で、素朴法から NTT への切り替え境界付近を調べるケースです。
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372` | OK | 8.653 ms (1.00x) |
-| `radix2_crt` | OK | 107.5 ms (12.4x) |
-| `scalar` | OK | 30.09 ms (3.48x) |
-| `naive` | OK | 9.438 ms (1.09x) |
+| `library3372` | OK | 9.171 ms (1.00x) |
+| `radix2_crt` | OK | 115.0 ms (12.5x) |
+| `scalar` | OK | 14.10 ms (1.54x) |
+| `naive` | OK | 15.57 ms (1.70x) |
+
+## crossover_781
+
+テストケース数 $T = 100$、長さ $N = 781$、 $M = 781$ で、素朴法から NTT への切り替え境界付近を調べるケースです。
+
+| solution | status | total |
+| --- | --- | ---: |
+| `library3372` | OK | 10.58 ms (1.00x) |
+| `radix2_crt` | OK | 118.6 ms (11.2x) |
+| `scalar` | OK | 32.35 ms (3.06x) |
+| `naive` | OK | 15.37 ms (1.45x) |
 
 ## medium_2048
 
@@ -52,10 +52,10 @@
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372` | OK | 300.7 us (1.00x) |
-| `radix2_crt` | OK | 2.528 ms (8.41x) |
-| `scalar` | OK | 749.9 us (2.49x) |
-| `naive` | OK | 965.4 us (3.21x) |
+| `library3372` | OK | 300.8 us (1.00x) |
+| `radix2_crt` | OK | 2.399 ms (7.98x) |
+| `scalar` | OK | 714.6 us (2.38x) |
+| `naive` | OK | 899.3 us (2.99x) |
 
 ## medium
 
@@ -63,10 +63,10 @@
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372` | OK | 2.313 ms (1.00x) |
-| `radix2_crt` | OK | 25.15 ms (10.9x) |
-| `scalar` | OK | 6.956 ms (3.01x) |
-| `naive` | OK | 86.65 ms (37.5x) |
+| `library3372` | OK | 2.245 ms (1.00x) |
+| `radix2_crt` | OK | 25.03 ms (11.1x) |
+| `scalar` | OK | 6.710 ms (2.99x) |
+| `naive` | OK | 84.30 ms (37.6x) |
 
 ## pow2_plus1_256k
 
@@ -74,9 +74,9 @@
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372` | OK | 62.64 ms (1.00x) |
-| `radix2_crt` | OK | 1082 ms (17.3x) |
-| `scalar` | OK | 263.5 ms (4.21x) |
+| `library3372` | OK | 64.44 ms (1.00x) |
+| `radix2_crt` | OK | 1103 ms (17.1x) |
+| `scalar` | OK | 280.4 ms (4.35x) |
 | `naive` | SKIP | - |
 
 ## large_500k
@@ -85,9 +85,9 @@
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372` | OK | 85.62 ms (1.00x) |
-| `radix2_crt` | OK | 1089 ms (12.7x) |
-| `scalar` | OK | 295.4 ms (3.45x) |
+| `library3372` | OK | 88.63 ms (1.00x) |
+| `radix2_crt` | OK | 1262 ms (14.2x) |
+| `scalar` | OK | 281.6 ms (3.18x) |
 | `naive` | SKIP | - |
 
 ## unbalanced_large
@@ -96,10 +96,10 @@
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372` | OK | 115.1 ms (1.00x) |
-| `radix2_crt` | OK | 2204 ms (19.1x) |
-| `scalar` | OK | 120.7 ms (1.05x) |
-| `naive` | OK | 118.4 ms (1.03x) |
+| `library3372` | OK | 122.6 ms (1.00x) |
+| `radix2_crt` | OK | 2316 ms (18.9x) |
+| `scalar` | OK | 121.1 ms (0.988x) |
+| `naive` | OK | 112.0 ms (0.913x) |
 
 ## unbalanced_301
 
@@ -107,9 +107,9 @@
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372` | OK | 175.0 ms (1.00x) |
-| `radix2_crt` | OK | 2280 ms (13.0x) |
-| `scalar` | OK | 600.9 ms (3.43x) |
+| `library3372` | OK | 188.3 ms (1.00x) |
+| `radix2_crt` | OK | 2386 ms (12.7x) |
+| `scalar` | OK | 616.4 ms (3.27x) |
 | `naive` | SKIP | - |
 
 ## xlarge_2m
@@ -118,9 +118,9 @@
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372` | OK | 357.6 ms (1.00x) |
-| `radix2_crt` | OK | 4715 ms (13.2x) |
-| `scalar` | OK | 1198 ms (3.35x) |
+| `library3372` | OK | 401.0 ms (1.00x) |
+| `radix2_crt` | OK | 5361 ms (13.4x) |
+| `scalar` | OK | 1271 ms (3.17x) |
 | `naive` | SKIP | - |
 
 ## 計測環境
