@@ -56,6 +56,18 @@
       "warmups": 1
     },
     {
+      "name": "random_ascii_10m",
+      "generator": "random.cpp",
+      "args": [
+        "1",
+        "10000000",
+        "26"
+      ],
+      "runs": 3,
+      "warmups": 1,
+      "timeout_sec": 30.0
+    },
+    {
       "name": "random_binary_large",
       "generator": "random.cpp",
       "args": [
@@ -82,18 +94,18 @@
       "generator": "random.cpp",
       "args": [
         "1",
-        "500000",
+        "1000000",
         "1000000000"
       ],
-      "runs": 20,
-      "warmups": 3
+      "runs": 10,
+      "warmups": 2
     },
     {
       "name": "dup_prefix_large",
       "generator": "dup_prefix.cpp",
       "args": [
         "1",
-        "500000",
+        "1000000",
         "200"
       ],
       "runs": 10,
