@@ -18,9 +18,9 @@
 
 | solution | status | build | query | total |
 | --- | --- | ---: | ---: | ---: |
-| `library3372` | OK | 46.41 us (1.00x) | 20.57 us (1.00x) | 67.04 us (1.00x) |
-| `std_3bfs` | OK | 79.96 us (1.72x) | 20.50 us (0.996x) | 100.3 us (1.50x) |
-| `naive` | OK | 4.375 ms (94.3x) | 2.05 us (0.0996x) | 4.377 ms (65.3x) |
+| `library3372` | OK | 45.91 us (1.00x) | 20.54 us (1.00x) | 66.63 us (1.00x) |
+| `std_3bfs` | OK | 78.66 us (1.71x) | 20.21 us (0.984x) | 98.94 us (1.48x) |
+| `naive` | OK | 4.293 ms (93.5x) | 2.04 us (0.0994x) | 4.294 ms (64.5x) |
 
 ## random_large
 
@@ -28,8 +28,8 @@
 
 | solution | status | build | query | total |
 | --- | --- | ---: | ---: | ---: |
-| `library3372` | OK | 56.86 ms (1.00x) | 19.87 ms (1.00x) | 78.50 ms (1.00x) |
-| `std_3bfs` | OK | 125.3 ms (2.20x) | 27.72 ms (1.39x) | 153.5 ms (1.96x) |
+| `library3372` | OK | 55.48 ms (1.00x) | 20.14 ms (1.00x) | 78.36 ms (1.00x) |
+| `std_3bfs` | OK | 128.6 ms (2.32x) | 28.04 ms (1.39x) | 155.1 ms (1.98x) |
 | `naive` | SKIP | - | - | - |
 
 ## line_small
@@ -38,9 +38,9 @@
 
 | solution | status | build | query | total |
 | --- | --- | ---: | ---: | ---: |
-| `library3372` | OK | 38.80 us (1.00x) | 14.19 us (1.00x) | 53.01 us (1.00x) |
-| `std_3bfs` | OK | 66.93 us (1.73x) | 14.83 us (1.04x) | 81.59 us (1.54x) |
-| `naive` | OK | 7.420 ms (191x) | 6.09 us (0.429x) | 7.426 ms (140x) |
+| `library3372` | OK | 36.91 us (1.00x) | 13.75 us (1.00x) | 50.65 us (1.00x) |
+| `std_3bfs` | OK | 63.45 us (1.72x) | 14.26 us (1.04x) | 77.75 us (1.54x) |
+| `naive` | OK | 7.346 ms (199x) | 5.06 us (0.368x) | 7.351 ms (145x) |
 
 ## line_large
 
@@ -48,8 +48,8 @@
 
 | solution | status | build | query | total |
 | --- | --- | ---: | ---: | ---: |
-| `library3372` | OK | 84.53 ms (1.00x) | 34.77 ms (1.00x) | 117.6 ms (1.00x) |
-| `std_3bfs` | OK | 394.4 ms (4.67x) | 132.4 ms (3.81x) | 534.0 ms (4.54x) |
+| `library3372` | OK | 77.31 ms (1.00x) | 30.48 ms (1.00x) | 115.0 ms (1.00x) |
+| `std_3bfs` | OK | 364.6 ms (4.72x) | 113.3 ms (3.72x) | 479.4 ms (4.17x) |
 | `naive` | SKIP | - | - | - |
 
 ## binary_small
@@ -58,9 +58,9 @@
 
 | solution | status | build | query | total |
 | --- | --- | ---: | ---: | ---: |
-| `library3372` | OK | 34.38 us (1.00x) | 8.45 us (1.00x) | 42.72 us (1.00x) |
-| `std_3bfs` | OK | 64.45 us (1.87x) | 10.48 us (1.24x) | 74.90 us (1.75x) |
-| `naive` | OK | 3.726 ms (108x) | 18.26 us (2.16x) | 3.744 ms (87.6x) |
+| `library3372` | OK | 34.20 us (1.00x) | 8.49 us (1.00x) | 42.84 us (1.00x) |
+| `std_3bfs` | OK | 63.86 us (1.87x) | 10.35 us (1.22x) | 74.35 us (1.74x) |
+| `naive` | OK | 3.634 ms (106x) | 18.25 us (2.15x) | 3.652 ms (85.2x) |
 
 ## binary_large
 
@@ -68,8 +68,8 @@
 
 | solution | status | build | query | total |
 | --- | --- | ---: | ---: | ---: |
-| `library3372` | OK | 48.40 ms (1.00x) | 9.323 ms (1.00x) | 57.50 ms (1.00x) |
-| `std_3bfs` | OK | 112.0 ms (2.31x) | 13.62 ms (1.46x) | 125.6 ms (2.18x) |
+| `library3372` | OK | 43.43 ms (1.00x) | 9.515 ms (1.00x) | 53.36 ms (1.00x) |
+| `std_3bfs` | OK | 110.1 ms (2.54x) | 15.97 ms (1.68x) | 126.0 ms (2.36x) |
 | `naive` | SKIP | - | - | - |
 
 ## caterpillar_large
@@ -78,8 +78,8 @@
 
 | solution | status | build | query | total |
 | --- | --- | ---: | ---: | ---: |
-| `library3372` | OK | 61.53 ms (1.00x) | 22.45 ms (1.00x) | 83.98 ms (1.00x) |
-| `std_3bfs` | OK | 162.9 ms (2.65x) | 39.14 ms (1.74x) | 201.1 ms (2.40x) |
+| `library3372` | OK | 65.14 ms (1.00x) | 20.70 ms (1.00x) | 85.40 ms (1.00x) |
+| `std_3bfs` | OK | 163.5 ms (2.51x) | 42.14 ms (2.04x) | 205.7 ms (2.41x) |
 | `naive` | SKIP | - | - | - |
 
 ## star_small
@@ -88,9 +88,9 @@
 
 | solution | status | build | query | total |
 | --- | --- | ---: | ---: | ---: |
-| `library3372` | OK | 26.43 us (1.00x) | 23.26 us (1.00x) | 50.05 us (1.00x) |
-| `std_3bfs` | OK | 43.16 us (1.63x) | 23.72 us (1.02x) | 67.06 us (1.34x) |
-| `naive` | OK | 3.192 ms (121x) | 259.5 us (11.2x) | 3.458 ms (69.1x) |
+| `library3372` | OK | 25.79 us (1.00x) | 22.41 us (1.00x) | 48.29 us (1.00x) |
+| `std_3bfs` | OK | 42.15 us (1.63x) | 22.87 us (1.02x) | 65.23 us (1.35x) |
+| `naive` | OK | 3.143 ms (122x) | 254.5 us (11.4x) | 3.422 ms (70.9x) |
 
 ## star_large
 
@@ -98,8 +98,8 @@
 
 | solution | status | build | query | total |
 | --- | --- | ---: | ---: | ---: |
-| `library3372` | OK | 27.96 ms (1.00x) | 16.24 ms (1.00x) | 44.95 ms (1.00x) |
-| `std_3bfs` | OK | 48.62 ms (1.74x) | 16.37 ms (1.01x) | 65.97 ms (1.47x) |
+| `library3372` | OK | 26.72 ms (1.00x) | 16.47 ms (1.00x) | 43.42 ms (1.00x) |
+| `std_3bfs` | OK | 44.89 ms (1.68x) | 16.96 ms (1.03x) | 61.85 ms (1.42x) |
 | `naive` | SKIP | - | - | - |
 
 ## 計測環境

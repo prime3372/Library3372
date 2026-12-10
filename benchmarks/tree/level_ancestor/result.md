@@ -18,9 +18,9 @@
 
 | solution | status | build | queries | total |
 | --- | --- | ---: | ---: | ---: |
-| `library3372` | OK | 49.28 us (1.00x) | 34.41 us (1.00x) | 84.19 us (1.00x) |
-| `binary_lifting` | OK | 30.04 us (0.610x) | 48.26 us (1.40x) | 79.08 us (0.939x) |
-| `naive` | OK | 14.65 us (0.297x) | 42.46 us (1.23x) | 57.10 us (0.678x) |
+| `library3372` | OK | 47.75 us (1.00x) | 34.15 us (1.00x) | 81.81 us (1.00x) |
+| `binary_lifting` | OK | 29.15 us (0.610x) | 47.49 us (1.39x) | 76.95 us (0.941x) |
+| `naive` | OK | 14.40 us (0.302x) | 42.08 us (1.23x) | 56.60 us (0.692x) |
 
 ## random_large
 
@@ -28,8 +28,8 @@
 
 | solution | status | build | queries | total |
 | --- | --- | ---: | ---: | ---: |
-| `library3372` | OK | 57.50 ms (1.00x) | 30.10 ms (1.00x) | 86.85 ms (1.00x) |
-| `binary_lifting` | OK | 53.54 ms (0.931x) | 461.2 ms (15.3x) | 518.1 ms (5.97x) |
+| `library3372` | OK | 57.10 ms (1.00x) | 28.57 ms (1.00x) | 87.54 ms (1.00x) |
+| `binary_lifting` | OK | 53.69 ms (0.940x) | 453.6 ms (15.9x) | 507.3 ms (5.79x) |
 | `naive` | SKIP | - | - | - |
 
 ## up_only_large
@@ -38,8 +38,8 @@
 
 | solution | status | build | queries | total |
 | --- | --- | ---: | ---: | ---: |
-| `library3372` | OK | 60.41 ms (1.00x) | 15.39 ms (1.00x) | 75.56 ms (1.00x) |
-| `binary_lifting` | OK | 53.68 ms (0.889x) | 8.538 ms (0.555x) | 62.40 ms (0.826x) |
+| `library3372` | OK | 59.81 ms (1.00x) | 15.15 ms (1.00x) | 74.96 ms (1.00x) |
+| `binary_lifting` | OK | 55.42 ms (0.927x) | 9.035 ms (0.597x) | 63.49 ms (0.847x) |
 | `naive` | SKIP | - | - | - |
 
 ## jump_only_large
@@ -48,8 +48,8 @@
 
 | solution | status | build | queries | total |
 | --- | --- | ---: | ---: | ---: |
-| `library3372` | OK | 56.88 ms (1.00x) | 35.60 ms (1.00x) | 92.48 ms (1.00x) |
-| `binary_lifting` | OK | 53.25 ms (0.936x) | 928.7 ms (26.1x) | 979.7 ms (10.6x) |
+| `library3372` | OK | 57.63 ms (1.00x) | 36.53 ms (1.00x) | 94.17 ms (1.00x) |
+| `binary_lifting` | OK | 53.15 ms (0.922x) | 874.0 ms (23.9x) | 927.1 ms (9.85x) |
 | `naive` | SKIP | - | - | - |
 
 ## chain_large
@@ -58,8 +58,8 @@
 
 | solution | status | build | queries | total |
 | --- | --- | ---: | ---: | ---: |
-| `library3372` | OK | 52.92 ms (1.00x) | 10.88 ms (1.00x) | 63.73 ms (1.00x) |
-| `binary_lifting` | OK | 162.5 ms (3.07x) | 306.1 ms (28.1x) | 468.6 ms (7.35x) |
+| `library3372` | OK | 52.28 ms (1.00x) | 11.84 ms (1.00x) | 64.70 ms (1.00x) |
+| `binary_lifting` | OK | 149.7 ms (2.86x) | 271.5 ms (22.9x) | 433.6 ms (6.70x) |
 | `naive` | SKIP | - | - | - |
 
 ## 計測環境

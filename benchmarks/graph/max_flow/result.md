@@ -19,9 +19,9 @@
 
 | solution | status | build | flow | post | total |
 | --- | --- | ---: | ---: | ---: | ---: |
-| `library3372` | OK | 50.22 us (1.00x) | 82.02 us (1.00x) | 29.15 us (1.00x) | 162.1 us (1.00x) |
-| `dinic` | OK | 113.3 us (2.26x) | 47.04 us (0.574x) | 44.44 us (1.52x) | 205.2 us (1.27x) |
-| `edmonds_karp` | OK | 111.2 us (2.21x) | 56.01 us (0.683x) | 45.56 us (1.56x) | 214.0 us (1.32x) |
+| `library3372` | OK | 58.36 us (1.00x) | 91.30 us (1.00x) | 30.92 us (1.00x) | 180.5 us (1.00x) |
+| `dinic` | OK | 129.6 us (2.22x) | 50.64 us (0.555x) | 49.03 us (1.59x) | 231.8 us (1.28x) |
+| `edmonds_karp` | OK | 125.3 us (2.15x) | 60.21 us (0.659x) | 49.70 us (1.61x) | 236.6 us (1.31x) |
 
 ## random_sparse
 
@@ -29,8 +29,8 @@
 
 | solution | status | build | flow | post | total |
 | --- | --- | ---: | ---: | ---: | ---: |
-| `library3372` | OK | 2.105 ms (1.00x) | 3.769 ms (1.00x) | 1.413 ms (1.00x) | 7.287 ms (1.00x) |
-| `dinic` | OK | 5.082 ms (2.41x) | 2.164 ms (0.574x) | 1.190 ms (0.842x) | 8.504 ms (1.17x) |
+| `library3372` | OK | 2.251 ms (1.00x) | 4.000 ms (1.00x) | 1.516 ms (1.00x) | 7.806 ms (1.00x) |
+| `dinic` | OK | 5.448 ms (2.42x) | 2.242 ms (0.560x) | 1.282 ms (0.846x) | 8.966 ms (1.15x) |
 | `edmonds_karp` | SKIP | - | - | - | - |
 
 ## random_dense
@@ -39,8 +39,8 @@
 
 | solution | status | build | flow | post | total |
 | --- | --- | ---: | ---: | ---: | ---: |
-| `library3372` | OK | 4.418 ms (1.00x) | 4.968 ms (1.00x) | 2.881 ms (1.00x) | 12.33 ms (1.00x) |
-| `dinic` | OK | 5.506 ms (1.25x) | 1.400 ms (0.282x) | 2.158 ms (0.749x) | 9.083 ms (0.737x) |
+| `library3372` | OK | 4.742 ms (1.00x) | 5.376 ms (1.00x) | 3.225 ms (1.00x) | 13.33 ms (1.00x) |
+| `dinic` | OK | 6.331 ms (1.34x) | 1.484 ms (0.276x) | 2.300 ms (0.713x) | 10.12 ms (0.759x) |
 | `edmonds_karp` | SKIP | - | - | - | - |
 
 ## bipartite_unit
@@ -49,8 +49,8 @@
 
 | solution | status | build | flow | post | total |
 | --- | --- | ---: | ---: | ---: | ---: |
-| `library3372` | OK | 8.541 ms (1.00x) | 37.88 ms (1.00x) | 6.510 ms (1.00x) | 55.05 ms (1.00x) |
-| `dinic` | OK | 24.47 ms (2.87x) | 61.30 ms (1.62x) | 7.898 ms (1.21x) | 97.55 ms (1.77x) |
+| `library3372` | OK | 9.276 ms (1.00x) | 39.46 ms (1.00x) | 5.639 ms (1.00x) | 54.35 ms (1.00x) |
+| `dinic` | OK | 27.24 ms (2.94x) | 67.72 ms (1.72x) | 7.614 ms (1.35x) | 102.6 ms (1.89x) |
 | `edmonds_karp` | SKIP | - | - | - | - |
 
 ## unit_deep_path
@@ -59,8 +59,8 @@
 
 | solution | status | build | flow | post | total |
 | --- | --- | ---: | ---: | ---: | ---: |
-| `library3372` | OK | 4.282 ms (1.00x) | 5.958 ms (1.00x) | 2.992 ms (1.00x) | 13.20 ms (1.00x) |
-| `dinic` | OK | 12.96 ms (3.03x) | 4.791 ms (0.804x) | 3.404 ms (1.14x) | 21.26 ms (1.61x) |
+| `library3372` | OK | 4.856 ms (1.00x) | 6.297 ms (1.00x) | 3.303 ms (1.00x) | 14.65 ms (1.00x) |
+| `dinic` | OK | 14.93 ms (3.07x) | 5.412 ms (0.859x) | 3.767 ms (1.14x) | 24.14 ms (1.65x) |
 | `edmonds_karp` | SKIP | - | - | - | - |
 
 ## disconnected_max
@@ -69,8 +69,8 @@
 
 | solution | status | build | flow | post | total |
 | --- | --- | ---: | ---: | ---: | ---: |
-| `library3372` | OK | 10.28 ms (1.00x) | 17.98 ms (1.00x) | 13.40 ms (1.00x) | 41.74 ms (1.00x) |
-| `dinic` | OK | 47.63 ms (4.63x) | 6.812 ms (0.379x) | 22.31 ms (1.66x) | 77.27 ms (1.85x) |
+| `library3372` | OK | 11.51 ms (1.00x) | 19.04 ms (1.00x) | 13.97 ms (1.00x) | 44.73 ms (1.00x) |
+| `dinic` | OK | 52.10 ms (4.53x) | 7.369 ms (0.387x) | 22.83 ms (1.63x) | 83.27 ms (1.86x) |
 | `edmonds_karp` | SKIP | - | - | - | - |
 
 ## grid_300x300
@@ -79,8 +79,8 @@ $300 \times 300$ の格子グラフ上で最大容量 $1000$ のフローを流�
 
 | solution | status | build | flow | post | total |
 | --- | --- | ---: | ---: | ---: | ---: |
-| `library3372` | OK | 4.164 ms (1.00x) | 5.225 ms (1.00x) | 2.644 ms (1.00x) | 12.32 ms (1.00x) |
-| `dinic` | OK | 5.841 ms (1.40x) | 2.740 ms (0.524x) | 1.710 ms (0.647x) | 10.48 ms (0.850x) |
+| `library3372` | OK | 4.515 ms (1.00x) | 5.476 ms (1.00x) | 2.782 ms (1.00x) | 12.93 ms (1.00x) |
+| `dinic` | OK | 6.303 ms (1.40x) | 3.080 ms (0.562x) | 1.906 ms (0.685x) | 11.30 ms (0.874x) |
 | `edmonds_karp` | SKIP | - | - | - | - |
 
 ## layered_deep
@@ -89,8 +89,8 @@ $300 \times 300$ の格子グラフ上で最大容量 $1000$ のフローを流�
 
 | solution | status | build | flow | post | total |
 | --- | --- | ---: | ---: | ---: | ---: |
-| `library3372` | OK | 3.984 ms (1.00x) | 50.60 ms (1.00x) | 2.364 ms (1.00x) | 56.92 ms (1.00x) |
-| `dinic` | OK | 4.078 ms (1.02x) | 321.6 ms (6.35x) | 1.479 ms (0.626x) | 327.1 ms (5.75x) |
+| `library3372` | OK | 4.299 ms (1.00x) | 52.58 ms (1.00x) | 2.475 ms (1.00x) | 59.03 ms (1.00x) |
+| `dinic` | OK | 4.120 ms (0.958x) | 340.5 ms (6.48x) | 1.491 ms (0.602x) | 346.2 ms (5.86x) |
 | `edmonds_karp` | SKIP | - | - | - | - |
 
 ## dinic_worst_small
@@ -99,9 +99,9 @@ $300 \times 300$ の格子グラフ上で最大容量 $1000$ のフローを流�
 
 | solution | status | build | flow | post | total |
 | --- | --- | ---: | ---: | ---: | ---: |
-| `library3372` | OK | 224.2 us (1.00x) | 548.3 us (1.00x) | 103.8 us (1.00x) | 889.1 us (1.00x) |
-| `dinic` | OK | 246.7 us (1.10x) | 10.73 ms (19.6x) | 74.98 us (0.722x) | 11.06 ms (12.4x) |
-| `edmonds_karp` | OK | 244.3 us (1.09x) | 25.78 ms (47.0x) | 89.31 us (0.860x) | 26.15 ms (29.4x) |
+| `library3372` | OK | 242.5 us (1.00x) | 591.3 us (1.00x) | 114.3 us (1.00x) | 954.8 us (1.00x) |
+| `dinic` | OK | 265.9 us (1.10x) | 11.16 ms (18.9x) | 88.63 us (0.775x) | 11.52 ms (12.1x) |
+| `edmonds_karp` | OK | 260.1 us (1.07x) | 26.90 ms (45.5x) | 109.6 us (0.959x) | 27.30 ms (28.6x) |
 
 ## dinic_worst_large
 
@@ -109,8 +109,8 @@ $300 \times 300$ の格子グラフ上で最大容量 $1000$ のフローを流�
 
 | solution | status | build | flow | post | total |
 | --- | --- | ---: | ---: | ---: | ---: |
-| `library3372` | OK | 1.057 ms (1.00x) | 13.94 ms (1.00x) | 806.9 us (1.00x) | 15.79 ms (1.00x) |
-| `dinic` | OK | 1.703 ms (1.61x) | 2097 ms (150x) | 631.4 us (0.782x) | 2099 ms (133x) |
+| `library3372` | OK | 1.113 ms (1.00x) | 14.70 ms (1.00x) | 932.5 us (1.00x) | 16.73 ms (1.00x) |
+| `dinic` | OK | 1.756 ms (1.58x) | 2099 ms (143x) | 766.5 us (0.822x) | 2102 ms (126x) |
 | `edmonds_karp` | SKIP | - | - | - | - |
 
 ## hlpp_worst_small
@@ -119,9 +119,9 @@ Push-Relabel 系アルゴリズムの再ラベル回数が大きくなりやす�
 
 | solution | status | build | flow | post | total |
 | --- | --- | ---: | ---: | ---: | ---: |
-| `library3372` | OK | 121.9 us (1.00x) | 13.25 ms (1.00x) | 111.9 us (1.00x) | 13.48 ms (1.00x) |
-| `dinic` | OK | 185.6 us (1.52x) | 4.063 ms (0.307x) | 64.55 us (0.577x) | 4.325 ms (0.321x) |
-| `edmonds_karp` | OK | 180.4 us (1.48x) | 15.32 ms (1.16x) | 71.56 us (0.640x) | 15.59 ms (1.16x) |
+| `library3372` | OK | 138.5 us (1.00x) | 13.73 ms (1.00x) | 135.1 us (1.00x) | 13.99 ms (1.00x) |
+| `dinic` | OK | 217.2 us (1.57x) | 4.329 ms (0.315x) | 81.67 us (0.605x) | 4.615 ms (0.330x) |
+| `edmonds_karp` | OK | 202.6 us (1.46x) | 16.03 ms (1.17x) | 97.57 us (0.722x) | 16.33 ms (1.17x) |
 
 ## hlpp_worst_large
 
@@ -129,8 +129,8 @@ Push-Relabel 系アルゴリズムの再ラベル回数が大きくなりやす�
 
 | solution | status | build | flow | post | total |
 | --- | --- | ---: | ---: | ---: | ---: |
-| `library3372` | OK | 4.117 ms (1.00x) | 858.4 ms (1.00x) | 3.047 ms (1.00x) | 865.7 ms (1.00x) |
-| `dinic` | OK | 4.047 ms (0.983x) | 198.6 ms (0.231x) | 1.682 ms (0.552x) | 204.6 ms (0.236x) |
+| `library3372` | OK | 4.415 ms (1.00x) | 889.7 ms (1.00x) | 3.129 ms (1.00x) | 898.1 ms (1.00x) |
+| `dinic` | OK | 4.267 ms (0.966x) | 205.0 ms (0.230x) | 1.867 ms (0.597x) | 211.2 ms (0.235x) |
 | `edmonds_karp` | SKIP | - | - | - | - |
 
 ## iter_killer
@@ -139,8 +139,8 @@ Push-Relabel 系アルゴリズムの再ラベル回数が大きくなりやす�
 
 | solution | status | build | flow | post | total |
 | --- | --- | ---: | ---: | ---: | ---: |
-| `library3372` | OK | 4.259 ms (1.00x) | 5.494 ms (1.00x) | 2.855 ms (1.00x) | 12.65 ms (1.00x) |
-| `dinic` | OK | 6.987 ms (1.64x) | 2.869 ms (0.522x) | 1.794 ms (0.628x) | 11.67 ms (0.922x) |
+| `library3372` | OK | 4.845 ms (1.00x) | 5.664 ms (1.00x) | 2.948 ms (1.00x) | 13.45 ms (1.00x) |
+| `dinic` | OK | 7.494 ms (1.55x) | 2.989 ms (0.528x) | 1.882 ms (0.638x) | 12.45 ms (0.926x) |
 | `edmonds_karp` | SKIP | - | - | - | - |
 
 ## push_back_killer
@@ -149,9 +149,9 @@ Push-Relabel 系アルゴリズムの再ラベル回数が大きくなりやす�
 
 | solution | status | build | flow | post | total |
 | --- | --- | ---: | ---: | ---: | ---: |
-| `library3372` | OK | 114.2 us (1.00x) | 89.16 us (1.00x) | 25.54 us (1.00x) | 231.3 us (1.00x) |
-| `dinic` | OK | 155.2 us (1.36x) | 50.57 us (0.567x) | 29.01 us (1.14x) | 235.3 us (1.02x) |
-| `edmonds_karp` | OK | 150.7 us (1.32x) | 4.138 ms (46.4x) | 28.47 us (1.11x) | 4.326 ms (18.7x) |
+| `library3372` | OK | 121.7 us (1.00x) | 95.42 us (1.00x) | 27.53 us (1.00x) | 247.3 us (1.00x) |
+| `dinic` | OK | 169.3 us (1.39x) | 52.84 us (0.554x) | 31.77 us (1.15x) | 254.3 us (1.03x) |
+| `edmonds_karp` | OK | 162.6 us (1.34x) | 4.252 ms (44.6x) | 30.24 us (1.10x) | 4.456 ms (18.0x) |
 
 ## 計測環境
 

@@ -16,9 +16,9 @@
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372` | OK | 9.720 ms (1.00x) |
-| `int128_powmod` | OK | 12.06 ms (1.24x) |
-| `trial_div_factor` | OK | 8.145 ms (0.838x) |
+| `library3372` | OK | 9.832 ms (1.00x) |
+| `int128_powmod` | OK | 12.10 ms (1.23x) |
+| `trial_div_factor` | OK | 8.142 ms (0.828x) |
 
 ## primes_32
 
@@ -26,9 +26,9 @@
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372` | OK | 20.88 ms (1.00x) |
-| `int128_powmod` | OK | 24.92 ms (1.19x) |
-| `trial_div_factor` | OK | 55.73 ms (2.67x) |
+| `library3372` | OK | 20.58 ms (1.00x) |
+| `int128_powmod` | OK | 24.13 ms (1.17x) |
+| `trial_div_factor` | OK | 55.39 ms (2.69x) |
 
 ## primes_64
 
@@ -36,8 +36,8 @@
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372` | OK | 56.00 ms (1.00x) |
-| `int128_powmod` | OK | 62.40 ms (1.11x) |
+| `library3372` | OK | 58.79 ms (1.00x) |
+| `int128_powmod` | OK | 63.13 ms (1.07x) |
 | `trial_div_factor` | SKIP | - |
 
 ## p_minus_1_semiprime
@@ -46,8 +46,8 @@
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372` | OK | 843.8 ms (1.00x) |
-| `int128_powmod` | OK | 858.9 ms (1.02x) |
+| `library3372` | OK | 876.9 ms (1.00x) |
+| `int128_powmod` | OK | 854.6 ms (0.975x) |
 | `trial_div_factor` | SKIP | - |
 
 ## large_g_and_many_factors
@@ -56,8 +56,8 @@
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372` | OK | 49.23 ms (1.00x) |
-| `int128_powmod` | OK | 66.72 ms (1.36x) |
+| `library3372` | OK | 48.07 ms (1.00x) |
+| `int128_powmod` | OK | 67.92 ms (1.41x) |
 | `trial_div_factor` | SKIP | - |
 
 ## 計測環境

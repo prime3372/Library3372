@@ -17,10 +17,10 @@
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372` | OK | 12.84 ms (1.00x) |
-| `pollard_rho_int128` | OK | 21.27 ms (1.66x) |
-| `pollard_rho_single` | OK | 38.58 ms (3.00x) |
-| `trial_division` | OK | 220.0 ms (17.1x) |
+| `library3372` | OK | 13.34 ms (1.00x) |
+| `pollard_rho_int128` | OK | 21.97 ms (1.65x) |
+| `pollard_rho_single` | OK | 40.03 ms (3.00x) |
+| `trial_division` | OK | 224.0 ms (16.8x) |
 
 ## random_64
 
@@ -28,8 +28,8 @@
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372` | OK | 100.9 ms (1.00x) |
-| `pollard_rho_int128` | OK | 188.0 ms (1.86x) |
+| `library3372` | OK | 104.6 ms (1.00x) |
+| `pollard_rho_int128` | OK | 184.6 ms (1.76x) |
 | `pollard_rho_single` | SKIP | - |
 | `trial_division` | SKIP | - |
 
@@ -39,8 +39,8 @@
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372` | OK | 116.7 ms (1.00x) |
-| `pollard_rho_int128` | OK | 217.8 ms (1.87x) |
+| `library3372` | OK | 118.7 ms (1.00x) |
+| `pollard_rho_int128` | OK | 222.0 ms (1.87x) |
 | `pollard_rho_single` | SKIP | - |
 | `trial_division` | SKIP | - |
 
@@ -50,10 +50,10 @@
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372` | OK | 3.467 ms (1.00x) |
-| `pollard_rho_int128` | OK | 12.74 ms (3.67x) |
-| `pollard_rho_single` | OK | 3.629 ms (1.05x) |
-| `trial_division` | OK | 1673 ms (483x) |
+| `library3372` | OK | 3.594 ms (1.00x) |
+| `pollard_rho_int128` | OK | 12.96 ms (3.61x) |
+| `pollard_rho_single` | OK | 3.764 ms (1.05x) |
+| `trial_division` | OK | 1708 ms (475x) |
 
 ## primes_64
 
@@ -61,8 +61,8 @@
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372` | OK | 14.57 ms (1.00x) |
-| `pollard_rho_int128` | OK | 25.93 ms (1.78x) |
+| `library3372` | OK | 15.02 ms (1.00x) |
+| `pollard_rho_int128` | OK | 26.72 ms (1.78x) |
 | `pollard_rho_single` | SKIP | - |
 | `trial_division` | SKIP | - |
 
@@ -72,10 +72,10 @@
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372` | OK | 22.50 ms (1.00x) |
-| `pollard_rho_int128` | OK | 43.58 ms (1.94x) |
-| `pollard_rho_single` | OK | 221.9 ms (9.86x) |
-| `trial_division` | OK | 949.7 ms (42.2x) |
+| `library3372` | OK | 23.74 ms (1.00x) |
+| `pollard_rho_int128` | OK | 45.55 ms (1.92x) |
+| `pollard_rho_single` | OK | 227.5 ms (9.59x) |
+| `trial_division` | OK | 972.8 ms (41.0x) |
 
 ## semiprimes_64
 
@@ -83,8 +83,8 @@
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372` | OK | 206.1 ms (1.00x) |
-| `pollard_rho_int128` | OK | 443.7 ms (2.15x) |
+| `library3372` | OK | 210.5 ms (1.00x) |
+| `pollard_rho_int128` | OK | 452.7 ms (2.15x) |
 | `pollard_rho_single` | SKIP | - |
 | `trial_division` | SKIP | - |
 
@@ -94,8 +94,8 @@
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372` | OK | 252.6 ms (1.00x) |
-| `pollard_rho_int128` | OK | 494.1 ms (1.96x) |
+| `library3372` | OK | 261.1 ms (1.00x) |
+| `pollard_rho_int128` | OK | 503.7 ms (1.93x) |
 | `pollard_rho_single` | SKIP | - |
 | `trial_division` | SKIP | - |
 
@@ -105,8 +105,8 @@
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372` | OK | 589.0 ms (1.00x) |
-| `pollard_rho_int128` | OK | 1340 ms (2.28x) |
+| `library3372` | OK | 599.3 ms (1.00x) |
+| `pollard_rho_int128` | OK | 1397 ms (2.33x) |
 | `pollard_rho_single` | SKIP | - |
 | `trial_division` | SKIP | - |
 
@@ -116,8 +116,8 @@
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372` | OK | 210.7 ms (1.00x) |
-| `pollard_rho_int128` | OK | 214.8 ms (1.02x) |
+| `library3372` | OK | 221.8 ms (1.00x) |
+| `pollard_rho_int128` | OK | 225.4 ms (1.02x) |
 | `pollard_rho_single` | SKIP | - |
 | `trial_division` | SKIP | - |
 

@@ -20,13 +20,13 @@
 
 | solution | status | total |
 | --- | --- | ---: |
-| `montgomery32` | OK | 268.1 ms (1.00x) |
+| `montgomery32` | OK | 273.5 ms (1.00x) |
 | `montgomery32_2m` | SKIP | - |
-| `barrett32` | OK | 256.0 ms (0.955x) |
-| `montgomery64` | OK | 290.0 ms (1.08x) |
-| `montgomery64_2m` | OK | 280.3 ms (1.05x) |
-| `barrett64` | OK | 372.7 ms (1.39x) |
-| `division` | OK | 463.2 ms (1.73x) |
+| `barrett32` | OK | 265.8 ms (0.972x) |
+| `montgomery64` | OK | 302.0 ms (1.10x) |
+| `montgomery64_2m` | OK | 294.5 ms (1.08x) |
+| `barrett64` | OK | 380.9 ms (1.39x) |
+| `division` | OK | 473.1 ms (1.73x) |
 
 ## many_30bit
 
@@ -34,13 +34,13 @@
 
 | solution | status | total |
 | --- | --- | ---: |
-| `montgomery32` | OK | 82.62 ms (1.00x) |
-| `montgomery32_2m` | OK | 63.37 ms (0.767x) |
-| `barrett32` | OK | 68.48 ms (0.829x) |
-| `montgomery64` | OK | 97.12 ms (1.18x) |
-| `montgomery64_2m` | OK | 90.61 ms (1.10x) |
-| `barrett64` | OK | 114.1 ms (1.38x) |
-| `division` | OK | 108.3 ms (1.31x) |
+| `montgomery32` | OK | 81.69 ms (1.00x) |
+| `montgomery32_2m` | OK | 66.11 ms (0.809x) |
+| `barrett32` | OK | 74.59 ms (0.913x) |
+| `montgomery64` | OK | 95.73 ms (1.17x) |
+| `montgomery64_2m` | OK | 96.88 ms (1.19x) |
+| `barrett64` | OK | 117.7 ms (1.44x) |
+| `division` | OK | 112.2 ms (1.37x) |
 
 ## many_32bit
 
@@ -48,13 +48,13 @@
 
 | solution | status | total |
 | --- | --- | ---: |
-| `montgomery32` | OK | 78.84 ms (1.00x) |
+| `montgomery32` | OK | 81.69 ms (1.00x) |
 | `montgomery32_2m` | SKIP | - |
-| `barrett32` | OK | 77.93 ms (0.988x) |
-| `montgomery64` | OK | 95.21 ms (1.21x) |
-| `montgomery64_2m` | OK | 95.76 ms (1.21x) |
-| `barrett64` | OK | 117.6 ms (1.49x) |
-| `division` | OK | 108.5 ms (1.38x) |
+| `barrett32` | OK | 85.43 ms (1.05x) |
+| `montgomery64` | OK | 99.55 ms (1.22x) |
+| `montgomery64_2m` | OK | 95.68 ms (1.17x) |
+| `barrett64` | OK | 120.9 ms (1.48x) |
+| `division` | OK | 114.1 ms (1.40x) |
 
 ## init_heavy_32bit
 
@@ -62,13 +62,13 @@
 
 | solution | status | total |
 | --- | --- | ---: |
-| `montgomery32` | OK | 14.06 ms (1.00x) |
+| `montgomery32` | OK | 14.58 ms (1.00x) |
 | `montgomery32_2m` | SKIP | - |
-| `barrett32` | OK | 10.99 ms (0.782x) |
-| `montgomery64` | OK | 27.02 ms (1.92x) |
-| `montgomery64_2m` | OK | 26.52 ms (1.89x) |
-| `barrett64` | OK | 14.53 ms (1.03x) |
-| `division` | OK | 11.12 ms (0.791x) |
+| `barrett32` | OK | 11.28 ms (0.774x) |
+| `montgomery64` | OK | 28.37 ms (1.95x) |
+| `montgomery64_2m` | OK | 28.04 ms (1.92x) |
+| `barrett64` | OK | 14.60 ms (1.00x) |
+| `division` | OK | 12.15 ms (0.834x) |
 
 ## single_64bit
 
@@ -79,10 +79,10 @@
 | `montgomery32` | SKIP | - |
 | `montgomery32_2m` | SKIP | - |
 | `barrett32` | SKIP | - |
-| `montgomery64` | OK | 290.6 ms (1.00x) |
+| `montgomery64` | OK | 297.2 ms |
 | `montgomery64_2m` | SKIP | - |
-| `barrett64` | OK | 559.7 ms (1.93x) |
-| `division` | OK | 518.6 ms (1.78x) |
+| `barrett64` | OK | 573.8 ms |
+| `division` | OK | 521.2 ms |
 
 ## many_62bit
 
@@ -93,10 +93,10 @@
 | `montgomery32` | SKIP | - |
 | `montgomery32_2m` | SKIP | - |
 | `barrett32` | SKIP | - |
-| `montgomery64` | OK | 106.9 ms (1.00x) |
-| `montgomery64_2m` | OK | 102.1 ms (0.955x) |
-| `barrett64` | OK | 203.6 ms (1.90x) |
-| `division` | OK | 165.0 ms (1.54x) |
+| `montgomery64` | OK | 112.5 ms |
+| `montgomery64_2m` | OK | 108.1 ms |
+| `barrett64` | OK | 214.6 ms |
+| `division` | OK | 177.2 ms |
 
 ## many_64bit
 
@@ -107,10 +107,10 @@
 | `montgomery32` | SKIP | - |
 | `montgomery32_2m` | SKIP | - |
 | `barrett32` | SKIP | - |
-| `montgomery64` | OK | 111.9 ms (1.00x) |
+| `montgomery64` | OK | 112.1 ms |
 | `montgomery64_2m` | SKIP | - |
-| `barrett64` | OK | 213.3 ms (1.91x) |
-| `division` | OK | 170.1 ms (1.52x) |
+| `barrett64` | OK | 223.0 ms |
+| `division` | OK | 176.3 ms |
 
 ## init_heavy_64bit
 
@@ -121,10 +121,10 @@
 | `montgomery32` | SKIP | - |
 | `montgomery32_2m` | SKIP | - |
 | `barrett32` | SKIP | - |
-| `montgomery64` | OK | 27.61 ms (1.00x) |
+| `montgomery64` | OK | 27.54 ms |
 | `montgomery64_2m` | SKIP | - |
-| `barrett64` | OK | 25.24 ms (0.914x) |
-| `division` | OK | 11.64 ms (0.422x) |
+| `barrett64` | OK | 25.56 ms |
+| `division` | OK | 11.63 ms |
 
 ## 計測環境
 

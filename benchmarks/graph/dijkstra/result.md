@@ -18,9 +18,9 @@
 
 | solution | status | build | solve | total |
 | --- | --- | ---: | ---: | ---: |
-| `library3372` | OK | 73.09 us (1.00x) | 117.0 us (1.00x) | 189.8 us (1.00x) |
-| `std_pq_only` | OK | 74.63 us (1.02x) | 93.73 us (0.801x) | 168.7 us (0.889x) |
-| `linear_scan` | OK | 143.0 us (1.96x) | 1.649 ms (14.1x) | 1.800 ms (9.48x) |
+| `library3372` | OK | 73.38 us (1.00x) | 117.1 us (1.00x) | 191.2 us (1.00x) |
+| `std_pq_only` | OK | 73.92 us (1.01x) | 93.84 us (0.801x) | 168.8 us (0.883x) |
+| `linear_scan` | OK | 142.0 us (1.93x) | 1.659 ms (14.2x) | 1.811 ms (9.47x) |
 
 ## random_sparse_large
 
@@ -28,8 +28,8 @@
 
 | solution | status | build | solve | total |
 | --- | --- | ---: | ---: | ---: |
-| `library3372` | OK | 11.87 ms (1.00x) | 39.74 ms (1.00x) | 52.05 ms (1.00x) |
-| `std_pq_only` | OK | 11.41 ms (0.962x) | 33.36 ms (0.839x) | 45.68 ms (0.878x) |
+| `library3372` | OK | 12.26 ms (1.00x) | 41.32 ms (1.00x) | 55.09 ms (1.00x) |
+| `std_pq_only` | OK | 11.31 ms (0.923x) | 32.43 ms (0.785x) | 43.97 ms (0.798x) |
 | `linear_scan` | SKIP | - | - | - |
 
 ## random_dense_large
@@ -38,8 +38,8 @@
 
 | solution | status | build | solve | total |
 | --- | --- | ---: | ---: | ---: |
-| `library3372` | OK | 27.57 ms (1.00x) | 57.89 ms (1.00x) | 85.46 ms (1.00x) |
-| `std_pq_only` | OK | 26.33 ms (0.955x) | 67.30 ms (1.16x) | 94.79 ms (1.11x) |
+| `library3372` | OK | 24.47 ms (1.00x) | 60.16 ms (1.00x) | 84.64 ms (1.00x) |
+| `std_pq_only` | OK | 26.33 ms (1.08x) | 68.87 ms (1.14x) | 95.20 ms (1.12x) |
 | `linear_scan` | SKIP | - | - | - |
 
 ## random_zero_one
@@ -48,8 +48,8 @@
 
 | solution | status | build | solve | total |
 | --- | --- | ---: | ---: | ---: |
-| `library3372` | OK | 21.33 ms (1.00x) | 36.18 ms (1.00x) | 57.51 ms (1.00x) |
-| `std_pq_only` | OK | 21.40 ms (1.00x) | 72.64 ms (2.01x) | 94.43 ms (1.64x) |
+| `library3372` | OK | 21.94 ms (1.00x) | 36.39 ms (1.00x) | 58.32 ms (1.00x) |
+| `std_pq_only` | OK | 21.84 ms (0.996x) | 72.04 ms (1.98x) | 94.53 ms (1.62x) |
 | `linear_scan` | SKIP | - | - | - |
 
 ## random_small_weight_16
@@ -58,8 +58,8 @@
 
 | solution | status | build | solve | total |
 | --- | --- | ---: | ---: | ---: |
-| `library3372` | OK | 23.31 ms (1.00x) | 44.22 ms (1.00x) | 67.43 ms (1.00x) |
-| `std_pq_only` | OK | 22.13 ms (0.949x) | 72.25 ms (1.63x) | 96.81 ms (1.44x) |
+| `library3372` | OK | 23.46 ms (1.00x) | 47.68 ms (1.00x) | 71.15 ms (1.00x) |
+| `std_pq_only` | OK | 21.41 ms (0.912x) | 69.49 ms (1.46x) | 91.88 ms (1.29x) |
 | `linear_scan` | SKIP | - | - | - |
 
 ## random_small_weight_200
@@ -68,8 +68,8 @@
 
 | solution | status | build | solve | total |
 | --- | --- | ---: | ---: | ---: |
-| `library3372` | OK | 21.12 ms (1.00x) | 17.30 ms (1.00x) | 38.49 ms (1.00x) |
-| `std_pq_only` | OK | 20.98 ms (0.993x) | 17.15 ms (0.991x) | 37.95 ms (0.986x) |
+| `library3372` | OK | 21.11 ms (1.00x) | 17.69 ms (1.00x) | 38.87 ms (1.00x) |
+| `std_pq_only` | OK | 22.05 ms (1.04x) | 17.09 ms (0.966x) | 38.79 ms (0.998x) |
 | `linear_scan` | SKIP | - | - | - |
 
 ## grid_700x700
@@ -78,8 +78,8 @@ $700 \times 700$ の格子グラフ上で最大重み $10^6$ の最短経路を�
 
 | solution | status | build | solve | total |
 | --- | --- | ---: | ---: | ---: |
-| `library3372` | OK | 25.32 ms (1.00x) | 59.63 ms (1.00x) | 86.72 ms (1.00x) |
-| `std_pq_only` | OK | 25.43 ms (1.00x) | 57.18 ms (0.959x) | 82.46 ms (0.951x) |
+| `library3372` | OK | 27.56 ms (1.00x) | 60.44 ms (1.00x) | 89.21 ms (1.00x) |
+| `std_pq_only` | OK | 25.63 ms (0.930x) | 56.82 ms (0.940x) | 82.00 ms (0.919x) |
 | `linear_scan` | SKIP | - | - | - |
 
 ## grid_700x700_small_w
@@ -88,8 +88,8 @@ $700 \times 700$ の格子グラフ上で最大重み $16$ の最短経路を求
 
 | solution | status | build | solve | total |
 | --- | --- | ---: | ---: | ---: |
-| `library3372` | OK | 25.25 ms (1.00x) | 40.38 ms (1.00x) | 65.63 ms (1.00x) |
-| `std_pq_only` | OK | 25.10 ms (0.994x) | 52.49 ms (1.30x) | 77.78 ms (1.19x) |
+| `library3372` | OK | 25.33 ms (1.00x) | 43.52 ms (1.00x) | 68.61 ms (1.00x) |
+| `std_pq_only` | OK | 26.45 ms (1.04x) | 54.08 ms (1.24x) | 80.18 ms (1.17x) |
 | `linear_scan` | SKIP | - | - | - |
 
 ## heap_worst
@@ -98,8 +98,8 @@ $700 \times 700$ の格子グラフ上で最大重み $16$ の最短経路を求
 
 | solution | status | build | solve | total |
 | --- | --- | ---: | ---: | ---: |
-| `library3372` | OK | 23.63 ms (1.00x) | 41.06 ms (1.00x) | 66.46 ms (1.00x) |
-| `std_pq_only` | OK | 23.90 ms (1.01x) | 101.7 ms (2.48x) | 125.6 ms (1.89x) |
+| `library3372` | OK | 22.88 ms (1.00x) | 41.27 ms (1.00x) | 65.87 ms (1.00x) |
+| `std_pq_only` | OK | 22.54 ms (0.985x) | 101.5 ms (2.46x) | 124.0 ms (1.88x) |
 | `linear_scan` | SKIP | - | - | - |
 
 ## dial_worst
@@ -108,8 +108,8 @@ $700 \times 700$ の格子グラフ上で最大重み $16$ の最短経路を求
 
 | solution | status | build | solve | total |
 | --- | --- | ---: | ---: | ---: |
-| `library3372` | OK | 5.611 ms (1.00x) | 8.128 ms (1.00x) | 13.68 ms (1.00x) |
-| `std_pq_only` | OK | 5.708 ms (1.02x) | 5.496 ms (0.676x) | 11.18 ms (0.818x) |
+| `library3372` | OK | 5.463 ms (1.00x) | 7.865 ms (1.00x) | 13.28 ms (1.00x) |
+| `std_pq_only` | OK | 5.454 ms (0.998x) | 5.445 ms (0.692x) | 10.93 ms (0.824x) |
 | `linear_scan` | SKIP | - | - | - |
 
 ## unreachable_dense
@@ -118,8 +118,8 @@ $700 \times 700$ の格子グラフ上で最大重み $16$ の最短経路を求
 
 | solution | status | build | solve | total |
 | --- | --- | ---: | ---: | ---: |
-| `library3372` | OK | 25.70 ms (1.00x) | 33.39 ms (1.00x) | 59.72 ms (1.00x) |
-| `std_pq_only` | OK | 26.12 ms (1.02x) | 31.92 ms (0.956x) | 58.68 ms (0.983x) |
+| `library3372` | OK | 26.50 ms (1.00x) | 30.66 ms (1.00x) | 58.23 ms (1.00x) |
+| `std_pq_only` | OK | 26.02 ms (0.982x) | 30.47 ms (0.994x) | 55.74 ms (0.957x) |
 | `linear_scan` | SKIP | - | - | - |
 
 ## dial_long_scan
@@ -128,8 +128,8 @@ $700 \times 700$ の格子グラフ上で最大重み $16$ の最短経路を求
 
 | solution | status | build | solve | total |
 | --- | --- | ---: | ---: | ---: |
-| `library3372` | OK | 27.52 ms (1.00x) | 33.99 ms (1.00x) | 60.36 ms (1.00x) |
-| `std_pq_only` | OK | 27.24 ms (0.990x) | 34.86 ms (1.03x) | 62.11 ms (1.03x) |
+| `library3372` | OK | 26.64 ms (1.00x) | 30.32 ms (1.00x) | 57.70 ms (1.00x) |
+| `std_pq_only` | OK | 27.16 ms (1.02x) | 33.59 ms (1.11x) | 60.75 ms (1.05x) |
 | `linear_scan` | SKIP | - | - | - |
 
 ## stale_pop_killer
@@ -138,8 +138,8 @@ $700 \times 700$ の格子グラフ上で最大重み $16$ の最短経路を求
 
 | solution | status | build | solve | total |
 | --- | --- | ---: | ---: | ---: |
-| `library3372` | OK | 24.30 ms (1.00x) | 48.42 ms (1.00x) | 72.75 ms (1.00x) |
-| `std_pq_only` | OK | 26.91 ms (1.11x) | 83.45 ms (1.72x) | 109.2 ms (1.50x) |
+| `library3372` | OK | 25.41 ms (1.00x) | 45.57 ms (1.00x) | 70.21 ms (1.00x) |
+| `std_pq_only` | OK | 25.26 ms (0.994x) | 79.69 ms (1.75x) | 104.7 ms (1.49x) |
 | `linear_scan` | SKIP | - | - | - |
 
 ## max_heap_killer
@@ -148,9 +148,9 @@ $700 \times 700$ の格子グラフ上で最大重み $16$ の最短経路を求
 
 | solution | status | build | solve | total |
 | --- | --- | ---: | ---: | ---: |
-| `library3372` | OK | 2.38 us (1.00x) | 4.40 us (1.00x) | 6.89 us (1.00x) |
-| `std_pq_only` | OK | 2.22 us (0.932x) | 3.29 us (0.748x) | 5.65 us (0.820x) |
-| `linear_scan` | OK | 2.79 us (1.18x) | 3.11 us (0.708x) | 5.94 us (0.862x) |
+| `library3372` | OK | 2.30 us (1.00x) | 4.34 us (1.00x) | 6.70 us (1.00x) |
+| `std_pq_only` | OK | 2.10 us (0.913x) | 3.17 us (0.730x) | 5.35 us (0.798x) |
+| `linear_scan` | OK | 2.73 us (1.19x) | 3.16 us (0.729x) | 5.94 us (0.887x) |
 
 ## spfa_killer
 
@@ -158,8 +158,8 @@ $700 \times 700$ の格子グラフ上で最大重み $16$ の最短経路を求
 
 | solution | status | build | solve | total |
 | --- | --- | ---: | ---: | ---: |
-| `library3372` | OK | 6.828 ms (1.00x) | 30.34 ms (1.00x) | 36.88 ms (1.00x) |
-| `std_pq_only` | OK | 6.590 ms (0.965x) | 25.04 ms (0.825x) | 31.60 ms (0.857x) |
+| `library3372` | OK | 6.645 ms (1.00x) | 29.85 ms (1.00x) | 36.32 ms (1.00x) |
+| `std_pq_only` | OK | 6.649 ms (1.00x) | 24.91 ms (0.834x) | 31.54 ms (0.868x) |
 | `linear_scan` | SKIP | - | - | - |
 
 ## large_dist_radix
@@ -168,8 +168,8 @@ $700 \times 700$ の格子グラフ上で最大重み $16$ の最短経路を求
 
 | solution | status | build | solve | total |
 | --- | --- | ---: | ---: | ---: |
-| `library3372` | OK | 25.74 ms (1.00x) | 128.1 ms (1.00x) | 158.6 ms (1.00x) |
-| `std_pq_only` | OK | 23.51 ms (0.913x) | 83.72 ms (0.654x) | 107.2 ms (0.676x) |
+| `library3372` | OK | 22.64 ms (1.00x) | 120.9 ms (1.00x) | 145.7 ms (1.00x) |
+| `std_pq_only` | OK | 24.68 ms (1.09x) | 87.17 ms (0.721x) | 111.9 ms (0.768x) |
 | `linear_scan` | SKIP | - | - | - |
 
 ## zero_one_corner
@@ -178,9 +178,9 @@ $700 \times 700$ の格子グラフ上で最大重み $16$ の最短経路を求
 
 | solution | status | build | solve | total |
 | --- | --- | ---: | ---: | ---: |
-| `library3372` | OK | 155.5 us (1.00x) | 147.4 us (1.00x) | 307.2 us (1.00x) |
-| `std_pq_only` | OK | 161.5 us (1.04x) | 229.4 us (1.56x) | 392.3 us (1.28x) |
-| `linear_scan` | OK | 265.5 us (1.71x) | 10.70 ms (72.6x) | 10.98 ms (35.7x) |
+| `library3372` | OK | 171.5 us (1.00x) | 154.9 us (1.00x) | 327.7 us (1.00x) |
+| `std_pq_only` | OK | 172.0 us (1.00x) | 236.3 us (1.52x) | 413.8 us (1.26x) |
+| `linear_scan` | OK | 277.6 us (1.62x) | 10.66 ms (68.8x) | 10.94 ms (33.4x) |
 
 ## dial_corner
 
@@ -188,9 +188,9 @@ $700 \times 700$ の格子グラフ上で最大重み $16$ の最短経路を求
 
 | solution | status | build | solve | total |
 | --- | --- | ---: | ---: | ---: |
-| `library3372` | OK | 13.17 ms (1.00x) | 8.906 ms (1.00x) | 21.88 ms (1.00x) |
-| `std_pq_only` | OK | 12.13 ms (0.921x) | 10.30 ms (1.16x) | 22.98 ms (1.05x) |
-| `linear_scan` | OK | 10.81 ms (0.821x) | 28.54 ms (3.20x) | 38.13 ms (1.74x) |
+| `library3372` | OK | 6.602 ms (1.00x) | 4.520 ms (1.00x) | 10.93 ms (1.00x) |
+| `std_pq_only` | OK | 6.651 ms (1.01x) | 5.173 ms (1.14x) | 11.87 ms (1.09x) |
+| `linear_scan` | OK | 5.544 ms (0.840x) | 13.58 ms (3.00x) | 19.09 ms (1.75x) |
 
 ## 計測環境
 

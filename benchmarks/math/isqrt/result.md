@@ -18,11 +18,11 @@
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372` | OK | 5.365 ms (1.00x) |
-| `sqrtl` | OK | 5.569 ms (1.04x) |
-| `newton` | OK | 22.85 ms (4.26x) |
-| `library3372_kth_root` | OK | 5.688 ms (1.06x) |
-| `binary_search` | OK | 45.39 ms (8.46x) |
+| `library3372` | OK | 5.684 ms (1.00x) |
+| `sqrtl` | OK | 5.754 ms (1.01x) |
+| `newton` | OK | 23.16 ms (4.07x) |
+| `library3372_kth_root` | OK | 5.938 ms (1.04x) |
+| `binary_search` | OK | 46.51 ms (8.18x) |
 
 ## mixed_32_64
 
@@ -30,11 +30,11 @@
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372` | OK | 5.788 ms (1.00x) |
-| `sqrtl` | OK | 5.778 ms (0.998x) |
-| `newton` | OK | 22.56 ms (3.90x) |
-| `library3372_kth_root` | OK | 5.872 ms (1.01x) |
-| `binary_search` | OK | 46.35 ms (8.01x) |
+| `library3372` | OK | 5.776 ms (1.00x) |
+| `sqrtl` | OK | 5.790 ms (1.00x) |
+| `newton` | OK | 22.80 ms (3.95x) |
+| `library3372_kth_root` | OK | 5.921 ms (1.03x) |
+| `binary_search` | OK | 47.08 ms (8.15x) |
 
 ## random_64bit
 
@@ -42,11 +42,11 @@
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372` | OK | 5.700 ms (1.00x) |
-| `sqrtl` | OK | 5.799 ms (1.02x) |
-| `newton` | OK | 25.51 ms (4.48x) |
-| `library3372_kth_root` | OK | 5.867 ms (1.03x) |
-| `binary_search` | OK | 45.38 ms (7.96x) |
+| `library3372` | OK | 5.682 ms (1.00x) |
+| `sqrtl` | OK | 5.789 ms (1.02x) |
+| `newton` | OK | 26.55 ms (4.67x) |
+| `library3372_kth_root` | OK | 5.854 ms (1.03x) |
+| `binary_search` | OK | 47.46 ms (8.35x) |
 
 ## large_64bit
 
@@ -54,11 +54,11 @@
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372` | OK | 5.680 ms (1.00x) |
-| `sqrtl` | OK | 5.901 ms (1.04x) |
-| `newton` | OK | 25.96 ms (4.57x) |
-| `library3372_kth_root` | OK | 5.864 ms (1.03x) |
-| `binary_search` | OK | 45.28 ms (7.97x) |
+| `library3372` | OK | 5.712 ms (1.00x) |
+| `sqrtl` | OK | 5.800 ms (1.02x) |
+| `newton` | OK | 26.99 ms (4.72x) |
+| `library3372_kth_root` | OK | 5.876 ms (1.03x) |
+| `binary_search` | OK | 47.12 ms (8.25x) |
 
 ## near_squares_64bit
 
@@ -66,11 +66,11 @@
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372` | OK | 5.705 ms (1.00x) |
-| `sqrtl` | OK | 5.754 ms (1.01x) |
-| `newton` | OK | 28.03 ms (4.91x) |
-| `library3372_kth_root` | OK | 5.909 ms (1.04x) |
-| `binary_search` | OK | 45.11 ms (7.91x) |
+| `library3372` | OK | 5.788 ms (1.00x) |
+| `sqrtl` | OK | 5.951 ms (1.03x) |
+| `newton` | OK | 28.98 ms (5.01x) |
+| `library3372_kth_root` | OK | 5.884 ms (1.02x) |
+| `binary_search` | OK | 46.84 ms (8.09x) |
 
 ## random_128bit
 
@@ -78,11 +78,11 @@
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372` | OK | 17.79 ms (1.00x) |
+| `library3372` | OK | 18.98 ms (1.00x) |
 | `sqrtl` | SKIP | - |
-| `newton` | OK | 34.39 ms (1.93x) |
-| `library3372_kth_root` | OK | 15.79 ms (0.888x) |
-| `binary_search` | OK | 294.6 ms (16.6x) |
+| `newton` | OK | 34.44 ms (1.81x) |
+| `library3372_kth_root` | OK | 15.75 ms (0.830x) |
+| `binary_search` | OK | 300.7 ms (15.8x) |
 
 ## large_128bit
 
@@ -90,11 +90,11 @@
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372` | OK | 18.02 ms (1.00x) |
+| `library3372` | OK | 17.76 ms (1.00x) |
 | `sqrtl` | SKIP | - |
-| `newton` | OK | 35.41 ms (1.97x) |
-| `library3372_kth_root` | OK | 15.61 ms (0.867x) |
-| `binary_search` | OK | 298.5 ms (16.6x) |
+| `newton` | OK | 35.26 ms (1.99x) |
+| `library3372_kth_root` | OK | 15.95 ms (0.898x) |
+| `binary_search` | OK | 305.3 ms (17.2x) |
 
 ## near_squares_128bit
 
@@ -102,11 +102,11 @@
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372` | OK | 26.38 ms (1.00x) |
+| `library3372` | OK | 27.24 ms (1.00x) |
 | `sqrtl` | SKIP | - |
-| `newton` | OK | 36.35 ms (1.38x) |
-| `library3372_kth_root` | OK | 24.45 ms (0.927x) |
-| `binary_search` | OK | 299.3 ms (11.3x) |
+| `newton` | OK | 37.08 ms (1.36x) |
+| `library3372_kth_root` | OK | 24.46 ms (0.898x) |
+| `binary_search` | OK | 302.3 ms (11.1x) |
 
 ## 計測環境
 

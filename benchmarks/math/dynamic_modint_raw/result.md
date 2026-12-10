@@ -16,9 +16,9 @@
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372_dynamic_modint_raw` | OK | 105.4 ms (1.00x) |
-| `library3372_dynamic_modint_constructor` | OK | 340.8 ms (3.24x) |
-| `raw_u32` | OK | 23.36 ms (0.222x) |
+| `library3372_dynamic_modint_raw` | OK | 117.9 ms (1.00x) |
+| `library3372_dynamic_modint_constructor` | OK | 350.8 ms (2.97x) |
+| `raw_u32` | OK | 24.75 ms (0.210x) |
 
 ## medium
 
@@ -26,9 +26,9 @@
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372_dynamic_modint_raw` | OK | 113.7 ms (1.00x) |
-| `library3372_dynamic_modint_constructor` | OK | 327.4 ms (2.88x) |
-| `raw_u32` | OK | 34.82 ms (0.306x) |
+| `library3372_dynamic_modint_raw` | OK | 118.8 ms (1.00x) |
+| `library3372_dynamic_modint_constructor` | OK | 348.3 ms (2.93x) |
+| `raw_u32` | OK | 37.25 ms (0.314x) |
 
 ## large
 
@@ -36,9 +36,9 @@
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372_dynamic_modint_raw` | OK | 120.0 ms (1.00x) |
-| `library3372_dynamic_modint_constructor` | OK | 330.7 ms (2.75x) |
-| `raw_u32` | OK | 77.26 ms (0.644x) |
+| `library3372_dynamic_modint_raw` | OK | 131.5 ms (1.00x) |
+| `library3372_dynamic_modint_constructor` | OK | 354.5 ms (2.70x) |
+| `raw_u32` | OK | 80.92 ms (0.615x) |
 
 ## xlarge_bw
 
@@ -46,9 +46,9 @@
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372_dynamic_modint_raw` | OK | 240.1 ms (1.00x) |
-| `library3372_dynamic_modint_constructor` | OK | 382.1 ms (1.59x) |
-| `raw_u32` | OK | 199.7 ms (0.832x) |
+| `library3372_dynamic_modint_raw` | OK | 246.0 ms (1.00x) |
+| `library3372_dynamic_modint_constructor` | OK | 386.4 ms (1.57x) |
+| `raw_u32` | OK | 199.7 ms (0.812x) |
 
 ## 計測環境
 

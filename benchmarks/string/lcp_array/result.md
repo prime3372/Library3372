@@ -18,11 +18,11 @@
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372` | OK | 32.40 us (1.00x) |
-| `library3372_string` | OK | 32.73 us (1.01x) |
-| `kasai_from_sa` | OK | 35.45 us (1.09x) |
-| `library3372_full` | OK | 118.3 us (3.65x) |
-| `naive` | OK | 23.35 us (0.721x) |
+| `library3372` | OK | 16.06 us (1.00x) |
+| `library3372_string` | OK | 16.12 us (1.00x) |
+| `kasai_from_sa` | OK | 17.60 us (1.10x) |
+| `library3372_full` | OK | 58.18 us (3.62x) |
+| `naive` | OK | 11.35 us (0.706x) |
 
 ## random_ascii_large
 
@@ -30,10 +30,10 @@
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372` | OK | 22.73 ms (1.00x) |
-| `library3372_string` | OK | 20.70 ms (0.911x) |
-| `kasai_from_sa` | OK | 32.53 ms (1.43x) |
-| `library3372_full` | OK | 55.82 ms (2.46x) |
+| `library3372` | OK | 12.98 ms (1.00x) |
+| `library3372_string` | OK | 11.94 ms (0.920x) |
+| `kasai_from_sa` | OK | 18.54 ms (1.43x) |
+| `library3372_full` | OK | 32.43 ms (2.50x) |
 | `naive` | SKIP | - |
 
 ## random_binary_large
@@ -42,10 +42,10 @@
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372` | OK | 23.67 ms (1.00x) |
-| `library3372_string` | OK | 22.47 ms (0.949x) |
-| `kasai_from_sa` | OK | 31.91 ms (1.35x) |
-| `library3372_full` | OK | 58.03 ms (2.45x) |
+| `library3372` | OK | 14.49 ms (1.00x) |
+| `library3372_string` | OK | 14.10 ms (0.973x) |
+| `kasai_from_sa` | OK | 18.95 ms (1.31x) |
+| `library3372_full` | OK | 35.42 ms (2.44x) |
 | `naive` | SKIP | - |
 
 ## medium_sigma_large
@@ -54,10 +54,10 @@
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372` | OK | 20.78 ms (1.00x) |
+| `library3372` | OK | 12.62 ms (1.00x) |
 | `library3372_string` | SKIP | - |
-| `kasai_from_sa` | OK | 29.27 ms (1.41x) |
-| `library3372_full` | OK | 63.37 ms (3.05x) |
+| `kasai_from_sa` | OK | 17.34 ms (1.37x) |
+| `library3372_full` | OK | 35.09 ms (2.78x) |
 | `naive` | SKIP | - |
 
 ## random_1e9_large
@@ -66,10 +66,10 @@
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372` | OK | 6.196 ms (1.00x) |
+| `library3372` | OK | 3.590 ms (1.00x) |
 | `library3372_string` | SKIP | - |
-| `kasai_from_sa` | OK | 7.732 ms (1.25x) |
-| `library3372_full` | OK | 19.25 ms (3.11x) |
+| `kasai_from_sa` | OK | 4.502 ms (1.25x) |
+| `library3372_full` | OK | 10.98 ms (3.06x) |
 | `naive` | SKIP | - |
 
 ## fibonacci_large
@@ -78,10 +78,10 @@
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372` | OK | 14.04 ms (1.00x) |
-| `library3372_string` | OK | 13.86 ms (0.987x) |
-| `kasai_from_sa` | OK | 16.86 ms (1.20x) |
-| `library3372_full` | OK | 35.31 ms (2.51x) |
+| `library3372` | OK | 8.486 ms (1.00x) |
+| `library3372_string` | OK | 8.069 ms (0.951x) |
+| `kasai_from_sa` | OK | 10.47 ms (1.23x) |
+| `library3372_full` | OK | 21.13 ms (2.49x) |
 | `naive` | SKIP | - |
 
 ## thue_morse_large
@@ -90,10 +90,10 @@
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372` | OK | 20.24 ms (1.00x) |
-| `library3372_string` | OK | 19.79 ms (0.978x) |
-| `kasai_from_sa` | OK | 19.16 ms (0.947x) |
-| `library3372_full` | OK | 39.58 ms (1.96x) |
+| `library3372` | OK | 11.96 ms (1.00x) |
+| `library3372_string` | OK | 11.78 ms (0.985x) |
+| `kasai_from_sa` | OK | 11.56 ms (0.967x) |
+| `library3372_full` | OK | 23.89 ms (2.00x) |
 | `naive` | SKIP | - |
 
 ## periodic_large
@@ -102,10 +102,10 @@
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372` | OK | 11.63 ms (1.00x) |
-| `library3372_string` | OK | 11.48 ms (0.987x) |
-| `kasai_from_sa` | OK | 10.32 ms (0.887x) |
-| `library3372_full` | OK | 23.16 ms (1.99x) |
+| `library3372` | OK | 6.940 ms (1.00x) |
+| `library3372_string` | OK | 6.777 ms (0.977x) |
+| `kasai_from_sa` | OK | 6.315 ms (0.910x) |
+| `library3372_full` | OK | 13.86 ms (2.00x) |
 | `naive` | SKIP | - |
 
 ## all_equal_large
@@ -114,10 +114,10 @@
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372` | OK | 10.91 ms (1.00x) |
-| `library3372_string` | OK | 10.80 ms (0.990x) |
-| `kasai_from_sa` | OK | 10.04 ms (0.921x) |
-| `library3372_full` | OK | 14.48 ms (1.33x) |
+| `library3372` | OK | 6.246 ms (1.00x) |
+| `library3372_string` | OK | 6.140 ms (0.983x) |
+| `kasai_from_sa` | OK | 6.019 ms (0.964x) |
+| `library3372_full` | OK | 8.454 ms (1.35x) |
 | `naive` | SKIP | - |
 
 ## 計測環境
