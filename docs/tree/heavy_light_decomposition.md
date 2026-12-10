@@ -1,6 +1,6 @@
 # Heavy-Light Decomposition
 
-森の各連結成分の HLD (Heavy-Light Decomposition) を構築し、部分木やパスに対応する半開区間を列挙するクラスです。
+森の各連結成分の HLD を $O(n)$ で構築し、部分木に対応する半開区間を $O(1)$ で、パスに対応する $O(\log n)$ 個の半開区間を $O(\log n)$ で列挙するクラスです。Segment Tree や Fenwick Tree などの区間クエリを扱うデータ構造と併用することで、パスクエリや部分木クエリを処理できます。
 
 ## コンストラクタ
 
@@ -265,3 +265,9 @@ int main() {
   return 0;
 }
 ```
+
+## 関連項目
+
+- [Fenwick Tree](https://github.com/prime3372/Library3372/blob/main/docs/data_structure/fenwick_tree.md)
+- [Segment Tree](https://github.com/prime3372/Library3372/blob/main/docs/data_structure/segment_tree.md)
+- [Lazy Segment Tree](https://github.com/prime3372/Library3372/blob/main/docs/data_structure/lazy_segment_tree.md)
