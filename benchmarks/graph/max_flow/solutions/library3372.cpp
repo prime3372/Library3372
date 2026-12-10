@@ -51,6 +51,7 @@ int main() {
   if ((int)es.size() != m || (int)cut.size() != n) return 1;
   if (!cut[s] || (s != t && cut[t])) return 1;
   std::vector<long long> net(n, 0);
+  std::vector<std::vector<int>> res_adj(n);
   long long cut_cap = 0;
   for (int i = 0; i < m; ++i) {
     const auto& e = es[i];
@@ -62,6 +63,8 @@ int main() {
     if (e.from != e.to) {
       net[e.from] += e.flow;
       net[e.to] -= e.flow;
+      if (e.flow < e.cap) res_adj[e.from].push_back(e.to);
+      if (e.flow > 0) res_adj[e.to].push_back(e.from);
     }
     if (cut[e.from] && !cut[e.to]) {
       if (e.flow != e.cap) return 1;
@@ -75,6 +78,21 @@ int main() {
   for (int v = 0; v < n; ++v) {
     if (v != s && v != t && net[v] != 0) return 1;
   }
+  std::vector<bool> reachable(n, false);
+  std::vector<int> que;
+  que.reserve(n);
+  reachable[s] = true;
+  que.push_back(s);
+  for (int head = 0; head < (int)que.size(); ++head) {
+    int u = que[head];
+    for (int v : res_adj[u]) {
+      if (!reachable[v]) {
+        reachable[v] = true;
+        que.push_back(v);
+      }
+    }
+  }
+  if (reachable != cut) return 1;
 
   long long out_s = net[s];
 

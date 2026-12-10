@@ -19,7 +19,9 @@ struct Query {
   long long b;
 };
 
-long long sum_op(long long a, long long b) { return a + b; }
+long long sum_op(long long a, long long b) {
+  return (long long)((unsigned long long)a + (unsigned long long)b);
+}
 long long sum_e() { return 0LL; }
 
 }  // namespace
@@ -49,7 +51,7 @@ int main() {
   unsigned long long ans_hash = 0;
   for (const auto& qry : queries) {
     if (qry.type == 0) {
-      seg.set(qry.a, seg.get(qry.a) + qry.b);
+      seg.set(qry.a, sum_op(seg.get(qry.a), qry.b));
     } else if (qry.type == 1) {
       seg.set(qry.a, qry.b);
     } else if (qry.type == 2) {
