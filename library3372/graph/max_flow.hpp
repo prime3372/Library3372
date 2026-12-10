@@ -11,7 +11,10 @@
 #include <cassert>
 #include <concepts>
 #include <limits>
+#include <memory>
+#include <new>
 #include <type_traits>
+#include <utility>
 #include <vector>
 
 #include "library3372/internal/type_traits/is_integer.hpp"
@@ -48,7 +51,7 @@ class MaxFlow {
     assert(edges_.size() <
            (unsigned long long)(std::numeric_limits<int>::max() / 2));
     int id = (int)edges_.size();
-    edges_.push_back({from, to, cap, 0});
+    edges_.push_back({from, to, cap});
     if (cap > 1) all_unit_ = false;
     constexpr unsigned long long cap_sum_limit = 1ULL << 60;
     if (cap_sum_ < cap_sum_limit) {
@@ -80,16 +83,33 @@ class MaxFlow {
 
   Edge get_edge(int i) const {
     assert(0 <= i && i < (int)edges_.size());
-    Edge e = edges_[i];
-    e.flow = edge_flow(i);
-    return e;
+    const StoredEdge& e = edges_[i];
+    return {e.from, e.to, e.cap, edge_flow(i)};
   }
 
   std::vector<Edge> edges() const {
-    std::vector<Edge> result = edges_;
+    int m = (int)edges_.size();
+    std::vector<Edge> result;
+    result.reserve(m);
     if (flow_called_) {
-      for (int i = 0; i < (int)result.size(); ++i) {
-        result[i].flow = edge_flow(i);
+      if (csr_is_unit_) {
+        for (int i = 0; i < m; ++i) {
+          const StoredEdge& e = edges_[i];
+          result.push_back(
+              {e.from, e.to, e.cap,
+               (Cap)(e.cap - (Cap)(ulist_[edge_pos_[i]].rev_cap & 1U))});
+        }
+      } else {
+        for (int i = 0; i < m; ++i) {
+          const StoredEdge& e = edges_[i];
+          result.push_back(
+              {e.from, e.to, e.cap, (Cap)(e.cap - elist_[edge_pos_[i]].cap)});
+        }
+      }
+    } else {
+      for (int i = 0; i < m; ++i) {
+        const StoredEdge& e = edges_[i];
+        result.push_back({e.from, e.to, e.cap, 0});
       }
     }
     return result;
@@ -100,8 +120,8 @@ class MaxFlow {
     assert(0 <= t && t < n_);
     assert(s != t);
     assert(flow_called_ && s == last_s_ && t == last_t_);
-    std::vector<int> level(n_, -1);
-    std::vector<int> que(n_);
+    RawVector<int> level(n_);
+    RawVector<int> que(n_);
     if (csr_is_unit_) {
       dinic_bfs(s, -1, ulist_, level, que,
                 [](const UnitEdge& e) { return (e.rev_cap & 1U) != 0; });
@@ -117,6 +137,30 @@ class MaxFlow {
   }
 
  private:
+  template <typename T> struct DefaultInitAllocator : std::allocator<T> {
+    template <typename U> struct rebind {
+      using other = DefaultInitAllocator<U>;
+    };
+
+    using std::allocator<T>::allocator;
+
+    template <typename U> void construct(U* p) noexcept { ::new ((void*)p) U; }
+
+    template <typename U, typename... Args>
+    void construct(U* p, Args&&... args) {
+      ::new ((void*)p) U(std::forward<Args>(args)...);
+    }
+  };
+
+  template <typename T>
+  using RawVector = std::vector<T, DefaultInitAllocator<T>>;
+
+  struct StoredEdge {
+    int from;
+    int to;
+    Cap cap;
+  };
+
   struct GeneralEdge {
     int to;
     int rev;
@@ -130,7 +174,7 @@ class MaxFlow {
 
   Cap edge_flow(int i) const {
     if (!flow_called_) return 0;
-    const Edge& e = edges_[i];
+    const StoredEdge& e = edges_[i];
     if (csr_is_unit_) {
       return (Cap)(e.cap - (Cap)(ulist_[edge_pos_[i]].rev_cap & 1U));
     }
@@ -140,7 +184,7 @@ class MaxFlow {
   void build_csr() {
     int m = (int)edges_.size();
     start_.assign(n_ + 1, 0);
-    for (const Edge& e : edges_) {
+    for (const StoredEdge& e : edges_) {
       ++start_[e.from + 1];
       ++start_[e.to + 1];
     }
@@ -154,7 +198,7 @@ class MaxFlow {
     elist_.resize(all_unit_ ? 0 : 2 * m);
     ulist_.resize(all_unit_ ? 2 * m : 0);
     for (int i = 0; i < m; ++i) {
-      const Edge& e = edges_[i];
+      const StoredEdge& e = edges_[i];
       int ui = cur[e.from]++;
       int vi = cur[e.to]++;
       edge_pos_[i] = ui;
@@ -188,8 +232,8 @@ class MaxFlow {
   }
 
   template <typename EdgeT, typename HasCap>
-  void dinic_bfs(int s, int t, const std::vector<EdgeT>& list,
-                 std::vector<int>& level, std::vector<int>& que,
+  void dinic_bfs(int s, int t, const RawVector<EdgeT>& list,
+                 RawVector<int>& level, RawVector<int>& que,
                  HasCap has_cap) const {
     std::fill(level.begin(), level.end(), -1);
     level[s] = 0;
@@ -210,9 +254,9 @@ class MaxFlow {
   }
 
   Cap flow_unit(int s, int t) {
-    std::vector<int> level(n_);
-    std::vector<int> iter(n_);
-    std::vector<int> que(n_);
+    RawVector<int> level(n_);
+    RawVector<int> iter(n_);
+    RawVector<int> que(n_);
     auto has_cap = [](const UnitEdge& e) { return (e.rev_cap & 1U) != 0; };
 
     auto dfs = [&](auto& self, int v) -> bool {
@@ -262,9 +306,9 @@ class MaxFlow {
   }
 
   Cap flow_general(int s, int t) {
-    std::vector<int> level(n_);
-    std::vector<int> iter(n_);
-    std::vector<int> que(n_);
+    RawVector<int> level(n_);
+    RawVector<int> iter(n_);
+    RawVector<int> que(n_);
     auto has_cap = [](const GeneralEdge& e) { return e.cap > 0; };
     long long m = (long long)edges_.size();
     long long nm = (long long)n_ + m;
@@ -486,11 +530,11 @@ class MaxFlow {
   int last_t_ = -1;
   Cap last_flow_ = 0;
   unsigned long long cap_sum_ = 0;
-  std::vector<Edge> edges_;
+  std::vector<StoredEdge> edges_;
   std::vector<int> start_;
-  std::vector<int> edge_pos_;
-  std::vector<GeneralEdge> elist_;
-  std::vector<UnitEdge> ulist_;
+  RawVector<int> edge_pos_;
+  RawVector<GeneralEdge> elist_;
+  RawVector<UnitEdge> ulist_;
 };
 
 }  // namespace library3372
