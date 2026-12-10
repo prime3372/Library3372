@@ -26,8 +26,18 @@ except ImportError:
 REPO_ROOT = Path(__file__).resolve().parent.parent
 TESTS_DIR = REPO_ROOT / "tests"
 TIMEOUTS_CONFIG_FILE = TESTS_DIR / "timeouts.json"
-LOCK_FILE = REPO_ROOT / ".cache" / "runner.lock"
 MAX_WORKERS = 16
+
+
+def get_lock_paths() -> tuple[Path, Path]:
+    """Return shared machine-wide lock file paths for gate and runner locks."""
+    tmp_dir = Path("/tmp")
+    lock_dir = tmp_dir if tmp_dir.is_dir() and os.access(tmp_dir, os.W_OK) else Path(tempfile.gettempdir())
+    uid_suffix = f"_{os.getuid()}" if hasattr(os, "getuid") else ""
+    return (
+        lock_dir / f"library3372_runner_gate{uid_suffix}.lock",
+        lock_dir / f"library3372_runner{uid_suffix}.lock",
+    )
 DEFAULT_TIMEOUT_SEC = 2.0
 DEFAULT_SANITIZE_TIMEOUT_SEC = 5.0
 
@@ -252,24 +262,34 @@ def parse_shard(raw: str) -> tuple[int, int]:
 def acquire_test_lock() -> Iterator[None]:
     """Acquire a shared lock so tests can run concurrently with each other but not with benchmarks."""
     if fcntl is None:
+        print(
+            "Warning: fcntl is unavailable; proceeding without cross-process lock.",
+            file=sys.stderr,
+            flush=True,
+        )
         yield
         return
 
-    LOCK_FILE.parent.mkdir(parents=True, exist_ok=True)
-    with LOCK_FILE.open("a+") as lock_fp:
-        try:
-            fcntl.flock(lock_fp.fileno(), fcntl.LOCK_SH | fcntl.LOCK_NB)
-        except BlockingIOError:
-            print(
-                "Waiting for running benchmark to finish...",
-                file=sys.stderr,
-                flush=True,
-            )
-            fcntl.flock(lock_fp.fileno(), fcntl.LOCK_SH)
+    gate_path, runner_path = get_lock_paths()
+    with runner_path.open("a+") as runner_fp:
+        with gate_path.open("a+") as gate_fp:
+            try:
+                fcntl.flock(gate_fp.fileno(), fcntl.LOCK_SH | fcntl.LOCK_NB)
+            except BlockingIOError:
+                print(
+                    "Waiting for running benchmark to finish...",
+                    file=sys.stderr,
+                    flush=True,
+                )
+                fcntl.flock(gate_fp.fileno(), fcntl.LOCK_SH)
+            try:
+                fcntl.flock(runner_fp.fileno(), fcntl.LOCK_SH)
+            finally:
+                fcntl.flock(gate_fp.fileno(), fcntl.LOCK_UN)
         try:
             yield
         finally:
-            fcntl.flock(lock_fp.fileno(), fcntl.LOCK_UN)
+            fcntl.flock(runner_fp.fileno(), fcntl.LOCK_UN)
 
 
 def main() -> int:

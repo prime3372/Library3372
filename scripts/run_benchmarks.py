@@ -27,8 +27,18 @@ except ImportError:
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 BENCHMARKS_DIR = REPO_ROOT / "benchmarks"
-LOCK_FILE = REPO_ROOT / ".cache" / "runner.lock"
 DEFAULT_TIMEOUT_SEC = 10.0
+
+
+def get_lock_paths() -> tuple[Path, Path]:
+    """Return shared machine-wide lock file paths for gate and runner locks."""
+    tmp_dir = Path("/tmp")
+    lock_dir = tmp_dir if tmp_dir.is_dir() and os.access(tmp_dir, os.W_OK) else Path(tempfile.gettempdir())
+    uid_suffix = f"_{os.getuid()}" if hasattr(os, "getuid") else ""
+    return (
+        lock_dir / f"library3372_runner_gate{uid_suffix}.lock",
+        lock_dir / f"library3372_runner{uid_suffix}.lock",
+    )
 
 # Omit -Werror/-Wconversion/-Wshadow so third-party baseline solutions compile cleanly.
 COMPILE_CMD = [
@@ -829,27 +839,68 @@ def run_compile_only(
 
 
 @contextmanager
-def acquire_benchmark_lock() -> Iterator[None]:
-    """Serialize benchmark executions across processes using an advisory file lock."""
+def acquire_benchmark_lock(*, exclusive: bool = True) -> Iterator[None]:
+    """Coordinate benchmark and test executions across processes with writer-preference locking."""
     if fcntl is None:
+        print(
+            "Warning: fcntl is unavailable; proceeding without cross-process lock.",
+            file=sys.stderr,
+            flush=True,
+        )
         yield
         return
 
-    LOCK_FILE.parent.mkdir(parents=True, exist_ok=True)
-    with LOCK_FILE.open("a+") as lock_fp:
-        try:
-            fcntl.flock(lock_fp.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
-        except BlockingIOError:
-            print(
-                "Waiting for running benchmark/test processes to finish...",
-                file=sys.stderr,
-                flush=True,
-            )
-            fcntl.flock(lock_fp.fileno(), fcntl.LOCK_EX)
-        try:
-            yield
-        finally:
-            fcntl.flock(lock_fp.fileno(), fcntl.LOCK_UN)
+    gate_path, runner_path = get_lock_paths()
+    if exclusive:
+        with gate_path.open("a+") as gate_fp, runner_path.open("a+") as runner_fp:
+            waited = False
+            try:
+                fcntl.flock(gate_fp.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except BlockingIOError:
+                print(
+                    "Waiting for running benchmark/test processes to finish...",
+                    file=sys.stderr,
+                    flush=True,
+                )
+                waited = True
+                fcntl.flock(gate_fp.fileno(), fcntl.LOCK_EX)
+            try:
+                try:
+                    fcntl.flock(runner_fp.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+                except BlockingIOError:
+                    if not waited:
+                        print(
+                            "Waiting for running benchmark/test processes to finish...",
+                            file=sys.stderr,
+                            flush=True,
+                        )
+                    fcntl.flock(runner_fp.fileno(), fcntl.LOCK_EX)
+                try:
+                    yield
+                finally:
+                    fcntl.flock(runner_fp.fileno(), fcntl.LOCK_UN)
+            finally:
+                fcntl.flock(gate_fp.fileno(), fcntl.LOCK_UN)
+    else:
+        with runner_path.open("a+") as runner_fp:
+            with gate_path.open("a+") as gate_fp:
+                try:
+                    fcntl.flock(gate_fp.fileno(), fcntl.LOCK_SH | fcntl.LOCK_NB)
+                except BlockingIOError:
+                    print(
+                        "Waiting for running benchmark to finish...",
+                        file=sys.stderr,
+                        flush=True,
+                    )
+                    fcntl.flock(gate_fp.fileno(), fcntl.LOCK_SH)
+                try:
+                    fcntl.flock(runner_fp.fileno(), fcntl.LOCK_SH)
+                finally:
+                    fcntl.flock(gate_fp.fileno(), fcntl.LOCK_UN)
+            try:
+                yield
+            finally:
+                fcntl.flock(runner_fp.fileno(), fcntl.LOCK_UN)
 
 
 def main() -> int:
@@ -929,7 +980,8 @@ def main() -> int:
     )
 
     if args.compile_only:
-        return run_compile_only(tasks, args.runs, args.warmups, args.timeout, filters)
+        with acquire_benchmark_lock(exclusive=False):
+            return run_compile_only(tasks, args.runs, args.warmups, args.timeout, filters)
 
     with acquire_benchmark_lock():
         solution_preexec = make_solution_preexec(select_pinned_cpu())
