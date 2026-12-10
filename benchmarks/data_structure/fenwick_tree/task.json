@@ -87,6 +87,17 @@
       ],
       "runs": 5,
       "warmups": 1
+    },
+    {
+      "name": "random_huge",
+      "generator": "random.cpp",
+      "args": [
+        "10000000",
+        "1000000",
+        "0"
+      ],
+      "runs": 3,
+      "warmups": 1
     }
   ]
 }

@@ -10,7 +10,7 @@
 
 ## 制約
 
-- $1 \leq N \leq 10^6$
+- $1 \leq N \leq 10^7$
 - $1 \leq Q \leq 2 \times 10^6$
 - $-10^9 \leq A_i, x \leq 10^9$
 - $0 \leq p < N$

@@ -13,7 +13,7 @@
 
 ## 制約
 
-- $1 \leq N \leq 10^6$
+- $1 \leq N \leq 10^7$
 - $1 \leq Q \leq 2 \times 10^6$
 - $0 \leq p < N$
 - $0 \leq l \leq r \leq N$
