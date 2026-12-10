@@ -53,10 +53,6 @@ g++ main.cpp -std=c++20 -DLIBRARY3372_DEBUG -I /path/to/Library3372
 
 `LIBRARY3372_DEBUG` を有効にした場合、ドキュメントに記載された計算量は保証されません。ローカル環境でのデバッグ時にのみ指定し、オンラインジャッジへ提出する際は指定しないようにしてください。
 
-## ドキュメント
-
-- API ドキュメント: `docs/<category>/<feature>.md`
-
 ## ライセンス
 
 CC0 1.0 Universal
