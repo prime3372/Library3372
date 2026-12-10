@@ -9,7 +9,6 @@
 
 #include <algorithm>
 #include <cassert>
-#include <concepts>
 #include <numeric>
 #include <string_view>
 #include <vector>
@@ -106,9 +105,7 @@ inline U64 map_large(bool is_neg, U128 mag) {
 // type, and all other integers are hashed into [2^60 + 1, 2^61 - 2).
 template <typename T> inline U64 encode_elem(T x) {
   constexpr U64 offset = direct_bound + 1ULL;
-  if constexpr (std::same_as<T, char>) {
-    return (U64)(long long)(signed char)x + offset;
-  } else if constexpr (sizeof(T) < 8) {
+  if constexpr (sizeof(T) < 8) {
     return (U64)(long long)x + offset;
   } else if constexpr (internal::is_signed_integer_v<T>) {
     using U = internal::to_unsigned_t<T>;

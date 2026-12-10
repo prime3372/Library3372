@@ -210,7 +210,7 @@ void test_zero_and_boundary_integers() {
     s.push_back('\xff');
     std::vector<int> v;
     for (char c : s) {
-      v.push_back((int)(signed char)c);
+      v.push_back((int)c);
     }
     library3372::RollingHash rhs(s);
     library3372::RollingHash rhv(v);
@@ -305,22 +305,29 @@ void test_integer_types() {
       raw.push_back((char)(unsigned char)i);
     }
     std::vector<char> vc(raw.begin(), raw.end());
+    std::vector<signed char> vsc(raw.begin(), raw.end());
     std::vector<unsigned char> vuc(raw.begin(), raw.end());
+    std::vector<int> vi(raw.begin(), raw.end());
     library3372::RollingHash r_str(raw);
     library3372::RollingHash r_c(vc);
-    library3372::RollingHash r_uc(vuc);
-    assert(r_str.get(0, 256) == r_c.get(0, 256));
-    assert(r_str.get(0, 128) == r_uc.get(0, 128));
-    assert(r_str.get(128, 256) != r_uc.get(128, 256));
-
-    std::vector<signed char> vsc(raw.begin(), raw.end());
     library3372::RollingHash r_sc(vsc);
-    assert(r_str.get(0, 256) == r_sc.get(0, 256));
+    library3372::RollingHash r_uc(vuc);
+    library3372::RollingHash r_vi(vi);
+    assert(r_str.get(0, 256) == r_c.get(0, 256));
+    assert(r_str.get(0, 256) == r_vi.get(0, 256));
+    assert(r_str.get(0, 128) == r_sc.get(0, 128));
+    assert(r_str.get(0, 128) == r_uc.get(0, 128));
+    if constexpr (std::is_signed_v<char>) {
+      assert(r_str.get(0, 256) == r_sc.get(0, 256));
+      assert(r_str.get(128, 256) != r_uc.get(128, 256));
+    } else {
+      assert(r_str.get(0, 256) == r_uc.get(0, 256));
+      assert(r_str.get(128, 256) != r_sc.get(128, 256));
+    }
 
-    // (char)-1 is treated as the integer -1
-    library3372::RollingHash r_m1(std::vector<int>{-1});
     library3372::RollingHash r_c255(std::string("\xff"));
-    assert(r_m1.get(0, 1) == r_c255.get(0, 1));
+    library3372::RollingHash r_c255_int(std::vector<int>{(int)'\xff'});
+    assert(r_c255.get(0, 1) == r_c255_int.get(0, 1));
   }
 
   // bool
@@ -462,7 +469,7 @@ void test_static_hash() {
     for (int i = 0; i < len; ++i) {
       int c = (int)(rng() % 26ULL);
       s[i] = (char)('a' + c);
-      vi[i] = (signed char)s[i];
+      vi[i] = (int)s[i];
       vll[i] = vi[i];
       vi128[i] = vi[i];
     }
