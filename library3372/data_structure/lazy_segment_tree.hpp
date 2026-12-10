@@ -16,6 +16,10 @@
 
 #include "library3372/internal/algebra/acted_monoid.hpp"
 
+#if defined(LIBRARY3372_DEBUG) && !defined(NDEBUG)
+#define LIBRARY3372_INTERNAL_DEBUG
+#endif
+
 namespace library3372 {
 
 // Bottom-up lazy segment tree for range-action and range-monoid queries
@@ -174,7 +178,7 @@ class LazySegmentTree {
           push(ul);
           ul <<= 1;
           if (pred(SAdapter::call_op(sm, data_[ul]))) {
-#if defined(LIBRARY3372_DEBUG) && !defined(NDEBUG)
+#ifdef LIBRARY3372_INTERNAL_DEBUG
             if (ul < (U32)size_) {
               push(ul);
               assert(pred(SAdapter::call_op(sm, data_[ul << 1])));
@@ -182,14 +186,14 @@ class LazySegmentTree {
 #endif
             sm = SAdapter::op_storage(sm, data_[ul]);
             ++ul;
-#if defined(LIBRARY3372_DEBUG) && !defined(NDEBUG)
+#ifdef LIBRARY3372_INTERNAL_DEBUG
             assert(!pred(SAdapter::call_op(sm, data_[ul])));
 #endif
           }
         }
         return (int)ul - size_;
       }
-#if defined(LIBRARY3372_DEBUG) && !defined(NDEBUG)
+#ifdef LIBRARY3372_INTERNAL_DEBUG
       if (ul < (U32)size_) {
         push(ul);
         assert(pred(SAdapter::call_op(sm, data_[ul << 1])));
@@ -222,7 +226,7 @@ class LazySegmentTree {
           push(ur);
           ur = (ur << 1) + 1;
           if (pred(SAdapter::call_op(data_[ur], sm))) {
-#if defined(LIBRARY3372_DEBUG) && !defined(NDEBUG)
+#ifdef LIBRARY3372_INTERNAL_DEBUG
             if (ur < (U32)size_) {
               push(ur);
               assert(pred(SAdapter::call_op(data_[(ur << 1) + 1], sm)));
@@ -230,14 +234,14 @@ class LazySegmentTree {
 #endif
             sm = SAdapter::op_storage(data_[ur], sm);
             --ur;
-#if defined(LIBRARY3372_DEBUG) && !defined(NDEBUG)
+#ifdef LIBRARY3372_INTERNAL_DEBUG
             assert(!pred(SAdapter::call_op(data_[ur], sm)));
 #endif
           }
         }
         return (int)(ur + 1U - (U32)size_);
       }
-#if defined(LIBRARY3372_DEBUG) && !defined(NDEBUG)
+#ifdef LIBRARY3372_INTERNAL_DEBUG
       if (ur < (U32)size_) {
         push(ur);
         assert(pred(SAdapter::call_op(data_[(ur << 1) + 1], sm)));
@@ -305,5 +309,7 @@ class LazySegmentTree {
 };
 
 }  // namespace library3372
+
+#undef LIBRARY3372_INTERNAL_DEBUG
 
 #endif  // LIBRARY3372_LIBRARY3372_DATA_STRUCTURE_LAZY_SEGMENT_TREE_HPP_

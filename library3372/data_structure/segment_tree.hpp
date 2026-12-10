@@ -16,6 +16,10 @@
 
 #include "library3372/internal/algebra/monoid.hpp"
 
+#if defined(LIBRARY3372_DEBUG) && !defined(NDEBUG)
+#define LIBRARY3372_INTERNAL_DEBUG
+#endif
+
 namespace library3372 {
 
 // Bottom-up segment tree for point-update and range-monoid queries
@@ -112,21 +116,21 @@ class SegmentTree {
         while (ul < (unsigned int)size_) {
           ul <<= 1;
           if (pred(Adapter::call_op(sm, data_[ul]))) {
-#if defined(LIBRARY3372_DEBUG) && !defined(NDEBUG)
+#ifdef LIBRARY3372_INTERNAL_DEBUG
             if (ul < (unsigned int)size_) {
               assert(pred(Adapter::call_op(sm, data_[ul << 1])));
             }
 #endif
             sm = Adapter::op_storage(sm, data_[ul]);
             ++ul;
-#if defined(LIBRARY3372_DEBUG) && !defined(NDEBUG)
+#ifdef LIBRARY3372_INTERNAL_DEBUG
             assert(!pred(Adapter::call_op(sm, data_[ul])));
 #endif
           }
         }
         return (int)ul - size_;
       }
-#if defined(LIBRARY3372_DEBUG) && !defined(NDEBUG)
+#ifdef LIBRARY3372_INTERNAL_DEBUG
       if (ul < (unsigned int)size_) {
         assert(pred(Adapter::call_op(sm, data_[ul << 1])));
       }
@@ -154,21 +158,21 @@ class SegmentTree {
         while (ur < (unsigned int)size_) {
           ur = (ur << 1) + 1;
           if (pred(Adapter::call_op(data_[ur], sm))) {
-#if defined(LIBRARY3372_DEBUG) && !defined(NDEBUG)
+#ifdef LIBRARY3372_INTERNAL_DEBUG
             if (ur < (unsigned int)size_) {
               assert(pred(Adapter::call_op(data_[(ur << 1) + 1], sm)));
             }
 #endif
             sm = Adapter::op_storage(data_[ur], sm);
             --ur;
-#if defined(LIBRARY3372_DEBUG) && !defined(NDEBUG)
+#ifdef LIBRARY3372_INTERNAL_DEBUG
             assert(!pred(Adapter::call_op(data_[ur], sm)));
 #endif
           }
         }
         return (int)(ur + 1U - (unsigned int)size_);
       }
-#if defined(LIBRARY3372_DEBUG) && !defined(NDEBUG)
+#ifdef LIBRARY3372_INTERNAL_DEBUG
       if (ur < (unsigned int)size_) {
         assert(pred(Adapter::call_op(data_[(ur << 1) + 1], sm)));
       }
@@ -194,5 +198,7 @@ class SegmentTree {
 };
 
 }  // namespace library3372
+
+#undef LIBRARY3372_INTERNAL_DEBUG
 
 #endif  // LIBRARY3372_LIBRARY3372_DATA_STRUCTURE_SEGMENT_TREE_HPP_
