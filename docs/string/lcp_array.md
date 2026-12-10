@@ -15,13 +15,13 @@ template <typename T, typename Compare>
 std::vector<int> lcp_array(const std::vector<T>& s, Compare compare);  // (4)
 ```
 
-長さ $n$ の列 `s` に対する LCP Array を長さ $\max(n - 1, 0)$ の `std::vector<int>` として返します。`s` の Suffix Array を `sa` とするとき、戻り値の各要素 `lcp[i]` は `s[sa[i]..n)` と `s[sa[i + 1]..n)` の最長共通接頭辞の長さです。(4) では比較関数として `compare` を指定し、`!compare(a, b) && !compare(b, a)` により要素の一致を判定します。
+長さ $n$ の列 `s` に対する LCP Array を長さ $\max(n - 1, 0)$ の `std::vector<int>` として返します。`s` の Suffix Array を `sa` とするとき、戻り値の各要素 `lcp[i]` は `s[sa[i]..n)` と `s[sa[i + 1]..n)` の最長共通接頭辞の長さです。(3) では `!(a < b) && !(b < a)` により要素の一致を判定します。(4) では比較関数として `compare` を指定し、`!compare(a, b) && !compare(b, a)` により要素の一致を判定します。
 
 ### 制約
 
 - $n < 2^{30}$
 - (2): $\mathrm{upper} \geq 0$ かつ $0 \leq s_i \leq \mathrm{upper}$
-- (3): `operator<` は要素間の狭義弱順序を定める二項述語であり、`operator==` により要素間の等価性を判定可能
+- (3): `operator<` は要素間の狭義弱順序を定める二項述語
 - (4): `compare` は要素間の狭義弱順序を定める二項述語
 
 ### 計算量
@@ -47,7 +47,7 @@ std::vector<int> lcp_array_from_sa(const std::vector<T>& s,
                                    Compare compare);  // (3)
 ```
 
-長さ $n$ の列 `s` とその Suffix Array `sa` から LCP Array を構築します。(3) では比較関数として `compare` を指定し、`!compare(a, b) && !compare(b, a)` により要素の一致を判定します。
+長さ $n$ の列 `s` とその Suffix Array `sa` から LCP Array を構築します。(2) では `!(a < b) && !(b < a)` により要素の一致を判定します。(3) では比較関数として `compare` を指定し、`!compare(a, b) && !compare(b, a)` により要素の一致を判定します。
 
 `sa` は $n$ を含んではいけないことに注意してください。
 
@@ -55,7 +55,7 @@ std::vector<int> lcp_array_from_sa(const std::vector<T>& s,
 
 - $n < 2^{30}$
 - `sa` は `s` の Suffix Array
-- (2): `operator==` により要素間の等価性を判定可能
+- (2): `operator<` は要素間の狭義弱順序を定める二項述語
 - (3): `compare` は要素間の狭義弱順序を定める二項述語
 
 ### 計算量

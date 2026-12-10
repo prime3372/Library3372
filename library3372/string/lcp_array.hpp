@@ -11,7 +11,6 @@
 #include <concepts>
 #include <functional>
 #include <string_view>
-#include <type_traits>
 #include <vector>
 
 #include "library3372/string/suffix_array.hpp"
@@ -79,15 +78,6 @@ void verify_sa_order(const Seq& s, const std::vector<int>& sa,
     }
   }
 }
-
-template <typename Seq>
-void verify_sa_prefix_order(const Seq& s, const std::vector<int>& sa,
-                            const std::vector<int>& lcp) {
-  int n = (int)s.size();
-  for (int i = 0; i < n - 1; ++i) {
-    assert(sa[i + 1] + lcp[i] < n);
-  }
-}
 #endif
 
 template <typename Seq>
@@ -117,16 +107,10 @@ inline std::vector<int> lcp_array(const std::vector<int>& s, int upper) {
   return internal_lcp_array::lcp_array_default_eq(s, suffix_array(s, upper));
 }
 
-template <typename T>
-  requires(std::predicate<std::less<>, const T&, const T&> &&
-           std::equality_comparable<T>)
-std::vector<int> lcp_array(const std::vector<T>& s) {
-  return internal_lcp_array::lcp_array_default_eq(s, suffix_array(s));
-}
-
-template <typename T, typename Compare>
+template <typename T, typename Compare = std::less<>>
   requires std::predicate<Compare&, const T&, const T&>
-std::vector<int> lcp_array(const std::vector<T>& s, Compare compare) {
+std::vector<int> lcp_array(const std::vector<T>& s,
+                           Compare compare = Compare{}) {
   return internal_lcp_array::lcp_array_with_compare(s, suffix_array(s, compare),
                                                     compare);
 }
@@ -142,26 +126,11 @@ inline std::vector<int> lcp_array_from_sa(std::string_view s,
   return lcp;
 }
 
-template <typename T>
-  requires std::equality_comparable<T>
-std::vector<int> lcp_array_from_sa(const std::vector<T>& s,
-                                   const std::vector<int>& sa) {
-  std::vector<int> lcp = internal_lcp_array::lcp_array_default_eq(s, sa);
-#if defined(LIBRARY3372_DEBUG) && !defined(NDEBUG)
-  if constexpr (std::predicate<std::less<>, const T&, const T&>) {
-    internal_lcp_array::verify_sa_order(s, sa, lcp, std::less<>{});
-  } else {
-    internal_lcp_array::verify_sa_prefix_order(s, sa, lcp);
-  }
-#endif
-  return lcp;
-}
-
-template <typename T, typename Compare>
+template <typename T, typename Compare = std::less<>>
   requires std::predicate<Compare&, const T&, const T&>
 std::vector<int> lcp_array_from_sa(const std::vector<T>& s,
                                    const std::vector<int>& sa,
-                                   Compare compare) {
+                                   Compare compare = Compare{}) {
   std::vector<int> lcp =
       internal_lcp_array::lcp_array_with_compare(s, sa, compare);
 #if defined(LIBRARY3372_DEBUG) && !defined(NDEBUG)

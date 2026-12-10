@@ -80,6 +80,13 @@ struct EqOnly {
   bool operator==(const EqOnly& other) const { return x == other.x; }
 };
 
+struct KeyLessFullEq {
+  int key;
+  int id;
+  bool operator<(const KeyLessFullEq& other) const { return key < other.key; }
+  bool operator==(const KeyLessFullEq& other) const = default;
+};
+
 struct NoOrder {
   int x;
   int y;
@@ -110,12 +117,12 @@ concept HasLcpFromSaCmp =
 
 static_assert(HasLcp<int>);
 static_assert(HasLcpFromSa<int>);
-static_assert(!HasLcp<LessOnly>);
-static_assert(!HasLcpFromSa<LessOnly>);
+static_assert(HasLcp<LessOnly>);
+static_assert(HasLcpFromSa<LessOnly>);
 static_assert(HasLcpCmp<LessOnly, std::less<>>);
 static_assert(HasLcpFromSaCmp<LessOnly, std::less<>>);
 static_assert(!HasLcp<EqOnly>);
-static_assert(HasLcpFromSa<EqOnly>);
+static_assert(!HasLcpFromSa<EqOnly>);
 static_assert(!HasLcp<NoOrder>);
 static_assert(!HasLcpFromSa<NoOrder>);
 static_assert(HasLcpCmp<NoOrder, bool (*)(const NoOrder&, const NoOrder&)>);
@@ -139,8 +146,8 @@ void test_empty_and_tiny() {
   assert(library3372::lcp_array(std::vector<bool>{}).empty());
   assert(library3372::lcp_array_from_sa(std::vector<bool>{}, {}).empty());
   assert(library3372::lcp_array(std::vector<long long>{}).empty());
-  assert(
-      library3372::lcp_array(std::vector<LessOnly>{}, std::less<>{}).empty());
+  assert(library3372::lcp_array(std::vector<LessOnly>{}).empty());
+  assert(library3372::lcp_array_from_sa(std::vector<LessOnly>{}, {}).empty());
 
   assert(library3372::lcp_array("a").empty());
   assert(library3372::lcp_array_from_sa("a", {0}).empty());
@@ -406,17 +413,19 @@ void test_types_and_upper() {
     }
     sa = library3372::suffix_array(vlo);
     expected = naive_lcp_cmp(vlo, sa, std::less<>{});
+    assert(library3372::lcp_array(vlo) == expected);
+    assert(library3372::lcp_array_from_sa(vlo, sa) == expected);
     assert(library3372::lcp_array(vlo, std::less<>{}) == expected);
     assert(library3372::lcp_array_from_sa(vlo, sa, std::less<>{}) == expected);
 
-    std::vector<int> keys(120);
-    std::vector<EqOnly> veo(120);
+    std::vector<KeyLessFullEq> vkl(120);
     for (int i = 0; i < 120; ++i) {
-      keys[i] = (int)(rng() % 3);
-      veo[i] = EqOnly{keys[i]};
+      vkl[i] = KeyLessFullEq{(int)(rng() % 3), i};
     }
-    sa = library3372::suffix_array(keys);
-    assert(library3372::lcp_array_from_sa(veo, sa) == naive_lcp(veo, sa));
+    sa = library3372::suffix_array(vkl);
+    expected = naive_lcp_cmp(vkl, sa, std::less<>{});
+    assert(library3372::lcp_array(vkl) == expected);
+    assert(library3372::lcp_array_from_sa(vkl, sa) == expected);
   }
 }
 
@@ -588,7 +597,7 @@ void test_invalid_inputs() {
     (void)library3372::lcp_array_from_sa(v, {0, 2, 1});
   });
   expect_abort([] {
-    std::vector<EqOnly> v = {{1}, {1}};
+    std::vector<LessOnly> v = {{1, 0}, {1, 0}};
     (void)library3372::lcp_array_from_sa(v, {0, 1});
   });
   expect_abort([] {
