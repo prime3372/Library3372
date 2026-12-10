@@ -176,9 +176,9 @@ int SegmentTree::size() const;
 $(S, \mathrm{op}, e)$ が厳密なモノイドをなさない場合でも、以下の条件をすべて満たすときは正しく動作します。
 
 - 任意の時点における任意の連続部分列 $a_l, a_{l+1}, \dots, a_{r-1}$ について $a_l a_{l+1} \cdots a_{r-1} \in S$
-- 任意の $x \in S$ について $ex = xe = x$
 - 任意の $x, y, z \in S$ について $xy, yz, (xy)z, x(yz) \in S$ ならば $(xy)z = x(yz)$
 - $e \in S$
+- 任意の $x \in S$ について $ex = xe = x$
 
 ## 使用例
 
