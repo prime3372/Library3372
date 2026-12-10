@@ -180,7 +180,6 @@ $(S, \mathrm{op}, e)$ が厳密なモノイドをなさない場合でも、以�
 - 任意の $x, y, z \in S$ について $xy, yz, (xy)z, x(yz) \in S$ ならば $(xy)z = x(yz)$
 - $e \in S$
 
-
 ## 使用例
 
 ```cpp

@@ -30,7 +30,7 @@ StronglyConnectedComponents::StronglyConnectedComponents(int n);  // (2)
 
 ### 制約
 
-- (2): $0 \leq n < 2^{31} - 1$
+- (2): $0 \leq n \leq 2^{31} - 2$
 
 ### 計算量
 

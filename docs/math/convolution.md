@@ -21,7 +21,8 @@ std::vector<T> convolution(const std::vector<T>& a,
 
 - $m \geq 2$
 - $m$ は素数
-- $2^c \mid (m - 1)$ かつ $\lvert a \rvert + \lvert b \rvert - 1 \leq \min(2^c, 2^{30})$ を満たす整数 $c$ が存在する
+- $2^r \mid (m - 1)$ かつ $\lvert a \rvert + \lvert b \rvert - 1 \leq 2^r$ を満たす整数 $r$ が存在する
+- $\lvert a \rvert + \lvert b \rvert - 1 \leq 2^{30}$
 - (2): `T` は整数型
 
 ### 計算量

@@ -47,7 +47,7 @@ Dijkstra::Dijkstra(int n);  // (2)
 
 ### 制約
 
-- (2): $0 \leq n < 2^{31} - 1$
+- (2): $0 \leq n \leq 2^{31} - 2$
 
 ### 計算量
 
@@ -88,14 +88,14 @@ void Dijkstra::build(const std::vector<int>& sources);  // (2)
 ### 制約
 
 - (1): $0 \leq s < n$
-- (2): $\lvert \mathrm{sources} \rvert < 2^{31}$
 - (2): `sources` の各要素 $s$ について $0 \leq s < n$
+- (2): $\lvert \mathrm{sources} \rvert < 2^{31}$
 - 始点から到達可能な任意の頂点について、最短距離が $\mathrm{inf}$ 未満
 
 ### 計算量
 
 - (1): 辺の数を $m$ として $O((n + m) \log(n + m))$
-- (2): 辺の数を $m$、始点の数を $k = \lvert \mathrm{sources} \rvert$ として $O(k + (n + m) \log(n + m))$
+- (2): 辺の数を $m$、始点の数を $k = \lvert \mathrm{sources} \rvert$ として $O((n + m) \log(n + m) + k)$
 - すべての辺の重みが $1$ 以下のとき (1) は $O(n + m)$、(2) は $O(k + n + m)$
 
 ### 補足
@@ -131,11 +131,12 @@ std::optional<Path> Dijkstra::path(int v) const;
 
 - `vertices` の要素数は $l + 1$ である
 - `edges` の要素数は $l$ である
+- $0 \leq i < l$ について `edges[i]` は頂点 `vertices[i]` から頂点 `vertices[i + 1]` への辺である
 - `vertices` に含まれる頂点番号は互いに異なる
 - `edges` に含まれる辺番号は互いに異なる
-- $0 \leq i < l$ について `edges[i]` は頂点 `vertices[i]` から頂点 `vertices[i + 1]` への辺である
 - `vertices[0]` は始点である
 - `vertices[l]` は $v$ である
+- `edges` に含まれる辺の重みの総和は `dist` である
 
 ### 制約
 

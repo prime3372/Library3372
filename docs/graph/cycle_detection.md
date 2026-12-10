@@ -41,7 +41,8 @@ CycleDetection::CycleDetection(int n);  // (2)
 
 ### 制約
 
-- (2): `is_directed` が `true` のとき $0 \leq n < 2^{31} - 1$、`false` のとき $0 \leq n \leq 2^{30}$
+- (2): `is_directed` が `true` のとき $0 \leq n < 2^{31} - 1$
+- (2): `is_directed` が `false` のとき $0 \leq n \leq 2^{30}$
 
 ### 計算量
 

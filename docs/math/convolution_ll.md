@@ -14,7 +14,7 @@ std::vector<long long> convolution_ll(const std::vector<long long>& a,
 ### 制約
 
 - $\lvert a \rvert + \lvert b \rvert - 1 \leq 2^{24}$
-- $\lvert c_k \rvert \leq 2252081290784276480 \approx 2.25 \times 10^{18}$
+- $\lvert c_k \rvert \leq 2.25 \times 10^{18}$
 
 ### 計算量
 
