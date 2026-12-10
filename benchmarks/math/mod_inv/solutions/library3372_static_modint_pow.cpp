@@ -1,6 +1,6 @@
 // Repository: Library3372
-// File: benchmarks/math/mod_inv/solutions/extgcd.cpp
-// URL: https://github.com/prime3372/Library3372/blob/main/benchmarks/math/mod_inv/solutions/extgcd.cpp
+// File: benchmarks/math/mod_inv/solutions/library3372_static_modint_pow.cpp
+// URL: https://github.com/prime3372/Library3372/blob/main/benchmarks/math/mod_inv/solutions/library3372_static_modint_pow.cpp
 // Author: prime3372
 // License: CC0 1.0 Universal
 
@@ -9,7 +9,6 @@
 
 #include "library3372/internal/chrono/timer.hpp"
 #include "library3372/internal/hash/hash_combine.hpp"
-#include "library3372/internal/math/modint_common.hpp"
 #include "library3372/math/static_modint.hpp"
 
 namespace {
@@ -28,7 +27,7 @@ unsigned long long solve(int n, int k, const std::vector<int>& init_a,
   library3372::internal::Timer timer;
   for (int r = 0; r < k; ++r) {
     for (int i = 0; i < n; ++i) {
-      a[i] = library3372::internal::modint_inv<Mint>(a[i].val(), m) + c[i];
+      a[i] = a[i].pow(m - 2) + c[i];
       if (a[i].val() == 0) a[i] = Mint::raw(1);
     }
   }

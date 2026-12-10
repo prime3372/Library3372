@@ -2,9 +2,9 @@
 
 | 解答プログラム | 説明 |
 | --- | --- |
-| `library3372_static_modint` | コンパイル時定数の素数法でべき乗を用いる `StaticModint::inv` の実装です。 |
+| `library3372_static_modint` | 拡張ユークリッドの互除法を用いる `StaticModint::inv` の実装です。 |
 | `library3372_dynamic_modint` | 拡張ユークリッドの互除法を用いる `DynamicModint::inv` の実装です。 |
-| `extgcd` | 一般的な拡張ユークリッドの互除法による逆元計算の実装です。 |
+| `library3372_static_modint_pow` | コンパイル時定数の素数法で `StaticModint::pow(m - 2)` を用いる実装です。 |
 
 | 計測区間 | 説明 |
 | --- | --- |
@@ -16,9 +16,9 @@
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372_static_modint` | OK | 192.4 ms (1.00x) |
-| `library3372_dynamic_modint` | OK | 136.5 ms (0.710x) |
-| `extgcd` | OK | 134.8 ms (0.700x) |
+| `library3372_static_modint` | OK | 317.1 ms (1.00x) |
+| `library3372_dynamic_modint` | OK | 330.6 ms (1.04x) |
+| `library3372_static_modint_pow` | OK | 468.2 ms (1.48x) |
 
 ## latency_1000000007
 
@@ -26,9 +26,9 @@
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372_static_modint` | OK | 182.6 ms (1.00x) |
-| `library3372_dynamic_modint` | OK | 138.8 ms (0.760x) |
-| `extgcd` | OK | 137.0 ms (0.750x) |
+| `library3372_static_modint` | OK | 277.5 ms (1.00x) |
+| `library3372_dynamic_modint` | OK | 283.6 ms (1.02x) |
+| `library3372_static_modint_pow` | OK | 376.4 ms (1.36x) |
 
 ## latency_2147483647
 
@@ -36,9 +36,9 @@
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372_static_modint` | OK | 221.5 ms (1.00x) |
-| `library3372_dynamic_modint` | OK | 138.6 ms (0.626x) |
-| `extgcd` | OK | 136.6 ms (0.617x) |
+| `library3372_static_modint` | OK | 246.4 ms (1.00x) |
+| `library3372_dynamic_modint` | OK | 317.7 ms (1.29x) |
+| `library3372_static_modint_pow` | OK | 439.8 ms (1.78x) |
 
 ## worst_latency_998244353
 
@@ -46,9 +46,9 @@
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372_static_modint` | OK | 183.0 ms (1.00x) |
-| `library3372_dynamic_modint` | OK | 229.5 ms (1.25x) |
-| `extgcd` | OK | 228.7 ms (1.25x) |
+| `library3372_static_modint` | OK | 511.6 ms (1.00x) |
+| `library3372_dynamic_modint` | OK | 468.1 ms (0.915x) |
+| `library3372_static_modint_pow` | OK | 349.5 ms (0.683x) |
 
 ## worst_latency_1000000007
 
@@ -56,9 +56,9 @@
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372_static_modint` | OK | 175.2 ms (1.00x) |
-| `library3372_dynamic_modint` | OK | 237.7 ms (1.36x) |
-| `extgcd` | OK | 238.3 ms (1.36x) |
+| `library3372_static_modint` | OK | 475.6 ms (1.00x) |
+| `library3372_dynamic_modint` | OK | 523.1 ms (1.10x) |
+| `library3372_static_modint_pow` | OK | 367.8 ms (0.773x) |
 
 ## worst_latency_2147483647
 
@@ -66,9 +66,9 @@
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372_static_modint` | OK | 221.9 ms (1.00x) |
-| `library3372_dynamic_modint` | OK | 249.1 ms (1.12x) |
-| `extgcd` | OK | 252.5 ms (1.14x) |
+| `library3372_static_modint` | OK | 674.6 ms (1.00x) |
+| `library3372_dynamic_modint` | OK | 647.1 ms (0.959x) |
+| `library3372_static_modint_pow` | OK | 572.0 ms (0.848x) |
 
 ## throughput_998244353
 
@@ -76,9 +76,9 @@
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372_static_modint` | OK | 143.6 ms (1.00x) |
-| `library3372_dynamic_modint` | OK | 129.7 ms (0.903x) |
-| `extgcd` | OK | 127.4 ms (0.887x) |
+| `library3372_static_modint` | OK | 316.9 ms (1.00x) |
+| `library3372_dynamic_modint` | OK | 319.8 ms (1.01x) |
+| `library3372_static_modint_pow` | OK | 343.8 ms (1.08x) |
 
 ## throughput_1000000007
 
@@ -86,9 +86,9 @@
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372_static_modint` | OK | 136.0 ms (1.00x) |
-| `library3372_dynamic_modint` | OK | 131.5 ms (0.967x) |
-| `extgcd` | OK | 130.5 ms (0.959x) |
+| `library3372_static_modint` | OK | 274.1 ms (1.00x) |
+| `library3372_dynamic_modint` | OK | 240.6 ms (0.878x) |
+| `library3372_static_modint_pow` | OK | 254.0 ms (0.927x) |
 
 ## throughput_2147483647
 
@@ -96,9 +96,9 @@
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372_static_modint` | OK | 197.2 ms (1.00x) |
-| `library3372_dynamic_modint` | OK | 134.0 ms (0.679x) |
-| `extgcd` | OK | 136.5 ms (0.692x) |
+| `library3372_static_modint` | OK | 242.6 ms (1.00x) |
+| `library3372_dynamic_modint` | OK | 264.2 ms (1.09x) |
+| `library3372_static_modint_pow` | OK | 389.3 ms (1.60x) |
 
 ## worst_throughput_998244353
 
@@ -106,9 +106,9 @@
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372_static_modint` | OK | 143.1 ms (1.00x) |
-| `library3372_dynamic_modint` | OK | 178.3 ms (1.25x) |
-| `extgcd` | OK | 183.5 ms (1.28x) |
+| `library3372_static_modint` | OK | 347.8 ms (1.00x) |
+| `library3372_dynamic_modint` | OK | 355.8 ms (1.02x) |
+| `library3372_static_modint_pow` | OK | 253.4 ms (0.729x) |
 
 ## worst_throughput_1000000007
 
@@ -116,9 +116,9 @@
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372_static_modint` | OK | 134.9 ms (1.00x) |
-| `library3372_dynamic_modint` | OK | 187.9 ms (1.39x) |
-| `extgcd` | OK | 187.6 ms (1.39x) |
+| `library3372_static_modint` | OK | 466.4 ms (1.00x) |
+| `library3372_dynamic_modint` | OK | 441.2 ms (0.946x) |
+| `library3372_static_modint_pow` | OK | 305.6 ms (0.655x) |
 
 ## worst_throughput_2147483647
 
@@ -126,9 +126,9 @@
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372_static_modint` | OK | 200.5 ms (1.00x) |
-| `library3372_dynamic_modint` | OK | 202.6 ms (1.01x) |
-| `extgcd` | OK | 203.2 ms (1.01x) |
+| `library3372_static_modint` | OK | 475.8 ms (1.00x) |
+| `library3372_dynamic_modint` | OK | 487.4 ms (1.02x) |
+| `library3372_static_modint_pow` | OK | 482.9 ms (1.02x) |
 
 ## 計測環境
 
