@@ -19,9 +19,9 @@
 
 | solution | status | build | init | queries | total |
 | --- | --- | ---: | ---: | ---: | ---: |
-| `library3372` | OK | 35.32 us (1.00x) | 37.42 us (1.00x) | 153.5 us (1.00x) | 227.1 us (1.00x) |
-| `standard_hld` | OK | 87.32 us (2.47x) | 37.26 us (0.996x) | 167.9 us (1.09x) | 294.1 us (1.29x) |
-| `naive` | OK | 59.95 us (1.70x) | - | 163.8 us (1.07x) | 224.8 us (0.990x) |
+| `library3372` | OK | 33.60 us (1.00x) | 36.44 us (1.00x) | 143.4 us (1.00x) | 214.4 us (1.00x) |
+| `standard_hld` | OK | 82.07 us (2.44x) | 36.10 us (0.991x) | 157.5 us (1.10x) | 277.3 us (1.29x) |
+| `naive` | OK | 56.66 us (1.69x) | - | 153.4 us (1.07x) | 210.9 us (0.984x) |
 
 ## random_large
 
@@ -29,8 +29,8 @@
 
 | solution | status | build | init | queries | total |
 | --- | --- | ---: | ---: | ---: | ---: |
-| `library3372` | OK | 38.73 ms (1.00x) | 29.93 ms (1.00x) | 278.0 ms (1.00x) | 347.6 ms (1.00x) |
-| `standard_hld` | OK | 154.3 ms (3.98x) | 32.35 ms (1.08x) | 264.6 ms (0.952x) | 448.7 ms (1.29x) |
+| `library3372` | OK | 36.48 ms (1.00x) | 30.03 ms (1.00x) | 283.9 ms (1.00x) | 350.0 ms (1.00x) |
+| `standard_hld` | OK | 155.2 ms (4.25x) | 30.13 ms (1.00x) | 272.2 ms (0.959x) | 461.6 ms (1.32x) |
 | `naive` | SKIP | - | - | - | - |
 
 ## binary_small
@@ -39,9 +39,9 @@
 
 | solution | status | build | init | queries | total |
 | --- | --- | ---: | ---: | ---: | ---: |
-| `library3372` | OK | 28.96 us (1.00x) | 36.63 us (1.00x) | 206.8 us (1.00x) | 273.9 us (1.00x) |
-| `standard_hld` | OK | 65.07 us (2.25x) | 36.64 us (1.00x) | 233.0 us (1.13x) | 336.6 us (1.23x) |
-| `naive` | OK | 56.23 us (1.94x) | - | 254.5 us (1.23x) | 313.4 us (1.14x) |
+| `library3372` | OK | 28.01 us (1.00x) | 36.34 us (1.00x) | 196.2 us (1.00x) | 261.3 us (1.00x) |
+| `standard_hld` | OK | 62.16 us (2.22x) | 36.34 us (1.00x) | 218.5 us (1.11x) | 318.0 us (1.22x) |
+| `naive` | OK | 53.53 us (1.91x) | - | 240.6 us (1.23x) | 296.7 us (1.14x) |
 
 ## binary_large
 
@@ -49,8 +49,8 @@
 
 | solution | status | build | init | queries | total |
 | --- | --- | ---: | ---: | ---: | ---: |
-| `library3372` | OK | 34.19 ms (1.00x) | 30.27 ms (1.00x) | 429.8 ms (1.00x) | 496.6 ms (1.00x) |
-| `standard_hld` | OK | 128.1 ms (3.75x) | 30.83 ms (1.02x) | 374.3 ms (0.871x) | 533.0 ms (1.07x) |
+| `library3372` | OK | 32.67 ms (1.00x) | 33.94 ms (1.00x) | 453.3 ms (1.00x) | 519.9 ms (1.00x) |
+| `standard_hld` | OK | 136.8 ms (4.19x) | 31.28 ms (0.921x) | 409.8 ms (0.904x) | 594.1 ms (1.14x) |
 | `naive` | SKIP | - | - | - | - |
 
 ## line_large
@@ -59,8 +59,8 @@
 
 | solution | status | build | init | queries | total |
 | --- | --- | ---: | ---: | ---: | ---: |
-| `library3372` | OK | 32.92 ms (1.00x) | 30.10 ms (1.00x) | 225.4 ms (1.00x) | 289.7 ms (1.00x) |
-| `standard_hld` | OK | 254.4 ms (7.73x) | 32.01 ms (1.06x) | 195.8 ms (0.869x) | 482.4 ms (1.66x) |
+| `library3372` | OK | 32.24 ms (1.00x) | 30.07 ms (1.00x) | 234.6 ms (1.00x) | 300.3 ms (1.00x) |
+| `standard_hld` | OK | 251.1 ms (7.79x) | 31.62 ms (1.05x) | 194.0 ms (0.827x) | 476.7 ms (1.59x) |
 | `naive` | SKIP | - | - | - | - |
 
 ## line_mid_root_large
@@ -69,8 +69,8 @@
 
 | solution | status | build | init | queries | total |
 | --- | --- | ---: | ---: | ---: | ---: |
-| `library3372` | OK | 31.36 ms (1.00x) | 30.13 ms (1.00x) | 236.9 ms (1.00x) | 299.5 ms (1.00x) |
-| `standard_hld` | OK | 165.4 ms (5.27x) | 29.68 ms (0.985x) | 211.5 ms (0.893x) | 406.3 ms (1.36x) |
+| `library3372` | OK | 35.42 ms (1.00x) | 30.09 ms (1.00x) | 246.1 ms (1.00x) | 312.2 ms (1.00x) |
+| `standard_hld` | OK | 167.9 ms (4.74x) | 28.58 ms (0.950x) | 213.3 ms (0.867x) | 417.6 ms (1.34x) |
 | `naive` | SKIP | - | - | - | - |
 
 ## caterpillar_large
@@ -79,8 +79,8 @@
 
 | solution | status | build | init | queries | total |
 | --- | --- | ---: | ---: | ---: | ---: |
-| `library3372` | OK | 33.27 ms (1.00x) | 30.90 ms (1.00x) | 241.9 ms (1.00x) | 306.3 ms (1.00x) |
-| `standard_hld` | OK | 133.7 ms (4.02x) | 31.26 ms (1.01x) | 213.1 ms (0.881x) | 383.2 ms (1.25x) |
+| `library3372` | OK | 32.02 ms (1.00x) | 30.55 ms (1.00x) | 238.9 ms (1.00x) | 301.4 ms (1.00x) |
+| `standard_hld` | OK | 131.3 ms (4.10x) | 31.36 ms (1.03x) | 230.1 ms (0.963x) | 403.3 ms (1.34x) |
 | `naive` | SKIP | - | - | - | - |
 
 ## 計測環境

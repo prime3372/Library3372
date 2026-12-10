@@ -48,7 +48,6 @@ class HeavyLightDecomposition {
     assert(u != v);
     assert((int)edges_.size() < n_ - 1);
     assert(nodes_[u].id == -1 && nodes_[v].id == -1);
-    single_tree_ = false;
 #if defined(LIBRARY3372_DEBUG) && !defined(NDEBUG)
     assert(uf_.unite(u, v).has_value());
 #endif
@@ -64,17 +63,17 @@ class HeavyLightDecomposition {
     build_impl(root);
   }
 
-  [[gnu::always_inline]] int id(int v) const {
+  int id(int v) const {
     assert(valid_vertex(v));
     return nodes_[v].id;
   }
 
-  [[gnu::always_inline]] int vertex(int i) const {
+  int vertex(int i) const {
     assert(valid_vertex_index(i));
     return vertex_[i];
   }
 
-  [[gnu::always_inline]] int edge_id(int i) const {
+  int edge_id(int i) const {
     assert(valid_edge(i));
     auto [u, v] = edges_[i];
     int iu = nodes_[u].id;
@@ -82,34 +81,34 @@ class HeavyLightDecomposition {
     return iu > iv ? iu : iv;
   }
 
-  [[gnu::always_inline]] int parent(int v) const {
+  int parent(int v) const {
     assert(valid_vertex(v));
     return nodes_[v].parent;
   }
 
-  [[gnu::always_inline]] int head(int v) const {
+  int head(int v) const {
     assert(valid_vertex(v));
     return nodes_[v].head;
   }
 
-  [[gnu::always_inline]] int climb(int v) const {
+  int climb(int v) const {
     assert(valid_vertex(v));
     return nodes_[nodes_[v].head].parent;
   }
 
   template <typename F>
     requires(std::invocable<F&, int, int> || std::invocable<F&, int, int, bool>)
-  [[gnu::always_inline]] void path_vertex(int u, int v, F f) const {
+  void path_vertex(int u, int v, F f) const {
     path_impl<false>(u, v, f);
   }
 
   template <typename F>
     requires(std::invocable<F&, int, int> || std::invocable<F&, int, int, bool>)
-  [[gnu::always_inline]] void path_edge(int u, int v, F f) const {
+  void path_edge(int u, int v, F f) const {
     path_impl<true>(u, v, f);
   }
 
-  [[gnu::always_inline]] std::pair<int, int> subtree(int v) const {
+  std::pair<int, int> subtree(int v) const {
     assert(valid_vertex(v));
     return {nodes_[v].id, nodes_[v].out};
   }
@@ -122,15 +121,15 @@ class HeavyLightDecomposition {
     int parent;
   };
 
-  [[gnu::noinline]] bool valid_vertex_slow(int v) const {
+  bool valid_vertex(int v) const {
     return built_ && (unsigned int)v < (unsigned int)n_ && nodes_[v].id != -1;
   }
 
-  [[gnu::noinline]] bool valid_vertex_index_slow(int i) const {
+  bool valid_vertex_index(int i) const {
     return built_ && (unsigned int)i < (unsigned int)vertex_.size();
   }
 
-  [[gnu::noinline]] bool valid_edge_slow(int i) const {
+  bool valid_edge(int i) const {
     if (!built_ || (unsigned int)i >= (unsigned int)edges_.size()) {
       return false;
     }
@@ -138,37 +137,13 @@ class HeavyLightDecomposition {
     return nodes_[u].id != -1 && nodes_[v].id != -1;
   }
 
-  [[gnu::noinline]] bool valid_pair_slow(int u, int v) const {
+  bool valid_pair(int u, int v) const {
     return built_ && (unsigned int)u < (unsigned int)n_ &&
            (unsigned int)v < (unsigned int)n_ && nodes_[u].id != -1 &&
            nodes_[v].id != -1;
   }
 
-  [[gnu::always_inline]] bool valid_vertex(int v) const {
-    if (single_tree_) return (unsigned int)v < (unsigned int)n_;
-    return valid_vertex_slow(v);
-  }
-
-  [[gnu::always_inline]] bool valid_vertex_index(int i) const {
-    if (single_tree_) return (unsigned int)i < (unsigned int)n_;
-    return valid_vertex_index_slow(i);
-  }
-
-  [[gnu::always_inline]] bool valid_edge(int i) const {
-    if (single_tree_) return (unsigned int)i < (unsigned int)edges_.size();
-    return valid_edge_slow(i);
-  }
-
-  [[gnu::always_inline]] bool valid_pair(int u, int v) const {
-    if (single_tree_) {
-      return (unsigned int)u < (unsigned int)n_ &&
-             (unsigned int)v < (unsigned int)n_;
-    }
-    return valid_pair_slow(u, v);
-  }
-
-  template <typename F>
-  [[gnu::always_inline]] static void emit(F& f, int l, int r, bool rev) {
+  template <typename F> static void emit(F& f, int l, int r, bool rev) {
     if constexpr (std::invocable<F&, int, int, bool>) {
       f(l, r, rev);
     } else {
@@ -286,7 +261,6 @@ class HeavyLightDecomposition {
       assign_child(u, nodes_[u].parent, hv_ptr, np_ptr);
     }
     built_ = true;
-    if (single_root != -1 && (int)order.size() == n_ - 1) single_tree_ = true;
   }
 
   void decompose_incremental(int root, std::vector<int>& order) {
@@ -325,11 +299,11 @@ class HeavyLightDecomposition {
       int u = order[i];
       assign_child(u, nodes_[u].parent, hv_ptr, np_ptr);
     }
-    if (base == 0 && comp_sz == n_) single_tree_ = true;
   }
 
-  template <bool is_edge, bool check_parent, typename F>
-  [[gnu::always_inline]] void path_loop_impl(int u, int v, F& f) const {
+  template <bool is_edge, typename F> void path_impl(int u, int v, F& f) const {
+    assert(valid_pair(u, v));
+    if constexpr (std::is_pointer_v<F>) assert(f != nullptr);
     std::array<std::pair<int, int>, 32> down;
     int down_cnt = 0;
     while (nodes_[u].head != nodes_[v].head) {
@@ -338,11 +312,11 @@ class HeavyLightDecomposition {
       if (nodes_[hu].id > nodes_[hv].id) {
         emit(f, nodes_[hu].id, nodes_[u].id + 1, true);
         u = nodes_[hu].parent;
-        if constexpr (check_parent) assert(u != -1);
+        assert(u != -1);
       } else {
         down[down_cnt++] = {nodes_[hv].id, nodes_[v].id + 1};
         v = nodes_[hv].parent;
-        if constexpr (check_parent) assert(v != -1);
+        assert(v != -1);
       }
     }
 
@@ -361,25 +335,8 @@ class HeavyLightDecomposition {
     }
   }
 
-  template <bool is_edge, typename F>
-  [[gnu::noinline]] void path_loop_slow(int u, int v, F& f) const {
-    path_loop_impl<is_edge, true>(u, v, f);
-  }
-
-  template <bool is_edge, typename F>
-  [[gnu::always_inline]] void path_impl(int u, int v, F& f) const {
-    assert(valid_pair(u, v));
-    if constexpr (std::is_pointer_v<F>) assert(f != nullptr);
-    if (single_tree_) {
-      path_loop_impl<is_edge, false>(u, v, f);
-    } else {
-      path_loop_slow<is_edge>(u, v, f);
-    }
-  }
-
   int n_ = 0;
   bool built_ = false;
-  bool single_tree_ = false;
   int synced_edges_ = 0;
   int scan_pos_ = 0;
   std::vector<std::pair<int, int>> edges_;
