@@ -50,6 +50,10 @@ int main() {
 
   int m, n, k;
   std::cin >> m >> n >> k;
+  if (m != 998244353 && m != 1000000007 && m != 2147483647) {
+    std::cout << "skip unsupported M\n";
+    return 0;
+  }
   std::vector<int> init_a(n);
   std::vector<int> init_c(n);
   for (int i = 0; i < n; ++i) {
@@ -65,11 +69,8 @@ int main() {
     ans_hash = solve<998244353>(n, k, init_a, init_c, run_sec);
   } else if (m == 1000000007) {
     ans_hash = solve<1000000007>(n, k, init_a, init_c, run_sec);
-  } else if (m == 2147483647) {
-    ans_hash = solve<2147483647>(n, k, init_a, init_c, run_sec);
   } else {
-    std::cout << "skip unsupported M\n";
-    return 0;
+    ans_hash = solve<2147483647>(n, k, init_a, init_c, run_sec);
   }
 
   std::cout << "hash " << ans_hash << '\n';
