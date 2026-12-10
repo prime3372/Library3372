@@ -22,33 +22,45 @@ struct Query {
 class SimpleBit {
  public:
   explicit SimpleBit(const std::vector<long long>& init)
-      : n_((int)init.size()), bit_(n_ + 1, 0) {
+      : n_((int)init.size()), bit_(n_ + 1, 0ULL) {
     for (int i = 0; i < n_; ++i) {
-      add(i, init[i]);
+      bit_[i + 1] = (unsigned long long)init[i];
+    }
+    for (int i = 1; i <= n_; ++i) {
+      int j = i + (i & -i);
+      if (j <= n_) bit_[j] += bit_[i];
     }
   }
 
   void add(int p, long long x) {
+    unsigned long long ux = (unsigned long long)x;
     for (int i = p + 1; i <= n_; i += i & -i) {
-      bit_[i] += x;
+      bit_[i] += ux;
     }
   }
 
-  void set(int p, long long x) { add(p, x - get(p)); }
+  void set(int p, long long x) {
+    add(p, (long long)((unsigned long long)x - (unsigned long long)get(p)));
+  }
 
-  long long get(int p) const { return prefix_sum(p + 1) - prefix_sum(p); }
+  long long get(int p) const {
+    return (long long)(prefix_sum(p + 1) - prefix_sum(p));
+  }
 
-  long long sum(int l, int r) const { return prefix_sum(r) - prefix_sum(l); }
+  long long sum(int l, int r) const {
+    return (long long)(prefix_sum(r) - prefix_sum(l));
+  }
 
   int max_right(int l, long long x) const {
     if (l == n_) return n_;
-    long long base = prefix_sum(l);
-    long long s = 0;
+    unsigned long long ux = (unsigned long long)x;
+    unsigned long long base = prefix_sum(l);
+    unsigned long long s = 0ULL;
     int r = 0;
     for (int d = 1 << (std::bit_width((unsigned int)n_) - 1); d > 0; d >>= 1) {
       if (r + d <= n_) {
-        long long next_s = s + bit_[r + d];
-        if (r + d <= l || next_s - base <= x) {
+        unsigned long long next_s = s + bit_[r + d];
+        if (r + d <= l || next_s - base <= ux) {
           r += d;
           s = next_s;
         }
@@ -59,14 +71,15 @@ class SimpleBit {
 
   int min_left(int r, long long x) const {
     if (r == 0) return 0;
-    long long s_r = prefix_sum(r);
-    if (s_r <= x) return 0;
-    long long s = 0;
+    unsigned long long ux = (unsigned long long)x;
+    unsigned long long s_r = prefix_sum(r);
+    if (s_r <= ux) return 0;
+    unsigned long long s = 0ULL;
     int l = 0;
     for (int d = 1 << (std::bit_width((unsigned int)r) - 1); d > 0; d >>= 1) {
       if (l + d < r) {
-        long long next_s = s + bit_[l + d];
-        if (s_r - next_s > x) {
+        unsigned long long next_s = s + bit_[l + d];
+        if (s_r - next_s > ux) {
           l += d;
           s = next_s;
         }
@@ -76,8 +89,8 @@ class SimpleBit {
   }
 
  private:
-  long long prefix_sum(int r) const {
-    long long s = 0;
+  unsigned long long prefix_sum(int r) const {
+    unsigned long long s = 0ULL;
     for (int i = r; i > 0; i -= i & -i) {
       s += bit_[i];
     }
@@ -85,7 +98,7 @@ class SimpleBit {
   }
 
   int n_;
-  std::vector<long long> bit_;
+  std::vector<unsigned long long> bit_;
 };
 
 }  // namespace

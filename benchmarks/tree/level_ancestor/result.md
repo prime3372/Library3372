@@ -18,9 +18,9 @@
 
 | solution | status | build | queries | total |
 | --- | --- | ---: | ---: | ---: |
-| `library3372` | OK | 55.50 us (1.00x) | 37.43 us (1.00x) | 93.36 us (1.00x) |
-| `binary_lifting` | OK | 33.13 us (0.597x) | 51.64 us (1.38x) | 84.68 us (0.907x) |
-| `naive` | OK | 15.86 us (0.286x) | 46.00 us (1.23x) | 62.02 us (0.664x) |
+| `library3372` | OK | 49.28 us (1.00x) | 34.41 us (1.00x) | 84.19 us (1.00x) |
+| `binary_lifting` | OK | 30.04 us (0.610x) | 48.26 us (1.40x) | 79.08 us (0.939x) |
+| `naive` | OK | 14.65 us (0.297x) | 42.46 us (1.23x) | 57.10 us (0.678x) |
 
 ## random_large
 
@@ -28,8 +28,8 @@
 
 | solution | status | build | queries | total |
 | --- | --- | ---: | ---: | ---: |
-| `library3372` | OK | 62.16 ms (1.00x) | 32.44 ms (1.00x) | 96.10 ms (1.00x) |
-| `binary_lifting` | OK | 58.13 ms (0.935x) | 459.0 ms (14.1x) | 512.1 ms (5.33x) |
+| `library3372` | OK | 57.50 ms (1.00x) | 30.10 ms (1.00x) | 86.85 ms (1.00x) |
+| `binary_lifting` | OK | 53.54 ms (0.931x) | 461.2 ms (15.3x) | 518.1 ms (5.97x) |
 | `naive` | SKIP | - | - | - |
 
 ## up_only_large
@@ -38,8 +38,8 @@
 
 | solution | status | build | queries | total |
 | --- | --- | ---: | ---: | ---: |
-| `library3372` | OK | 58.40 ms (1.00x) | 16.29 ms (1.00x) | 74.66 ms (1.00x) |
-| `binary_lifting` | OK | 52.74 ms (0.903x) | 8.607 ms (0.528x) | 61.27 ms (0.821x) |
+| `library3372` | OK | 60.41 ms (1.00x) | 15.39 ms (1.00x) | 75.56 ms (1.00x) |
+| `binary_lifting` | OK | 53.68 ms (0.889x) | 8.538 ms (0.555x) | 62.40 ms (0.826x) |
 | `naive` | SKIP | - | - | - |
 
 ## jump_only_large
@@ -48,8 +48,18 @@
 
 | solution | status | build | queries | total |
 | --- | --- | ---: | ---: | ---: |
-| `library3372` | OK | 61.73 ms (1.00x) | 39.93 ms (1.00x) | 99.56 ms (1.00x) |
-| `binary_lifting` | OK | 55.44 ms (0.898x) | 907.2 ms (22.7x) | 961.0 ms (9.65x) |
+| `library3372` | OK | 56.88 ms (1.00x) | 35.60 ms (1.00x) | 92.48 ms (1.00x) |
+| `binary_lifting` | OK | 53.25 ms (0.936x) | 928.7 ms (26.1x) | 979.7 ms (10.6x) |
+| `naive` | SKIP | - | - | - |
+
+## chain_large
+
+頂点数 $N = 500000$、クエリ数 $Q = 500000$ のチェーン木で、`up` と `jump` をランダムに混ぜたケースです。
+
+| solution | status | build | queries | total |
+| --- | --- | ---: | ---: | ---: |
+| `library3372` | OK | 52.92 ms (1.00x) | 10.88 ms (1.00x) | 63.73 ms (1.00x) |
+| `binary_lifting` | OK | 162.5 ms (3.07x) | 306.1 ms (28.1x) | 468.6 ms (7.35x) |
 | `naive` | SKIP | - | - | - |
 
 ## 計測環境
