@@ -1,6 +1,6 @@
 # Dynamic Modint
 
-剰余環 $\mathbb{Z}/m\mathbb{Z}$ の元を表すクラスです。環演算や比較を $O(1)$ で、指数 $n$ のべき乗を $O(\log n)$ で、逆元の計算を $O(\log m)$ で行えます。法 $m$ は実行時に設定可能です。
+剰余環 $\mathbb{Z}/m\mathbb{Z}$ の元を表すクラスです。環演算や比較を $O(1)$ で、指数 $n$ のべき乗を $O(\log n)$ で、値 $v$ の逆元の計算を $O(\log v)$ で行えます。法 $m$ は実行時に設定可能です。
 
 ## テンプレート引数
 
@@ -126,7 +126,7 @@ DynamicModint DynamicModint::inv() const;
 
 ### 計算量
 
-- $O(\log m)$
+- $O(\log \mathrm{val})$
 
 ## operator++
 
@@ -210,7 +210,7 @@ DynamicModint& DynamicModint::operator/=(DynamicModint rhs);
 
 ### 計算量
 
-- $O(\log m)$
+- `rhs.val()` を $v$ として $O(\log v)$
 
 ## operator+
 
@@ -268,7 +268,7 @@ DynamicModint operator/(DynamicModint lhs, DynamicModint rhs);
 
 ### 計算量
 
-- $O(\log m)$
+- `rhs.val()` を $v$ として $O(\log v)$
 
 ## operator==
 
@@ -355,7 +355,7 @@ int main() {
 ## ベンチマーク
 
 - `DynamicModint::raw` は剰余計算を省略するため、コンストラクタより高速です。L1 キャッシュに収まる小規模配列では約 3.2 倍、中・大規模を経てメモリ帯域が律速となる超大規模配列では約 1.6 倍の差になります。
-- `inv` はランダム入力では `StaticModint::inv` より最大約 1.59 倍高速ですが、最悪ケースでは `StaticModint::inv` より約 1.15 ～ 1.39 倍遅くなります。
+- `DynamicModint::inv` と `StaticModint::inv` は同程度の速度で動作します。
 
 ## 関連項目
 

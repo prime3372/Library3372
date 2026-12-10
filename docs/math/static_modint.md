@@ -1,6 +1,6 @@
 # Static Modint
 
-剰余環 $\mathbb{Z}/m\mathbb{Z}$ の元を表すクラスです。環演算や比較を $O(1)$ で、指数 $n$ のべき乗を $O(\log n)$ で、逆元の計算を $O(\log m)$ で行えます。法 $m$ はコンパイル時定数でなければいけません。
+剰余環 $\mathbb{Z}/m\mathbb{Z}$ の元を表すクラスです。環演算や比較を $O(1)$ で、指数 $n$ のべき乗を $O(\log n)$ で、値 $v$ の逆元の計算を $O(\log v)$ で行えます。法 $m$ はコンパイル時定数でなければいけません。
 
 ## テンプレート引数
 
@@ -107,7 +107,7 @@ $m$ を法とする乗法逆元を返します。
 
 ### 計算量
 
-- $O(\log m)$
+- $O(\log \mathrm{val})$
 
 ## operator++
 
@@ -191,7 +191,7 @@ constexpr StaticModint& StaticModint::operator/=(StaticModint rhs);
 
 ### 計算量
 
-- $O(\log m)$
+- `rhs.val()` を $v$ として $O(\log v)$
 
 ## operator+
 
@@ -249,7 +249,7 @@ constexpr StaticModint operator/(StaticModint lhs, StaticModint rhs);
 
 ### 計算量
 
-- $O(\log m)$
+- `rhs.val()` を $v$ として $O(\log v)$
 
 ## operator==
 
@@ -335,7 +335,7 @@ int main() {
 ## ベンチマーク
 
 - `StaticModint::raw` は剰余計算を省略するため、コンストラクタより小規模・中規模配列で約 2.0 倍、メモリ帯域律速の超大規模配列で約 1.04 倍高速です。
-- 法が素数かつコンパイル時定数のとき、`inv` は最悪ケースでも安定した速度で動作します。ランダム入力では `DynamicModint::inv` の方が高速になるケースがあります。
+- `StaticModint::inv` と `DynamicModint::inv` は同程度の速度で動作します。また、法が素数のときに `StaticModint::pow(m - 2)` で逆元を求める場合と比べると、ランダム入力の直列依存では `inv` が約 1.36 ～ 1.78 倍高速ですが、最悪ケースでは `pow(m - 2)` の方が最大約 1.5 倍高速になります。
 
 ## 関連項目
 
