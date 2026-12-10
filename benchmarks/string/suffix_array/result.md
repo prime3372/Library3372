@@ -22,14 +22,14 @@
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372` | OK | 3.112 ms (1.00x) |
-| `library3372_upper` | OK | 3.143 ms (1.01x) |
-| `library3372_string` | OK | 3.011 ms (0.968x) |
-| `standard_sais` | OK | 11.38 ms (3.66x) |
-| `scalar` | OK | 3.254 ms (1.05x) |
-| `radix_doubling` | OK | 4.492 ms (1.44x) |
-| `doubling` | OK | 4.640 ms (1.49x) |
-| `naive` | OK | 3.754 ms (1.21x) |
+| `library3372` | OK | 3.167 ms (1.00x) |
+| `library3372_upper` | OK | 3.165 ms (1.000x) |
+| `library3372_string` | OK | 2.982 ms (0.941x) |
+| `standard_sais` | OK | 11.13 ms (3.52x) |
+| `scalar` | OK | 3.229 ms (1.02x) |
+| `radix_doubling` | OK | 4.376 ms (1.38x) |
+| `doubling` | OK | 4.587 ms (1.45x) |
+| `naive` | OK | 3.680 ms (1.16x) |
 
 ## crossover_33
 
@@ -37,14 +37,14 @@
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372` | OK | 3.891 ms (1.00x) |
-| `library3372_upper` | OK | 3.951 ms (1.02x) |
-| `library3372_string` | OK | 4.405 ms (1.13x) |
-| `standard_sais` | OK | 11.81 ms (3.04x) |
-| `scalar` | OK | 4.725 ms (1.21x) |
-| `radix_doubling` | OK | 4.693 ms (1.21x) |
-| `doubling` | OK | 4.968 ms (1.28x) |
-| `naive` | OK | 3.986 ms (1.02x) |
+| `library3372` | OK | 3.827 ms (1.00x) |
+| `library3372_upper` | OK | 3.860 ms (1.01x) |
+| `library3372_string` | OK | 4.326 ms (1.13x) |
+| `standard_sais` | OK | 11.38 ms (2.97x) |
+| `scalar` | OK | 4.634 ms (1.21x) |
+| `radix_doubling` | OK | 4.542 ms (1.19x) |
+| `doubling` | OK | 4.779 ms (1.25x) |
+| `naive` | OK | 3.820 ms (0.998x) |
 
 ## random_small
 
@@ -52,14 +52,14 @@
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372` | OK | 1.813 ms (1.00x) |
-| `library3372_upper` | OK | 1.945 ms (1.07x) |
-| `library3372_string` | OK | 1.787 ms (0.986x) |
-| `standard_sais` | OK | 6.376 ms (3.52x) |
-| `scalar` | OK | 2.616 ms (1.44x) |
-| `radix_doubling` | OK | 5.558 ms (3.06x) |
-| `doubling` | OK | 8.597 ms (4.74x) |
-| `naive` | OK | 6.362 ms (3.51x) |
+| `library3372` | OK | 1.788 ms (1.00x) |
+| `library3372_upper` | OK | 1.897 ms (1.06x) |
+| `library3372_string` | OK | 1.763 ms (0.986x) |
+| `standard_sais` | OK | 6.265 ms (3.50x) |
+| `scalar` | OK | 2.572 ms (1.44x) |
+| `radix_doubling` | OK | 5.477 ms (3.06x) |
+| `doubling` | OK | 8.415 ms (4.71x) |
+| `naive` | OK | 6.271 ms (3.51x) |
 
 ## random_ascii_large
 
@@ -67,13 +67,13 @@
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372` | OK | 20.64 ms (1.00x) |
-| `library3372_upper` | OK | 20.40 ms (0.988x) |
-| `library3372_string` | OK | 18.94 ms (0.917x) |
-| `standard_sais` | OK | 87.55 ms (4.24x) |
-| `scalar` | OK | 27.72 ms (1.34x) |
-| `radix_doubling` | OK | 131.2 ms (6.36x) |
-| `doubling` | OK | 193.5 ms (9.37x) |
+| `library3372` | OK | 20.08 ms (1.00x) |
+| `library3372_upper` | OK | 20.70 ms (1.03x) |
+| `library3372_string` | OK | 18.69 ms (0.931x) |
+| `standard_sais` | OK | 88.24 ms (4.39x) |
+| `scalar` | OK | 27.87 ms (1.39x) |
+| `radix_doubling` | OK | 131.3 ms (6.54x) |
+| `doubling` | OK | 187.9 ms (9.36x) |
 | `naive` | SKIP | - |
 
 ## random_ascii_2m
@@ -82,13 +82,13 @@
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372` | OK | 50.89 ms (1.00x) |
-| `library3372_upper` | OK | 50.22 ms (0.987x) |
-| `library3372_string` | OK | 47.74 ms (0.938x) |
-| `standard_sais` | OK | 210.1 ms (4.13x) |
-| `scalar` | OK | 68.12 ms (1.34x) |
-| `radix_doubling` | OK | 340.6 ms (6.69x) |
-| `doubling` | OK | 479.6 ms (9.42x) |
+| `library3372` | OK | 47.23 ms (1.00x) |
+| `library3372_upper` | OK | 48.07 ms (1.02x) |
+| `library3372_string` | OK | 46.95 ms (0.994x) |
+| `standard_sais` | OK | 203.7 ms (4.31x) |
+| `scalar` | OK | 65.99 ms (1.40x) |
+| `radix_doubling` | OK | 334.1 ms (7.07x) |
+| `doubling` | OK | 454.4 ms (9.62x) |
 | `naive` | SKIP | - |
 
 ## random_binary_large
@@ -97,13 +97,13 @@
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372` | OK | 22.09 ms (1.00x) |
-| `library3372_upper` | OK | 22.20 ms (1.00x) |
-| `library3372_string` | OK | 20.18 ms (0.913x) |
-| `standard_sais` | OK | 74.47 ms (3.37x) |
-| `scalar` | OK | 29.71 ms (1.34x) |
-| `radix_doubling` | OK | 114.2 ms (5.17x) |
-| `doubling` | OK | 247.8 ms (11.2x) |
+| `library3372` | OK | 20.61 ms (1.00x) |
+| `library3372_upper` | OK | 21.07 ms (1.02x) |
+| `library3372_string` | OK | 19.53 ms (0.948x) |
+| `standard_sais` | OK | 71.22 ms (3.46x) |
+| `scalar` | OK | 28.53 ms (1.38x) |
+| `radix_doubling` | OK | 108.7 ms (5.27x) |
+| `doubling` | OK | 228.5 ms (11.1x) |
 | `naive` | SKIP | - |
 
 ## medium_sigma_large
@@ -112,13 +112,13 @@
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372` | OK | 30.43 ms (1.00x) |
-| `library3372_upper` | OK | 27.31 ms (0.897x) |
+| `library3372` | OK | 23.80 ms (1.00x) |
+| `library3372_upper` | OK | 23.67 ms (0.995x) |
 | `library3372_string` | SKIP | - |
-| `standard_sais` | OK | 118.6 ms (3.90x) |
-| `scalar` | OK | 34.19 ms (1.12x) |
-| `radix_doubling` | OK | 122.6 ms (4.03x) |
-| `doubling` | OK | 145.6 ms (4.78x) |
+| `standard_sais` | OK | 106.7 ms (4.48x) |
+| `scalar` | OK | 30.58 ms (1.28x) |
+| `radix_doubling` | OK | 115.3 ms (4.84x) |
+| `doubling` | OK | 134.2 ms (5.64x) |
 | `naive` | SKIP | - |
 
 ## random_1e9_large
@@ -127,13 +127,13 @@
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372` | OK | 8.906 ms (1.00x) |
-| `library3372_upper` | OK | 8.731 ms (0.980x) |
+| `library3372` | OK | 8.027 ms (1.00x) |
+| `library3372_upper` | OK | 8.192 ms (1.02x) |
 | `library3372_string` | SKIP | - |
-| `standard_sais` | OK | 73.76 ms (8.28x) |
-| `scalar` | OK | 9.087 ms (1.02x) |
-| `radix_doubling` | OK | 48.69 ms (5.47x) |
-| `doubling` | OK | 41.81 ms (4.69x) |
+| `standard_sais` | OK | 68.42 ms (8.52x) |
+| `scalar` | OK | 8.518 ms (1.06x) |
+| `radix_doubling` | OK | 45.72 ms (5.70x) |
+| `doubling` | OK | 40.11 ms (5.00x) |
 | `naive` | SKIP | - |
 
 ## dup_prefix_large
@@ -142,13 +142,13 @@
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372` | OK | 14.23 ms (1.00x) |
-| `library3372_upper` | OK | 14.37 ms (1.01x) |
+| `library3372` | OK | 13.44 ms (1.00x) |
+| `library3372_upper` | OK | 13.38 ms (0.996x) |
 | `library3372_string` | SKIP | - |
-| `standard_sais` | OK | 11.88 ms (0.835x) |
-| `scalar` | OK | 15.89 ms (1.12x) |
-| `radix_doubling` | OK | 68.16 ms (4.79x) |
-| `doubling` | OK | 198.5 ms (13.9x) |
+| `standard_sais` | OK | 10.95 ms (0.815x) |
+| `scalar` | OK | 13.96 ms (1.04x) |
+| `radix_doubling` | OK | 64.45 ms (4.80x) |
+| `doubling` | OK | 184.2 ms (13.7x) |
 | `naive` | SKIP | - |
 
 ## fibonacci_large
@@ -157,13 +157,13 @@
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372` | OK | 13.71 ms (1.00x) |
-| `library3372_upper` | OK | 14.58 ms (1.06x) |
-| `library3372_string` | OK | 12.42 ms (0.906x) |
-| `standard_sais` | OK | 43.75 ms (3.19x) |
-| `scalar` | OK | 16.73 ms (1.22x) |
-| `radix_doubling` | OK | 215.4 ms (15.7x) |
-| `doubling` | OK | 630.0 ms (45.9x) |
+| `library3372` | OK | 13.83 ms (1.00x) |
+| `library3372_upper` | OK | 13.29 ms (0.960x) |
+| `library3372_string` | OK | 11.69 ms (0.845x) |
+| `standard_sais` | OK | 42.66 ms (3.08x) |
+| `scalar` | OK | 15.48 ms (1.12x) |
+| `radix_doubling` | OK | 208.0 ms (15.0x) |
+| `doubling` | OK | 592.7 ms (42.8x) |
 | `naive` | SKIP | - |
 
 ## thue_morse_large
@@ -172,13 +172,13 @@
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372` | OK | 12.79 ms (1.00x) |
-| `library3372_upper` | OK | 12.93 ms (1.01x) |
-| `library3372_string` | OK | 11.14 ms (0.871x) |
-| `standard_sais` | OK | 42.69 ms (3.34x) |
-| `scalar` | OK | 14.88 ms (1.16x) |
-| `radix_doubling` | OK | 301.6 ms (23.6x) |
-| `doubling` | OK | 849.3 ms (66.4x) |
+| `library3372` | OK | 12.19 ms (1.00x) |
+| `library3372_upper` | OK | 13.07 ms (1.07x) |
+| `library3372_string` | OK | 11.03 ms (0.905x) |
+| `standard_sais` | OK | 40.94 ms (3.36x) |
+| `scalar` | OK | 14.59 ms (1.20x) |
+| `radix_doubling` | OK | 294.2 ms (24.1x) |
+| `doubling` | OK | 832.5 ms (68.3x) |
 | `naive` | SKIP | - |
 
 ## periodic_large
@@ -187,13 +187,13 @@
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372` | OK | 7.745 ms (1.00x) |
-| `library3372_upper` | OK | 8.060 ms (1.04x) |
-| `library3372_string` | OK | 6.784 ms (0.876x) |
-| `standard_sais` | OK | 33.17 ms (4.28x) |
-| `scalar` | OK | 10.33 ms (1.33x) |
-| `radix_doubling` | OK | 154.8 ms (20.0x) |
-| `doubling` | OK | 517.2 ms (66.8x) |
+| `library3372` | OK | 7.320 ms (1.00x) |
+| `library3372_upper` | OK | 7.274 ms (0.994x) |
+| `library3372_string` | OK | 6.227 ms (0.851x) |
+| `standard_sais` | OK | 30.49 ms (4.16x) |
+| `scalar` | OK | 9.648 ms (1.32x) |
+| `radix_doubling` | OK | 146.2 ms (20.0x) |
+| `doubling` | OK | 489.5 ms (66.9x) |
 | `naive` | SKIP | - |
 
 ## all_equal_large
@@ -202,13 +202,13 @@
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372` | OK | 2.180 ms (1.00x) |
-| `library3372_upper` | OK | 8.274 ms (3.80x) |
-| `library3372_string` | OK | 7.001 ms (3.21x) |
-| `standard_sais` | OK | 24.49 ms (11.2x) |
-| `scalar` | OK | 2.706 ms (1.24x) |
-| `radix_doubling` | OK | 93.43 ms (42.9x) |
-| `doubling` | OK | 431.1 ms (198x) |
+| `library3372` | OK | 2.143 ms (1.00x) |
+| `library3372_upper` | OK | 8.108 ms (3.78x) |
+| `library3372_string` | OK | 6.941 ms (3.24x) |
+| `standard_sais` | OK | 24.21 ms (11.3x) |
+| `scalar` | OK | 2.650 ms (1.24x) |
+| `radix_doubling` | OK | 92.86 ms (43.3x) |
+| `doubling` | OK | 423.2 ms (197x) |
 | `naive` | SKIP | - |
 
 ## 計測環境

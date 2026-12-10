@@ -18,9 +18,9 @@
 
 | solution | status | add | solve | total |
 | --- | --- | ---: | ---: | ---: |
-| `library3372` | OK | 33.22 us (1.00x) | 100.3 us (1.00x) | 134.1 us (1.00x) |
-| `kosaraju` | OK | 205.6 us (6.19x) | 118.2 us (1.18x) | 326.0 us (2.43x) |
-| `naive` | OK | 117.6 us (3.54x) | 82.66 ms (824x) | 82.78 ms (617x) |
+| `library3372` | OK | 51.05 us (1.00x) | 109.6 us (1.00x) | 161.1 us (1.00x) |
+| `kosaraju` | OK | 229.8 us (4.50x) | 128.4 us (1.17x) | 359.6 us (2.23x) |
+| `naive` | OK | 130.0 us (2.55x) | 86.84 ms (792x) | 86.98 ms (540x) |
 
 ## random_unsat_large
 
@@ -28,8 +28,8 @@
 
 | solution | status | add | solve | total |
 | --- | --- | ---: | ---: | ---: |
-| `library3372` | OK | 21.85 ms (1.00x) | 217.4 ms (1.00x) | 239.0 ms (1.00x) |
-| `kosaraju` | OK | 563.4 ms (25.8x) | 480.5 ms (2.21x) | 1033 ms (4.32x) |
+| `library3372` | OK | 31.75 ms (1.00x) | 230.1 ms (1.00x) | 261.8 ms (1.00x) |
+| `kosaraju` | OK | 571.2 ms (18.0x) | 489.9 ms (2.13x) | 1061 ms (4.05x) |
 | `naive` | SKIP | - | - | - |
 
 ## phase_transition_large
@@ -38,8 +38,8 @@
 
 | solution | status | add | solve | total |
 | --- | --- | ---: | ---: | ---: |
-| `library3372` | OK | 5.598 ms (1.00x) | 62.93 ms (1.00x) | 68.65 ms (1.00x) |
-| `kosaraju` | OK | 186.9 ms (33.4x) | 153.9 ms (2.44x) | 340.7 ms (4.96x) |
+| `library3372` | OK | 7.886 ms (1.00x) | 63.84 ms (1.00x) | 71.72 ms (1.00x) |
+| `kosaraju` | OK | 181.6 ms (23.0x) | 154.9 ms (2.43x) | 337.9 ms (4.71x) |
 | `naive` | SKIP | - | - | - |
 
 ## planted_small
@@ -48,9 +48,9 @@
 
 | solution | status | add | solve | total |
 | --- | --- | ---: | ---: | ---: |
-| `library3372` | OK | 34.83 us (1.00x) | 91.29 us (1.00x) | 126.9 us (1.00x) |
-| `kosaraju` | OK | 209.3 us (6.01x) | 121.7 us (1.33x) | 331.7 us (2.61x) |
-| `naive` | OK | 121.2 us (3.48x) | 48.48 ms (531x) | 48.60 ms (383x) |
+| `library3372` | OK | 52.64 us (1.00x) | 98.67 us (1.00x) | 153.4 us (1.00x) |
+| `kosaraju` | OK | 232.2 us (4.41x) | 131.6 us (1.33x) | 366.1 us (2.39x) |
+| `naive` | OK | 135.1 us (2.57x) | 50.65 ms (513x) | 50.83 ms (331x) |
 
 ## planted_large
 
@@ -58,8 +58,8 @@
 
 | solution | status | add | solve | total |
 | --- | --- | ---: | ---: | ---: |
-| `library3372` | OK | 22.71 ms (1.00x) | 198.3 ms (1.00x) | 220.2 ms (1.00x) |
-| `kosaraju` | OK | 529.7 ms (23.3x) | 423.0 ms (2.13x) | 952.6 ms (4.33x) |
+| `library3372` | OK | 30.80 ms (1.00x) | 229.4 ms (1.00x) | 260.2 ms (1.00x) |
+| `kosaraju` | OK | 567.1 ms (18.4x) | 461.1 ms (2.01x) | 1027 ms (3.95x) |
 | `naive` | SKIP | - | - | - |
 
 ## max_large
@@ -68,8 +68,8 @@
 
 | solution | status | add | solve | total |
 | --- | --- | ---: | ---: | ---: |
-| `library3372` | OK | 25.62 ms (1.00x) | 458.0 ms (1.00x) | 482.9 ms (1.00x) |
-| `kosaraju` | OK | 785.6 ms (30.7x) | 781.0 ms (1.71x) | 1560 ms (3.23x) |
+| `library3372` | OK | 34.82 ms (1.00x) | 513.0 ms (1.00x) | 547.1 ms (1.00x) |
+| `kosaraju` | OK | 812.3 ms (23.3x) | 800.1 ms (1.56x) | 1629 ms (2.98x) |
 | `naive` | SKIP | - | - | - |
 
 ## chain_large
@@ -78,8 +78,8 @@
 
 | solution | status | add | solve | total |
 | --- | --- | ---: | ---: | ---: |
-| `library3372` | OK | 11.72 ms (1.00x) | 80.28 ms (1.00x) | 92.52 ms (1.00x) |
-| `kosaraju` | OK | 66.74 ms (5.70x) | 58.43 ms (0.728x) | 124.6 ms (1.35x) |
+| `library3372` | OK | 13.73 ms (1.00x) | 84.34 ms (1.00x) | 97.73 ms (1.00x) |
+| `kosaraju` | OK | 68.09 ms (4.96x) | 61.61 ms (0.730x) | 129.7 ms (1.33x) |
 | `naive` | SKIP | - | - | - |
 
 ## cross_chain_large
@@ -88,8 +88,8 @@
 
 | solution | status | add | solve | total |
 | --- | --- | ---: | ---: | ---: |
-| `library3372` | OK | 5.771 ms (1.00x) | 55.62 ms (1.00x) | 61.55 ms (1.00x) |
-| `kosaraju` | OK | 50.73 ms (8.79x) | 37.46 ms (0.673x) | 87.36 ms (1.42x) |
+| `library3372` | OK | 7.026 ms (1.00x) | 60.49 ms (1.00x) | 68.07 ms (1.00x) |
+| `kosaraju` | OK | 53.24 ms (7.58x) | 40.40 ms (0.668x) | 91.91 ms (1.35x) |
 | `naive` | SKIP | - | - | - |
 
 ## 計測環境

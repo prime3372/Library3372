@@ -16,9 +16,9 @@
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372` | OK | 4.181 ms (1.00x) |
-| `library3372_convolution_arbitrary_mod` | OK | 3.889 ms (0.930x) |
-| `naive` | OK | 9.275 ms (2.22x) |
+| `library3372` | OK | 2.124 ms (1.00x) |
+| `library3372_convolution_arbitrary_mod` | OK | 2.110 ms (0.993x) |
+| `naive` | OK | 5.102 ms (2.40x) |
 
 ## crossover_50
 
@@ -26,9 +26,9 @@
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372` | OK | 4.369 ms (1.00x) |
-| `library3372_convolution_arbitrary_mod` | OK | 4.384 ms (1.00x) |
-| `naive` | OK | 13.22 ms (3.03x) |
+| `library3372` | OK | 2.099 ms (1.00x) |
+| `library3372_convolution_arbitrary_mod` | OK | 2.051 ms (0.977x) |
+| `naive` | OK | 5.926 ms (2.82x) |
 
 ## crossover_51
 
@@ -36,9 +36,9 @@
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372` | OK | 5.111 ms (1.00x) |
-| `library3372_convolution_arbitrary_mod` | OK | 4.530 ms (0.886x) |
-| `naive` | OK | 13.34 ms (2.61x) |
+| `library3372` | OK | 2.440 ms (1.00x) |
+| `library3372_convolution_arbitrary_mod` | OK | 2.114 ms (0.866x) |
+| `naive` | OK | 6.146 ms (2.52x) |
 
 ## crossover_121
 
@@ -46,9 +46,9 @@
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372` | OK | 2.637 ms (1.00x) |
-| `library3372_convolution_arbitrary_mod` | OK | 6.850 ms (2.60x) |
-| `naive` | OK | 16.58 ms (6.29x) |
+| `library3372` | OK | 2.631 ms (1.00x) |
+| `library3372_convolution_arbitrary_mod` | OK | 6.856 ms (2.61x) |
+| `naive` | OK | 16.89 ms (6.42x) |
 
 ## medium_2048
 
@@ -56,9 +56,9 @@
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372` | OK | 126.8 us (1.00x) |
-| `library3372_convolution_arbitrary_mod` | OK | 304.7 us (2.40x) |
-| `naive` | OK | 9.541 ms (75.2x) |
+| `library3372` | OK | 132.6 us (1.00x) |
+| `library3372_convolution_arbitrary_mod` | OK | 312.2 us (2.35x) |
+| `naive` | OK | 9.571 ms (72.2x) |
 
 ## medium
 
@@ -66,8 +66,8 @@
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372` | OK | 1.216 ms (1.00x) |
-| `library3372_convolution_arbitrary_mod` | OK | 2.458 ms (2.02x) |
+| `library3372` | OK | 1.266 ms (1.00x) |
+| `library3372_convolution_arbitrary_mod` | OK | 2.520 ms (1.99x) |
 | `naive` | SKIP | - |
 
 ## pow2_plus1_256k
@@ -76,8 +76,8 @@
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372` | OK | 47.94 ms (1.00x) |
-| `library3372_convolution_arbitrary_mod` | OK | 64.86 ms (1.35x) |
+| `library3372` | OK | 50.23 ms (1.00x) |
+| `library3372_convolution_arbitrary_mod` | OK | 64.33 ms (1.28x) |
 | `naive` | SKIP | - |
 
 ## large_500k
@@ -86,8 +86,8 @@
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372` | OK | 51.82 ms (1.00x) |
-| `library3372_convolution_arbitrary_mod` | OK | 90.97 ms (1.76x) |
+| `library3372` | OK | 48.82 ms (1.00x) |
+| `library3372_convolution_arbitrary_mod` | OK | 90.66 ms (1.86x) |
 | `naive` | SKIP | - |
 
 ## unbalanced_large
@@ -96,8 +96,8 @@
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372` | OK | 108.4 ms (1.00x) |
-| `library3372_convolution_arbitrary_mod` | OK | 175.7 ms (1.62x) |
+| `library3372` | OK | 110.4 ms (1.00x) |
+| `library3372_convolution_arbitrary_mod` | OK | 168.8 ms (1.53x) |
 | `naive` | SKIP | - |
 
 ## xlarge_2m
@@ -106,8 +106,8 @@
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372` | OK | 221.2 ms (1.00x) |
-| `library3372_convolution_arbitrary_mod` | OK | 387.1 ms (1.75x) |
+| `library3372` | OK | 216.8 ms (1.00x) |
+| `library3372_convolution_arbitrary_mod` | OK | 392.0 ms (1.81x) |
 | `naive` | SKIP | - |
 
 ## 計測環境

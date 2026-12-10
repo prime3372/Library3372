@@ -18,9 +18,9 @@
 
 | solution | status | add | build | total |
 | --- | --- | ---: | ---: | ---: |
-| `library3372` | OK | 80.17 us (1.00x) | 242.6 us (1.00x) | 327.2 us (1.00x) |
-| `std_sort` | OK | 80.60 us (1.01x) | 239.1 us (0.986x) | 323.2 us (0.988x) |
-| `prim_pq` | OK | 254.9 us (3.18x) | 450.7 us (1.86x) | 709.5 us (2.17x) |
+| `library3372` | OK | 81.52 us (1.00x) | 252.8 us (1.00x) | 336.3 us (1.00x) |
+| `std_sort` | OK | 81.55 us (1.00x) | 246.7 us (0.976x) | 328.7 us (0.977x) |
+| `prim_pq` | OK | 262.4 us (3.22x) | 472.2 us (1.87x) | 738.7 us (2.20x) |
 
 ## random_sparse
 
@@ -28,9 +28,9 @@
 
 | solution | status | add | build | total |
 | --- | --- | ---: | ---: | ---: |
-| `library3372` | OK | 6.869 ms (1.00x) | 33.60 ms (1.00x) | 40.63 ms (1.00x) |
-| `std_sort` | OK | 6.901 ms (1.00x) | 36.57 ms (1.09x) | 44.22 ms (1.09x) |
-| `prim_pq` | OK | 80.42 ms (11.7x) | 133.2 ms (3.97x) | 205.9 ms (5.07x) |
+| `library3372` | OK | 7.522 ms (1.00x) | 35.37 ms (1.00x) | 43.15 ms (1.00x) |
+| `std_sort` | OK | 6.792 ms (0.903x) | 36.46 ms (1.03x) | 43.35 ms (1.00x) |
+| `prim_pq` | OK | 83.65 ms (11.1x) | 131.5 ms (3.72x) | 211.9 ms (4.91x) |
 
 ## random_dense
 
@@ -38,9 +38,9 @@
 
 | solution | status | add | build | total |
 | --- | --- | ---: | ---: | ---: |
-| `library3372` | OK | 24.81 ms (1.00x) | 119.8 ms (1.00x) | 144.7 ms (1.00x) |
-| `std_sort` | OK | 24.91 ms (1.00x) | 144.5 ms (1.21x) | 169.4 ms (1.17x) |
-| `prim_pq` | OK | 309.6 ms (12.5x) | 477.1 ms (3.98x) | 792.1 ms (5.48x) |
+| `library3372` | OK | 26.78 ms (1.00x) | 123.7 ms (1.00x) | 152.3 ms (1.00x) |
+| `std_sort` | OK | 26.45 ms (0.987x) | 143.7 ms (1.16x) | 170.5 ms (1.12x) |
+| `prim_pq` | OK | 310.1 ms (11.6x) | 469.4 ms (3.79x) | 782.5 ms (5.14x) |
 
 ## small_weight_dense
 
@@ -48,9 +48,9 @@
 
 | solution | status | add | build | total |
 | --- | --- | ---: | ---: | ---: |
-| `library3372` | OK | 27.96 ms (1.00x) | 118.1 ms (1.00x) | 146.2 ms (1.00x) |
-| `std_sort` | OK | 27.83 ms (0.995x) | 98.11 ms (0.831x) | 125.5 ms (0.858x) |
-| `prim_pq` | OK | 347.0 ms (12.4x) | 519.9 ms (4.40x) | 848.5 ms (5.80x) |
+| `library3372` | OK | 26.01 ms (1.00x) | 117.5 ms (1.00x) | 143.5 ms (1.00x) |
+| `std_sort` | OK | 26.07 ms (1.00x) | 95.44 ms (0.813x) | 123.0 ms (0.858x) |
+| `prim_pq` | OK | 320.7 ms (12.3x) | 509.6 ms (4.34x) | 838.7 ms (5.85x) |
 
 ## complete_dense
 
@@ -58,9 +58,9 @@
 
 | solution | status | add | build | total |
 | --- | --- | ---: | ---: | ---: |
-| `library3372` | OK | 22.92 ms (1.00x) | 18.27 ms (1.00x) | 41.69 ms (1.00x) |
-| `std_sort` | OK | 20.82 ms (0.908x) | 69.35 ms (3.80x) | 90.30 ms (2.17x) |
-| `prim_pq` | OK | 20.51 ms (0.894x) | 161.5 ms (8.84x) | 182.0 ms (4.37x) |
+| `library3372` | OK | 21.63 ms (1.00x) | 18.95 ms (1.00x) | 40.93 ms (1.00x) |
+| `std_sort` | OK | 20.79 ms (0.961x) | 66.93 ms (3.53x) | 87.59 ms (2.14x) |
+| `prim_pq` | OK | 20.29 ms (0.938x) | 163.6 ms (8.63x) | 184.8 ms (4.52x) |
 
 ## dense_filter_large
 
@@ -68,9 +68,9 @@
 
 | solution | status | add | build | total |
 | --- | --- | ---: | ---: | ---: |
-| `library3372` | OK | 25.01 ms (1.00x) | 39.71 ms (1.00x) | 64.49 ms (1.00x) |
-| `std_sort` | OK | 24.43 ms (0.977x) | 127.0 ms (3.20x) | 151.1 ms (2.34x) |
-| `prim_pq` | OK | 97.43 ms (3.90x) | 361.8 ms (9.11x) | 459.2 ms (7.12x) |
+| `library3372` | OK | 26.61 ms (1.00x) | 40.59 ms (1.00x) | 67.19 ms (1.00x) |
+| `std_sort` | OK | 28.01 ms (1.05x) | 125.4 ms (3.09x) | 153.4 ms (2.28x) |
+| `prim_pq` | OK | 97.81 ms (3.68x) | 349.7 ms (8.62x) | 447.5 ms (6.66x) |
 
 ## all_equal_filter_large
 
@@ -78,9 +78,9 @@
 
 | solution | status | add | build | total |
 | --- | --- | ---: | ---: | ---: |
-| `library3372` | OK | 26.61 ms (1.00x) | 32.77 ms (1.00x) | 60.35 ms (1.00x) |
-| `std_sort` | OK | 27.27 ms (1.02x) | 18.14 ms (0.553x) | 46.18 ms (0.765x) |
-| `prim_pq` | OK | 94.18 ms (3.54x) | 325.7 ms (9.94x) | 419.8 ms (6.96x) |
+| `library3372` | OK | 26.29 ms (1.00x) | 35.36 ms (1.00x) | 61.41 ms (1.00x) |
+| `std_sort` | OK | 28.62 ms (1.09x) | 18.01 ms (0.509x) | 46.63 ms (0.759x) |
+| `prim_pq` | OK | 100.9 ms (3.84x) | 389.7 ms (11.0x) | 490.5 ms (7.99x) |
 
 ## filter_worst_large
 
@@ -88,9 +88,9 @@
 
 | solution | status | add | build | total |
 | --- | --- | ---: | ---: | ---: |
-| `library3372` | OK | 32.60 ms (1.00x) | 52.16 ms (1.00x) | 84.69 ms (1.00x) |
-| `std_sort` | OK | 27.27 ms (0.836x) | 123.5 ms (2.37x) | 148.5 ms (1.75x) |
-| `prim_pq` | OK | 69.16 ms (2.12x) | 259.9 ms (4.98x) | 329.0 ms (3.89x) |
+| `library3372` | OK | 30.53 ms (1.00x) | 52.57 ms (1.00x) | 83.10 ms (1.00x) |
+| `std_sort` | OK | 27.50 ms (0.901x) | 132.7 ms (2.52x) | 160.2 ms (1.93x) |
+| `prim_pq` | OK | 76.26 ms (2.50x) | 375.8 ms (7.15x) | 472.0 ms (5.68x) |
 
 ## adversarial_heavy_first
 
@@ -98,9 +98,9 @@
 
 | solution | status | add | build | total |
 | --- | --- | ---: | ---: | ---: |
-| `library3372` | OK | 25.30 ms (1.00x) | 127.8 ms (1.00x) | 153.2 ms (1.00x) |
-| `std_sort` | OK | 24.52 ms (0.969x) | 155.9 ms (1.22x) | 183.2 ms (1.20x) |
-| `prim_pq` | OK | 305.2 ms (12.1x) | 459.1 ms (3.59x) | 757.8 ms (4.95x) |
+| `library3372` | OK | 26.67 ms (1.00x) | 136.2 ms (1.00x) | 162.0 ms (1.00x) |
+| `std_sort` | OK | 25.85 ms (0.969x) | 176.6 ms (1.30x) | 202.5 ms (1.25x) |
+| `prim_pq` | OK | 326.0 ms (12.2x) | 489.2 ms (3.59x) | 816.1 ms (5.04x) |
 
 ## 計測環境
 

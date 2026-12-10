@@ -16,9 +16,9 @@
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372` | OK | 30.79 ms (1.00x) |
-| `tonelli_shanks` | OK | 32.35 ms (1.05x) |
-| `cipolla` | OK | 70.22 ms (2.28x) |
+| `library3372` | OK | 30.19 ms (1.00x) |
+| `tonelli_shanks` | OK | 35.98 ms (1.19x) |
+| `cipolla` | OK | 72.20 ms (2.39x) |
 
 ## qr_32bit
 
@@ -26,9 +26,9 @@
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372` | OK | 32.94 ms (1.00x) |
-| `tonelli_shanks` | OK | 37.30 ms (1.13x) |
-| `cipolla` | OK | 116.5 ms (3.54x) |
+| `library3372` | OK | 33.36 ms (1.00x) |
+| `tonelli_shanks` | OK | 39.30 ms (1.18x) |
+| `cipolla` | OK | 118.6 ms (3.55x) |
 
 ## random_64bit
 
@@ -36,9 +36,9 @@
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372` | OK | 28.27 ms (1.00x) |
-| `tonelli_shanks` | OK | 32.58 ms (1.15x) |
-| `cipolla` | OK | 72.94 ms (2.58x) |
+| `library3372` | OK | 30.09 ms (1.00x) |
+| `tonelli_shanks` | OK | 30.29 ms (1.01x) |
+| `cipolla` | OK | 73.37 ms (2.44x) |
 
 ## qr_64bit
 
@@ -46,9 +46,9 @@
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372` | OK | 31.22 ms (1.00x) |
-| `tonelli_shanks` | OK | 36.47 ms (1.17x) |
-| `cipolla` | OK | 117.9 ms (3.78x) |
+| `library3372` | OK | 31.01 ms (1.00x) |
+| `tonelli_shanks` | OK | 35.80 ms (1.15x) |
+| `cipolla` | OK | 117.3 ms (3.78x) |
 
 ## moderate_v2_64bit
 
@@ -56,9 +56,9 @@
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372` | OK | 79.41 ms (1.00x) |
-| `tonelli_shanks` | OK | 81.44 ms (1.03x) |
-| `cipolla` | OK | 134.4 ms (1.69x) |
+| `library3372` | OK | 79.60 ms (1.00x) |
+| `tonelli_shanks` | OK | 83.14 ms (1.04x) |
+| `cipolla` | OK | 134.1 ms (1.68x) |
 
 ## high_v2_32bit
 
@@ -66,9 +66,9 @@
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372` | OK | 97.59 ms (1.00x) |
-| `tonelli_shanks` | OK | 118.1 ms (1.21x) |
-| `cipolla` | OK | 112.6 ms (1.15x) |
+| `library3372` | OK | 99.79 ms (1.00x) |
+| `tonelli_shanks` | OK | 121.0 ms (1.21x) |
+| `cipolla` | OK | 116.6 ms (1.17x) |
 
 ## high_v2_64bit
 
@@ -76,9 +76,9 @@
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372` | OK | 93.35 ms (1.00x) |
-| `tonelli_shanks` | OK | 244.3 ms (2.62x) |
-| `cipolla` | OK | 116.5 ms (1.25x) |
+| `library3372` | OK | 94.57 ms (1.00x) |
+| `tonelli_shanks` | OK | 250.0 ms (2.64x) |
+| `cipolla` | OK | 122.7 ms (1.30x) |
 
 ## high_v2_mixed_64bit
 
@@ -86,9 +86,9 @@
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372` | OK | 76.91 ms (1.00x) |
-| `tonelli_shanks` | OK | 188.6 ms (2.45x) |
-| `cipolla` | OK | 95.62 ms (1.24x) |
+| `library3372` | OK | 76.36 ms (1.00x) |
+| `tonelli_shanks` | OK | 196.0 ms (2.57x) |
+| `cipolla` | OK | 95.25 ms (1.25x) |
 
 ## 計測環境
 

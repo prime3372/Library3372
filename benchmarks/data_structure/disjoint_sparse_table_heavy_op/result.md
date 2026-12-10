@@ -18,8 +18,8 @@
 
 | solution | status | build | queries | total |
 | --- | --- | ---: | ---: | ---: |
-| `library3372` | OK | 47.65 ms (1.00x) | 6.412 ms (1.00x) | 54.45 ms (1.00x) |
-| `library3372_segment_tree` | OK | 4.032 ms (0.0846x) | 31.72 ms (4.95x) | 35.83 ms (0.658x) |
+| `library3372` | OK | 43.79 ms (1.00x) | 7.023 ms (1.00x) | 50.81 ms (1.00x) |
+| `library3372_segment_tree` | OK | 4.413 ms (0.101x) | 24.83 ms (3.54x) | 29.08 ms (0.572x) |
 | `naive` | SKIP | - | - | - |
 
 ## k4_random_balanced
@@ -28,8 +28,8 @@
 
 | solution | status | build | queries | total |
 | --- | --- | ---: | ---: | ---: |
-| `library3372` | OK | 46.24 ms (1.00x) | 13.16 ms (1.00x) | 59.55 ms (1.00x) |
-| `library3372_segment_tree` | OK | 4.092 ms (0.0885x) | 51.91 ms (3.95x) | 56.16 ms (0.943x) |
+| `library3372` | OK | 44.05 ms (1.00x) | 11.06 ms (1.00x) | 55.45 ms (1.00x) |
+| `library3372_segment_tree` | OK | 4.279 ms (0.0971x) | 46.13 ms (4.17x) | 50.42 ms (0.909x) |
 | `naive` | SKIP | - | - | - |
 
 ## k4_query_heavy
@@ -38,8 +38,8 @@
 
 | solution | status | build | queries | total |
 | --- | --- | ---: | ---: | ---: |
-| `library3372` | OK | 45.31 ms (1.00x) | 16.99 ms (1.00x) | 62.45 ms (1.00x) |
-| `library3372_segment_tree` | OK | 4.129 ms (0.0911x) | 75.37 ms (4.44x) | 80.33 ms (1.29x) |
+| `library3372` | OK | 46.14 ms (1.00x) | 16.87 ms (1.00x) | 62.40 ms (1.00x) |
+| `library3372_segment_tree` | OK | 4.318 ms (0.0936x) | 69.00 ms (4.09x) | 73.46 ms (1.18x) |
 | `naive` | SKIP | - | - | - |
 
 ## k4_all_levels
@@ -48,8 +48,8 @@
 
 | solution | status | build | queries | total |
 | --- | --- | ---: | ---: | ---: |
-| `library3372` | OK | 59.08 ms (1.00x) | 74.20 ms (1.00x) | 134.8 ms (1.00x) |
-| `library3372_segment_tree` | OK | 4.729 ms (0.0800x) | 74.08 ms (0.998x) | 78.87 ms (0.585x) |
+| `library3372` | OK | 59.78 ms (1.00x) | 74.78 ms (1.00x) | 133.7 ms (1.00x) |
+| `library3372_segment_tree` | OK | 4.654 ms (0.0779x) | 69.52 ms (0.930x) | 74.18 ms (0.555x) |
 | `naive` | SKIP | - | - | - |
 
 ## k4_short_range
@@ -58,9 +58,9 @@
 
 | solution | status | build | queries | total |
 | --- | --- | ---: | ---: | ---: |
-| `library3372` | OK | 46.51 ms (1.00x) | 31.54 ms (1.00x) | 79.37 ms (1.00x) |
-| `library3372_segment_tree` | OK | 4.277 ms (0.0920x) | 27.54 ms (0.873x) | 31.76 ms (0.400x) |
-| `naive` | OK | - | 79.83 ms (2.53x) | 79.83 ms (1.01x) |
+| `library3372` | OK | 45.52 ms (1.00x) | 29.76 ms (1.00x) | 77.26 ms (1.00x) |
+| `library3372_segment_tree` | OK | 4.650 ms (0.102x) | 23.98 ms (0.806x) | 29.06 ms (0.376x) |
+| `naive` | OK | - | 73.27 ms (2.46x) | 73.27 ms (0.948x) |
 
 ## k16_random_equal
 
@@ -68,8 +68,8 @@
 
 | solution | status | build | queries | total |
 | --- | --- | ---: | ---: | ---: |
-| `library3372` | OK | 131.3 ms (1.00x) | 21.42 ms (1.00x) | 151.2 ms (1.00x) |
-| `library3372_segment_tree` | OK | 16.69 ms (0.127x) | 68.42 ms (3.19x) | 85.38 ms (0.565x) |
+| `library3372` | OK | 131.8 ms (1.00x) | 20.89 ms (1.00x) | 151.7 ms (1.00x) |
+| `library3372_segment_tree` | OK | 15.81 ms (0.120x) | 58.65 ms (2.81x) | 74.46 ms (0.491x) |
 | `naive` | SKIP | - | - | - |
 
 ## k16_random_balanced
@@ -78,8 +78,8 @@
 
 | solution | status | build | queries | total |
 | --- | --- | ---: | ---: | ---: |
-| `library3372` | OK | 127.7 ms (1.00x) | 40.19 ms (1.00x) | 173.9 ms (1.00x) |
-| `library3372_segment_tree` | OK | 18.16 ms (0.142x) | 141.1 ms (3.51x) | 159.1 ms (0.915x) |
+| `library3372` | OK | 130.8 ms (1.00x) | 38.78 ms (1.00x) | 172.9 ms (1.00x) |
+| `library3372_segment_tree` | OK | 17.96 ms (0.137x) | 121.3 ms (3.13x) | 139.7 ms (0.808x) |
 | `naive` | SKIP | - | - | - |
 
 ## k16_query_heavy
@@ -88,8 +88,8 @@
 
 | solution | status | build | queries | total |
 | --- | --- | ---: | ---: | ---: |
-| `library3372` | OK | 129.5 ms (1.00x) | 58.81 ms (1.00x) | 191.3 ms (1.00x) |
-| `library3372_segment_tree` | OK | 16.15 ms (0.125x) | 196.8 ms (3.35x) | 214.7 ms (1.12x) |
+| `library3372` | OK | 127.0 ms (1.00x) | 61.68 ms (1.00x) | 188.7 ms (1.00x) |
+| `library3372_segment_tree` | OK | 15.86 ms (0.125x) | 188.0 ms (3.05x) | 203.9 ms (1.08x) |
 | `naive` | SKIP | - | - | - |
 
 ## k16_all_levels
@@ -98,8 +98,8 @@
 
 | solution | status | build | queries | total |
 | --- | --- | ---: | ---: | ---: |
-| `library3372` | OK | 81.75 ms (1.00x) | 65.24 ms (1.00x) | 147.3 ms (1.00x) |
-| `library3372_segment_tree` | OK | 8.794 ms (0.108x) | 100.7 ms (1.54x) | 109.5 ms (0.744x) |
+| `library3372` | OK | 81.22 ms (1.00x) | 67.76 ms (1.00x) | 149.0 ms (1.00x) |
+| `library3372_segment_tree` | OK | 8.883 ms (0.109x) | 96.45 ms (1.42x) | 105.3 ms (0.707x) |
 | `naive` | SKIP | - | - | - |
 
 ## k16_short_range
@@ -108,9 +108,9 @@
 
 | solution | status | build | queries | total |
 | --- | --- | ---: | ---: | ---: |
-| `library3372` | OK | 84.84 ms (1.00x) | 60.23 ms (1.00x) | 143.4 ms (1.00x) |
-| `library3372_segment_tree` | OK | 9.499 ms (0.112x) | 49.63 ms (0.824x) | 59.13 ms (0.412x) |
-| `naive` | OK | - | 76.57 ms (1.27x) | 76.57 ms (0.534x) |
+| `library3372` | OK | 81.75 ms (1.00x) | 57.46 ms (1.00x) | 139.7 ms (1.00x) |
+| `library3372_segment_tree` | OK | 9.293 ms (0.114x) | 45.86 ms (0.798x) | 55.52 ms (0.397x) |
+| `naive` | OK | - | 76.27 ms (1.33x) | 76.27 ms (0.546x) |
 
 ## k64_random_balanced
 
@@ -118,8 +118,8 @@
 
 | solution | status | build | queries | total |
 | --- | --- | ---: | ---: | ---: |
-| `library3372` | OK | 154.8 ms (1.00x) | 28.20 ms (1.00x) | 183.0 ms (1.00x) |
-| `library3372_segment_tree` | OK | 19.44 ms (0.126x) | 99.91 ms (3.54x) | 118.1 ms (0.645x) |
+| `library3372` | OK | 147.5 ms (1.00x) | 28.76 ms (1.00x) | 176.2 ms (1.00x) |
+| `library3372_segment_tree` | OK | 18.42 ms (0.125x) | 99.54 ms (3.46x) | 119.5 ms (0.678x) |
 | `naive` | SKIP | - | - | - |
 
 ## k64_query_heavy
@@ -128,8 +128,8 @@
 
 | solution | status | build | queries | total |
 | --- | --- | ---: | ---: | ---: |
-| `library3372` | OK | 153.1 ms (1.00x) | 52.18 ms (1.00x) | 208.4 ms (1.00x) |
-| `library3372_segment_tree` | OK | 18.19 ms (0.119x) | 204.5 ms (3.92x) | 224.4 ms (1.08x) |
+| `library3372` | OK | 147.6 ms (1.00x) | 52.94 ms (1.00x) | 200.5 ms (1.00x) |
+| `library3372_segment_tree` | OK | 18.13 ms (0.123x) | 207.8 ms (3.92x) | 226.9 ms (1.13x) |
 | `naive` | SKIP | - | - | - |
 
 ## k64_all_levels
@@ -138,8 +138,8 @@
 
 | solution | status | build | queries | total |
 | --- | --- | ---: | ---: | ---: |
-| `library3372` | OK | 158.0 ms (1.00x) | 98.56 ms (1.00x) | 256.5 ms (1.00x) |
-| `library3372_segment_tree` | OK | 18.37 ms (0.116x) | 213.0 ms (2.16x) | 231.6 ms (0.903x) |
+| `library3372` | OK | 149.2 ms (1.00x) | 95.45 ms (1.00x) | 243.4 ms (1.00x) |
+| `library3372_segment_tree` | OK | 19.82 ms (0.133x) | 202.9 ms (2.13x) | 222.8 ms (0.915x) |
 | `naive` | SKIP | - | - | - |
 
 ## k64_short_range
@@ -148,8 +148,8 @@
 
 | solution | status | build | queries | total |
 | --- | --- | ---: | ---: | ---: |
-| `library3372` | OK | 151.7 ms (1.00x) | 87.96 ms (1.00x) | 239.2 ms (1.00x) |
-| `library3372_segment_tree` | OK | 18.32 ms (0.121x) | 113.7 ms (1.29x) | 132.0 ms (0.552x) |
+| `library3372` | OK | 151.8 ms (1.00x) | 82.28 ms (1.00x) | 235.4 ms (1.00x) |
+| `library3372_segment_tree` | OK | 19.92 ms (0.131x) | 104.7 ms (1.27x) | 123.0 ms (0.523x) |
 | `naive` | SKIP | - | - | - |
 
 ## 計測環境

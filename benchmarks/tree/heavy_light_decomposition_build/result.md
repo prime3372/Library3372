@@ -15,8 +15,8 @@
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372_heavy_light_decomposition_build` | OK | 22.47 ms (1.00x) |
-| `library3372_heavy_light_decomposition_build_root` | OK | 49.81 ms (2.22x) |
+| `library3372_heavy_light_decomposition_build` | OK | 21.24 ms (1.00x) |
+| `library3372_heavy_light_decomposition_build_root` | OK | 40.64 ms (1.91x) |
 
 ## medium_forest
 
@@ -24,8 +24,8 @@
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372_heavy_light_decomposition_build` | OK | 23.66 ms (1.00x) |
-| `library3372_heavy_light_decomposition_build_root` | OK | 39.01 ms (1.65x) |
+| `library3372_heavy_light_decomposition_build` | OK | 22.85 ms (1.00x) |
+| `library3372_heavy_light_decomposition_build_root` | OK | 34.48 ms (1.51x) |
 
 ## few_large_trees
 
@@ -33,8 +33,8 @@
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372_heavy_light_decomposition_build` | OK | 24.22 ms (1.00x) |
-| `library3372_heavy_light_decomposition_build_root` | OK | 43.01 ms (1.78x) |
+| `library3372_heavy_light_decomposition_build` | OK | 23.13 ms (1.00x) |
+| `library3372_heavy_light_decomposition_build_root` | OK | 39.51 ms (1.71x) |
 
 ## 計測環境
 

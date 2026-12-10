@@ -49,7 +49,7 @@
       "generator": "random.cpp",
       "args": [
         "10000000",
-        "60",
+        "50",
         "0"
       ],
       "runs": 3,

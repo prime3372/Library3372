@@ -19,10 +19,10 @@
 
 | solution | status | add | build | total |
 | --- | --- | ---: | ---: | ---: |
-| `library3372` | OK | 33.24 us (1.00x) | 66.74 us (1.00x) | 100.9 us (1.00x) |
-| `library3372_strongly_connected_components_build_ids` | OK | 33.48 us (1.01x) | 61.81 us (0.926x) | 95.13 us (0.943x) |
-| `kosaraju` | OK | 214.6 us (6.46x) | 75.74 us (1.13x) | 291.0 us (2.88x) |
-| `naive` | OK | 104.2 us (3.13x) | 33.13 ms (496x) | 33.26 ms (330x) |
+| `library3372` | OK | 38.58 us (1.00x) | 72.68 us (1.00x) | 111.7 us (1.00x) |
+| `library3372_strongly_connected_components_build_ids` | OK | 38.14 us (0.989x) | 67.45 us (0.928x) | 106.0 us (0.949x) |
+| `kosaraju` | OK | 234.3 us (6.07x) | 81.45 us (1.12x) | 317.4 us (2.84x) |
+| `naive` | OK | 111.3 us (2.88x) | 34.23 ms (471x) | 34.36 ms (308x) |
 
 ## random_sparse_large
 
@@ -30,9 +30,9 @@
 
 | solution | status | add | build | total |
 | --- | --- | ---: | ---: | ---: |
-| `library3372` | OK | 2.751 ms (1.00x) | 39.02 ms (1.00x) | 41.77 ms (1.00x) |
-| `library3372_strongly_connected_components_build_ids` | OK | 2.771 ms (1.01x) | 23.07 ms (0.591x) | 25.91 ms (0.620x) |
-| `kosaraju` | OK | 78.85 ms (28.7x) | 75.93 ms (1.95x) | 155.4 ms (3.72x) |
+| `library3372` | OK | 2.999 ms (1.00x) | 41.63 ms (1.00x) | 44.62 ms (1.00x) |
+| `library3372_strongly_connected_components_build_ids` | OK | 2.994 ms (0.998x) | 23.32 ms (0.560x) | 26.31 ms (0.590x) |
+| `kosaraju` | OK | 85.86 ms (28.6x) | 82.76 ms (1.99x) | 161.4 ms (3.62x) |
 | `naive` | SKIP | - | - | - |
 
 ## random_dense_large
@@ -41,9 +41,9 @@
 
 | solution | status | add | build | total |
 | --- | --- | ---: | ---: | ---: |
-| `library3372` | OK | 11.87 ms (1.00x) | 87.13 ms (1.00x) | 99.15 ms (1.00x) |
-| `library3372_strongly_connected_components_build_ids` | OK | 11.81 ms (0.994x) | 85.32 ms (0.979x) | 97.15 ms (0.980x) |
-| `kosaraju` | OK | 326.5 ms (27.5x) | 208.7 ms (2.40x) | 535.3 ms (5.40x) |
+| `library3372` | OK | 14.12 ms (1.00x) | 91.01 ms (1.00x) | 103.2 ms (1.00x) |
+| `library3372_strongly_connected_components_build_ids` | OK | 12.57 ms (0.890x) | 89.37 ms (0.982x) | 100.8 ms (0.977x) |
+| `kosaraju` | OK | 335.0 ms (23.7x) | 230.0 ms (2.53x) | 564.8 ms (5.47x) |
 | `naive` | SKIP | - | - | - |
 
 ## path_cycle_small
@@ -52,10 +52,10 @@
 
 | solution | status | add | build | total |
 | --- | --- | ---: | ---: | ---: |
-| `library3372` | OK | 9.84 us (1.00x) | 74.21 us (1.00x) | 84.07 us (1.00x) |
-| `library3372_strongly_connected_components_build_ids` | OK | 9.73 us (0.989x) | 63.67 us (0.858x) | 73.68 us (0.876x) |
-| `kosaraju` | OK | 64.76 us (6.58x) | 52.37 us (0.706x) | 117.6 us (1.40x) |
-| `naive` | OK | 31.29 us (3.18x) | 7.035 ms (94.8x) | 7.068 ms (84.1x) |
+| `library3372` | OK | 11.19 us (1.00x) | 82.51 us (1.00x) | 93.71 us (1.00x) |
+| `library3372_strongly_connected_components_build_ids` | OK | 11.38 us (1.02x) | 72.68 us (0.881x) | 84.31 us (0.900x) |
+| `kosaraju` | OK | 72.32 us (6.46x) | 57.90 us (0.702x) | 130.1 us (1.39x) |
+| `naive` | OK | 34.96 us (3.12x) | 7.324 ms (88.8x) | 7.360 ms (78.5x) |
 
 ## path_cycle_large
 
@@ -63,9 +63,9 @@
 
 | solution | status | add | build | total |
 | --- | --- | ---: | ---: | ---: |
-| `library3372` | OK | 2.727 ms (1.00x) | 52.16 ms (1.00x) | 54.88 ms (1.00x) |
-| `library3372_strongly_connected_components_build_ids` | OK | 2.825 ms (1.04x) | 43.28 ms (0.830x) | 45.99 ms (0.838x) |
-| `kosaraju` | OK | 67.63 ms (24.8x) | 62.64 ms (1.20x) | 130.3 ms (2.37x) |
+| `library3372` | OK | 2.958 ms (1.00x) | 57.83 ms (1.00x) | 60.72 ms (1.00x) |
+| `library3372_strongly_connected_components_build_ids` | OK | 3.084 ms (1.04x) | 46.77 ms (0.809x) | 49.88 ms (0.821x) |
+| `kosaraju` | OK | 70.10 ms (23.7x) | 68.70 ms (1.19x) | 138.8 ms (2.29x) |
 | `naive` | SKIP | - | - | - |
 
 ## pure_dag_large
@@ -74,9 +74,9 @@
 
 | solution | status | add | build | total |
 | --- | --- | ---: | ---: | ---: |
-| `library3372` | OK | 11.85 ms (1.00x) | 63.73 ms (1.00x) | 75.58 ms (1.00x) |
-| `library3372_strongly_connected_components_build_ids` | OK | 11.61 ms (0.980x) | 48.17 ms (0.756x) | 59.75 ms (0.791x) |
-| `kosaraju` | OK | 274.9 ms (23.2x) | 140.5 ms (2.20x) | 415.4 ms (5.50x) |
+| `library3372` | OK | 14.42 ms (1.00x) | 71.47 ms (1.00x) | 85.89 ms (1.00x) |
+| `library3372_strongly_connected_components_build_ids` | OK | 14.48 ms (1.00x) | 54.63 ms (0.764x) | 69.63 ms (0.811x) |
+| `kosaraju` | OK | 298.4 ms (20.7x) | 146.2 ms (2.05x) | 444.6 ms (5.18x) |
 | `naive` | SKIP | - | - | - |
 
 ## single_scc_large
@@ -85,9 +85,9 @@
 
 | solution | status | add | build | total |
 | --- | --- | ---: | ---: | ---: |
-| `library3372` | OK | 11.36 ms (1.00x) | 97.67 ms (1.00x) | 109.0 ms (1.00x) |
-| `library3372_strongly_connected_components_build_ids` | OK | 11.78 ms (1.04x) | 97.26 ms (0.996x) | 110.8 ms (1.02x) |
-| `kosaraju` | OK | 321.8 ms (28.3x) | 244.6 ms (2.50x) | 566.4 ms (5.20x) |
+| `library3372` | OK | 12.45 ms (1.00x) | 139.2 ms (1.00x) | 151.7 ms (1.00x) |
+| `library3372_strongly_connected_components_build_ids` | OK | 13.06 ms (1.05x) | 133.6 ms (0.960x) | 146.0 ms (0.963x) |
+| `kosaraju` | OK | 328.6 ms (26.4x) | 276.3 ms (1.98x) | 604.9 ms (3.99x) |
 | `naive` | SKIP | - | - | - |
 
 ## random_1m
@@ -96,9 +96,9 @@
 
 | solution | status | add | build | total |
 | --- | --- | ---: | ---: | ---: |
-| `library3372` | OK | 11.59 ms (1.00x) | 169.3 ms (1.00x) | 181.4 ms (1.00x) |
-| `library3372_strongly_connected_components_build_ids` | OK | 11.63 ms (1.00x) | 146.9 ms (0.868x) | 158.3 ms (0.873x) |
-| `kosaraju` | OK | 368.2 ms (31.8x) | 401.5 ms (2.37x) | 767.1 ms (4.23x) |
+| `library3372` | OK | 12.41 ms (1.00x) | 209.6 ms (1.00x) | 222.0 ms (1.00x) |
+| `library3372_strongly_connected_components_build_ids` | OK | 12.41 ms (1.000x) | 183.6 ms (0.876x) | 196.5 ms (0.885x) |
+| `kosaraju` | OK | 393.1 ms (31.7x) | 432.5 ms (2.06x) | 824.5 ms (3.71x) |
 | `naive` | SKIP | - | - | - |
 
 ## 計測環境

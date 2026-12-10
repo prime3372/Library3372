@@ -16,9 +16,9 @@
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372_rolling_hash_hash` | OK | 18.26 ms (1.00x) |
-| `library3372_rolling_hash_get` | OK | 22.70 ms (1.24x) |
-| `naive` | OK | 1.968 ms (0.108x) |
+| `library3372_rolling_hash_hash` | OK | 18.10 ms (1.00x) |
+| `library3372_rolling_hash_get` | OK | 23.69 ms (1.31x) |
+| `naive` | OK | 1.909 ms (0.105x) |
 
 ## medium
 
@@ -26,9 +26,9 @@
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372_rolling_hash_hash` | OK | 16.80 ms (1.00x) |
-| `library3372_rolling_hash_get` | OK | 25.02 ms (1.49x) |
-| `naive` | OK | 1.218 ms (0.0725x) |
+| `library3372_rolling_hash_hash` | OK | 16.43 ms (1.00x) |
+| `library3372_rolling_hash_get` | OK | 24.75 ms (1.51x) |
+| `naive` | OK | 1.204 ms (0.0733x) |
 
 ## long_few
 
@@ -36,9 +36,9 @@
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372_rolling_hash_hash` | OK | 20.92 ms (1.00x) |
-| `library3372_rolling_hash_get` | OK | 38.56 ms (1.84x) |
-| `naive` | OK | 1.204 ms (0.0576x) |
+| `library3372_rolling_hash_hash` | OK | 20.49 ms (1.00x) |
+| `library3372_rolling_hash_get` | OK | 38.07 ms (1.86x) |
+| `naive` | OK | 1.161 ms (0.0567x) |
 
 ## 計測環境
 

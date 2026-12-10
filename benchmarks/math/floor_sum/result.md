@@ -16,9 +16,9 @@
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372` | OK | 554.0 us (1.00x) |
-| `acl_int128` | OK | 986.7 us (1.78x) |
-| `naive` | OK | 12.49 ms (22.6x) |
+| `library3372` | OK | 599.0 us (1.00x) |
+| `acl_int128` | OK | 1.060 ms (1.77x) |
+| `naive` | OK | 12.92 ms (21.6x) |
 
 ## random_32bit
 
@@ -26,8 +26,8 @@
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372` | OK | 145.6 ms (1.00x) |
-| `acl_int128` | OK | 294.5 ms (2.02x) |
+| `library3372` | OK | 153.3 ms (1.00x) |
+| `acl_int128` | OK | 295.0 ms (1.92x) |
 | `naive` | SKIP | - |
 
 ## random_64bit
@@ -36,8 +36,8 @@
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372` | OK | 162.2 ms (1.00x) |
-| `acl_int128` | OK | 283.9 ms (1.75x) |
+| `library3372` | OK | 159.8 ms (1.00x) |
+| `acl_int128` | OK | 289.9 ms (1.81x) |
 | `naive` | SKIP | - |
 
 ## fibonacci_32bit
@@ -46,8 +46,8 @@
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372` | OK | 196.3 ms (1.00x) |
-| `acl_int128` | OK | 579.8 ms (2.95x) |
+| `library3372` | OK | 195.9 ms (1.00x) |
+| `acl_int128` | OK | 597.2 ms (3.05x) |
 | `naive` | SKIP | - |
 
 ## fibonacci_64bit
@@ -56,8 +56,8 @@
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372` | OK | 225.9 ms (1.00x) |
-| `acl_int128` | OK | 626.8 ms (2.77x) |
+| `library3372` | OK | 233.8 ms (1.00x) |
+| `acl_int128` | OK | 623.5 ms (2.67x) |
 | `naive` | SKIP | - |
 
 ## normalized_64bit
@@ -66,8 +66,8 @@
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372` | OK | 153.4 ms (1.00x) |
-| `acl_int128` | OK | 286.3 ms (1.87x) |
+| `library3372` | OK | 158.5 ms (1.00x) |
+| `acl_int128` | OK | 275.9 ms (1.74x) |
 | `naive` | SKIP | - |
 
 ## edge_cases
@@ -76,8 +76,8 @@
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372` | OK | 23.43 ms (1.00x) |
-| `acl_int128` | OK | 42.41 ms (1.81x) |
+| `library3372` | OK | 23.65 ms (1.00x) |
+| `acl_int128` | OK | 41.13 ms (1.74x) |
 | `naive` | SKIP | - |
 
 ## 計測環境

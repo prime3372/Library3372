@@ -16,9 +16,9 @@
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372` | OK | 175.0 ms (1.00x) |
-| `library3372_convolution` | OK | 52.53 ms (0.300x) |
-| `scalar` | OK | 476.7 ms (2.72x) |
+| `library3372` | OK | 178.0 ms (1.00x) |
+| `library3372_convolution` | OK | 51.79 ms (0.291x) |
+| `scalar` | OK | 505.4 ms (2.84x) |
 
 ## large_5m
 
@@ -26,9 +26,9 @@
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372` | OK | 615.3 ms (1.00x) |
+| `library3372` | OK | 699.1 ms (1.00x) |
 | `library3372_convolution` | SKIP | - |
-| `scalar` | OK | 1913 ms (3.11x) |
+| `scalar` | OK | 2220 ms (3.18x) |
 
 ## pow2_plus1_4m
 
@@ -36,9 +36,9 @@
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372` | OK | 583.5 ms (1.00x) |
+| `library3372` | OK | 610.2 ms (1.00x) |
 | `library3372_convolution` | SKIP | - |
-| `scalar` | OK | 1914 ms (3.28x) |
+| `scalar` | OK | 2027 ms (3.32x) |
 
 ## unbalanced_large
 
@@ -46,19 +46,19 @@
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372` | OK | 622.4 ms (1.00x) |
+| `library3372` | OK | 642.3 ms (1.00x) |
 | `library3372_convolution` | SKIP | - |
-| `scalar` | OK | 2022 ms (3.25x) |
+| `scalar` | OK | 2096 ms (3.26x) |
 
 ## naive_fallback_large
 
-長さ $N = 10000000$、 $M = 60$ で、片方の数列が極端に短い非対称なケースです。
+長さ $N = 10000000$、 $M = 50$ で、片方の数列が極端に短い非対称なケースです。
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372` | OK | 424.5 ms (1.00x) |
+| `library3372` | OK | 337.3 ms (1.00x) |
 | `library3372_convolution` | SKIP | - |
-| `scalar` | OK | 441.2 ms (1.04x) |
+| `scalar` | OK | 336.3 ms (0.997x) |
 
 ## xlarge_10m
 
@@ -66,9 +66,9 @@
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372` | OK | 1327 ms (1.00x) |
+| `library3372` | OK | 1466 ms (1.00x) |
 | `library3372_convolution` | SKIP | - |
-| `scalar` | OK | 6088 ms (4.59x) |
+| `scalar` | OK | 6311 ms (4.30x) |
 
 ## 計測環境
 

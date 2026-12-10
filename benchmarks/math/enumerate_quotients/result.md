@@ -16,9 +16,9 @@
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372` | OK | 10.28 ms (1.00x) |
-| `simple_64bit` | OK | 16.95 ms (1.65x) |
-| `naive` | OK | 129.9 ms (12.6x) |
+| `library3372` | OK | 10.54 ms (1.00x) |
+| `simple_64bit` | OK | 17.51 ms (1.66x) |
+| `naive` | OK | 132.5 ms (12.6x) |
 
 ## small_many
 
@@ -26,8 +26,8 @@
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372` | OK | 224.7 ms (1.00x) |
-| `simple_64bit` | OK | 324.0 ms (1.44x) |
+| `library3372` | OK | 225.5 ms (1.00x) |
+| `simple_64bit` | OK | 332.0 ms (1.47x) |
 | `naive` | SKIP | - |
 
 ## medium_32bit
@@ -36,8 +36,8 @@
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372` | OK | 228.6 ms (1.00x) |
-| `simple_64bit` | OK | 337.5 ms (1.48x) |
+| `library3372` | OK | 230.2 ms (1.00x) |
+| `simple_64bit` | OK | 359.8 ms (1.56x) |
 | `naive` | SKIP | - |
 
 ## mixed_32_64
@@ -46,8 +46,8 @@
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372` | OK | 466.2 ms (1.00x) |
-| `simple_64bit` | OK | 1057 ms (2.27x) |
+| `library3372` | OK | 475.0 ms (1.00x) |
+| `simple_64bit` | OK | 934.1 ms (1.97x) |
 | `naive` | SKIP | - |
 
 ## medium_64bit
@@ -56,8 +56,8 @@
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372` | OK | 317.1 ms (1.00x) |
-| `simple_64bit` | OK | 746.4 ms (2.35x) |
+| `library3372` | OK | 317.3 ms (1.00x) |
+| `simple_64bit` | OK | 773.7 ms (2.44x) |
 | `naive` | SKIP | - |
 
 ## large_single
@@ -66,8 +66,8 @@
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372` | OK | 59.08 ms (1.00x) |
-| `simple_64bit` | OK | 144.8 ms (2.45x) |
+| `library3372` | OK | 65.85 ms (1.00x) |
+| `simple_64bit` | OK | 149.0 ms (2.26x) |
 | `naive` | SKIP | - |
 
 ## large_single_1e14
@@ -76,8 +76,8 @@
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372` | OK | 187.5 ms (1.00x) |
-| `simple_64bit` | OK | 507.0 ms (2.70x) |
+| `library3372` | OK | 193.3 ms (1.00x) |
+| `simple_64bit` | OK | 511.4 ms (2.64x) |
 | `naive` | SKIP | - |
 
 ## squares_and_near
@@ -86,8 +86,8 @@
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372` | OK | 254.1 ms (1.00x) |
-| `simple_64bit` | OK | 384.9 ms (1.51x) |
+| `library3372` | OK | 250.1 ms (1.00x) |
+| `simple_64bit` | OK | 378.7 ms (1.51x) |
 | `naive` | SKIP | - |
 
 ## 計測環境

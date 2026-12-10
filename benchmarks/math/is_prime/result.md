@@ -18,11 +18,11 @@
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372` | OK | 75.11 ms (1.00x) |
-| `small_prime_precheck` | OK | 44.65 ms (0.594x) |
-| `miller_rabin_int128` | OK | 143.4 ms (1.91x) |
-| `miller_rabin_12bases` | OK | 125.0 ms (1.66x) |
-| `library3372_factorize` | OK | 1295 ms (17.2x) |
+| `library3372` | OK | 78.49 ms (1.00x) |
+| `small_prime_precheck` | OK | 46.45 ms (0.592x) |
+| `miller_rabin_int128` | OK | 143.8 ms (1.83x) |
+| `miller_rabin_12bases` | OK | 124.9 ms (1.59x) |
+| `library3372_factorize` | OK | 1318 ms (16.8x) |
 
 ## random_odd_64
 
@@ -30,10 +30,10 @@
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372` | OK | 146.3 ms (1.00x) |
-| `small_prime_precheck` | OK | 72.43 ms (0.495x) |
-| `miller_rabin_int128` | OK | 231.8 ms (1.58x) |
-| `miller_rabin_12bases` | OK | 165.6 ms (1.13x) |
+| `library3372` | OK | 146.1 ms (1.00x) |
+| `small_prime_precheck` | OK | 75.12 ms (0.514x) |
+| `miller_rabin_int128` | OK | 231.0 ms (1.58x) |
+| `miller_rabin_12bases` | OK | 169.2 ms (1.16x) |
 | `library3372_factorize` | SKIP | - |
 
 ## near_32bit_threshold
@@ -42,11 +42,11 @@
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372` | OK | 86.94 ms (1.00x) |
-| `small_prime_precheck` | OK | 54.14 ms (0.623x) |
-| `miller_rabin_int128` | OK | 142.7 ms (1.64x) |
-| `miller_rabin_12bases` | OK | 113.0 ms (1.30x) |
-| `library3372_factorize` | OK | 774.9 ms (8.91x) |
+| `library3372` | OK | 89.63 ms (1.00x) |
+| `small_prime_precheck` | OK | 57.72 ms (0.644x) |
+| `miller_rabin_int128` | OK | 141.2 ms (1.57x) |
+| `miller_rabin_12bases` | OK | 117.1 ms (1.31x) |
+| `library3372_factorize` | OK | 773.8 ms (8.63x) |
 
 ## primes_int
 
@@ -54,11 +54,11 @@
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372` | OK | 164.3 ms (1.00x) |
-| `small_prime_precheck` | OK | 177.3 ms (1.08x) |
-| `miller_rabin_int128` | OK | 629.5 ms (3.83x) |
-| `miller_rabin_12bases` | OK | 591.6 ms (3.60x) |
-| `library3372_factorize` | OK | 162.7 ms (0.990x) |
+| `library3372` | OK | 165.0 ms (1.00x) |
+| `small_prime_precheck` | OK | 182.6 ms (1.11x) |
+| `miller_rabin_int128` | OK | 643.9 ms (3.90x) |
+| `miller_rabin_12bases` | OK | 612.4 ms (3.71x) |
+| `library3372_factorize` | OK | 165.7 ms (1.00x) |
 
 ## primes_64
 
@@ -66,10 +66,10 @@
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372` | OK | 421.7 ms (1.00x) |
-| `small_prime_precheck` | OK | 432.9 ms (1.03x) |
-| `miller_rabin_int128` | OK | 798.4 ms (1.89x) |
-| `miller_rabin_12bases` | OK | 723.8 ms (1.72x) |
+| `library3372` | OK | 411.5 ms (1.00x) |
+| `small_prime_precheck` | OK | 418.2 ms (1.02x) |
+| `miller_rabin_int128` | OK | 769.5 ms (1.87x) |
+| `miller_rabin_12bases` | OK | 696.2 ms (1.69x) |
 | `library3372_factorize` | SKIP | - |
 
 ## semiprimes_64
@@ -78,10 +78,10 @@
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372` | OK | 70.64 ms (1.00x) |
-| `small_prime_precheck` | OK | 74.51 ms (1.05x) |
-| `miller_rabin_int128` | OK | 106.1 ms (1.50x) |
-| `miller_rabin_12bases` | OK | 69.35 ms (0.982x) |
+| `library3372` | OK | 69.43 ms (1.00x) |
+| `small_prime_precheck` | OK | 73.42 ms (1.06x) |
+| `miller_rabin_int128` | OK | 104.9 ms (1.51x) |
+| `miller_rabin_12bases` | OK | 76.08 ms (1.10x) |
 | `library3372_factorize` | SKIP | - |
 
 ## pseudoprimes_and_edges
@@ -90,10 +90,10 @@
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372` | OK | 71.51 ms (1.00x) |
-| `small_prime_precheck` | OK | 75.68 ms (1.06x) |
-| `miller_rabin_int128` | OK | 116.0 ms (1.62x) |
-| `miller_rabin_12bases` | OK | 72.52 ms (1.01x) |
+| `library3372` | OK | 70.46 ms (1.00x) |
+| `small_prime_precheck` | OK | 76.58 ms (1.09x) |
+| `miller_rabin_int128` | OK | 116.0 ms (1.65x) |
+| `miller_rabin_12bases` | OK | 72.16 ms (1.02x) |
 | `library3372_factorize` | SKIP | - |
 
 ## high_v2_64
@@ -102,10 +102,10 @@
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372` | OK | 69.43 ms (1.00x) |
-| `small_prime_precheck` | OK | 36.65 ms (0.528x) |
-| `miller_rabin_int128` | OK | 108.9 ms (1.57x) |
-| `miller_rabin_12bases` | OK | 81.20 ms (1.17x) |
+| `library3372` | OK | 68.62 ms (1.00x) |
+| `small_prime_precheck` | OK | 39.14 ms (0.570x) |
+| `miller_rabin_int128` | OK | 109.4 ms (1.59x) |
+| `miller_rabin_12bases` | OK | 82.19 ms (1.20x) |
 | `library3372_factorize` | SKIP | - |
 
 ## 計測環境
