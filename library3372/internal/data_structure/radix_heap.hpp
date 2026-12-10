@@ -42,7 +42,7 @@ class RadixHeap {
     ++pushes_;
     int b = std::bit_width((Key)(key ^ last_));
     buckets_[b].push_back({key, val});
-    if (b > 0) non_empty_ |= (1ULL << (b - 1));
+    non_empty_ |= (unsigned long long)(b != 0) << ((b - 1) & 63);
   }
 
   template <typename Pred> std::optional<Entry> pop(Pred is_valid) {
@@ -56,6 +56,13 @@ class RadixHeap {
       int b = std::countr_zero(non_empty_) + 1;
       non_empty_ &= ~(1ULL << (b - 1));
       std::vector<Entry>& vec = buckets_[b];
+      if (vec.size() == 1) {
+        Entry top = vec[0];
+        vec.clear();
+        last_ = top.key;
+        if (is_valid(top.key, top.val)) return top;
+        continue;
+      }
       if (pushes_ > prune_threshold_) {
         int write = 0;
         Key mn = 0;
@@ -69,11 +76,13 @@ class RadixHeap {
         vec.resize(write);
         if (write > 0) {
           last_ = mn;
+          unsigned long long added = 0;
           for (const Entry& x : vec) {
             int nb = std::bit_width((Key)(x.key ^ last_));
             buckets_[nb].push_back(x);
-            if (nb > 0) non_empty_ |= (1ULL << (nb - 1));
+            added |= (unsigned long long)(nb != 0) << ((nb - 1) & 63);
           }
+          non_empty_ |= added;
         }
       } else {
         Key mn = vec[0].key;
@@ -81,11 +90,13 @@ class RadixHeap {
           if (vec[i].key < mn) mn = vec[i].key;
         }
         last_ = mn;
+        unsigned long long added = 0;
         for (const Entry& x : vec) {
           int nb = std::bit_width((Key)(x.key ^ last_));
           buckets_[nb].push_back(x);
-          if (nb > 0) non_empty_ |= (1ULL << (nb - 1));
+          added |= (unsigned long long)(nb != 0) << ((nb - 1) & 63);
         }
+        non_empty_ |= added;
       }
       vec.clear();
     }

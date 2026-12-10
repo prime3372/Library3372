@@ -7,13 +7,11 @@
 #ifndef LIBRARY3372_LIBRARY3372_GRAPH_DIJKSTRA_HPP_
 #define LIBRARY3372_LIBRARY3372_GRAPH_DIJKSTRA_HPP_
 
-#include <algorithm>
+#include <bit>
 #include <cassert>
 #include <concepts>
-#include <functional>
 #include <limits>
 #include <optional>
-#include <queue>
 #include <type_traits>
 #include <utility>
 #include <vector>
@@ -108,6 +106,7 @@ class Dijkstra {
   int prev(int v) const {
     assert(0 <= v && v < n_);
     assert(solved_);
+    if (dist_[v] == inf) return -1;
     return parent_[v].v;
   }
 
@@ -121,21 +120,28 @@ class Dijkstra {
   };
 
   struct Edge {
+    Edge() {}
+    explicit Edge(int t, int i, Cost c) : to(t), id(i), cost(c) {}
+
     int to;
     int id;
     Cost cost;
   };
 
   struct Parent {
+    Parent() {}
+    explicit Parent(int pv, int pe) : v(pv), edge(pe) {}
+
     int v;
     int edge;
   };
 
   struct HeapNode {
+    HeapNode() {}
+    explicit HeapNode(Cost d, int u) : dist(d), v(u) {}
+
     Cost dist;
     int v;
-
-    bool operator>(const HeapNode& rhs) const { return dist > rhs.dist; }
   };
 
   template <typename OnSource>
@@ -145,7 +151,7 @@ class Dijkstra {
       int s = sources[i];
       if (dist_ptr[s] != 0) {
         dist_ptr[s] = 0;
-        parent_ptr[s] = {s, -1};
+        parent_ptr[s] = Parent(s, -1);
         on_source(s);
       }
     }
@@ -155,15 +161,28 @@ class Dijkstra {
   static void relax_edges(int u, Cost d, const int* start, const Edge* elist,
                           Cost* dist_ptr, Parent* parent_ptr,
                           OnRelax on_relax) {
-    Cost rem_inf = (Cost)(inf - d);
-    for (int i = start[u], end = start[u + 1]; i < end; ++i) {
-      const Edge& e = elist[i];
-      if (e.cost < rem_inf) {
+    if constexpr (sizeof(Cost) <= 8 &&
+                  inf <= std::numeric_limits<Cost>::max() / 2) {
+      for (int i = start[u], end = start[u + 1]; i < end; ++i) {
+        const Edge& e = elist[i];
         Cost nd = (Cost)(d + e.cost);
         if (nd < dist_ptr[e.to]) {
           dist_ptr[e.to] = nd;
-          parent_ptr[e.to] = {u, e.id};
+          parent_ptr[e.to] = Parent(u, e.id);
           on_relax(e, nd);
+        }
+      }
+    } else {
+      Cost rem_inf = (Cost)(inf - d);
+      for (int i = start[u], end = start[u + 1]; i < end; ++i) {
+        const Edge& e = elist[i];
+        if (e.cost < rem_inf) {
+          Cost nd = (Cost)(d + e.cost);
+          if (nd < dist_ptr[e.to]) {
+            dist_ptr[e.to] = nd;
+            parent_ptr[e.to] = Parent(u, e.id);
+            on_relax(e, nd);
+          }
         }
       }
     }
@@ -185,24 +204,26 @@ class Dijkstra {
       start[i + 1] += start[i];
     }
     elist_.resize(start[n_]);
-    std::vector<int> cur = start_;
-    int* cur_ptr = cur.data();
     Edge* elist = elist_.data();
     for (int i = 0; i < m; ++i) {
       const RawEdge& e = raw[i];
       if (e.from == e.to) continue;
-      elist[cur_ptr[e.from]++] = {e.to, i, e.cost};
+      elist[start[e.from]++] = Edge(e.to, i, e.cost);
     }
+    for (int i = n_; i > 0; --i) {
+      start[i] = start[i - 1];
+    }
+    start[0] = 0;
     csr_built_ = true;
   }
 
   void build_impl(const int* sources, int num_sources) {
     dist_.assign(n_, inf);
-    parent_.assign(n_, {-1, -1});
     if (num_sources == 0) {
       solved_ = true;
       return;
     }
+    parent_.resize(n_);
 
     if (!csr_built_) build_csr();
 
@@ -237,15 +258,16 @@ class Dijkstra {
 
   bool should_use_dial() const {
     if (max_cost_ > 256 || n_ <= 1) return false;
-    U64 max_dist = (U64)(n_ - 1) * (U64)max_cost_;
     U64 m = (U64)elist_.size();
+    if (m < (U64)n_ * 2ULL) return false;
+    U64 max_dist = (U64)(n_ - 1) * (U64)max_cost_;
     return max_dist <= m * 4 + (U64)n_ * 4;
   }
 
   bool should_use_radix_heap() const {
-    if (n_ == 0) return false;
+    if (n_ < 4096) return false;
     U64 m = (U64)elist_.size();
-    return m >= (U64)n_ * 3ULL || (U64)max_cost_ <= 65536ULL;
+    return m * 2ULL >= (U64)n_ * 7ULL;
   }
 
   void run_zero_one_bfs(const int* sources, int num_sources, Cost* dist_ptr,
@@ -278,23 +300,42 @@ class Dijkstra {
     const int* start = start_.data();
     const Edge* elist = elist_.data();
     int bucket_count = (int)max_cost_ + 1;
+    int words = (bucket_count + 63) >> 6;
+    U64 mask[5] = {};
     std::vector<std::vector<int>> buckets(bucket_count);
     int active = 0;
     init_sources(sources, num_sources, dist_ptr, parent_ptr, [&](int s) {
       buckets[0].push_back(s);
+      mask[0] |= 1ULL;
       ++active;
     });
 
     Cost cur_d = 0;
     int idx = 0;
     while (active > 0) {
-      while (buckets[idx].empty()) {
-        ++idx;
-        if (idx == bucket_count) idx = 0;
-        ++cur_d;
+      if (buckets[idx].empty()) {
+        int w = idx >> 6;
+        U64 hi = mask[w] >> (idx & 63);
+        int nidx;
+        if (hi != 0) {
+          nidx = idx + std::countr_zero(hi);
+        } else {
+          int nw = w + 1;
+          while (nw < words && mask[nw] == 0) ++nw;
+          if (nw == words) {
+            nw = 0;
+            while (mask[nw] == 0) ++nw;
+          }
+          nidx = (nw << 6) + std::countr_zero(mask[nw]);
+        }
+        int step = nidx - idx;
+        if (step < 0) step += bucket_count;
+        cur_d = (Cost)(cur_d + step);
+        idx = nidx;
       }
       int u = buckets[idx].back();
       buckets[idx].pop_back();
+      if (buckets[idx].empty()) mask[idx >> 6] &= ~(1ULL << (idx & 63));
       --active;
       if (dist_ptr[u] != cur_d) continue;
       relax_edges(u, cur_d, start, elist, dist_ptr, parent_ptr,
@@ -302,6 +343,7 @@ class Dijkstra {
                     int nidx = idx + (int)e.cost;
                     if (nidx >= bucket_count) nidx -= bucket_count;
                     buckets[nidx].push_back(e.to);
+                    mask[nidx >> 6] |= 1ULL << (nidx & 63);
                     ++active;
                   });
     }
@@ -331,19 +373,69 @@ class Dijkstra {
                 Parent* parent_ptr) const {
     const int* start = start_.data();
     const Edge* elist = elist_.data();
-    std::vector<HeapNode> heap_buf;
-    heap_buf.reserve(n_);
-    std::priority_queue<HeapNode, std::vector<HeapNode>, std::greater<>> pq(
-        std::greater<>{}, std::move(heap_buf));
+    std::vector<HeapNode> heap;
+    heap.reserve(n_);
+    auto push = [&](Cost d, int v) {
+      long long i = (long long)heap.size();
+      heap.emplace_back();
+      HeapNode* h = heap.data();
+      while (i > 0) {
+        long long p = (i - 1) >> 2;
+        if (h[p].dist <= d) break;
+        h[i] = h[p];
+        i = p;
+      }
+      h[i] = HeapNode(d, v);
+    };
     init_sources(sources, num_sources, dist_ptr, parent_ptr,
-                 [&](int s) { pq.push({0, s}); });
+                 [&](int s) { push(0, s); });
 
-    while (!pq.empty()) {
-      auto [d, u] = pq.top();
-      pq.pop();
+    while (!heap.empty()) {
+      HeapNode* h = heap.data();
+      Cost d = h[0].dist;
+      int u = h[0].v;
+      HeapNode last = heap.back();
+      heap.pop_back();
+      long long sz = (long long)heap.size();
+      if (sz > 0) {
+        long long i = 0;
+        while (true) {
+          long long c = (i << 2) + 1;
+          if (c + 3 < sz) {
+            Cost d0 = h[c].dist;
+            Cost d1 = h[c + 1].dist;
+            Cost d2 = h[c + 2].dist;
+            Cost d3 = h[c + 3].dist;
+            long long c1 = (d1 < d0) ? c + 1 : c;
+            Cost m1 = (d1 < d0) ? d1 : d0;
+            long long c2 = (d3 < d2) ? c + 3 : c + 2;
+            Cost m2 = (d3 < d2) ? d3 : d2;
+            long long best = (m2 < m1) ? c2 : c1;
+            h[i] = h[best];
+            i = best;
+          } else {
+            if (c < sz) {
+              long long best = c;
+              for (long long k = c + 1; k < sz; ++k) {
+                if (h[k].dist < h[best].dist) best = k;
+              }
+              h[i] = h[best];
+              i = best;
+            }
+            break;
+          }
+        }
+        while (i > 0) {
+          long long p = (i - 1) >> 2;
+          if (h[p].dist <= last.dist) break;
+          h[i] = h[p];
+          i = p;
+        }
+        h[i] = last;
+      }
       if (d != dist_ptr[u]) continue;
       relax_edges(u, d, start, elist, dist_ptr, parent_ptr,
-                  [&](const Edge& e, Cost nd) { pq.push({nd, e.to}); });
+                  [&](const Edge& e, Cost nd) { push(nd, e.to); });
     }
   }
 

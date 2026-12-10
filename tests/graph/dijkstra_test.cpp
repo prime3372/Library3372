@@ -463,6 +463,33 @@ void test_algorithm_branches() {
     }
     verify_all<unsigned __int128, uinf128>(5, es, g, {0});
   }
+
+  // Large dense graph (n >= 4096, m >= 3.5*n) to exercise Radix Heap,
+  // single-element bucket pops, and stale-entry pruning (pushes > 2*n).
+  {
+    constexpr long long infll = 1000000000000000000LL;
+    int n = 4096;
+    Dijkstra<long long, infll> g(n);
+    for (int i = 0; i + 1 < n; ++i) {
+      g.add_edge(i, i + 1, 1);
+    }
+    // Add decreasing-cost edges to push > 2*n entries and trigger pruning.
+    for (int i = 0; i < 6; ++i) {
+      for (int j = 10; j < n; ++j) {
+        g.add_edge(i, j, (long long)(10 - i) * 100000LL + j);
+      }
+    }
+    g.build(0);
+    for (int v = 0; v < n; ++v) {
+      assert(g.dist(v) == v);
+      assert(g.prev(v) == (v == 0 ? 0 : v - 1));
+    }
+    auto p = g.path(n - 1);
+    assert(p.has_value());
+    assert(p->dist == n - 1);
+    assert((int)p->vertices.size() == n);
+    assert((int)p->edges.size() == n - 1);
+  }
 }
 
 template <typename Cost, Cost inf> void test_integer_type() {
