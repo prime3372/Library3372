@@ -24,37 +24,39 @@ int main() {
   }
 
   library3372::internal::Timer timer;
-  long long limit = r > 0 ? (long long)std::sqrt((double)(r - 1)) : 0;
-  while ((limit + 1) * (limit + 1) <= r - 1) ++limit;
-  while (limit * limit > r - 1) --limit;
-  std::vector<unsigned char> small_p(limit + 1, 1);
-  if (limit >= 0) small_p[0] = 0;
-  if (limit >= 1) small_p[1] = 0;
-  for (long long i = 2; i * i <= limit; ++i) {
-    if (!small_p[i]) continue;
-    for (long long j = i * i; j <= limit; j += i) {
-      small_p[j] = 0;
-    }
-  }
-  std::vector<unsigned char> seg(r - l, 1);
-  if (l == 0 && r > 0) seg[0] = 0;
-  if (l <= 1 && 1 < r) seg[1 - l] = 0;
-  for (long long p = 2; p <= limit; ++p) {
-    if (!small_p[p]) continue;
-    long long start = ((l + p - 1) / p) * p;
-    if (start < p * p) start = p * p;
-    for (long long j = start; j < r; j += p) {
-      seg[j - l] = 0;
-    }
-  }
   std::vector<long long> primes;
-  long long len = r - l;
-  if (len >= 100) {
-    primes.reserve((unsigned long long)(1.2 * len / std::log((double)r)) +
-                   16ULL);
-  }
-  for (long long i = 0; i < len; ++i) {
-    if (seg[i]) primes.push_back(l + i);
+  if (r > 2 && l < r) {
+    long long limit = (long long)std::sqrt((double)(r - 1));
+    while ((limit + 1) * (limit + 1) <= r - 1) ++limit;
+    while (limit * limit > r - 1) --limit;
+    std::vector<unsigned char> small_p(limit + 1, 1);
+    small_p[0] = 0;
+    small_p[1] = 0;
+    for (long long i = 2; i * i <= limit; ++i) {
+      if (!small_p[i]) continue;
+      for (long long j = i * i; j <= limit; j += i) {
+        small_p[j] = 0;
+      }
+    }
+    std::vector<unsigned char> seg(r - l, 1);
+    if (l == 0) seg[0] = 0;
+    if (l <= 1) seg[1 - l] = 0;
+    for (long long p = 2; p <= limit; ++p) {
+      if (!small_p[p]) continue;
+      long long start = ((l + p - 1) / p) * p;
+      if (start < p * p) start = p * p;
+      for (long long j = start; j < r; j += p) {
+        seg[j - l] = 0;
+      }
+    }
+    long long len = r - l;
+    if (len >= 100) {
+      primes.reserve((unsigned long long)(1.2 * len / std::log((double)r)) +
+                     16ULL);
+    }
+    for (long long i = 0; i < len; ++i) {
+      if (seg[i]) primes.push_back(l + i);
+    }
   }
   double run_sec = timer.elapsed();
 

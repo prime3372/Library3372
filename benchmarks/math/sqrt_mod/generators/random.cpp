@@ -32,11 +32,19 @@ int main(int, char* argv[]) {
   constexpr int pool_size = 4096;
   std::vector<long long> pool;
   pool.reserve(pool_size);
+  unsigned long long umax_p = (unsigned long long)max_p;
   while ((int)pool.size() < pool_size) {
-    long long p = p_dist(rng);
-    if (p > 2) p |= 1LL;
-    while (p <= max_p && !library3372::is_prime(p)) p += (p == 2 ? 1 : 2);
-    if (p <= max_p) pool.push_back(p);
+    unsigned long long p = (unsigned long long)p_dist(rng);
+    if (p > 2ULL) p |= 1ULL;
+    while (p <= umax_p && !library3372::is_prime((long long)p)) {
+      unsigned long long step = (p == 2ULL ? 1ULL : 2ULL);
+      if (p > umax_p - step) {
+        p = umax_p + 1ULL;
+        break;
+      }
+      p += step;
+    }
+    if (p <= umax_p) pool.push_back((long long)p);
   }
 
   std::uniform_int_distribution<int> idx_dist(0, pool_size - 1);
