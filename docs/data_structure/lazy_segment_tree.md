@@ -222,7 +222,6 @@ $(S, \mathrm{op}, e, F, \mathrm{mapping}, \mathrm{composition}, \mathrm{id})$ �
 - $e \in S$
 - $\mathrm{id} \in F$
 
-
 ## 使用例
 
 ```cpp
