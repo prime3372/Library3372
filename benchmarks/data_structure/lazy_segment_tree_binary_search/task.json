@@ -1,0 +1,70 @@
+{
+  "cases": [
+    {
+      "name": "random_small",
+      "generator": "random.cpp",
+      "args": [
+        "2000",
+        "8000",
+        "0"
+      ],
+      "runs": 200,
+      "warmups": 5
+    },
+    {
+      "name": "random_large",
+      "generator": "random.cpp",
+      "args": [
+        "500000",
+        "1000000",
+        "0"
+      ],
+      "runs": 3,
+      "warmups": 1
+    },
+    {
+      "name": "deep_search_large",
+      "generator": "random.cpp",
+      "args": [
+        "500000",
+        "1000000",
+        "1"
+      ],
+      "runs": 3,
+      "warmups": 1
+    },
+    {
+      "name": "short_search_large",
+      "generator": "random.cpp",
+      "args": [
+        "500000",
+        "1000000",
+        "2"
+      ],
+      "runs": 3,
+      "warmups": 1
+    },
+    {
+      "name": "sparse_apply_large",
+      "generator": "random.cpp",
+      "args": [
+        "524288",
+        "1000000",
+        "3"
+      ],
+      "runs": 3,
+      "warmups": 1
+    },
+    {
+      "name": "dense_apply_524289",
+      "generator": "random.cpp",
+      "args": [
+        "524289",
+        "1000000",
+        "4"
+      ],
+      "runs": 3,
+      "warmups": 1
+    }
+  ]
+}
