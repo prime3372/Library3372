@@ -208,10 +208,6 @@ int main() {
 }
 ```
 
-## ベンチマーク
-
-- 遅延評価を行わないため、一点更新・区間積クエリでは `LazySegmentTree` と比べて全体で約 1.16 ～ 2.6 倍高速です。
-
 ## 関連項目
 
 - [Fenwick Tree](https://github.com/prime3372/Library3372/blob/main/docs/data_structure/fenwick_tree.md)

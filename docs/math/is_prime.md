@@ -31,10 +31,6 @@ int main() {
 }
 ```
 
-## ベンチマーク
-
-- $n \geq 4759123141$ のときは定数倍が悪化し、素数に対する 1 クエリあたりの時間は約 4.3 倍になります。
-
 ## 関連項目
 
 - [Factorize](https://github.com/prime3372/Library3372/blob/main/docs/math/factorize.md)

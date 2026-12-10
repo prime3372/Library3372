@@ -200,11 +200,6 @@ int main() {
 }
 ```
 
-## ベンチマーク
-
-- `get(p)` は `sum(p, p + 1)` を用いるより約 1.3 ～ 1.4 倍高速です。
-- `LazySegmentTree` で同等の処理を行う場合と比べて約 2.1 ～ 8.0 倍高速です。
-
 ## 関連項目
 
 - [Fenwick Tree](https://github.com/prime3372/Library3372/blob/main/docs/data_structure/fenwick_tree.md)
