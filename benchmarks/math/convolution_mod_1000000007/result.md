@@ -67,7 +67,7 @@
 | `library3372` | OK | 145.9 us (1.00x) |
 | `library3372_dynamic` | OK | 147.6 us (1.01x) |
 | `library3372_int` | OK | 153.4 us (1.05x) |
-| `fft_split_ld` | OK | 1.459 ms (10.00x) |
+| `fft_split_ld` | OK | 1.459 ms (10.0x) |
 | `radix2_crt` | OK | 1.507 ms (10.3x) |
 | `scalar` | OK | 315.4 us (2.16x) |
 | `naive` | OK | 2.101 ms (14.4x) |

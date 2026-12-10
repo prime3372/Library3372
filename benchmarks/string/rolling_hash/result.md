@@ -7,7 +7,7 @@
 | `library3372_int` | `int` 型の列を受け取る `library3372::RollingHash` の実装です。 |
 | `library3372_string` | `std::string` を受け取る `library3372::RollingHash` の実装です。 |
 | `plain` | 法 $2^{61} - 1$ を用いる標準的なローリングハッシュの実装です。 |
-| `library3372_sa_lcp` | `suffix_array`、`lcp_array`、`SegmentTree` を組み合わせて厳密に処理する実装です。 |
+| `library3372_sa_lcp` | `suffix_array`、`lcp_array`、`DisjointSparseTable` を組み合わせて厳密に処理する実装です。 |
 | `naive` | 部分列を毎回 1 要素ずつ比較する素朴な実装です。 |
 
 | 計測区間 | 説明 |
