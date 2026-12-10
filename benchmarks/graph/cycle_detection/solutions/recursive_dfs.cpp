@@ -11,6 +11,36 @@
 
 #include "library3372/internal/chrono/timer.hpp"
 
+namespace {
+
+bool validate_cycle(int n, int d, const std::vector<std::pair<int, int>>& edges,
+                    const std::vector<int>& cycle_v,
+                    const std::vector<int>& cycle_e) {
+  int len = (int)cycle_v.size();
+  if (len < 1 || (int)cycle_e.size() != len) return false;
+  int m = (int)edges.size();
+  std::vector<signed char> used_v(n, 0);
+  std::vector<signed char> used_e(m, 0);
+  for (int i = 0; i < len; ++i) {
+    int u = cycle_v[i];
+    int v = cycle_v[(i + 1) % len];
+    int e = cycle_e[i];
+    if (u < 0 || u >= n || e < 0 || e >= m) return false;
+    if (used_v[u] != 0 || used_e[e] != 0) return false;
+    used_v[u] = 1;
+    used_e[e] = 1;
+    auto [eu, ev] = edges[e];
+    if (d == 1) {
+      if (eu != u || ev != v) return false;
+    } else {
+      if (!((eu == u && ev == v) || (eu == v && ev == u))) return false;
+    }
+  }
+  return true;
+}
+
+}  // namespace
+
 int main() {
   std::ios::sync_with_stdio(false);
   std::cin.tie(nullptr);
@@ -27,7 +57,7 @@ int main() {
   for (int i = 0; i < m; ++i) {
     auto [u, v] = edges[i];
     adj[u].emplace_back(v, i);
-    if (d == 0) adj[v].emplace_back(u, i);
+    if (d == 0 && u != v) adj[v].emplace_back(u, i);
   }
   double add_sec = timer.elapsed();
 
@@ -70,6 +100,8 @@ int main() {
     if (state[i] == 0) dfs(dfs, i);
   }
   double detect_sec = timer.elapsed();
+
+  if (found && !validate_cycle(n, d, edges, cycle_v, cycle_e)) return 1;
 
   std::cout << "hash " << (found ? 1ULL : 0ULL) << "\n";
   std::cout << "time add " << add_sec << "\n";

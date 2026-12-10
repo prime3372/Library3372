@@ -12,7 +12,7 @@ $$C_i \leftarrow (C_i + A_{(i + r) \bmod N}) \bmod M$$
 
 ## 制約
 
-- $1 \leq N \leq 10^6$
+- $1 \leq N \leq 10^7$
 - $1 \leq K \leq 10^6$
 - $0 \leq A_i < 998244353$
 - 入力はすべて整数

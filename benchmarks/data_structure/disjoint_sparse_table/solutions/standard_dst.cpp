@@ -33,10 +33,11 @@ class StandardDst {
  public:
   explicit StandardDst(const std::vector<Affine>& a)
       : n_((int)a.size()),
-        h_(std::max(1, (int)std::bit_width((unsigned int)n_))),
-        table_(h_, std::vector<Affine>(n_)) {
+        h_(n_ <= 1 ? 1 : (int)std::bit_width((unsigned int)(n_ - 1))),
+        table_(h_) {
     table_[0] = a;
     for (int k = 1; k < h_; ++k) {
+      table_[k].resize(n_);
       int half = 1 << k;
       int step = half << 1;
       for (int mid = half; mid < n_; mid += step) {

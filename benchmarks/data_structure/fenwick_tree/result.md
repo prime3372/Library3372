@@ -20,11 +20,11 @@
 
 | solution | status | build | queries | total |
 | --- | --- | ---: | ---: | ---: |
-| `library3372` | OK | 7.01 us (1.00x) | 161.0 us (1.00x) | 168.2 us (1.00x) |
-| `simple_bit` | OK | 11.65 us (1.66x) | 173.5 us (1.08x) | 185.3 us (1.10x) |
-| `library3372_segment_tree` | OK | 12.57 us (1.79x) | 155.5 us (0.966x) | 168.1 us (0.999x) |
-| `library3372_range_add_range_sum` | OK | 13.23 us (1.89x) | 195.7 us (1.22x) | 209.5 us (1.25x) |
-| `naive` | OK | 6.67 us (0.952x) | 458.7 us (2.85x) | 465.5 us (2.77x) |
+| `library3372` | OK | 16.66 us (1.00x) | 336.6 us (1.00x) | 354.3 us (1.00x) |
+| `simple_bit` | OK | 19.05 us (1.14x) | 369.6 us (1.10x) | 391.4 us (1.10x) |
+| `library3372_segment_tree` | OK | 29.54 us (1.77x) | 326.4 us (0.970x) | 355.9 us (1.00x) |
+| `library3372_range_add_range_sum` | OK | 31.30 us (1.88x) | 420.3 us (1.25x) | 455.8 us (1.29x) |
+| `naive` | OK | 16.69 us (1.00x) | 984.1 us (2.92x) | 1.002 ms (2.83x) |
 
 ## build_heavy_large
 
@@ -32,11 +32,11 @@
 
 | solution | status | build | queries | total |
 | --- | --- | ---: | ---: | ---: |
-| `library3372` | OK | 4.255 ms (1.00x) | 1.72 us (1.00x) | 4.256 ms (1.00x) |
-| `simple_bit` | OK | 8.743 ms (2.06x) | 2.38 us (1.38x) | 8.746 ms (2.05x) |
-| `library3372_segment_tree` | OK | 8.194 ms (1.93x) | 2.60 us (1.51x) | 8.197 ms (1.93x) |
-| `library3372_range_add_range_sum` | OK | 8.884 ms (2.09x) | 2.85 us (1.66x) | 8.887 ms (2.09x) |
-| `naive` | OK | 3.975 ms (0.934x) | 322.7 us (188x) | 4.306 ms (1.01x) |
+| `library3372` | OK | 7.596 ms (1.00x) | 3.26 us (1.00x) | 7.600 ms (1.00x) |
+| `simple_bit` | OK | 9.113 ms (1.20x) | 2.80 us (0.860x) | 9.116 ms (1.20x) |
+| `library3372_segment_tree` | OK | 14.71 ms (1.94x) | 4.94 us (1.51x) | 14.71 ms (1.94x) |
+| `library3372_range_add_range_sum` | OK | 16.00 ms (2.11x) | 5.14 us (1.58x) | 16.00 ms (2.11x) |
+| `naive` | OK | 7.087 ms (0.933x) | 699.6 us (215x) | 7.791 ms (1.03x) |
 
 ## random_large
 
@@ -44,10 +44,10 @@
 
 | solution | status | build | queries | total |
 | --- | --- | ---: | ---: | ---: |
-| `library3372` | OK | 2.245 ms (1.00x) | 37.25 ms (1.00x) | 39.62 ms (1.00x) |
-| `simple_bit` | OK | 4.396 ms (1.96x) | 39.18 ms (1.05x) | 43.51 ms (1.10x) |
-| `library3372_segment_tree` | OK | 4.182 ms (1.86x) | 41.96 ms (1.13x) | 46.01 ms (1.16x) |
-| `library3372_range_add_range_sum` | OK | 4.350 ms (1.94x) | 56.36 ms (1.51x) | 60.68 ms (1.53x) |
+| `library3372` | OK | 3.687 ms (1.00x) | 60.57 ms (1.00x) | 64.25 ms (1.00x) |
+| `simple_bit` | OK | 4.360 ms (1.18x) | 66.71 ms (1.10x) | 71.07 ms (1.11x) |
+| `library3372_segment_tree` | OK | 7.085 ms (1.92x) | 67.55 ms (1.12x) | 74.58 ms (1.16x) |
+| `library3372_range_add_range_sum` | OK | 7.400 ms (2.01x) | 94.07 ms (1.55x) | 101.3 ms (1.58x) |
 | `naive` | SKIP | - | - | - |
 
 ## binary_search_large
@@ -56,10 +56,10 @@
 
 | solution | status | build | queries | total |
 | --- | --- | ---: | ---: | ---: |
-| `library3372` | OK | 2.258 ms (1.00x) | 71.24 ms (1.00x) | 73.43 ms (1.00x) |
-| `simple_bit` | OK | 4.321 ms (1.91x) | 70.02 ms (0.983x) | 74.31 ms (1.01x) |
-| `library3372_segment_tree` | OK | 4.308 ms (1.91x) | 58.40 ms (0.820x) | 62.71 ms (0.854x) |
-| `library3372_range_add_range_sum` | OK | 5.036 ms (2.23x) | 108.3 ms (1.52x) | 112.7 ms (1.54x) |
+| `library3372` | OK | 3.775 ms (1.00x) | 115.2 ms (1.00x) | 119.0 ms (1.00x) |
+| `simple_bit` | OK | 5.305 ms (1.41x) | 118.6 ms (1.03x) | 123.9 ms (1.04x) |
+| `library3372_segment_tree` | OK | 7.656 ms (2.03x) | 97.90 ms (0.850x) | 105.2 ms (0.884x) |
+| `library3372_range_add_range_sum` | OK | 7.814 ms (2.07x) | 220.7 ms (1.92x) | 231.9 ms (1.95x) |
 | `naive` | SKIP | - | - | - |
 
 ## point_add_range_sum_large
@@ -68,10 +68,10 @@
 
 | solution | status | build | queries | total |
 | --- | --- | ---: | ---: | ---: |
-| `library3372` | OK | 2.297 ms (1.00x) | 17.63 ms (1.00x) | 19.96 ms (1.00x) |
-| `simple_bit` | OK | 4.215 ms (1.83x) | 18.04 ms (1.02x) | 22.21 ms (1.11x) |
-| `library3372_segment_tree` | OK | 4.165 ms (1.81x) | 32.35 ms (1.84x) | 37.23 ms (1.86x) |
-| `library3372_range_add_range_sum` | OK | 4.760 ms (2.07x) | 30.58 ms (1.73x) | 35.73 ms (1.79x) |
+| `library3372` | OK | 3.794 ms (1.00x) | 29.76 ms (1.00x) | 33.63 ms (1.00x) |
+| `simple_bit` | OK | 4.423 ms (1.17x) | 29.86 ms (1.00x) | 34.23 ms (1.02x) |
+| `library3372_segment_tree` | OK | 7.397 ms (1.95x) | 59.42 ms (2.00x) | 66.71 ms (1.98x) |
+| `library3372_range_add_range_sum` | OK | 7.633 ms (2.01x) | 52.95 ms (1.78x) | 60.54 ms (1.80x) |
 | `naive` | SKIP | - | - | - |
 
 ## short_range_large
@@ -80,11 +80,11 @@
 
 | solution | status | build | queries | total |
 | --- | --- | ---: | ---: | ---: |
-| `library3372` | OK | 2.152 ms (1.00x) | 15.48 ms (1.00x) | 17.65 ms (1.00x) |
-| `simple_bit` | OK | 4.223 ms (1.96x) | 19.72 ms (1.27x) | 23.97 ms (1.36x) |
-| `library3372_segment_tree` | OK | 4.227 ms (1.96x) | 16.35 ms (1.06x) | 20.68 ms (1.17x) |
-| `library3372_range_add_range_sum` | OK | 4.338 ms (2.02x) | 24.47 ms (1.58x) | 28.79 ms (1.63x) |
-| `naive` | OK | 2.094 ms (0.973x) | 9.268 ms (0.599x) | 11.54 ms (0.653x) |
+| `library3372` | OK | 3.827 ms (1.00x) | 27.46 ms (1.00x) | 31.49 ms (1.00x) |
+| `simple_bit` | OK | 4.525 ms (1.18x) | 35.51 ms (1.29x) | 40.16 ms (1.28x) |
+| `library3372_segment_tree` | OK | 7.409 ms (1.94x) | 32.52 ms (1.18x) | 39.72 ms (1.26x) |
+| `library3372_range_add_range_sum` | OK | 7.578 ms (1.98x) | 42.95 ms (1.56x) | 50.41 ms (1.60x) |
+| `naive` | OK | 3.654 ms (0.955x) | 17.04 ms (0.620x) | 20.74 ms (0.659x) |
 
 ## random_524288
 
@@ -92,10 +92,10 @@
 
 | solution | status | build | queries | total |
 | --- | --- | ---: | ---: | ---: |
-| `library3372` | OK | 2.470 ms (1.00x) | 37.08 ms (1.00x) | 39.38 ms (1.00x) |
-| `simple_bit` | OK | 4.829 ms (1.96x) | 38.96 ms (1.05x) | 43.69 ms (1.11x) |
-| `library3372_segment_tree` | OK | 4.155 ms (1.68x) | 41.53 ms (1.12x) | 45.86 ms (1.16x) |
-| `library3372_range_add_range_sum` | OK | 4.816 ms (1.95x) | 58.35 ms (1.57x) | 63.02 ms (1.60x) |
+| `library3372` | OK | 4.086 ms (1.00x) | 63.87 ms (1.00x) | 67.65 ms (1.00x) |
+| `simple_bit` | OK | 4.654 ms (1.14x) | 68.19 ms (1.07x) | 74.53 ms (1.10x) |
+| `library3372_segment_tree` | OK | 7.597 ms (1.86x) | 67.66 ms (1.06x) | 74.59 ms (1.10x) |
+| `library3372_range_add_range_sum` | OK | 7.692 ms (1.88x) | 97.52 ms (1.53x) | 104.9 ms (1.55x) |
 | `naive` | SKIP | - | - | - |
 
 ## random_524289
@@ -104,10 +104,10 @@
 
 | solution | status | build | queries | total |
 | --- | --- | ---: | ---: | ---: |
-| `library3372` | OK | 2.260 ms (1.00x) | 37.14 ms (1.00x) | 39.38 ms (1.00x) |
-| `simple_bit` | OK | 4.973 ms (2.20x) | 40.43 ms (1.09x) | 45.54 ms (1.16x) |
-| `library3372_segment_tree` | OK | 7.609 ms (3.37x) | 40.93 ms (1.10x) | 48.64 ms (1.24x) |
-| `library3372_range_add_range_sum` | OK | 4.679 ms (2.07x) | 58.94 ms (1.59x) | 63.62 ms (1.62x) |
+| `library3372` | OK | 4.404 ms (1.00x) | 84.02 ms (1.00x) | 88.49 ms (1.00x) |
+| `simple_bit` | OK | 5.194 ms (1.18x) | 85.61 ms (1.02x) | 90.81 ms (1.03x) |
+| `library3372_segment_tree` | OK | 15.18 ms (3.45x) | 116.7 ms (1.39x) | 129.9 ms (1.47x) |
+| `library3372_range_add_range_sum` | OK | 8.318 ms (1.89x) | 104.9 ms (1.25x) | 113.2 ms (1.28x) |
 | `naive` | SKIP | - | - | - |
 
 ## 計測環境

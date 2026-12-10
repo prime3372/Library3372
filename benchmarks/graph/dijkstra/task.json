@@ -104,7 +104,7 @@
       "generator": "dial_worst.cpp",
       "args": [
         "300000",
-        "2000"
+        "8"
       ],
       "runs": 10,
       "warmups": 2

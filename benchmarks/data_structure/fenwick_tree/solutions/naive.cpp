@@ -65,7 +65,8 @@ int main() {
   unsigned long long ans_hash = 0;
   for (const auto& qry : queries) {
     if (qry.type == 0) {
-      a[qry.a] += qry.b;
+      a[qry.a] =
+          (long long)((unsigned long long)a[qry.a] + (unsigned long long)qry.b);
     } else if (qry.type == 1) {
       a[qry.a] = qry.b;
     } else if (qry.type == 2) {
@@ -73,26 +74,27 @@ int main() {
           ans_hash, (unsigned long long)a[qry.a]);
     } else if (qry.type == 3) {
       int r = (int)qry.b;
-      long long res = 0;
+      unsigned long long res = 0ULL;
       for (int i = qry.a; i < r; ++i) {
-        res += a[i];
+        res += (unsigned long long)a[i];
       }
-      ans_hash = library3372::internal::hash_combine(ans_hash,
-                                                     (unsigned long long)res);
+      ans_hash = library3372::internal::hash_combine(ans_hash, res);
     } else if (qry.type == 4) {
-      long long s = 0;
+      unsigned long long s = 0ULL;
+      unsigned long long lim = (unsigned long long)qry.b;
       int r = qry.a;
-      while (r < n && s + a[r] <= qry.b) {
-        s += a[r];
+      while (r < n && s + (unsigned long long)a[r] <= lim) {
+        s += (unsigned long long)a[r];
         ++r;
       }
       ans_hash =
           library3372::internal::hash_combine(ans_hash, (unsigned long long)r);
     } else {
-      long long s = 0;
+      unsigned long long s = 0ULL;
+      unsigned long long lim = (unsigned long long)qry.b;
       int l = qry.a;
-      while (l > 0 && s + a[l - 1] <= qry.b) {
-        s += a[l - 1];
+      while (l > 0 && s + (unsigned long long)a[l - 1] <= lim) {
+        s += (unsigned long long)a[l - 1];
         --l;
       }
       ans_hash =

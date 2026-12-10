@@ -171,13 +171,14 @@ def parse_solution_output(stdout: str) -> RunOutput:
     return RunOutput(skipped=False, skip_reason="", answer_hash=answer_hash, timings_sec=timings_sec)
 
 
-def compile_cpp(source: Path, output: Path) -> None:
-    """Compile a C++ source file and raise RuntimeError on failure."""
+def compile_cpp(source: Path, output: Path) -> str:
+    """Compile a C++ source file, returning warnings on success or raising RuntimeError on failure."""
     cmd = COMPILE_CMD + [str(source), "-o", str(output)]
     res = subprocess.run(cmd, capture_output=True, text=True)
     if res.returncode != 0:
         details = res.stderr.strip() or res.stdout.strip()
         raise RuntimeError(f"Compilation failed for {source}:\n{details}")
+    return res.stderr.strip()
 
 
 def load_task_config(
@@ -711,14 +712,16 @@ def format_filter_mismatch_error(
     return "No tasks matched both case and solution filters"
 
 
-def compile_check_one(idx: int, source: Path, bin_dir: Path) -> tuple[Path, str | None]:
-    """Compile one C++ file into bin_dir and return (source, error_message_or_none)."""
+def compile_check_one(
+    idx: int, source: Path, bin_dir: Path
+) -> tuple[Path, str | None, str]:
+    """Compile one C++ file into bin_dir and return (source, error_or_none, warnings)."""
     exe_path = bin_dir / f"check_{idx}_{source.stem}.out"
     try:
-        compile_cpp(source, exe_path)
+        warnings = compile_cpp(source, exe_path)
     except RuntimeError as exc:
-        return source, str(exc)
-    return source, None
+        return source, str(exc), ""
+    return source, None, warnings
 
 
 def run_compile_only(
@@ -770,6 +773,7 @@ def run_compile_only(
         return 1
 
     compile_errors: list[tuple[Path, str]] = []
+    compile_warnings: list[tuple[Path, str]] = []
     if sources:
         workers = max(1, min(16, os.cpu_count() or 4))
         print(
@@ -784,13 +788,20 @@ def run_compile_only(
                     for idx, src in enumerate(sources)
                 ]
                 for future in as_completed(futures):
-                    src, err = future.result()
+                    src, err, warn = future.result()
                     if err is not None:
                         compile_errors.append((src, err))
+                    elif warn:
+                        compile_warnings.append((src, warn))
 
     for task_name, err in config_errors:
         print(f"Task: {task_name}", file=sys.stderr)
         print(f"Error: {err}", file=sys.stderr)
+        print("-" * 40, file=sys.stderr)
+
+    for src, warn in sorted(compile_warnings, key=lambda item: item[0]):
+        print(f"Warning in {format_task_path(src)}:", file=sys.stderr)
+        print(warn, file=sys.stderr)
         print("-" * 40, file=sys.stderr)
 
     for src, err in sorted(compile_errors, key=lambda item: item[0]):
@@ -810,7 +821,13 @@ def run_compile_only(
         print("No .cpp files found.")
         return 0
 
-    print(f"\n[SUCCESS] All {len(sources)} files compiled successfully.")
+    if compile_warnings:
+        print(
+            f"\n[SUCCESS] All {len(sources)} files compiled successfully "
+            f"({len(compile_warnings)} file(s) with warnings)."
+        )
+    else:
+        print(f"\n[SUCCESS] All {len(sources)} files compiled successfully.")
     return 0
 
 

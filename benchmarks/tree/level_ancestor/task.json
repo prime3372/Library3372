@@ -43,6 +43,17 @@
       ],
       "runs": 3,
       "warmups": 1
+    },
+    {
+      "name": "chain_large",
+      "generator": "chain_tree.cpp",
+      "args": [
+        "500000",
+        "500000",
+        "0"
+      ],
+      "runs": 3,
+      "warmups": 1
     }
   ]
 }

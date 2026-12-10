@@ -48,12 +48,53 @@ int main() {
   auto cut = mf.min_cut(s, t);
   double post_sec = timer.elapsed();
 
-  long long out_s = 0;
-  for (const auto& e : es) {
-    if (e.from == e.to) continue;
-    if (e.from == s) out_s += e.flow;
-    if (e.to == s) out_s -= e.flow;
+  if ((int)es.size() != m || (int)cut.size() != n) return 1;
+  if (!cut[s] || (s != t && cut[t])) return 1;
+  std::vector<long long> net(n, 0);
+  std::vector<std::vector<int>> res_adj(n);
+  long long cut_cap = 0;
+  for (int i = 0; i < m; ++i) {
+    const auto& e = es[i];
+    if (e.from != raw_edges[i].u || e.to != raw_edges[i].v ||
+        e.cap != raw_edges[i].c) {
+      return 1;
+    }
+    if (e.flow < 0 || e.flow > e.cap) return 1;
+    if (e.from != e.to) {
+      net[e.from] += e.flow;
+      net[e.to] -= e.flow;
+      if (e.flow < e.cap) res_adj[e.from].push_back(e.to);
+      if (e.flow > 0) res_adj[e.to].push_back(e.from);
+    }
+    if (cut[e.from] && !cut[e.to]) {
+      if (e.flow != e.cap) return 1;
+      cut_cap += e.cap;
+    }
+    if (!cut[e.from] && cut[e.to] && e.flow != 0) return 1;
   }
+  if (net[s] != flow_val || net[t] != -flow_val || cut_cap != flow_val) {
+    return 1;
+  }
+  for (int v = 0; v < n; ++v) {
+    if (v != s && v != t && net[v] != 0) return 1;
+  }
+  std::vector<bool> reachable(n, false);
+  std::vector<int> que;
+  que.reserve(n);
+  reachable[s] = true;
+  que.push_back(s);
+  for (int head = 0; head < (int)que.size(); ++head) {
+    int u = que[head];
+    for (int v : res_adj[u]) {
+      if (!reachable[v]) {
+        reachable[v] = true;
+        que.push_back(v);
+      }
+    }
+  }
+  if (reachable != cut) return 1;
+
+  long long out_s = net[s];
 
   unsigned long long ans_hash = (unsigned long long)flow_val;
   ans_hash =

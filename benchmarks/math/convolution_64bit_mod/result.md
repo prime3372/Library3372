@@ -10,27 +10,35 @@
 | --- | --- |
 | `total` | 全体の実行時間です。 |
 
-
-
 ## small
 
 テストケース数 $T = 5000$、長さ $N = 20$、 $M = 20$ のランダムな数列の畳み込みを行うケースです。
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372` | OK | 2.200 ms (1.00x) |
-| `library3372_convolution_arbitrary_mod` | OK | 2.217 ms (1.01x) |
-| `naive` | OK | 5.233 ms (2.38x) |
+| `library3372` | OK | 4.181 ms (1.00x) |
+| `library3372_convolution_arbitrary_mod` | OK | 3.889 ms (0.930x) |
+| `naive` | OK | 9.275 ms (2.22x) |
 
-## crossover_21
+## crossover_50
 
-テストケース数 $T = 5000$、長さ $N = 21$、 $M = 21$ で、`convolution` の素朴法から NTT への切り替え境界付近を調べるケースです。
+テストケース数 $T = 1000$、長さ $N = 50$、 $M = 50$ で、`convolution` の素朴法の上限境界を調べるケースです。
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372` | OK | 6.005 ms (1.00x) |
-| `library3372_convolution_arbitrary_mod` | OK | 2.363 ms (0.393x) |
-| `naive` | OK | 5.731 ms (0.954x) |
+| `library3372` | OK | 4.369 ms (1.00x) |
+| `library3372_convolution_arbitrary_mod` | OK | 4.384 ms (1.00x) |
+| `naive` | OK | 13.22 ms (3.03x) |
+
+## crossover_51
+
+テストケース数 $T = 1000$、長さ $N = 51$、 $M = 51$ で、`convolution` の NTT 経路への切り替え境界を調べるケースです。
+
+| solution | status | total |
+| --- | --- | ---: |
+| `library3372` | OK | 5.111 ms (1.00x) |
+| `library3372_convolution_arbitrary_mod` | OK | 4.530 ms (0.886x) |
+| `naive` | OK | 13.34 ms (2.61x) |
 
 ## crossover_121
 
@@ -38,9 +46,9 @@
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372` | OK | 2.683 ms (1.00x) |
-| `library3372_convolution_arbitrary_mod` | OK | 6.965 ms (2.60x) |
-| `naive` | OK | 17.33 ms (6.46x) |
+| `library3372` | OK | 2.637 ms (1.00x) |
+| `library3372_convolution_arbitrary_mod` | OK | 6.850 ms (2.60x) |
+| `naive` | OK | 16.58 ms (6.29x) |
 
 ## medium_2048
 
@@ -48,9 +56,9 @@
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372` | OK | 136.7 us (1.00x) |
-| `library3372_convolution_arbitrary_mod` | OK | 324.6 us (2.37x) |
-| `naive` | OK | 9.903 ms (72.4x) |
+| `library3372` | OK | 126.8 us (1.00x) |
+| `library3372_convolution_arbitrary_mod` | OK | 304.7 us (2.40x) |
+| `naive` | OK | 9.541 ms (75.2x) |
 
 ## medium
 
@@ -58,8 +66,8 @@
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372` | OK | 1.258 ms (1.00x) |
-| `library3372_convolution_arbitrary_mod` | OK | 2.534 ms (2.01x) |
+| `library3372` | OK | 1.216 ms (1.00x) |
+| `library3372_convolution_arbitrary_mod` | OK | 2.458 ms (2.02x) |
 | `naive` | SKIP | - |
 
 ## pow2_plus1_256k
@@ -68,8 +76,8 @@
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372` | OK | 51.83 ms (1.00x) |
-| `library3372_convolution_arbitrary_mod` | OK | 70.55 ms (1.36x) |
+| `library3372` | OK | 47.94 ms (1.00x) |
+| `library3372_convolution_arbitrary_mod` | OK | 64.86 ms (1.35x) |
 | `naive` | SKIP | - |
 
 ## large_500k
@@ -78,8 +86,8 @@
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372` | OK | 51.84 ms (1.00x) |
-| `library3372_convolution_arbitrary_mod` | OK | 94.64 ms (1.83x) |
+| `library3372` | OK | 51.82 ms (1.00x) |
+| `library3372_convolution_arbitrary_mod` | OK | 90.97 ms (1.76x) |
 | `naive` | SKIP | - |
 
 ## unbalanced_large
@@ -88,8 +96,8 @@
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372` | OK | 116.7 ms (1.00x) |
-| `library3372_convolution_arbitrary_mod` | OK | 177.9 ms (1.52x) |
+| `library3372` | OK | 108.4 ms (1.00x) |
+| `library3372_convolution_arbitrary_mod` | OK | 175.7 ms (1.62x) |
 | `naive` | SKIP | - |
 
 ## xlarge_2m
@@ -98,8 +106,8 @@
 
 | solution | status | total |
 | --- | --- | ---: |
-| `library3372` | OK | 221.9 ms (1.00x) |
-| `library3372_convolution_arbitrary_mod` | OK | 392.0 ms (1.77x) |
+| `library3372` | OK | 221.2 ms (1.00x) |
+| `library3372_convolution_arbitrary_mod` | OK | 387.1 ms (1.75x) |
 | `naive` | SKIP | - |
 
 ## 計測環境

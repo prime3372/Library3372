@@ -18,14 +18,14 @@ int main() {
 
   int n;
   std::cin >> n;
-  std::vector<std::pair<int, int>> edges(n - 1);
-  for (int i = 0; i < n - 1; ++i) {
-    std::cin >> edges[i].first >> edges[i].second;
-  }
-
   if (n > 2000) {
     std::cout << "skip N > 2000\n";
     return 0;
+  }
+
+  std::vector<std::pair<int, int>> edges(n - 1);
+  for (int i = 0; i < n - 1; ++i) {
+    std::cin >> edges[i].first >> edges[i].second;
   }
 
   library3372::internal::Timer timer;
@@ -87,6 +87,7 @@ int main() {
       gs.push_back(std::move(g));
     }
   }
+  double query_sec = timer.elapsed();
 
   unsigned long long ans_hash = 0;
   ans_hash = library3372::internal::hash_combine(
@@ -111,7 +112,6 @@ int main() {
           ans_hash, (unsigned long long)(u + 1));
     }
   }
-  double query_sec = timer.elapsed();
 
   std::cout << "hash " << ans_hash << "\n";
   std::cout << "time build " << build_sec << "\n";

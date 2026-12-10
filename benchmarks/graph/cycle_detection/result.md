@@ -5,7 +5,6 @@
 | `library3372` | `library3372::CycleDetection` による実装です。 |
 | `iterative_dfs` | スタックを用いた反復 DFS による実装です。 |
 | `recursive_dfs` | 再帰 DFS による一般的な閉路検出の実装です。 |
-| `library3372_strongly_connected_components` | 有向グラフで `library3372::StronglyConnectedComponents` を併用する実装です。 |
 
 | 計測区間 | 説明 |
 | --- | --- |
@@ -19,10 +18,9 @@
 
 | solution | status | add | detect | total |
 | --- | --- | ---: | ---: | ---: |
-| `library3372` | OK | 161.4 us (1.00x) | 144.8 us (1.00x) | 308.3 us (1.00x) |
-| `iterative_dfs` | OK | 325.2 us (2.01x) | 88.23 us (0.610x) | 413.7 us (1.34x) |
-| `recursive_dfs` | OK | 330.4 us (2.05x) | 56.55 us (0.391x) | 387.7 us (1.26x) |
-| `library3372_strongly_connected_components` | OK | 161.4 us (1.00x) | 101.3 us (0.700x) | 263.6 us (0.855x) |
+| `library3372` | OK | 130.5 us (1.00x) | 134.3 us (1.00x) | 267.6 us (1.00x) |
+| `iterative_dfs` | OK | 303.2 us (2.32x) | 82.38 us (0.614x) | 388.9 us (1.45x) |
+| `recursive_dfs` | OK | 290.5 us (2.23x) | 53.63 us (0.399x) | 345.1 us (1.29x) |
 
 ## dag_large
 
@@ -30,10 +28,9 @@
 
 | solution | status | add | detect | total |
 | --- | --- | ---: | ---: | ---: |
-| `library3372` | OK | 13.55 ms (1.00x) | 47.82 ms (1.00x) | 61.37 ms (1.00x) |
-| `iterative_dfs` | OK | 150.8 ms (11.1x) | 92.06 ms (1.93x) | 242.8 ms (3.96x) |
-| `recursive_dfs` | OK | 147.9 ms (10.9x) | 83.38 ms (1.74x) | 227.7 ms (3.71x) |
-| `library3372_strongly_connected_components` | OK | 13.97 ms (1.03x) | 53.17 ms (1.11x) | 67.13 ms (1.09x) |
+| `library3372` | OK | 11.69 ms (1.00x) | 45.43 ms (1.00x) | 57.12 ms (1.00x) |
+| `iterative_dfs` | OK | 137.6 ms (11.8x) | 87.44 ms (1.92x) | 225.1 ms (3.94x) |
+| `recursive_dfs` | OK | 129.1 ms (11.0x) | 77.42 ms (1.70x) | 206.5 ms (3.62x) |
 
 ## forest_small
 
@@ -41,10 +38,9 @@
 
 | solution | status | add | detect | total |
 | --- | --- | ---: | ---: | ---: |
-| `library3372` | OK | 10.99 us (1.00x) | 17.18 us (1.00x) | 28.27 us (1.00x) |
-| `iterative_dfs` | OK | 92.29 us (8.39x) | 46.31 us (2.70x) | 139.2 us (4.92x) |
-| `recursive_dfs` | OK | 91.83 us (8.35x) | 36.11 us (2.10x) | 127.9 us (4.52x) |
-| `library3372_strongly_connected_components` | SKIP | - | - | - |
+| `library3372` | OK | 11.07 us (1.00x) | 15.71 us (1.00x) | 26.94 us (1.00x) |
+| `iterative_dfs` | OK | 87.59 us (7.91x) | 41.86 us (2.67x) | 129.6 us (4.81x) |
+| `recursive_dfs` | OK | 85.32 us (7.71x) | 33.76 us (2.15x) | 119.7 us (4.44x) |
 
 ## forest_large
 
@@ -52,10 +48,9 @@
 
 | solution | status | add | detect | total |
 | --- | --- | ---: | ---: | ---: |
-| `library3372` | OK | 3.043 ms (1.00x) | 5.855 ms (1.00x) | 8.977 ms (1.00x) |
-| `iterative_dfs` | OK | 63.01 ms (20.7x) | 70.52 ms (12.0x) | 133.1 ms (14.8x) |
-| `recursive_dfs` | OK | 64.00 ms (21.0x) | 57.71 ms (9.86x) | 121.7 ms (13.6x) |
-| `library3372_strongly_connected_components` | SKIP | - | - | - |
+| `library3372` | OK | 2.639 ms (1.00x) | 5.507 ms (1.00x) | 8.166 ms (1.00x) |
+| `iterative_dfs` | OK | 58.67 ms (22.2x) | 64.51 ms (11.7x) | 120.8 ms (14.8x) |
+| `recursive_dfs` | OK | 58.01 ms (22.0x) | 53.30 ms (9.68x) | 111.1 ms (13.6x) |
 
 ## long_cycle_directed
 
@@ -63,10 +58,9 @@
 
 | solution | status | add | detect | total |
 | --- | --- | ---: | ---: | ---: |
-| `library3372` | OK | 2.980 ms (1.00x) | 31.67 ms (1.00x) | 34.69 ms (1.00x) |
-| `iterative_dfs` | OK | 24.24 ms (8.14x) | 130.5 ms (4.12x) | 159.0 ms (4.58x) |
-| `recursive_dfs` | OK | 23.58 ms (7.91x) | 177.2 ms (5.59x) | 200.8 ms (5.79x) |
-| `library3372_strongly_connected_components` | OK | 3.037 ms (1.02x) | 54.97 ms (1.74x) | 58.10 ms (1.67x) |
+| `library3372` | OK | 2.744 ms (1.00x) | 30.60 ms (1.00x) | 33.36 ms (1.00x) |
+| `iterative_dfs` | OK | 25.03 ms (9.12x) | 154.9 ms (5.06x) | 182.4 ms (5.47x) |
+| `recursive_dfs` | OK | 23.64 ms (8.61x) | 173.8 ms (5.68x) | 201.0 ms (6.03x) |
 
 ## long_cycle_undirected
 
@@ -74,10 +68,9 @@
 
 | solution | status | add | detect | total |
 | --- | --- | ---: | ---: | ---: |
-| `library3372` | OK | 3.358 ms (1.00x) | 53.98 ms (1.00x) | 57.33 ms (1.00x) |
-| `iterative_dfs` | OK | 63.69 ms (19.0x) | 134.6 ms (2.49x) | 198.3 ms (3.46x) |
-| `recursive_dfs` | OK | 64.99 ms (19.4x) | 178.2 ms (3.30x) | 246.9 ms (4.31x) |
-| `library3372_strongly_connected_components` | SKIP | - | - | - |
+| `library3372` | OK | 3.598 ms (1.00x) | 49.37 ms (1.00x) | 52.59 ms (1.00x) |
+| `iterative_dfs` | OK | 60.52 ms (16.8x) | 140.2 ms (2.84x) | 199.7 ms (3.80x) |
+| `recursive_dfs` | OK | 61.32 ms (17.0x) | 169.4 ms (3.43x) | 228.1 ms (4.34x) |
 
 ## random_directed_small
 
@@ -85,10 +78,9 @@
 
 | solution | status | add | detect | total |
 | --- | --- | ---: | ---: | ---: |
-| `library3372` | OK | 40.28 us (1.00x) | 40.53 us (1.00x) | 81.16 us (1.00x) |
-| `iterative_dfs` | OK | 179.4 us (4.45x) | 8.53 us (0.211x) | 187.8 us (2.31x) |
-| `recursive_dfs` | OK | 185.1 us (4.59x) | 5.82 us (0.144x) | 191.4 us (2.36x) |
-| `library3372_strongly_connected_components` | OK | 43.14 us (1.07x) | 108.3 us (2.67x) | 151.7 us (1.87x) |
+| `library3372` | OK | 36.14 us (1.00x) | 36.86 us (1.00x) | 73.10 us (1.00x) |
+| `iterative_dfs` | OK | 175.6 us (4.86x) | 7.80 us (0.212x) | 183.5 us (2.51x) |
+| `recursive_dfs` | OK | 168.3 us (4.66x) | 4.85 us (0.131x) | 173.0 us (2.37x) |
 
 ## random_undirected_small
 
@@ -96,10 +88,9 @@
 
 | solution | status | add | detect | total |
 | --- | --- | ---: | ---: | ---: |
-| `library3372` | OK | 40.25 us (1.00x) | 13.82 us (1.00x) | 54.74 us (1.00x) |
-| `iterative_dfs` | OK | 297.5 us (7.39x) | 9.97 us (0.721x) | 307.9 us (5.62x) |
-| `recursive_dfs` | OK | 304.8 us (7.57x) | 7.71 us (0.558x) | 312.7 us (5.71x) |
-| `library3372_strongly_connected_components` | SKIP | - | - | - |
+| `library3372` | OK | 36.33 us (1.00x) | 13.08 us (1.00x) | 49.42 us (1.00x) |
+| `iterative_dfs` | OK | 283.0 us (7.79x) | 9.43 us (0.721x) | 292.6 us (5.92x) |
+| `recursive_dfs` | OK | 279.0 us (7.68x) | 6.92 us (0.529x) | 286.0 us (5.79x) |
 
 ## random_directed_large
 
@@ -107,10 +98,9 @@
 
 | solution | status | add | detect | total |
 | --- | --- | ---: | ---: | ---: |
-| `library3372` | OK | 12.27 ms (1.00x) | 21.34 ms (1.00x) | 33.49 ms (1.00x) |
-| `iterative_dfs` | OK | 151.2 ms (12.3x) | 3.264 ms (0.153x) | 154.5 ms (4.61x) |
-| `recursive_dfs` | OK | 158.1 ms (12.9x) | 2.457 ms (0.115x) | 160.6 ms (4.80x) |
-| `library3372_strongly_connected_components` | OK | 13.41 ms (1.09x) | 105.3 ms (4.94x) | 124.7 ms (3.72x) |
+| `library3372` | OK | 11.86 ms (1.00x) | 21.22 ms (1.00x) | 33.08 ms (1.00x) |
+| `iterative_dfs` | OK | 161.6 ms (13.6x) | 3.211 ms (0.151x) | 164.8 ms (4.98x) |
+| `recursive_dfs` | OK | 149.2 ms (12.6x) | 2.477 ms (0.117x) | 151.6 ms (4.58x) |
 
 ## random_undirected_large
 
@@ -118,10 +108,9 @@
 
 | solution | status | add | detect | total |
 | --- | --- | ---: | ---: | ---: |
-| `library3372` | OK | 12.07 ms (1.00x) | 9.405 ms (1.00x) | 21.39 ms (1.00x) |
-| `iterative_dfs` | OK | 271.8 ms (22.5x) | 2.976 ms (0.316x) | 274.7 ms (12.8x) |
-| `recursive_dfs` | OK | 275.2 ms (22.8x) | 2.228 ms (0.237x) | 277.5 ms (13.0x) |
-| `library3372_strongly_connected_components` | SKIP | - | - | - |
+| `library3372` | OK | 11.97 ms (1.00x) | 9.151 ms (1.00x) | 21.16 ms (1.00x) |
+| `iterative_dfs` | OK | 270.3 ms (22.6x) | 3.339 ms (0.365x) | 273.8 ms (12.9x) |
+| `recursive_dfs` | OK | 270.0 ms (22.5x) | 2.437 ms (0.266x) | 272.4 ms (12.9x) |
 
 ## broom_undirected_large
 
@@ -129,10 +118,9 @@
 
 | solution | status | add | detect | total |
 | --- | --- | ---: | ---: | ---: |
-| `library3372` | OK | 2.797 ms (1.00x) | 28.39 ms (1.00x) | 31.18 ms (1.00x) |
-| `iterative_dfs` | OK | 33.59 ms (12.0x) | 20.16 ms (0.710x) | 56.17 ms (1.80x) |
-| `recursive_dfs` | OK | 32.07 ms (11.5x) | 37.26 ms (1.31x) | 69.30 ms (2.22x) |
-| `library3372_strongly_connected_components` | SKIP | - | - | - |
+| `library3372` | OK | 2.828 ms (1.00x) | 29.22 ms (1.00x) | 32.47 ms (1.00x) |
+| `iterative_dfs` | OK | 33.69 ms (11.9x) | 28.14 ms (0.963x) | 61.83 ms (1.90x) |
+| `recursive_dfs` | OK | 35.45 ms (12.5x) | 38.65 ms (1.32x) | 74.10 ms (2.28x) |
 
 ## late_cycle_directed_large
 
@@ -140,10 +128,9 @@
 
 | solution | status | add | detect | total |
 | --- | --- | ---: | ---: | ---: |
-| `library3372` | OK | 11.88 ms (1.00x) | 78.80 ms (1.00x) | 90.69 ms (1.00x) |
-| `iterative_dfs` | OK | 152.9 ms (12.9x) | 146.0 ms (1.85x) | 294.0 ms (3.24x) |
-| `recursive_dfs` | OK | 153.2 ms (12.9x) | 166.6 ms (2.11x) | 322.8 ms (3.56x) |
-| `library3372_strongly_connected_components` | OK | 12.63 ms (1.06x) | 103.9 ms (1.32x) | 116.5 ms (1.28x) |
+| `library3372` | OK | 11.90 ms (1.00x) | 81.00 ms (1.00x) | 92.84 ms (1.00x) |
+| `iterative_dfs` | OK | 154.8 ms (13.0x) | 151.6 ms (1.87x) | 309.8 ms (3.34x) |
+| `recursive_dfs` | OK | 157.8 ms (13.3x) | 184.1 ms (2.27x) | 335.5 ms (3.61x) |
 
 ## self_loop_directed_large
 
@@ -151,10 +138,9 @@
 
 | solution | status | add | detect | total |
 | --- | --- | ---: | ---: | ---: |
-| `library3372` | OK | 11.84 ms (1.00x) | 2.938 ms (1.00x) | 14.77 ms (1.00x) |
-| `iterative_dfs` | OK | 130.3 ms (11.0x) | 13.36 ms (4.55x) | 143.8 ms (9.74x) |
-| `recursive_dfs` | OK | 133.3 ms (11.3x) | 10.36 ms (3.53x) | 143.2 ms (9.70x) |
-| `library3372_strongly_connected_components` | OK | 12.46 ms (1.05x) | 0.03 us (0.00000987x) | 12.46 ms (0.844x) |
+| `library3372` | OK | 12.02 ms (1.00x) | 2.973 ms (1.00x) | 15.08 ms (1.00x) |
+| `iterative_dfs` | OK | 132.8 ms (11.1x) | 13.16 ms (4.43x) | 146.2 ms (9.69x) |
+| `recursive_dfs` | OK | 132.3 ms (11.0x) | 10.26 ms (3.45x) | 142.7 ms (9.46x) |
 
 ## 計測環境
 

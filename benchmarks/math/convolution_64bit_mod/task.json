@@ -12,12 +12,23 @@
       "warmups": 3
     },
     {
-      "name": "crossover_21",
+      "name": "crossover_50",
       "generator": "random.cpp",
       "args": [
-        "5000",
-        "21",
-        "21"
+        "1000",
+        "50",
+        "50"
+      ],
+      "runs": 50,
+      "warmups": 3
+    },
+    {
+      "name": "crossover_51",
+      "generator": "random.cpp",
+      "args": [
+        "1000",
+        "51",
+        "51"
       ],
       "runs": 50,
       "warmups": 3

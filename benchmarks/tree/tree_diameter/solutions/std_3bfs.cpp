@@ -175,12 +175,18 @@ int main() {
   double build_sec = timer.elapsed();
 
   timer.reset();
-  unsigned long long ans_hash = 0;
   int diam = td.diameter();
+  std::vector<int> cs = td.centers();
+  std::vector<int> ecc(n);
+  for (int v = 0; v < n; ++v) {
+    ecc[v] = td.eccentricity(v);
+  }
+  std::vector<std::vector<int>> gs = td.endpoint_groups();
+  double query_sec = timer.elapsed();
+
+  unsigned long long ans_hash = 0;
   ans_hash = library3372::internal::hash_combine(
       ans_hash, (unsigned long long)(diam + 1));
-
-  std::vector<int> cs = td.centers();
   if (cs.size() == 2 && cs[0] > cs[1]) std::swap(cs[0], cs[1]);
   ans_hash = library3372::internal::hash_combine(
       ans_hash, (unsigned long long)((int)cs.size() + 1));
@@ -188,14 +194,10 @@ int main() {
     ans_hash = library3372::internal::hash_combine(ans_hash,
                                                    (unsigned long long)(c + 1));
   }
-
   for (int v = 0; v < n; ++v) {
-    int ecc = td.eccentricity(v);
     ans_hash = library3372::internal::hash_combine(
-        ans_hash, (unsigned long long)(ecc + 1));
+        ans_hash, (unsigned long long)(ecc[v] + 1));
   }
-
-  std::vector<std::vector<int>> gs = td.endpoint_groups();
   for (std::vector<int>& g : gs) {
     std::sort(g.begin(), g.end());
   }
@@ -213,7 +215,6 @@ int main() {
           ans_hash, (unsigned long long)(u + 1));
     }
   }
-  double query_sec = timer.elapsed();
 
   std::cout << "hash " << ans_hash << "\n";
   std::cout << "time build " << build_sec << "\n";

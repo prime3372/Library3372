@@ -36,7 +36,8 @@ int main(int, char* argv[]) {
     std::cout << '\n';
     if ((rng() & 1ULL) == 1ULL) {
       int pos = (int)(rng() % (unsigned long long)l);
-      a[pos] ^= 1LL;
+      a[pos] =
+          (a[pos] == 1000000000000000000LL) ? (a[pos] - 1LL) : (a[pos] + 1LL);
     }
     for (int i = 0; i < l; ++i) {
       if (i > 0) std::cout << ' ';
