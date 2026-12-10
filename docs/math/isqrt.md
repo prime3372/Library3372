@@ -36,10 +36,6 @@ int main() {
 }
 ```
 
-## ベンチマーク
-
-- $n \geq 2^{64}$ のときは定数倍が約 3 ～ 5 倍悪化します。
-
 ## 関連項目
 
 - [Kth Root](https://github.com/prime3372/Library3372/blob/main/docs/math/kth_root.md)

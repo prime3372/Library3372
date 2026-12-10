@@ -53,12 +53,6 @@ int main() {
 }
 ```
 
-## ベンチマーク
-
-- コンパイル時定数の法 $m \geq 2^{31}$ の 64 bit 素数を使う場合は、 $m = 998244353$ のときと比べて定数倍が約 3 ～ 4.2 倍悪化します。
-- NTT 対応素数法では `convolution_arbitrary_mod` より中規模以上で最大約 3.6 倍高速です。一方、長さ 60 前後の小規模入力では `convolution_arbitrary_mod` の方が高速になる境界があります。
-- 長さ $2^{23}$ を超える超大規模入力では単一素数 NTT が適用できないため `convolution_arbitrary_mod` を用います。適用可能なサイズでは `convolution` の方が約 3.3 倍高速です。
-
 ## 関連項目
 
 - [Convolution Arbitrary Mod](https://github.com/prime3372/Library3372/blob/main/docs/math/convolution_arbitrary_mod.md)

@@ -132,11 +132,6 @@ int main() {
 }
 ```
 
-## ベンチマーク
-
-- 差分配列に `FenwickTree` を適用した場合と比べて全体で約 1.19 ～ 2.0 倍高速です。
-- 区間加算と一点取得に特化しているため、同じ処理を行う `RangeAddRangeSum` と比べて全体で約 1.28 ～ 2.0 倍、`LazySegmentTree` と比べて全体で約 2.7 ～ 8.6 倍高速です。特に非 2 べき長の敵対的入力で `LazySegmentTree` との差が広がります。
-
 ## 関連項目
 
 - [Fenwick Tree](https://github.com/prime3372/Library3372/blob/main/docs/data_structure/fenwick_tree.md)

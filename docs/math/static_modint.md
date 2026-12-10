@@ -332,11 +332,6 @@ int main() {
 }
 ```
 
-## ベンチマーク
-
-- `StaticModint::raw` は剰余計算を省略するため、コンストラクタより小規模・中規模配列で約 2.0 倍、メモリ帯域律速の超大規模配列で約 1.04 倍高速です。
-- `StaticModint::inv` と `DynamicModint::inv` は同程度の速度で動作します。また、法が素数のときに `StaticModint::pow(m - 2)` で逆元を求める方法と比べると、ランダム入力の直列依存では `inv` が約 1.36 ～ 1.78 倍高速ですが、最悪ケースでは `pow(m - 2)` の方が最大で約 1.5 倍高速になります。
-
 ## 関連項目
 
 - [Dynamic Modint](https://github.com/prime3372/Library3372/blob/main/docs/math/dynamic_modint.md)

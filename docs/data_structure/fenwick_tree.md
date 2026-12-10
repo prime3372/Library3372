@@ -201,10 +201,6 @@ int main() {
 }
 ```
 
-## ベンチマーク
-
-- 可換群の一点加算と区間和取得においては `SegmentTree` より全体で約 1.1 ～ 1.9 倍高速です。ただし、二分探索クエリを中心とする入力では `SegmentTree` の方が全体で約 1.18 倍高速になります。
-
 ## 関連項目
 
 - [Dual Fenwick Tree](https://github.com/prime3372/Library3372/blob/main/docs/data_structure/dual_fenwick_tree.md)

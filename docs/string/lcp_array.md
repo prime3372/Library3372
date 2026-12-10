@@ -88,11 +88,6 @@ int main() {
 }
 ```
 
-## ベンチマーク
-
-- Suffix Array をすでに持っている場合は、`lcp_array_from_sa` を用いる方が `lcp_array` より全体で約 1.33 ～ 3.65 倍高速です。
-- `std::string` 版は `std::vector<int>` 版より大規模なランダム列で約 1.05 ～ 1.10 倍高速になります。小規模入力や構造的な列ではほぼ同等です。
-
 ## 関連項目
 
 - [Suffix Array](https://github.com/prime3372/Library3372/blob/main/docs/string/suffix_array.md)
