@@ -1,0 +1,53 @@
+{
+  "cases": [
+    {
+      "name": "random_dag_small",
+      "generator": "random_dag.cpp",
+      "args": ["2000", "20000"],
+      "runs": 200,
+      "warmups": 5
+    },
+    {
+      "name": "random_dag_large",
+      "generator": "random_dag.cpp",
+      "args": ["500000", "2000000"],
+      "runs": 5,
+      "warmups": 1
+    },
+    {
+      "name": "layered_dag_large",
+      "generator": "layered_dag.cpp",
+      "args": ["500000", "2000000", "20"],
+      "runs": 5,
+      "warmups": 1
+    },
+    {
+      "name": "chain_large",
+      "generator": "chain.cpp",
+      "args": ["500000"],
+      "runs": 10,
+      "warmups": 2
+    },
+    {
+      "name": "late_cycle_large",
+      "generator": "cycle.cpp",
+      "args": ["500000", "2000000", "0"],
+      "runs": 5,
+      "warmups": 1
+    },
+    {
+      "name": "self_loop_large",
+      "generator": "cycle.cpp",
+      "args": ["500000", "2000000", "1"],
+      "runs": 10,
+      "warmups": 2
+    },
+    {
+      "name": "random_cycle_large",
+      "generator": "cycle.cpp",
+      "args": ["500000", "2000000", "2"],
+      "runs": 10,
+      "warmups": 2
+    }
+  ]
+}
