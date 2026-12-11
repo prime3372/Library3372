@@ -103,7 +103,7 @@
 
 ## sum_point_only_large
 
-要素数 $N = 5 \times 10^5$、クエリ数 $Q = 2 \times 10^6$ で、長さ 1 の区間和 `sum(p, p + 1)` のみを行うケースです。
+要素数 $N = 5 \times 10^5$、クエリ数 $Q = 2 \times 10^6$ で、長さ $1$ の区間和 `sum(p, p + 1)` のみを行うケースです。
 
 | solution | status | build | queries | total |
 | --- | --- | ---: | ---: | ---: |
