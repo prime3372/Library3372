@@ -9,8 +9,10 @@
 #include <algorithm>
 #include <cassert>
 #include <climits>
+#include <functional>
 #include <numeric>
 #include <optional>
+#include <queue>
 #include <random>
 #include <utility>
 #include <vector>
@@ -58,6 +60,41 @@ std::optional<std::vector<int>> naive_sort_lex(
     }
   }
   return order;
+}
+
+// O(V log V + E) reference implementation using std::priority_queue for larger
+// graphs (including bitset tree depth boundaries n > 4096).
+template <typename Compare>
+std::optional<std::vector<int>> ref_sort_lex_impl(
+    int n, const std::vector<std::pair<int, int>>& edges) {
+  std::vector<std::vector<int>> adj(n);
+  std::vector<int> indeg(n, 0);
+  for (const auto& [u, v] : edges) {
+    adj[u].push_back(v);
+    ++indeg[v];
+  }
+  std::priority_queue<int, std::vector<int>, Compare> pq;
+  for (int i = 0; i < n; ++i) {
+    if (indeg[i] == 0) pq.push(i);
+  }
+  std::vector<int> order;
+  order.reserve(n);
+  while (!pq.empty()) {
+    int u = pq.top();
+    pq.pop();
+    order.push_back(u);
+    for (int v : adj[u]) {
+      if (--indeg[v] == 0) pq.push(v);
+    }
+  }
+  if ((int)order.size() != n) return std::nullopt;
+  return order;
+}
+
+std::optional<std::vector<int>> ref_sort_lex(
+    int n, const std::vector<std::pair<int, int>>& edges, bool maximize) {
+  if (maximize) return ref_sort_lex_impl<std::less<int>>(n, edges);
+  return ref_sort_lex_impl<std::greater<int>>(n, edges);
 }
 
 void verify_valid_order(int n, const std::vector<std::pair<int, int>>& edges,
@@ -275,11 +312,13 @@ void test_special_graphs() {
       } else {
         auto ord_min = ts.sort_min();
         auto ord_max = ts.sort_max();
+        auto exp_min = ref_sort_lex(n, edges, false);
+        auto exp_max = ref_sort_lex(n, edges, true);
+        assert(ord_min == exp_min);
+        assert(ord_max == exp_max);
         assert(ord_min.has_value());
-        assert(ord_max.has_value());
         verify_valid_order(n, edges, *ord_min);
         verify_valid_order(n, edges, *ord_max);
-        assert(*ord_min <= *ord_max);
       }
     }
   }
@@ -379,11 +418,13 @@ void test_large() {
     }
     auto ord_min = ts.sort_min();
     auto ord_max = ts.sort_max();
+    auto exp_min = ref_sort_lex(n, edges, false);
+    auto exp_max = ref_sort_lex(n, edges, true);
+    assert(ord_min == exp_min);
+    assert(ord_max == exp_max);
     assert(ord_min.has_value());
-    assert(ord_max.has_value());
     verify_valid_order(n, edges, *ord_min);
     verify_valid_order(n, edges, *ord_max);
-    assert(*ord_min <= *ord_max);
   }
 }
 
