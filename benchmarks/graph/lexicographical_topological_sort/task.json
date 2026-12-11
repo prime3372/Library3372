@@ -1,0 +1,74 @@
+{
+  "cases": [
+    {
+      "name": "random_dag_min_small",
+      "generator": "random_dag.cpp",
+      "args": ["2000", "20000", "0"],
+      "runs": 200,
+      "warmups": 5
+    },
+    {
+      "name": "random_dag_min_large",
+      "generator": "random_dag.cpp",
+      "args": ["500000", "2000000", "0"],
+      "runs": 5,
+      "warmups": 1
+    },
+    {
+      "name": "random_dag_max_large",
+      "generator": "random_dag.cpp",
+      "args": ["500000", "2000000", "1"],
+      "runs": 5,
+      "warmups": 1
+    },
+    {
+      "name": "layered_dag_min_large",
+      "generator": "layered_dag.cpp",
+      "args": ["500000", "2000000", "0", "20"],
+      "runs": 5,
+      "warmups": 1
+    },
+    {
+      "name": "chain_min_large",
+      "generator": "chain.cpp",
+      "args": ["500000", "0"],
+      "runs": 10,
+      "warmups": 2
+    },
+    {
+      "name": "heap_worst_min_large",
+      "generator": "heap_worst.cpp",
+      "args": ["500000", "0"],
+      "runs": 10,
+      "warmups": 2
+    },
+    {
+      "name": "heap_worst_max_large",
+      "generator": "heap_worst.cpp",
+      "args": ["500000", "1"],
+      "runs": 10,
+      "warmups": 2
+    },
+    {
+      "name": "late_cycle_min_large",
+      "generator": "cycle.cpp",
+      "args": ["500000", "2000000", "0", "0"],
+      "runs": 5,
+      "warmups": 1
+    },
+    {
+      "name": "self_loop_min_large",
+      "generator": "cycle.cpp",
+      "args": ["500000", "2000000", "0", "1"],
+      "runs": 10,
+      "warmups": 2
+    },
+    {
+      "name": "random_cycle_min_large",
+      "generator": "cycle.cpp",
+      "args": ["500000", "2000000", "0", "2"],
+      "runs": 10,
+      "warmups": 2
+    }
+  ]
+}
