@@ -21,12 +21,12 @@
 
 | solution | status | build | queries | total |
 | --- | --- | ---: | ---: | ---: |
-| `library3372` | OK | 6.62 us (1.00x) | 109.7 us (1.00x) | 116.4 us (1.00x) |
-| `simple_bit` | OK | 10.98 us (1.66x) | 111.2 us (1.01x) | 122.4 us (1.05x) |
-| `library3372_fenwick_tree` | OK | 12.45 us (1.88x) | 119.9 us (1.09x) | 133.5 us (1.15x) |
-| `library3372_range_add_range_sum` | OK | 12.65 us (1.91x) | 134.1 us (1.22x) | 147.0 us (1.26x) |
-| `library3372_lazy_segment_tree` | OK | 16.88 us (2.55x) | 416.0 us (3.79x) | 433.4 us (3.72x) |
-| `naive` | OK | - | 181.8 us (1.66x) | 181.8 us (1.56x) |
+| `library3372` | OK | 6.52 us (1.00x) | 103.1 us (1.00x) | 109.9 us (1.00x) |
+| `simple_bit` | OK | 10.40 us (1.60x) | 104.7 us (1.02x) | 115.0 us (1.05x) |
+| `library3372_fenwick_tree` | OK | 12.38 us (1.90x) | 112.6 us (1.09x) | 125.5 us (1.14x) |
+| `library3372_range_add_range_sum` | OK | 12.56 us (1.93x) | 126.3 us (1.22x) | 138.9 us (1.26x) |
+| `library3372_lazy_segment_tree` | OK | 16.98 us (2.61x) | 389.9 us (3.78x) | 407.4 us (3.71x) |
+| `naive` | OK | - | 170.6 us (1.65x) | 170.6 us (1.55x) |
 
 ## build_heavy_large
 
@@ -34,12 +34,12 @@
 
 | solution | status | build | queries | total |
 | --- | --- | ---: | ---: | ---: |
-| `library3372` | OK | 4.483 ms (1.00x) | 1.06 us (1.00x) | 4.484 ms (1.00x) |
-| `simple_bit` | OK | 8.842 ms (1.97x) | 1.37 us (1.29x) | 8.843 ms (1.97x) |
-| `library3372_fenwick_tree` | OK | 9.049 ms (2.02x) | 1.12 us (1.06x) | 9.050 ms (2.02x) |
-| `library3372_range_add_range_sum` | OK | 8.775 ms (1.96x) | 1.68 us (1.59x) | 8.776 ms (1.96x) |
-| `library3372_lazy_segment_tree` | OK | 12.19 ms (2.72x) | 6.79 us (6.40x) | 12.19 ms (2.72x) |
-| `naive` | OK | - | 212.6 us (200x) | 212.6 us (0.0474x) |
+| `library3372` | OK | 6.154 ms (1.00x) | 1.59 us (1.00x) | 6.156 ms (1.00x) |
+| `simple_bit` | OK | 10.04 ms (1.63x) | 2.18 us (1.38x) | 10.04 ms (1.63x) |
+| `library3372_fenwick_tree` | OK | 11.95 ms (1.94x) | 1.75 us (1.10x) | 11.95 ms (1.94x) |
+| `library3372_range_add_range_sum` | OK | 11.73 ms (1.91x) | 2.22 us (1.40x) | 11.73 ms (1.91x) |
+| `library3372_lazy_segment_tree` | OK | 15.84 ms (2.57x) | 10.14 us (6.40x) | 15.85 ms (2.58x) |
+| `naive` | OK | - | 261.9 us (165x) | 261.9 us (0.0426x) |
 
 ## random_large
 
@@ -47,11 +47,11 @@
 
 | solution | status | build | queries | total |
 | --- | --- | ---: | ---: | ---: |
-| `library3372` | OK | 2.385 ms (1.00x) | 19.97 ms (1.00x) | 22.37 ms (1.00x) |
-| `simple_bit` | OK | 4.357 ms (1.83x) | 21.52 ms (1.08x) | 26.57 ms (1.19x) |
-| `library3372_fenwick_tree` | OK | 4.486 ms (1.88x) | 21.57 ms (1.08x) | 26.05 ms (1.16x) |
-| `library3372_range_add_range_sum` | OK | 4.257 ms (1.78x) | 32.43 ms (1.62x) | 36.74 ms (1.64x) |
-| `library3372_lazy_segment_tree` | OK | 6.615 ms (2.77x) | 118.8 ms (5.95x) | 125.4 ms (5.61x) |
+| `library3372` | OK | 3.031 ms (1.00x) | 23.30 ms (1.00x) | 26.34 ms (1.00x) |
+| `simple_bit` | OK | 4.234 ms (1.40x) | 21.40 ms (0.918x) | 25.97 ms (0.986x) |
+| `library3372_fenwick_tree` | OK | 5.119 ms (1.69x) | 22.51 ms (0.966x) | 28.88 ms (1.10x) |
+| `library3372_range_add_range_sum` | OK | 4.722 ms (1.56x) | 32.91 ms (1.41x) | 38.49 ms (1.46x) |
+| `library3372_lazy_segment_tree` | OK | 8.661 ms (2.86x) | 147.2 ms (6.32x) | 154.0 ms (5.85x) |
 | `naive` | SKIP | - | - | - |
 
 ## short_range_large
@@ -60,12 +60,12 @@
 
 | solution | status | build | queries | total |
 | --- | --- | ---: | ---: | ---: |
-| `library3372` | OK | 2.497 ms (1.00x) | 15.41 ms (1.00x) | 17.91 ms (1.00x) |
-| `simple_bit` | OK | 4.703 ms (1.88x) | 20.47 ms (1.33x) | 25.11 ms (1.40x) |
-| `library3372_fenwick_tree` | OK | 4.743 ms (1.90x) | 19.88 ms (1.29x) | 24.59 ms (1.37x) |
-| `library3372_range_add_range_sum` | OK | 4.432 ms (1.78x) | 25.67 ms (1.67x) | 30.30 ms (1.69x) |
-| `library3372_lazy_segment_tree` | OK | 6.558 ms (2.63x) | 94.38 ms (6.13x) | 100.8 ms (5.63x) |
-| `naive` | OK | - | 9.162 ms (0.595x) | 9.162 ms (0.511x) |
+| `library3372` | OK | 3.093 ms (1.00x) | 17.23 ms (1.00x) | 20.43 ms (1.00x) |
+| `simple_bit` | OK | 5.337 ms (1.73x) | 23.07 ms (1.34x) | 29.03 ms (1.42x) |
+| `library3372_fenwick_tree` | OK | 6.222 ms (2.01x) | 22.36 ms (1.30x) | 28.98 ms (1.42x) |
+| `library3372_range_add_range_sum` | OK | 5.922 ms (1.91x) | 28.35 ms (1.65x) | 34.34 ms (1.68x) |
+| `library3372_lazy_segment_tree` | OK | 8.865 ms (2.87x) | 109.3 ms (6.34x) | 118.6 ms (5.80x) |
+| `naive` | OK | - | 11.32 ms (0.657x) | 11.32 ms (0.554x) |
 
 ## add_get_large
 
@@ -73,11 +73,11 @@
 
 | solution | status | build | queries | total |
 | --- | --- | ---: | ---: | ---: |
-| `library3372` | OK | 2.552 ms (1.00x) | 23.98 ms (1.00x) | 26.53 ms (1.00x) |
-| `simple_bit` | OK | 4.790 ms (1.88x) | 24.14 ms (1.01x) | 28.93 ms (1.09x) |
-| `library3372_fenwick_tree` | OK | 5.448 ms (2.13x) | 24.48 ms (1.02x) | 29.90 ms (1.13x) |
-| `library3372_range_add_range_sum` | OK | 5.174 ms (2.03x) | 35.40 ms (1.48x) | 40.49 ms (1.53x) |
-| `library3372_lazy_segment_tree` | OK | 6.513 ms (2.55x) | 128.0 ms (5.34x) | 135.4 ms (5.10x) |
+| `library3372` | OK | 3.256 ms (1.00x) | 24.92 ms (1.00x) | 28.06 ms (1.00x) |
+| `simple_bit` | OK | 5.238 ms (1.61x) | 25.43 ms (1.02x) | 30.67 ms (1.09x) |
+| `library3372_fenwick_tree` | OK | 5.965 ms (1.83x) | 27.12 ms (1.09x) | 33.06 ms (1.18x) |
+| `library3372_range_add_range_sum` | OK | 6.035 ms (1.85x) | 33.87 ms (1.36x) | 40.26 ms (1.43x) |
+| `library3372_lazy_segment_tree` | OK | 9.321 ms (2.86x) | 301.4 ms (12.1x) | 314.6 ms (11.2x) |
 | `naive` | SKIP | - | - | - |
 
 ## adversarial_524288
@@ -86,11 +86,11 @@
 
 | solution | status | build | queries | total |
 | --- | --- | ---: | ---: | ---: |
-| `library3372` | OK | 2.816 ms (1.00x) | 17.40 ms (1.00x) | 20.32 ms (1.00x) |
-| `simple_bit` | OK | 4.935 ms (1.75x) | 19.17 ms (1.10x) | 24.23 ms (1.19x) |
-| `library3372_fenwick_tree` | OK | 4.764 ms (1.69x) | 18.99 ms (1.09x) | 23.74 ms (1.17x) |
-| `library3372_range_add_range_sum` | OK | 4.710 ms (1.67x) | 21.78 ms (1.25x) | 27.57 ms (1.36x) |
-| `library3372_lazy_segment_tree` | OK | 6.474 ms (2.30x) | 108.0 ms (6.20x) | 114.4 ms (5.63x) |
+| `library3372` | OK | 3.349 ms (1.00x) | 20.75 ms (1.00x) | 24.19 ms (1.00x) |
+| `simple_bit` | OK | 5.578 ms (1.67x) | 22.15 ms (1.07x) | 28.27 ms (1.17x) |
+| `library3372_fenwick_tree` | OK | 6.301 ms (1.88x) | 26.25 ms (1.27x) | 32.34 ms (1.34x) |
+| `library3372_range_add_range_sum` | OK | 6.616 ms (1.98x) | 24.95 ms (1.20x) | 33.25 ms (1.37x) |
+| `library3372_lazy_segment_tree` | OK | 10.32 ms (3.08x) | 152.0 ms (7.33x) | 164.0 ms (6.78x) |
 | `naive` | SKIP | - | - | - |
 
 ## adversarial_524289
@@ -99,11 +99,24 @@
 
 | solution | status | build | queries | total |
 | --- | --- | ---: | ---: | ---: |
-| `library3372` | OK | 2.473 ms (1.00x) | 16.49 ms (1.00x) | 18.98 ms (1.00x) |
-| `simple_bit` | OK | 5.034 ms (2.04x) | 17.38 ms (1.05x) | 22.43 ms (1.18x) |
-| `library3372_fenwick_tree` | OK | 4.909 ms (1.98x) | 18.47 ms (1.12x) | 23.47 ms (1.24x) |
-| `library3372_range_add_range_sum` | OK | 4.586 ms (1.85x) | 22.89 ms (1.39x) | 27.55 ms (1.45x) |
-| `library3372_lazy_segment_tree` | OK | 11.91 ms (4.82x) | 169.8 ms (10.3x) | 181.5 ms (9.56x) |
+| `library3372` | OK | 2.847 ms (1.00x) | 17.89 ms (1.00x) | 20.86 ms (1.00x) |
+| `simple_bit` | OK | 5.215 ms (1.83x) | 19.20 ms (1.07x) | 24.30 ms (1.16x) |
+| `library3372_fenwick_tree` | OK | 5.648 ms (1.98x) | 20.68 ms (1.16x) | 26.86 ms (1.29x) |
+| `library3372_range_add_range_sum` | OK | 5.789 ms (2.03x) | 24.29 ms (1.36x) | 30.08 ms (1.44x) |
+| `library3372_lazy_segment_tree` | OK | 14.71 ms (5.17x) | 161.6 ms (9.03x) | 174.7 ms (8.37x) |
+| `naive` | SKIP | - | - | - |
+
+## random_huge
+
+要素数 $N = 10000000$、クエリ数 $Q = 1000000$ のランダムな混合クエリを処理する超巨大ケースです。
+
+| solution | status | build | queries | total |
+| --- | --- | ---: | ---: | ---: |
+| `library3372` | OK | 68.25 ms (1.00x) | 113.1 ms (1.00x) | 181.3 ms (1.00x) |
+| `simple_bit` | OK | 101.3 ms (1.48x) | 104.2 ms (0.922x) | 205.0 ms (1.13x) |
+| `library3372_fenwick_tree` | OK | 91.30 ms (1.34x) | 104.6 ms (0.925x) | 195.9 ms (1.08x) |
+| `library3372_range_add_range_sum` | OK | 96.17 ms (1.41x) | 135.9 ms (1.20x) | 226.5 ms (1.25x) |
+| `library3372_lazy_segment_tree` | OK | 159.8 ms (2.34x) | 411.7 ms (3.64x) | 571.5 ms (3.15x) |
 | `naive` | SKIP | - | - | - |
 
 ## 計測環境

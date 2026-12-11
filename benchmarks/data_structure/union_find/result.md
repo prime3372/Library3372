@@ -21,11 +21,11 @@
 
 | solution | status | init | queries | groups | total |
 | --- | --- | ---: | ---: | ---: | ---: |
-| `library3372` | OK | 2.73 us (1.00x) | 91.65 us (1.00x) | 10.58 us (1.00x) | 105.1 us (1.00x) |
-| `path_halving` | OK | 2.45 us (0.899x) | 87.17 us (0.951x) | 9.86 us (0.932x) | 99.77 us (0.949x) |
-| `recursive_dsu` | OK | 2.40 us (0.882x) | 88.83 us (0.969x) | 9.88 us (0.934x) | 101.2 us (0.963x) |
-| `library3372_weighted_union_find` | OK | 5.39 us (1.98x) | 90.72 us (0.990x) | 10.74 us (1.02x) | 107.2 us (1.02x) |
-| `naive` | OK | 5.15 us (1.89x) | 233.0 us (2.54x) | 12.41 us (1.17x) | 250.9 us (2.39x) |
+| `library3372` | OK | 2.70 us (1.00x) | 86.27 us (1.00x) | 10.32 us (1.00x) | 99.63 us (1.00x) |
+| `path_halving` | OK | 2.40 us (0.889x) | 82.08 us (0.951x) | 9.61 us (0.931x) | 94.17 us (0.945x) |
+| `recursive_dsu` | OK | 2.35 us (0.871x) | 83.82 us (0.972x) | 9.74 us (0.944x) | 96.21 us (0.966x) |
+| `library3372_weighted_union_find` | OK | 5.46 us (2.03x) | 85.42 us (0.990x) | 10.47 us (1.01x) | 101.5 us (1.02x) |
+| `naive` | OK | 5.23 us (1.94x) | 218.9 us (2.54x) | 12.43 us (1.20x) | 236.6 us (2.38x) |
 
 ## random_sparse_large
 
@@ -33,10 +33,10 @@
 
 | solution | status | init | queries | groups | total |
 | --- | --- | ---: | ---: | ---: | ---: |
-| `library3372` | OK | 916.7 us (1.00x) | 2.266 ms (1.00x) | 18.27 ms (1.00x) | 21.58 ms (1.00x) |
-| `path_halving` | OK | 756.6 us (0.825x) | 2.245 ms (0.991x) | 18.47 ms (1.01x) | 21.44 ms (0.994x) |
-| `recursive_dsu` | OK | 754.2 us (0.823x) | 2.152 ms (0.950x) | 18.63 ms (1.02x) | 21.54 ms (0.998x) |
-| `library3372_weighted_union_find` | OK | 1.872 ms (2.04x) | 2.849 ms (1.26x) | 18.95 ms (1.04x) | 23.58 ms (1.09x) |
+| `library3372` | OK | 1.096 ms (1.00x) | 2.523 ms (1.00x) | 22.25 ms (1.00x) | 25.97 ms (1.00x) |
+| `path_halving` | OK | 1.034 ms (0.943x) | 2.687 ms (1.06x) | 23.31 ms (1.05x) | 26.69 ms (1.03x) |
+| `recursive_dsu` | OK | 1.056 ms (0.963x) | 2.911 ms (1.15x) | 23.83 ms (1.07x) | 27.53 ms (1.06x) |
+| `library3372_weighted_union_find` | OK | 2.177 ms (1.99x) | 3.261 ms (1.29x) | 23.05 ms (1.04x) | 28.62 ms (1.10x) |
 | `naive` | SKIP | - | - | - | - |
 
 ## random_dense_large
@@ -45,10 +45,10 @@
 
 | solution | status | init | queries | groups | total |
 | --- | --- | ---: | ---: | ---: | ---: |
-| `library3372` | OK | 1.024 ms (1.00x) | 29.82 ms (1.00x) | 3.211 ms (1.00x) | 34.00 ms (1.00x) |
-| `path_halving` | OK | 793.9 us (0.776x) | 28.99 ms (0.972x) | 3.614 ms (1.13x) | 34.01 ms (1.00x) |
-| `recursive_dsu` | OK | 880.3 us (0.860x) | 28.82 ms (0.967x) | 3.045 ms (0.948x) | 32.61 ms (0.959x) |
-| `library3372_weighted_union_find` | OK | 1.941 ms (1.90x) | 31.43 ms (1.05x) | 3.399 ms (1.06x) | 36.95 ms (1.09x) |
+| `library3372` | OK | 1.051 ms (1.00x) | 28.85 ms (1.00x) | 3.220 ms (1.00x) | 33.25 ms (1.00x) |
+| `path_halving` | OK | 804.0 us (0.765x) | 26.22 ms (0.909x) | 3.073 ms (0.954x) | 29.98 ms (0.902x) |
+| `recursive_dsu` | OK | 839.1 us (0.798x) | 29.02 ms (1.01x) | 3.040 ms (0.944x) | 32.87 ms (0.989x) |
+| `library3372_weighted_union_find` | OK | 1.990 ms (1.89x) | 30.48 ms (1.06x) | 3.441 ms (1.07x) | 35.91 ms (1.08x) |
 | `naive` | SKIP | - | - | - | - |
 
 ## deep_tree_small
@@ -57,11 +57,11 @@
 
 | solution | status | init | queries | groups | total |
 | --- | --- | ---: | ---: | ---: | ---: |
-| `library3372` | OK | 2.88 us (1.00x) | 32.64 us (1.00x) | 7.54 us (1.00x) | 43.27 us (1.00x) |
-| `path_halving` | OK | 2.50 us (0.870x) | 38.19 us (1.17x) | 7.59 us (1.01x) | 48.67 us (1.12x) |
-| `recursive_dsu` | OK | 2.48 us (0.863x) | 34.57 us (1.06x) | 6.94 us (0.921x) | 44.02 us (1.02x) |
-| `library3372_weighted_union_find` | OK | 5.68 us (1.97x) | 34.13 us (1.05x) | 7.92 us (1.05x) | 47.78 us (1.10x) |
-| `naive` | OK | 5.36 us (1.86x) | 204.7 us (6.27x) | 9.31 us (1.23x) | 219.8 us (5.08x) |
+| `library3372` | OK | 2.70 us (1.00x) | 30.09 us (1.00x) | 7.15 us (1.00x) | 40.01 us (1.00x) |
+| `path_halving` | OK | 2.34 us (0.865x) | 35.43 us (1.18x) | 7.19 us (1.01x) | 45.07 us (1.13x) |
+| `recursive_dsu` | OK | 2.40 us (0.889x) | 32.14 us (1.07x) | 6.69 us (0.937x) | 41.38 us (1.03x) |
+| `library3372_weighted_union_find` | OK | 5.28 us (1.95x) | 31.38 us (1.04x) | 7.40 us (1.04x) | 44.18 us (1.10x) |
+| `naive` | OK | 5.10 us (1.89x) | 188.1 us (6.25x) | 8.69 us (1.22x) | 201.7 us (5.04x) |
 
 ## deep_tree_large
 
@@ -69,10 +69,10 @@
 
 | solution | status | init | queries | groups | total |
 | --- | --- | ---: | ---: | ---: | ---: |
-| `library3372` | OK | 1.089 ms (1.00x) | 8.780 ms (1.00x) | 2.278 ms (1.00x) | 12.32 ms (1.00x) |
-| `path_halving` | OK | 906.1 us (0.832x) | 10.62 ms (1.21x) | 2.132 ms (0.936x) | 13.69 ms (1.11x) |
-| `recursive_dsu` | OK | 922.5 us (0.847x) | 9.866 ms (1.12x) | 2.027 ms (0.890x) | 13.01 ms (1.06x) |
-| `library3372_weighted_union_find` | OK | 2.134 ms (1.96x) | 9.303 ms (1.06x) | 2.350 ms (1.03x) | 13.89 ms (1.13x) |
+| `library3372` | OK | 1.068 ms (1.00x) | 8.798 ms (1.00x) | 2.222 ms (1.00x) | 12.15 ms (1.00x) |
+| `path_halving` | OK | 878.0 us (0.822x) | 10.64 ms (1.21x) | 2.054 ms (0.924x) | 13.64 ms (1.12x) |
+| `recursive_dsu` | OK | 857.9 us (0.803x) | 9.380 ms (1.07x) | 1.975 ms (0.889x) | 12.23 ms (1.01x) |
+| `library3372_weighted_union_find` | OK | 2.035 ms (1.90x) | 9.426 ms (1.07x) | 2.326 ms (1.05x) | 13.86 ms (1.14x) |
 | `naive` | SKIP | - | - | - | - |
 
 ## path_small
@@ -81,11 +81,11 @@
 
 | solution | status | init | queries | groups | total |
 | --- | --- | ---: | ---: | ---: | ---: |
-| `library3372` | OK | 2.71 us (1.00x) | 68.97 us (1.00x) | 7.55 us (1.00x) | 79.39 us (1.00x) |
-| `path_halving` | OK | 2.37 us (0.874x) | 66.50 us (0.964x) | 6.92 us (0.916x) | 75.85 us (0.955x) |
-| `recursive_dsu` | OK | 2.39 us (0.881x) | 70.20 us (1.02x) | 6.91 us (0.914x) | 79.66 us (1.00x) |
-| `library3372_weighted_union_find` | OK | 5.34 us (1.97x) | 70.93 us (1.03x) | 7.92 us (1.05x) | 84.33 us (1.06x) |
-| `naive` | OK | 5.16 us (1.91x) | 249.0 us (3.61x) | 8.66 us (1.15x) | 262.9 us (3.31x) |
+| `library3372` | OK | 2.67 us (1.00x) | 64.92 us (1.00x) | 7.37 us (1.00x) | 75.13 us (1.00x) |
+| `path_halving` | OK | 2.35 us (0.877x) | 62.45 us (0.962x) | 6.75 us (0.915x) | 71.55 us (0.952x) |
+| `recursive_dsu` | OK | 2.40 us (0.896x) | 66.01 us (1.02x) | 6.81 us (0.923x) | 75.27 us (1.00x) |
+| `library3372_weighted_union_find` | OK | 5.44 us (2.03x) | 66.77 us (1.03x) | 7.89 us (1.07x) | 80.34 us (1.07x) |
+| `naive` | OK | 5.29 us (1.98x) | 234.0 us (3.60x) | 8.80 us (1.19x) | 248.3 us (3.31x) |
 
 ## path_large
 
@@ -93,10 +93,10 @@
 
 | solution | status | init | queries | groups | total |
 | --- | --- | ---: | ---: | ---: | ---: |
-| `library3372` | OK | 975.7 us (1.00x) | 21.36 ms (1.00x) | 2.307 ms (1.00x) | 24.73 ms (1.00x) |
-| `path_halving` | OK | 826.8 us (0.847x) | 24.13 ms (1.13x) | 2.149 ms (0.932x) | 27.00 ms (1.09x) |
-| `recursive_dsu` | OK | 816.1 us (0.836x) | 22.54 ms (1.06x) | 2.079 ms (0.901x) | 25.61 ms (1.04x) |
-| `library3372_weighted_union_find` | OK | 1.974 ms (2.02x) | 24.52 ms (1.15x) | 2.504 ms (1.09x) | 29.14 ms (1.18x) |
+| `library3372` | OK | 982.1 us (1.00x) | 23.89 ms (1.00x) | 2.263 ms (1.00x) | 27.19 ms (1.00x) |
+| `path_halving` | OK | 836.2 us (0.851x) | 21.19 ms (0.887x) | 2.036 ms (0.900x) | 24.07 ms (0.885x) |
+| `recursive_dsu` | OK | 854.3 us (0.870x) | 21.66 ms (0.907x) | 2.064 ms (0.912x) | 24.80 ms (0.912x) |
+| `library3372_weighted_union_find` | OK | 1.951 ms (1.99x) | 25.13 ms (1.05x) | 2.447 ms (1.08x) | 29.37 ms (1.08x) |
 | `naive` | SKIP | - | - | - | - |
 
 ## adversarial_large
@@ -105,10 +105,22 @@
 
 | solution | status | init | queries | groups | total |
 | --- | --- | ---: | ---: | ---: | ---: |
-| `library3372` | OK | 1.006 ms (1.00x) | 9.716 ms (1.00x) | 2.170 ms (1.00x) | 13.11 ms (1.00x) |
-| `path_halving` | OK | 854.3 us (0.850x) | 8.978 ms (0.924x) | 1.865 ms (0.860x) | 11.75 ms (0.896x) |
-| `recursive_dsu` | OK | 848.0 us (0.843x) | 10.07 ms (1.04x) | 1.936 ms (0.892x) | 12.87 ms (0.982x) |
-| `library3372_weighted_union_find` | OK | 1.953 ms (1.94x) | 10.01 ms (1.03x) | 2.238 ms (1.03x) | 14.40 ms (1.10x) |
+| `library3372` | OK | 1.023 ms (1.00x) | 9.864 ms (1.00x) | 2.151 ms (1.00x) | 13.23 ms (1.00x) |
+| `path_halving` | OK | 848.6 us (0.830x) | 9.052 ms (0.918x) | 1.797 ms (0.836x) | 11.79 ms (0.891x) |
+| `recursive_dsu` | OK | 815.8 us (0.798x) | 9.793 ms (0.993x) | 1.924 ms (0.895x) | 12.49 ms (0.944x) |
+| `library3372_weighted_union_find` | OK | 1.989 ms (1.95x) | 10.10 ms (1.02x) | 2.214 ms (1.03x) | 14.84 ms (1.12x) |
+| `naive` | SKIP | - | - | - | - |
+
+## random_huge
+
+頂点数 $N = 10000000$、クエリ数 $Q = 2000000$ のランダムな混合クエリを処理する超巨大ケースです。
+
+| solution | status | init | queries | groups | total |
+| --- | --- | ---: | ---: | ---: | ---: |
+| `library3372` | OK | 13.94 ms (1.00x) | 47.46 ms (1.00x) | 557.5 ms (1.00x) | 620.3 ms (1.00x) |
+| `path_halving` | OK | 14.44 ms (1.04x) | 38.83 ms (0.818x) | 521.6 ms (0.935x) | 574.8 ms (0.927x) |
+| `recursive_dsu` | OK | 13.97 ms (1.00x) | 40.21 ms (0.847x) | 539.5 ms (0.968x) | 593.6 ms (0.957x) |
+| `library3372_weighted_union_find` | OK | 28.28 ms (2.03x) | 55.57 ms (1.17x) | 531.4 ms (0.953x) | 613.9 ms (0.990x) |
 | `naive` | SKIP | - | - | - | - |
 
 ## 計測環境

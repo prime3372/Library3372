@@ -20,11 +20,11 @@
 
 | solution | status | build | queries | total |
 | --- | --- | ---: | ---: | ---: |
-| `library3372` | OK | 19.22 us (1.00x) | 390.9 us (1.00x) | 409.8 us (1.00x) |
-| `standard_bottom_up` | OK | 18.53 us (0.964x) | 537.6 us (1.38x) | 556.9 us (1.36x) |
-| `recursive_lazy_segment_tree` | OK | 51.61 us (2.68x) | 657.6 us (1.68x) | 713.4 us (1.74x) |
-| `library3372_prod_binary_search` | OK | 19.13 us (0.995x) | 3.170 ms (8.11x) | 3.191 ms (7.79x) |
-| `naive` | OK | - | 1.159 ms (2.96x) | 1.159 ms (2.83x) |
+| `library3372` | OK | 16.50 us (1.00x) | 360.3 us (1.00x) | 377.1 us (1.00x) |
+| `standard_bottom_up` | OK | 15.84 us (0.960x) | 496.5 us (1.38x) | 512.8 us (1.36x) |
+| `recursive_lazy_segment_tree` | OK | 44.59 us (2.70x) | 606.0 us (1.68x) | 651.0 us (1.73x) |
+| `library3372_prod_binary_search` | OK | 16.75 us (1.02x) | 2.960 ms (8.22x) | 2.977 ms (7.89x) |
+| `naive` | OK | - | 1.068 ms (2.96x) | 1.068 ms (2.83x) |
 
 ## random_large
 
@@ -32,10 +32,10 @@
 
 | solution | status | build | queries | total |
 | --- | --- | ---: | ---: | ---: |
-| `library3372` | OK | 6.359 ms (1.00x) | 132.3 ms (1.00x) | 138.4 ms (1.00x) |
-| `standard_bottom_up` | OK | 6.111 ms (0.961x) | 171.8 ms (1.30x) | 177.9 ms (1.29x) |
-| `recursive_lazy_segment_tree` | OK | 16.09 ms (2.53x) | 252.5 ms (1.91x) | 269.8 ms (1.95x) |
-| `library3372_prod_binary_search` | OK | 6.275 ms (0.987x) | 1469 ms (11.1x) | 1476 ms (10.7x) |
+| `library3372` | OK | 6.132 ms (1.00x) | 129.4 ms (1.00x) | 135.6 ms (1.00x) |
+| `standard_bottom_up` | OK | 5.908 ms (0.963x) | 151.7 ms (1.17x) | 157.6 ms (1.16x) |
+| `recursive_lazy_segment_tree` | OK | 14.47 ms (2.36x) | 226.5 ms (1.75x) | 241.7 ms (1.78x) |
+| `library3372_prod_binary_search` | OK | 6.057 ms (0.988x) | 1340 ms (10.4x) | 1348 ms (9.94x) |
 | `naive` | SKIP | - | - | - |
 
 ## deep_search_large
@@ -44,10 +44,10 @@
 
 | solution | status | build | queries | total |
 | --- | --- | ---: | ---: | ---: |
-| `library3372` | OK | 6.451 ms (1.00x) | 129.3 ms (1.00x) | 135.5 ms (1.00x) |
-| `standard_bottom_up` | OK | 5.906 ms (0.915x) | 146.6 ms (1.13x) | 152.5 ms (1.13x) |
-| `recursive_lazy_segment_tree` | OK | 14.98 ms (2.32x) | 208.2 ms (1.61x) | 223.2 ms (1.65x) |
-| `library3372_prod_binary_search` | OK | 7.428 ms (1.15x) | 1637 ms (12.7x) | 1644 ms (12.1x) |
+| `library3372` | OK | 6.097 ms (1.00x) | 130.3 ms (1.00x) | 136.6 ms (1.00x) |
+| `standard_bottom_up` | OK | 5.939 ms (0.974x) | 139.4 ms (1.07x) | 146.1 ms (1.07x) |
+| `recursive_lazy_segment_tree` | OK | 14.33 ms (2.35x) | 211.9 ms (1.63x) | 226.2 ms (1.66x) |
+| `library3372_prod_binary_search` | OK | 6.274 ms (1.03x) | 1446 ms (11.1x) | 1452 ms (10.6x) |
 | `naive` | SKIP | - | - | - |
 
 ## short_search_large
@@ -56,10 +56,10 @@
 
 | solution | status | build | queries | total |
 | --- | --- | ---: | ---: | ---: |
-| `library3372` | OK | 6.636 ms (1.00x) | 197.8 ms (1.00x) | 204.1 ms (1.00x) |
-| `standard_bottom_up` | OK | 6.178 ms (0.931x) | 206.3 ms (1.04x) | 212.5 ms (1.04x) |
-| `recursive_lazy_segment_tree` | OK | 16.71 ms (2.52x) | 282.1 ms (1.43x) | 296.9 ms (1.45x) |
-| `library3372_prod_binary_search` | OK | 6.557 ms (0.988x) | 1424 ms (7.20x) | 1430 ms (7.01x) |
+| `library3372` | OK | 6.028 ms (1.00x) | 148.8 ms (1.00x) | 154.9 ms (1.00x) |
+| `standard_bottom_up` | OK | 6.074 ms (1.01x) | 165.9 ms (1.11x) | 171.9 ms (1.11x) |
+| `recursive_lazy_segment_tree` | OK | 13.93 ms (2.31x) | 267.2 ms (1.80x) | 282.0 ms (1.82x) |
+| `library3372_prod_binary_search` | OK | 5.985 ms (0.993x) | 1280 ms (8.60x) | 1286 ms (8.31x) |
 | `naive` | SKIP | - | - | - |
 
 ## sparse_apply_large
@@ -68,10 +68,10 @@
 
 | solution | status | build | queries | total |
 | --- | --- | ---: | ---: | ---: |
-| `library3372` | OK | 6.712 ms (1.00x) | 155.2 ms (1.00x) | 161.9 ms (1.00x) |
-| `standard_bottom_up` | OK | 6.146 ms (0.916x) | 160.2 ms (1.03x) | 166.2 ms (1.03x) |
-| `recursive_lazy_segment_tree` | OK | 15.35 ms (2.29x) | 216.6 ms (1.40x) | 232.0 ms (1.43x) |
-| `library3372_prod_binary_search` | OK | 6.943 ms (1.03x) | 1847 ms (11.9x) | 1854 ms (11.4x) |
+| `library3372` | OK | 6.059 ms (1.00x) | 114.1 ms (1.00x) | 120.1 ms (1.00x) |
+| `standard_bottom_up` | OK | 5.762 ms (0.951x) | 122.7 ms (1.08x) | 128.4 ms (1.07x) |
+| `recursive_lazy_segment_tree` | OK | 17.65 ms (2.91x) | 182.9 ms (1.60x) | 200.5 ms (1.67x) |
+| `library3372_prod_binary_search` | OK | 6.226 ms (1.03x) | 1665 ms (14.6x) | 1671 ms (13.9x) |
 | `naive` | SKIP | - | - | - |
 
 ## dense_apply_524289
@@ -80,10 +80,22 @@
 
 | solution | status | build | queries | total |
 | --- | --- | ---: | ---: | ---: |
-| `library3372` | OK | 11.59 ms (1.00x) | 178.6 ms (1.00x) | 190.2 ms (1.00x) |
-| `standard_bottom_up` | OK | 11.68 ms (1.01x) | 193.0 ms (1.08x) | 204.5 ms (1.08x) |
-| `recursive_lazy_segment_tree` | OK | 15.13 ms (1.30x) | 290.3 ms (1.63x) | 305.4 ms (1.61x) |
-| `library3372_prod_binary_search` | OK | 12.65 ms (1.09x) | 1011 ms (5.66x) | 1024 ms (5.38x) |
+| `library3372` | OK | 11.07 ms (1.00x) | 160.1 ms (1.00x) | 171.1 ms (1.00x) |
+| `standard_bottom_up` | OK | 13.86 ms (1.25x) | 183.7 ms (1.15x) | 197.5 ms (1.15x) |
+| `recursive_lazy_segment_tree` | OK | 14.89 ms (1.35x) | 273.1 ms (1.71x) | 288.3 ms (1.68x) |
+| `library3372_prod_binary_search` | OK | 13.37 ms (1.21x) | 994.2 ms (6.21x) | 1005 ms (5.88x) |
+| `naive` | SKIP | - | - | - |
+
+## random_huge
+
+要素数 $N = 10000000$、クエリ数 $Q = 1000000$ のランダムな混合クエリを処理する超巨大ケースです。
+
+| solution | status | build | queries | total |
+| --- | --- | ---: | ---: | ---: |
+| `library3372` | OK | 156.8 ms (1.00x) | 585.4 ms (1.00x) | 742.1 ms (1.00x) |
+| `standard_bottom_up` | OK | 184.8 ms (1.18x) | 571.2 ms (0.976x) | 756.0 ms (1.02x) |
+| `recursive_lazy_segment_tree` | OK | 288.2 ms (1.84x) | 631.2 ms (1.08x) | 929.8 ms (1.25x) |
+| `library3372_prod_binary_search` | OK | 159.7 ms (1.02x) | 3998 ms (6.83x) | 4148 ms (5.59x) |
 | `naive` | SKIP | - | - | - |
 
 ## 計測環境
