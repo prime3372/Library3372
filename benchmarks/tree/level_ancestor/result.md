@@ -24,7 +24,7 @@
 
 ## random_large
 
-頂点数 $N = 500000$、クエリ数 $Q = 500000$ で、`up` と `jump` をランダムに混ぜたケースです。
+頂点数 $N = 5 \times 10^5$、クエリ数 $Q = 5 \times 10^5$ で、`up` と `jump` をランダムに混ぜたケースです。
 
 | solution | status | build | queries | total |
 | --- | --- | ---: | ---: | ---: |
@@ -34,7 +34,7 @@
 
 ## up_only_large
 
-頂点数 $N = 500000$、クエリ数 $Q = 500000$ で、`up` クエリのみを行うケースです。
+頂点数 $N = 5 \times 10^5$、クエリ数 $Q = 5 \times 10^5$ で、`up` クエリのみを行うケースです。
 
 | solution | status | build | queries | total |
 | --- | --- | ---: | ---: | ---: |
@@ -44,7 +44,7 @@
 
 ## jump_only_large
 
-頂点数 $N = 500000$、クエリ数 $Q = 500000$ で、`jump` クエリのみを行うケースです。
+頂点数 $N = 5 \times 10^5$、クエリ数 $Q = 5 \times 10^5$ で、`jump` クエリのみを行うケースです。
 
 | solution | status | build | queries | total |
 | --- | --- | ---: | ---: | ---: |
@@ -54,7 +54,7 @@
 
 ## chain_large
 
-頂点数 $N = 500000$、クエリ数 $Q = 500000$ のチェーン木で、`up` と `jump` をランダムに混ぜたケースです。
+頂点数 $N = 5 \times 10^5$、クエリ数 $Q = 5 \times 10^5$ のチェーン木で、`up` と `jump` をランダムに混ぜたケースです。
 
 | solution | status | build | queries | total |
 | --- | --- | ---: | ---: | ---: |

@@ -25,7 +25,7 @@
 
 ## random_large
 
-頂点数 $N = 500000$、クエリ数 $Q = 500000$ のランダムな根付き木のケースです。
+頂点数 $N = 5 \times 10^5$、クエリ数 $Q = 5 \times 10^5$ のランダムな根付き木のケースです。
 
 | solution | status | build | init | queries | total |
 | --- | --- | ---: | ---: | ---: | ---: |
@@ -45,7 +45,7 @@
 
 ## binary_large
 
-頂点数 $N = 500000$、クエリ数 $Q = 500000$ の二分木のケースです。
+頂点数 $N = 5 \times 10^5$、クエリ数 $Q = 5 \times 10^5$ の二分木のケースです。
 
 | solution | status | build | init | queries | total |
 | --- | --- | ---: | ---: | ---: | ---: |
@@ -55,7 +55,7 @@
 
 ## line_large
 
-頂点数 $N = 500000$、クエリ数 $Q = 500000$ の端点を根とするパスグラフのケースです。
+頂点数 $N = 5 \times 10^5$、クエリ数 $Q = 5 \times 10^5$ の端点を根とするパスグラフのケースです。
 
 | solution | status | build | init | queries | total |
 | --- | --- | ---: | ---: | ---: | ---: |
@@ -65,7 +65,7 @@
 
 ## line_mid_root_large
 
-頂点数 $N = 500000$、クエリ数 $Q = 500000$ の中央を根とするパスグラフのケースです。
+頂点数 $N = 5 \times 10^5$、クエリ数 $Q = 5 \times 10^5$ の中央を根とするパスグラフのケースです。
 
 | solution | status | build | init | queries | total |
 | --- | --- | ---: | ---: | ---: | ---: |
@@ -75,7 +75,7 @@
 
 ## caterpillar_large
 
-頂点数 $N = 500000$、クエリ数 $Q = 500000$ の毛虫グラフのケースです。
+頂点数 $N = 5 \times 10^5$、クエリ数 $Q = 5 \times 10^5$ の毛虫グラフのケースです。
 
 | solution | status | build | init | queries | total |
 | --- | --- | ---: | ---: | ---: | ---: |
