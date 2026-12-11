@@ -30,7 +30,7 @@ std::vector<T> convolution_exact(const std::vector<T>& a,
   int min_lim = (int)sizeof...(Primes) >= 5 ? ntt_naive_threshold * 4
                                             : ntt_naive_threshold;
   int sq_lim = (int)sizeof...(Primes) >= 5
-                   ? ntt_naive_threshold * 10
+                   ? ntt_naive_threshold * 13
                    : ntt_naive_threshold * ((int)sizeof...(Primes) + 1);
   if (std::min(n, k) <= min_lim ||
       (s <= 2048 && (long long)n * k <= (long long)sq_lim * sq_lim)) {
