@@ -38,16 +38,21 @@ int main(int, char* argv[]) {
   edges.reserve(m);
 
   if (mode == 0) {
-    // Late cycle: almost entire graph is a DAG, with a 2-cycle at the very end.
-    edges.emplace_back(perm[n - 2], perm[n - 1]);
-    edges.emplace_back(perm[n - 1], perm[n - 2]);
+    // Late cycle: vertices [0, n - 2) form a DAG, and vertices {n - 2, n - 1}
+    // form a disconnected 2-cycle.
+    int dag_n = n - 2;
+    std::vector<int> dag_perm(dag_n);
+    std::iota(dag_perm.begin(), dag_perm.end(), 0);
+    std::shuffle(dag_perm.begin(), dag_perm.end(), rng);
     for (int i = 2; i < m; ++i) {
-      int a = (int)(rng() % (unsigned long long)n);
-      int b = (int)(rng() % (unsigned long long)(n - 1));
+      int a = (int)(rng() % (unsigned long long)dag_n);
+      int b = (int)(rng() % (unsigned long long)(dag_n - 1));
       if (b >= a) ++b;
       if (a > b) std::swap(a, b);
-      edges.emplace_back(perm[a], perm[b]);
+      edges.emplace_back(dag_perm[a], dag_perm[b]);
     }
+    edges.emplace_back(n - 2, n - 1);
+    edges.emplace_back(n - 1, n - 2);
   } else if (mode == 1) {
     // DAG plus a single self-loop placed at the end of edge list.
     for (int i = 0; i + 1 < m; ++i) {
@@ -59,10 +64,11 @@ int main(int, char* argv[]) {
     }
     edges.emplace_back(perm[n - 1], perm[n - 1]);
   } else {
-    // Random directed graph.
+    // Random directed graph without self-loops (contains cycles of length >= 2).
     for (int i = 0; i < m; ++i) {
       int u = (int)(rng() % (unsigned long long)n);
-      int v = (int)(rng() % (unsigned long long)n);
+      int v = (int)(rng() % (unsigned long long)(n - 1));
+      if (v >= u) ++v;
       edges.emplace_back(u, v);
     }
   }
