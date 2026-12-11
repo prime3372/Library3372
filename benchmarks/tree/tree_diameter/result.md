@@ -24,7 +24,7 @@
 
 ## random_large
 
-頂点数 $N = 500000$ のランダムな木のケースです。
+頂点数 $N = 5 \times 10^5$ のランダムな木のケースです。
 
 | solution | status | build | query | total |
 | --- | --- | ---: | ---: | ---: |
@@ -44,7 +44,7 @@
 
 ## line_large
 
-頂点数 $N = 500000$ のパスグラフのケースです。
+頂点数 $N = 5 \times 10^5$ のパスグラフのケースです。
 
 | solution | status | build | query | total |
 | --- | --- | ---: | ---: | ---: |
@@ -64,7 +64,7 @@
 
 ## binary_large
 
-頂点数 $N = 500000$ の二分木のケースです。
+頂点数 $N = 5 \times 10^5$ の二分木のケースです。
 
 | solution | status | build | query | total |
 | --- | --- | ---: | ---: | ---: |
@@ -74,7 +74,7 @@
 
 ## caterpillar_large
 
-頂点数 $N = 500000$ の毛虫グラフのケースです。
+頂点数 $N = 5 \times 10^5$ の毛虫グラフのケースです。
 
 | solution | status | build | query | total |
 | --- | --- | ---: | ---: | ---: |
@@ -94,7 +94,7 @@
 
 ## star_large
 
-頂点数 $N = 500000$ のスターグラフのケースです。
+頂点数 $N = 5 \times 10^5$ のスターグラフのケースです。
 
 | solution | status | build | query | total |
 | --- | --- | ---: | ---: | ---: |

@@ -34,7 +34,7 @@
 
 ## random_large
 
-頂点数 $N = 500000$、クエリ数 $Q = 500000$ のランダムな根付き木で全クエリを混ぜたケースです。
+頂点数 $N = 5 \times 10^5$、クエリ数 $Q = 5 \times 10^5$ のランダムな根付き木で全クエリを混ぜたケースです。
 
 | solution | status | build | queries | total |
 | --- | --- | ---: | ---: | ---: |
@@ -49,7 +49,7 @@
 
 ## lca_only_large
 
-頂点数 $N = 500000$、クエリ数 $Q = 2000000$ のランダムな木で `lca(u, v)` のみを行うケースです。
+頂点数 $N = 5 \times 10^5$、クエリ数 $Q = 2 \times 10^6$ のランダムな木で `lca(u, v)` のみを行うケースです。
 
 | solution | status | build | queries | total |
 | --- | --- | ---: | ---: | ---: |
@@ -64,7 +64,7 @@
 
 ## lca_rooted_only_large
 
-頂点数 $N = 500000$、クエリ数 $Q = 2000000$ のランダムな木で任意根 `lca(u, v, r)` のみを行うケースです。
+頂点数 $N = 5 \times 10^5$、クエリ数 $Q = 2 \times 10^6$ のランダムな木で任意根 `lca(u, v, r)` のみを行うケースです。
 
 | solution | status | build | queries | total |
 | --- | --- | ---: | ---: | ---: |
@@ -79,7 +79,7 @@
 
 ## on_path_only_large
 
-頂点数 $N = 500000$、クエリ数 $Q = 2000000$ のランダムな木で `on_path` のみを行うケースです。
+頂点数 $N = 5 \times 10^5$、クエリ数 $Q = 2 \times 10^6$ のランダムな木で `on_path` のみを行うケースです。
 
 | solution | status | build | queries | total |
 | --- | --- | ---: | ---: | ---: |
@@ -94,7 +94,7 @@
 
 ## is_ancestor_only_large
 
-頂点数 $N = 500000$、クエリ数 $Q = 2000000$ のランダムな木で `is_ancestor` のみを行うケースです。
+頂点数 $N = 5 \times 10^5$、クエリ数 $Q = 2 \times 10^6$ のランダムな木で `is_ancestor` のみを行うケースです。
 
 | solution | status | build | queries | total |
 | --- | --- | ---: | ---: | ---: |
@@ -124,7 +124,7 @@
 
 ## binary_large
 
-頂点数 $N = 500000$、クエリ数 $Q = 500000$ の二分木で混合クエリを行うケースです。
+頂点数 $N = 5 \times 10^5$、クエリ数 $Q = 5 \times 10^5$ の二分木で混合クエリを行うケースです。
 
 | solution | status | build | queries | total |
 | --- | --- | ---: | ---: | ---: |
@@ -139,7 +139,7 @@
 
 ## binary_lca_large
 
-頂点数 $N = 500000$、クエリ数 $Q = 2000000$ の二分木で `lca(u, v)` のみを行うケースです。
+頂点数 $N = 5 \times 10^5$、クエリ数 $Q = 2 \times 10^6$ の二分木で `lca(u, v)` のみを行うケースです。
 
 | solution | status | build | queries | total |
 | --- | --- | ---: | ---: | ---: |
@@ -154,7 +154,7 @@
 
 ## line_large
 
-頂点数 $N = 500000$、クエリ数 $Q = 500000$ のパスグラフで混合クエリを行うケースです。
+頂点数 $N = 5 \times 10^5$、クエリ数 $Q = 5 \times 10^5$ のパスグラフで混合クエリを行うケースです。
 
 | solution | status | build | queries | total |
 | --- | --- | ---: | ---: | ---: |
@@ -169,7 +169,7 @@
 
 ## line_lca_large
 
-頂点数 $N = 500000$、クエリ数 $Q = 2000000$ のパスグラフで `lca(u, v)` のみを行うケースです。
+頂点数 $N = 5 \times 10^5$、クエリ数 $Q = 2 \times 10^6$ のパスグラフで `lca(u, v)` のみを行うケースです。
 
 | solution | status | build | queries | total |
 | --- | --- | ---: | ---: | ---: |
@@ -184,7 +184,7 @@
 
 ## caterpillar_large
 
-頂点数 $N = 500000$、クエリ数 $Q = 500000$ の毛虫グラフのケースです。
+頂点数 $N = 5 \times 10^5$、クエリ数 $Q = 5 \times 10^5$ の毛虫グラフのケースです。
 
 | solution | status | build | queries | total |
 | --- | --- | ---: | ---: | ---: |
@@ -199,7 +199,7 @@
 
 ## star_large
 
-頂点数 $N = 500000$、クエリ数 $Q = 500000$ のスターグラフのケースです。
+頂点数 $N = 5 \times 10^5$、クエリ数 $Q = 5 \times 10^5$ のスターグラフのケースです。
 
 | solution | status | build | queries | total |
 | --- | --- | ---: | ---: | ---: |
